@@ -30,6 +30,8 @@ export function MatchupsScreen({ token, onSignOut }: Props) {
   const themeLeague = useThemeChoice().league;
   const insets = useSafeAreaInsets();
   const [board, setBoard] = useState<MflLiveAppLiveBoard | null>(null);
+  /** One league to show, or null for every league together (the default). */
+  const [only, setOnly] = useState<string | null>(null);
   const [receivedAt, setReceivedAt] = useState(0);
   const [failing, setFailing] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -107,6 +109,10 @@ export function MatchupsScreen({ token, onSignOut }: Props) {
   const offseason = !!board && (board.preSeason || !board.week);
   const panels = board && !offseason ? holdPanels(board, memory.current, receivedAt, now) : [];
   const age = ageLabel(receivedAt, now);
+  // A league that left the board (switched off, or no longer on the account)
+  // falls back to showing every league rather than an empty screen.
+  const shownOnly = only && panels.some(({ panel }) => panel.leagueId === only) ? only : null;
+  const shownPanels = shownOnly ? panels.filter(({ panel }) => panel.leagueId === shownOnly) : panels;
 
   return (
     <View style={[styles.screen, { backgroundColor: t.ground, paddingTop: insets.top }]}>
@@ -168,8 +174,44 @@ export function MatchupsScreen({ token, onSignOut }: Props) {
           />
         ) : null}
 
+        {panels.length > 1 ? (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.filters}
+            style={styles.filterRow}
+          >
+            {[{ id: null, name: 'All' }, ...panels.map(({ panel }) => ({ id: panel.leagueId, name: panel.leagueName }))].map(
+              (f) => {
+                const selected = (shownOnly ?? null) === f.id;
+                return (
+                  <Pressable
+                    key={f.id ?? 'all'}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    onPress={() => setOnly(f.id)}
+                    style={[
+                      styles.filter,
+                      selected
+                        ? { backgroundColor: t.accent, borderColor: t.accent }
+                        : { backgroundColor: t.card, borderColor: t.border },
+                    ]}
+                  >
+                    <Text
+                      numberOfLines={1}
+                      style={[styles.filterText, { color: selected ? t.onAccent : t.text }]}
+                    >
+                      {f.name}
+                    </Text>
+                  </Pressable>
+                );
+              },
+            )}
+          </ScrollView>
+        ) : null}
+
         {board
-          ? panels.map(({ panel, heldSince }) => (
+          ? shownPanels.map(({ panel, heldSince }) => (
               <LeagueSection
                 key={panel.leagueId}
                 league={panel}
@@ -274,6 +316,10 @@ const styles = StyleSheet.create({
   signOut: { fontFamily: font.regular, fontSize: 14 },
   content: { paddingHorizontal: 16, paddingTop: 12 },
   meta: { fontFamily: font.regular, fontSize: 13, marginBottom: 12 },
+  filterRow: { marginHorizontal: -16, marginBottom: 12 },
+  filters: { paddingHorizontal: 16, gap: 8 },
+  filter: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 7, maxWidth: 220 },
+  filterText: { fontFamily: font.semibold, fontSize: 14 },
   empty: { fontFamily: font.regular, fontSize: 15, marginTop: 24, textAlign: 'center', lineHeight: 21 },
   league: { marginBottom: 12 },
   leagueHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
