@@ -2,6 +2,2423 @@
   "$comment": "Sandbox news feed. Seeded 2026-11-04 with the NFL news lanes' posts (ESPN reporters, NFL Wire, odds) from the same window, so the demo does not open empty; the scanner keeps it current from here.",
   "posts": [
     {
+      "id": "inj_4368003_1795903458871",
+      "timestamp": "2026-11-28T22:04:18.871Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Andrei Iosivas (CIN) → Questionable",
+      "body": "Andrei Iosivas (WR, CIN) → Questionable. Thumb. Could go either way by game day.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0006"
+      ],
+      "playerIds": [
+        "16207"
+      ],
+      "league": "sandbox"
+    },
+    {
+      "id": "inj_4047646_1795903458871",
+      "timestamp": "2026-11-28T22:04:18.871Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "A.J. Brown (NE) → Injured Reserve",
+      "body": "This is a big one. A.J. Brown has been moved to Injured Reserve with hamstring. Fantasy managers, adjust accordingly.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0008"
+      ],
+      "playerIds": [
+        "14104"
+      ],
+      "league": "sandbox"
+    },
+    {
+      "id": "wire_50625118",
+      "timestamp": "2026-11-28T22:00:46Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Patriots star WR A.J. Brown placed on IR in latest setback",
+      "body": "The New England Patriots placed WR A.J. Brown on injured reserve Saturday, meaning he will miss at least the next four games.",
+      "link": "https://www.espn.com/nfl/story/_/id/50625118/patriots-star-wr-aj-brown-placed-ir-latest-setback",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "14104"
+      ]
+    },
+    {
+      "id": "espn_c56a490a875ad",
+      "timestamp": "2026-11-28T21:04:23.48Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Patriots are placing WR AJ Brown on injured reserve, sidelining him a minimum of four weeks.",
+      "body": "Patriots are placing WR AJ Brown on injured reserve, sidelining him a minimum of four weeks.",
+      "link": "https://www.espn.com/contributor/adam-schefter/c56a490a875ad",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "sandbox"
+    },
+    {
+      "id": "sf_2026_matchup_preview_w12",
+      "timestamp": "2026-11-28T20:43:43.366Z",
+      "type": "article",
+      "category": "articles",
+      "tier": "standard",
+      "headline": "Week 12: The Gauntlet Tightens, Lions and Bears Sweat",
+      "body": "Five NFL games are already final, and the Seahawks-Lions clash is a must-win for both. Here is the full Week 12 breakdown with picks and the games still to watch.",
+      "franchiseIds": [],
+      "link": "/sandbox/news/sf_2026_matchup_preview_w12",
+      "linkLabel": "Read matchup preview",
+      "league": "sandbox",
+      "authorId": "claude",
+      "content": [
+        "<p>Five NFL games are already final, and the playoff picture is still tight.</p>",
+        "<p>Check <a href=\"/sandbox/live-scoring\">the live scoreboard</a> before you read another word, because the picture changes every few minutes.</p>"
+      ],
+      "matchupVisuals": {
+        "year": 2026,
+        "week": 12,
+        "gameOfWeek": null,
+        "matchups": [
+          {
+            "a": {
+              "franchiseId": "0008",
+              "wins": 3,
+              "losses": 5,
+              "ties": 0,
+              "streak": "L3",
+              "form": [
+                "W",
+                "L",
+                "W",
+                "L",
+                "W",
+                "L",
+                "L",
+                "L"
+              ],
+              "weekly": [
+                163.5,
+                83.5,
+                187,
+                147.3,
+                159.6,
+                143.7,
+                93.5,
+                142.3
+              ],
+              "ppg": 140,
+              "allPlay": {
+                "wins": 47,
+                "losses": 41,
+                "ties": 0
+              },
+              "luck": -1.3
+            },
+            "b": {
+              "franchiseId": "0010",
+              "wins": 4,
+              "losses": 4,
+              "ties": 0,
+              "streak": "L1",
+              "form": [
+                "L",
+                "W",
+                "L",
+                "L",
+                "W",
+                "W",
+                "W",
+                "L"
+              ],
+              "weekly": [
+                160.6,
+                149.7,
+                127.4,
+                145.9,
+                174.5,
+                124.6,
+                152.7,
+                94.2
+              ],
+              "ppg": 141.2,
+              "allPlay": {
+                "wins": 41,
+                "losses": 47,
+                "ties": 0
+              },
+              "luck": 0.3
+            },
+            "series": {
+              "disputed": false,
+              "games": 1,
+              "aWins": 1,
+              "bWins": 0,
+              "ties": 0,
+              "since": 2026,
+              "streak": {
+                "franchiseId": "0008",
+                "count": 1
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2026,
+                "week": 6,
+                "winnerId": "0008",
+                "score": 152.5,
+                "opp": 126.06
+              },
+              "closest": {
+                "year": 2026,
+                "week": 6,
+                "winnerId": "0008",
+                "score": 152.5,
+                "opp": 126.06
+              }
+            },
+            "recent": [
+              {
+                "year": 2026,
+                "week": 6,
+                "score": 152.5,
+                "opp": 126.06
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 7,
+                  "score": 147.3,
+                  "result": "L"
+                },
+                {
+                  "week": 8,
+                  "score": 159.6,
+                  "result": "W"
+                },
+                {
+                  "week": 9,
+                  "score": 143.7,
+                  "result": "L"
+                },
+                {
+                  "week": 10,
+                  "score": 93.5,
+                  "result": "L"
+                },
+                {
+                  "week": 11,
+                  "score": 142.3,
+                  "result": "L"
+                }
+              ],
+              "b": [
+                {
+                  "week": 7,
+                  "score": 145.9,
+                  "result": "L"
+                },
+                {
+                  "week": 8,
+                  "score": 174.5,
+                  "result": "W"
+                },
+                {
+                  "week": 9,
+                  "score": 124.6,
+                  "result": "W"
+                },
+                {
+                  "week": 10,
+                  "score": 152.7,
+                  "result": "W"
+                },
+                {
+                  "week": 11,
+                  "score": 94.2,
+                  "result": "L"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "playoff",
+              "swing": 0.5425,
+              "a": {
+                "franchiseId": "0008",
+                "now": {
+                  "playoff": 0.2423,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.5425,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "winChance": 0.4466
+              },
+              "b": {
+                "franchiseId": "0010",
+                "now": {
+                  "playoff": 0.9854,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 1,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0.9673,
+                  "bye": 0
+                },
+                "winChance": 0.5534
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 6,
+                "cells": [
+                  {
+                    "week": 12,
+                    "bye": false,
+                    "opps": [
+                      "DET"
+                    ],
+                    "step": 3
+                  }
+                ]
+              },
+              "b": {
+                "rank": 7,
+                "cells": [
+                  {
+                    "week": 12,
+                    "bye": false,
+                    "opps": [
+                      "SEA"
+                    ],
+                    "step": 3
+                  }
+                ]
+              }
+            },
+            "live": {
+              "through": "Friday",
+              "a": {
+                "score": 56.3,
+                "left": 2,
+                "projFinal": 81
+              },
+              "b": {
+                "score": 34.6,
+                "left": 3,
+                "projFinal": 60.5
+              },
+              "done": [
+                {
+                  "id": "15256",
+                  "name": "Javonte Williams",
+                  "position": "RB",
+                  "nflTeam": "DAL",
+                  "score": 33.3,
+                  "franchiseId": "0008"
+                },
+                {
+                  "id": "17474",
+                  "name": "Emmett Johnson",
+                  "position": "RB",
+                  "nflTeam": "KCC",
+                  "score": 19.6,
+                  "franchiseId": "0010"
+                },
+                {
+                  "id": "17066",
+                  "name": "Kyle Monangai",
+                  "position": "RB",
+                  "nflTeam": "CHI",
+                  "score": 15.9,
+                  "franchiseId": "0008"
+                },
+                {
+                  "id": "17070",
+                  "name": "Luther Burden",
+                  "position": "WR",
+                  "nflTeam": "CHI",
+                  "score": 7.5,
+                  "franchiseId": "0010"
+                }
+              ]
+            },
+            "keyGame": {
+              "away": "WAS",
+              "home": "ARI",
+              "kickoff": 1795987500,
+              "projTotal": 47.1,
+              "players": [
+                {
+                  "franchiseId": "0008",
+                  "name": "Jayden Daniels",
+                  "position": "QB",
+                  "nflTeam": "WAS",
+                  "proj": 24.68
+                },
+                {
+                  "franchiseId": "0008",
+                  "name": "Chigoziem Okonkwo",
+                  "position": "TE",
+                  "nflTeam": "WAS",
+                  "proj": 11.28
+                },
+                {
+                  "franchiseId": "0008",
+                  "name": "Antonio Williams",
+                  "position": "WR",
+                  "nflTeam": "WAS",
+                  "proj": 11.18
+                }
+              ]
+            },
+            "story": [
+              "This is the one that matters most. The Seahawks are 5-6 with about a 24% chance to make the playoffs, and a win is worth roughly 54 points of that number.",
+              "The Lions are 6-5 and sit at about 99% to make the playoffs, so a loss here still leaves them mostly in. Every point of this swing belongs to Seattle.",
+              "Seattle leads 56.3 to 34.6 right now, and Javonte Williams already scored 33.3 for them. The Lions have three starters left and the Seahawks have two.",
+              "The game that decides this one is WSH at ARI, where Jayden Daniels is projected for 24.7 points. Daniels is Seattle's big gun, so the Seahawks need that game to go their way.",
+              "My pick: Seahawks, 81-61. Seattle's projected total of 81 is well ahead of Detroit's 60, and the playoff odds are on their side too."
+            ]
+          },
+          {
+            "a": {
+              "franchiseId": "0011",
+              "wins": 6,
+              "losses": 2,
+              "ties": 0,
+              "streak": "W3",
+              "form": [
+                "W",
+                "W",
+                "L",
+                "W",
+                "L",
+                "W",
+                "W",
+                "W"
+              ],
+              "weekly": [
+                170.2,
+                160.7,
+                147.3,
+                173.6,
+                146.3,
+                144.6,
+                160.5,
+                135.2
+              ],
+              "ppg": 154.8,
+              "allPlay": {
+                "wins": 59,
+                "losses": 29,
+                "ties": 0
+              },
+              "luck": 0.6
+            },
+            "b": {
+              "franchiseId": "0009",
+              "wins": 6,
+              "losses": 2,
+              "ties": 0,
+              "streak": "W2",
+              "form": [
+                "W",
+                "W",
+                "W",
+                "W",
+                "L",
+                "L",
+                "W",
+                "W"
+              ],
+              "weekly": [
+                157.8,
+                162.1,
+                177.3,
+                147.4,
+                159.3,
+                142.7,
+                156.7,
+                151.1
+              ],
+              "ppg": 156.8,
+              "allPlay": {
+                "wins": 61,
+                "losses": 27,
+                "ties": 0
+              },
+              "luck": 0.5
+            },
+            "series": {
+              "disputed": false,
+              "games": 1,
+              "aWins": 1,
+              "bWins": 0,
+              "ties": 0,
+              "since": 2026,
+              "streak": {
+                "franchiseId": "0011",
+                "count": 1
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2026,
+                "week": 6,
+                "winnerId": "0011",
+                "score": 143.68,
+                "opp": 109.08
+              },
+              "closest": {
+                "year": 2026,
+                "week": 6,
+                "winnerId": "0011",
+                "score": 143.68,
+                "opp": 109.08
+              }
+            },
+            "recent": [
+              {
+                "year": 2026,
+                "week": 6,
+                "score": 143.68,
+                "opp": 109.08
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 7,
+                  "score": 173.6,
+                  "result": "W"
+                },
+                {
+                  "week": 8,
+                  "score": 146.3,
+                  "result": "L"
+                },
+                {
+                  "week": 9,
+                  "score": 144.6,
+                  "result": "W"
+                },
+                {
+                  "week": 10,
+                  "score": 160.5,
+                  "result": "W"
+                },
+                {
+                  "week": 11,
+                  "score": 135.2,
+                  "result": "W"
+                }
+              ],
+              "b": [
+                {
+                  "week": 7,
+                  "score": 147.4,
+                  "result": "W"
+                },
+                {
+                  "week": 8,
+                  "score": 159.3,
+                  "result": "L"
+                },
+                {
+                  "week": 9,
+                  "score": 142.7,
+                  "result": "L"
+                },
+                {
+                  "week": 10,
+                  "score": 156.7,
+                  "result": "W"
+                },
+                {
+                  "week": 11,
+                  "score": 151.1,
+                  "result": "W"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "bye",
+              "swing": 0.4921,
+              "a": {
+                "franchiseId": "0011",
+                "now": {
+                  "playoff": 1,
+                  "bye": 0.7599
+                },
+                "win": {
+                  "playoff": 1,
+                  "bye": 1
+                },
+                "loss": {
+                  "playoff": 1,
+                  "bye": 0.5079
+                },
+                "winChance": 0.5121
+              },
+              "b": {
+                "franchiseId": "0009",
+                "now": {
+                  "playoff": 1,
+                  "bye": 0.2401
+                },
+                "win": {
+                  "playoff": 1,
+                  "bye": 0.4921
+                },
+                "loss": {
+                  "playoff": 1,
+                  "bye": 0
+                },
+                "winChance": 0.4879
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 2,
+                "cells": [
+                  {
+                    "week": 12,
+                    "bye": false,
+                    "opps": [
+                      "PHI"
+                    ],
+                    "step": 5
+                  }
+                ]
+              },
+              "b": {
+                "rank": 4,
+                "cells": [
+                  {
+                    "week": 12,
+                    "bye": false,
+                    "opps": [
+                      "CHI"
+                    ],
+                    "step": 5
+                  }
+                ]
+              }
+            },
+            "live": {
+              "through": "Friday",
+              "a": {
+                "score": 83.6,
+                "left": 0,
+                "projFinal": 83.6
+              },
+              "b": {
+                "score": 19.9,
+                "left": 5,
+                "projFinal": 89.6
+              },
+              "done": [
+                {
+                  "id": "12620",
+                  "name": "Dak Prescott",
+                  "position": "QB",
+                  "nflTeam": "DAL",
+                  "score": 29.5,
+                  "franchiseId": "0011"
+                },
+                {
+                  "id": "15287",
+                  "name": "Amon-Ra St. Brown",
+                  "position": "WR",
+                  "nflTeam": "DET",
+                  "score": 21.6,
+                  "franchiseId": "0011"
+                },
+                {
+                  "id": "16214",
+                  "name": "Sam LaPorta",
+                  "position": "TE",
+                  "nflTeam": "DET",
+                  "score": 16.4,
+                  "franchiseId": "0009"
+                },
+                {
+                  "id": "14782",
+                  "name": "Jordan Love",
+                  "position": "QB",
+                  "nflTeam": "GBP",
+                  "score": 10.6,
+                  "franchiseId": "0011"
+                }
+              ]
+            },
+            "keyGame": {
+              "away": "SEA",
+              "home": "SFO",
+              "kickoff": 1795987500,
+              "projTotal": 30.1,
+              "players": [
+                {
+                  "franchiseId": "0009",
+                  "name": "Christian McCaffrey",
+                  "position": "RB",
+                  "nflTeam": "SFO",
+                  "proj": 20.95
+                },
+                {
+                  "franchiseId": "0009",
+                  "name": "Deebo Samuel",
+                  "position": "WR",
+                  "nflTeam": "SFO",
+                  "proj": 9.1
+                }
+              ]
+            },
+            "story": [
+              "The Bears are 8-3 and hold about a 76% chance at a first-round bye, so this one is about the top seed.",
+              "Chicago already has 83.6 points and every starter has played. Dak Prescott's 29.5 is the big number so far.",
+              "Philadelphia has 19.9 on the board with five starters left, and Joe Burrow and Christian McCaffrey are still to come.",
+              "My pick: Eagles, 90-84. Their projected total of 90 edges Chicago's fixed 84, but the Bears need only to hold on."
+            ]
+          },
+          {
+            "a": {
+              "franchiseId": "0003",
+              "wins": 1,
+              "losses": 7,
+              "ties": 0,
+              "streak": "L2",
+              "form": [
+                "L",
+                "L",
+                "L",
+                "L",
+                "L",
+                "W",
+                "L",
+                "L"
+              ],
+              "weekly": [
+                161.1,
+                119.7,
+                156.9,
+                122.7,
+                121,
+                150.9,
+                142.5,
+                106.7
+              ],
+              "ppg": 135.2,
+              "allPlay": {
+                "wins": 30,
+                "losses": 58,
+                "ties": 0
+              },
+              "luck": -1.7
+            },
+            "b": {
+              "franchiseId": "0005",
+              "wins": 4,
+              "losses": 4,
+              "ties": 0,
+              "streak": "W2",
+              "form": [
+                "L",
+                "W",
+                "W",
+                "L",
+                "L",
+                "L",
+                "W",
+                "W"
+              ],
+              "weekly": [
+                129.6,
+                165.6,
+                148.2,
+                109.7,
+                131.8,
+                96.2,
+                157.6,
+                141
+              ],
+              "ppg": 135,
+              "allPlay": {
+                "wins": 35,
+                "losses": 53,
+                "ties": 0
+              },
+              "luck": 0.8
+            },
+            "series": {
+              "disputed": false,
+              "games": 1,
+              "aWins": 0,
+              "bWins": 1,
+              "ties": 0,
+              "since": 2026,
+              "streak": {
+                "franchiseId": "0005",
+                "count": 1
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2026,
+                "week": 6,
+                "winnerId": "0005",
+                "score": 129.26,
+                "opp": 111
+              },
+              "closest": {
+                "year": 2026,
+                "week": 6,
+                "winnerId": "0005",
+                "score": 129.26,
+                "opp": 111
+              }
+            },
+            "recent": [
+              {
+                "year": 2026,
+                "week": 6,
+                "score": 111,
+                "opp": 129.26
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 7,
+                  "score": 122.7,
+                  "result": "L"
+                },
+                {
+                  "week": 8,
+                  "score": 121,
+                  "result": "L"
+                },
+                {
+                  "week": 9,
+                  "score": 150.9,
+                  "result": "W"
+                },
+                {
+                  "week": 10,
+                  "score": 142.5,
+                  "result": "L"
+                },
+                {
+                  "week": 11,
+                  "score": 106.7,
+                  "result": "L"
+                }
+              ],
+              "b": [
+                {
+                  "week": 7,
+                  "score": 109.7,
+                  "result": "L"
+                },
+                {
+                  "week": 8,
+                  "score": 131.8,
+                  "result": "L"
+                },
+                {
+                  "week": 9,
+                  "score": 96.2,
+                  "result": "L"
+                },
+                {
+                  "week": 10,
+                  "score": 157.6,
+                  "result": "W"
+                },
+                {
+                  "week": 11,
+                  "score": 141,
+                  "result": "W"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "playoff",
+              "swing": 0.4431,
+              "a": {
+                "franchiseId": "0003",
+                "now": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "winChance": 0.5139
+              },
+              "b": {
+                "franchiseId": "0005",
+                "now": {
+                  "playoff": 0.7723,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 1,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0.5569,
+                  "bye": 0
+                },
+                "winChance": 0.4861
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 10,
+                "cells": [
+                  {
+                    "week": 12,
+                    "bye": false,
+                    "opps": [
+                      "BAL"
+                    ],
+                    "step": 2
+                  }
+                ]
+              },
+              "b": {
+                "rank": 8,
+                "cells": [
+                  {
+                    "week": 12,
+                    "bye": false,
+                    "opps": [
+                      "BUF"
+                    ],
+                    "step": 3
+                  }
+                ]
+              }
+            },
+            "live": {
+              "through": "Friday",
+              "a": {
+                "score": 53.9,
+                "left": 3,
+                "projFinal": 93.9
+              },
+              "b": {
+                "score": 109.7,
+                "left": 4,
+                "projFinal": 144.1
+              },
+              "done": [
+                {
+                  "id": "15282",
+                  "name": "DeVonta Smith",
+                  "position": "WR",
+                  "nflTeam": "PHI",
+                  "score": 43,
+                  "franchiseId": "0005"
+                },
+                {
+                  "id": "16593",
+                  "name": "Blake Corum",
+                  "position": "RB",
+                  "nflTeam": "LAR",
+                  "score": 28.5,
+                  "franchiseId": "0005"
+                },
+                {
+                  "id": "14832",
+                  "name": "CeeDee Lamb",
+                  "position": "WR",
+                  "nflTeam": "DAL",
+                  "score": 20.4,
+                  "franchiseId": "0005"
+                },
+                {
+                  "id": "12611",
+                  "name": "Jared Goff",
+                  "position": "QB",
+                  "nflTeam": "DET",
+                  "score": 17.8,
+                  "franchiseId": "0005"
+                }
+              ]
+            },
+            "keyGame": {
+              "away": "NOS",
+              "home": "CIN",
+              "kickoff": 1795975200,
+              "projTotal": 33.8,
+              "players": [
+                {
+                  "franchiseId": "0005",
+                  "name": "Chase Brown",
+                  "position": "RB",
+                  "nflTeam": "CIN",
+                  "proj": 12.78
+                },
+                {
+                  "franchiseId": "0005",
+                  "name": "Travis Etienne",
+                  "position": "RB",
+                  "nflTeam": "NOS",
+                  "proj": 11.23
+                },
+                {
+                  "franchiseId": "0003",
+                  "name": "Alvin Kamara",
+                  "position": "RB",
+                  "nflTeam": "NOS",
+                  "proj": 9.79
+                }
+              ]
+            },
+            "story": [
+              "The Ravens are at about 77% to make the playoffs, and the Bills sit at 0%.",
+              "Baltimore has 109.7 already in, led by DeVonta Smith's 43.0.",
+              "My pick: Ravens, 144-94. Baltimore projects far ahead."
+            ]
+          },
+          {
+            "a": {
+              "franchiseId": "0006",
+              "wins": 8,
+              "losses": 0,
+              "ties": 0,
+              "streak": "W8",
+              "form": [
+                "W",
+                "W",
+                "W",
+                "W",
+                "W",
+                "W",
+                "W",
+                "W"
+              ],
+              "weekly": [
+                194.6,
+                164.2,
+                157.6,
+                159.8,
+                137.9,
+                128.7,
+                170.1,
+                150.3
+              ],
+              "ppg": 157.9,
+              "allPlay": {
+                "wins": 67,
+                "losses": 21,
+                "ties": 0
+              },
+              "luck": 1.9
+            },
+            "b": {
+              "franchiseId": "0004",
+              "wins": 2,
+              "losses": 6,
+              "ties": 0,
+              "streak": "L1",
+              "form": [
+                "W",
+                "L",
+                "L",
+                "L",
+                "L",
+                "L",
+                "W",
+                "L"
+              ],
+              "weekly": [
+                177.8,
+                141,
+                121.9,
+                131.1,
+                134,
+                109.8,
+                146.9,
+                133.5
+              ],
+              "ppg": 137,
+              "allPlay": {
+                "wins": 32,
+                "losses": 56,
+                "ties": 0
+              },
+              "luck": -0.9
+            },
+            "series": {
+              "disputed": false,
+              "games": 1,
+              "aWins": 1,
+              "bWins": 0,
+              "ties": 0,
+              "since": 2026,
+              "streak": {
+                "franchiseId": "0006",
+                "count": 1
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2026,
+                "week": 6,
+                "winnerId": "0006",
+                "score": 172.02,
+                "opp": 121.86
+              },
+              "closest": {
+                "year": 2026,
+                "week": 6,
+                "winnerId": "0006",
+                "score": 172.02,
+                "opp": 121.86
+              }
+            },
+            "recent": [
+              {
+                "year": 2026,
+                "week": 6,
+                "score": 172.02,
+                "opp": 121.86
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 7,
+                  "score": 159.8,
+                  "result": "W"
+                },
+                {
+                  "week": 8,
+                  "score": 137.9,
+                  "result": "W"
+                },
+                {
+                  "week": 9,
+                  "score": 128.7,
+                  "result": "W"
+                },
+                {
+                  "week": 10,
+                  "score": 170.1,
+                  "result": "W"
+                },
+                {
+                  "week": 11,
+                  "score": 150.3,
+                  "result": "W"
+                }
+              ],
+              "b": [
+                {
+                  "week": 7,
+                  "score": 131.1,
+                  "result": "L"
+                },
+                {
+                  "week": 8,
+                  "score": 134,
+                  "result": "L"
+                },
+                {
+                  "week": 9,
+                  "score": 109.8,
+                  "result": "L"
+                },
+                {
+                  "week": 10,
+                  "score": 146.9,
+                  "result": "W"
+                },
+                {
+                  "week": 11,
+                  "score": 133.5,
+                  "result": "L"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "playoff",
+              "swing": 0,
+              "a": {
+                "franchiseId": "0006",
+                "now": {
+                  "playoff": 1,
+                  "bye": 1
+                },
+                "win": {
+                  "playoff": 1,
+                  "bye": 1
+                },
+                "loss": {
+                  "playoff": 1,
+                  "bye": 1
+                },
+                "winChance": 0.7709
+              },
+              "b": {
+                "franchiseId": "0004",
+                "now": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "winChance": 0.2291
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 9,
+                "cells": [
+                  {
+                    "week": 12,
+                    "bye": false,
+                    "opps": [
+                      "NE"
+                    ],
+                    "step": 3
+                  }
+                ]
+              },
+              "b": {
+                "rank": 1,
+                "cells": [
+                  {
+                    "week": 12,
+                    "bye": false,
+                    "opps": [
+                      "LAC"
+                    ],
+                    "step": 5
+                  }
+                ]
+              }
+            },
+            "live": {
+              "through": "Friday",
+              "a": {
+                "score": 70.3,
+                "left": 2,
+                "projFinal": 94.9
+              },
+              "b": {
+                "score": 25.7,
+                "left": 4,
+                "projFinal": 78.9
+              },
+              "done": [
+                {
+                  "id": "14797",
+                  "name": "D'Andre Swift",
+                  "position": "RB",
+                  "nflTeam": "CHI",
+                  "score": 29.2,
+                  "franchiseId": "0006"
+                },
+                {
+                  "id": "17499",
+                  "name": "Makai Lemon",
+                  "position": "WR",
+                  "nflTeam": "PHI",
+                  "score": 16.1,
+                  "franchiseId": "0004"
+                },
+                {
+                  "id": "15756",
+                  "name": "Jameson Williams",
+                  "position": "WR",
+                  "nflTeam": "DET",
+                  "score": 14,
+                  "franchiseId": "0006"
+                },
+                {
+                  "id": "15981",
+                  "name": "KaVontae Turpin",
+                  "position": "WR",
+                  "nflTeam": "DAL",
+                  "score": 11.1,
+                  "franchiseId": "0006"
+                }
+              ]
+            },
+            "keyGame": {
+              "away": "CAR",
+              "home": "TBB",
+              "kickoff": 1796087700,
+              "projTotal": 35.1,
+              "players": [
+                {
+                  "franchiseId": "0006",
+                  "name": "Baker Mayfield",
+                  "position": "QB",
+                  "nflTeam": "TBB",
+                  "proj": 18.88
+                },
+                {
+                  "franchiseId": "0006",
+                  "name": "Chuba Hubbard",
+                  "position": "RB",
+                  "nflTeam": "CAR",
+                  "proj": 16.17
+                }
+              ]
+            },
+            "story": [
+              "The Chargers are 11-0 with a first-round bye locked in at 100%. Only the Patriots can make this interesting.",
+              "D'Andre Swift already scored 29.2 for the Chargers. New England has four starters left.",
+              "My pick: Chargers, 95-79. The projected totals say it plainly."
+            ]
+          },
+          {
+            "a": {
+              "franchiseId": "0001",
+              "wins": 3,
+              "losses": 5,
+              "ties": 0,
+              "streak": "W1",
+              "form": [
+                "L",
+                "L",
+                "L",
+                "W",
+                "W",
+                "L",
+                "L",
+                "W"
+              ],
+              "weekly": [
+                142.1,
+                163.6,
+                101.9,
+                135.7,
+                147.9,
+                119.3,
+                113.9,
+                107.8
+              ],
+              "ppg": 129,
+              "allPlay": {
+                "wins": 27,
+                "losses": 61,
+                "ties": 0
+              },
+              "luck": 0.5
+            },
+            "b": {
+              "franchiseId": "0002",
+              "wins": 6,
+              "losses": 2,
+              "ties": 0,
+              "streak": "L2",
+              "form": [
+                "W",
+                "W",
+                "W",
+                "W",
+                "W",
+                "W",
+                "L",
+                "L"
+              ],
+              "weekly": [
+                172.6,
+                146.8,
+                208.5,
+                142.4,
+                162.4,
+                144.4,
+                134.7,
+                118.9
+              ],
+              "ppg": 153.9,
+              "allPlay": {
+                "wins": 52,
+                "losses": 36,
+                "ties": 0
+              },
+              "luck": 1.3
+            },
+            "series": {
+              "disputed": false,
+              "games": 1,
+              "aWins": 0,
+              "bWins": 1,
+              "ties": 0,
+              "since": 2026,
+              "streak": {
+                "franchiseId": "0002",
+                "count": 1
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2026,
+                "week": 6,
+                "winnerId": "0002",
+                "score": 175.38,
+                "opp": 82.22
+              },
+              "closest": {
+                "year": 2026,
+                "week": 6,
+                "winnerId": "0002",
+                "score": 175.38,
+                "opp": 82.22
+              }
+            },
+            "recent": [
+              {
+                "year": 2026,
+                "week": 6,
+                "score": 82.22,
+                "opp": 175.38
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 7,
+                  "score": 135.7,
+                  "result": "W"
+                },
+                {
+                  "week": 8,
+                  "score": 147.9,
+                  "result": "W"
+                },
+                {
+                  "week": 9,
+                  "score": 119.3,
+                  "result": "L"
+                },
+                {
+                  "week": 10,
+                  "score": 113.9,
+                  "result": "L"
+                },
+                {
+                  "week": 11,
+                  "score": 107.8,
+                  "result": "W"
+                }
+              ],
+              "b": [
+                {
+                  "week": 7,
+                  "score": 142.4,
+                  "result": "W"
+                },
+                {
+                  "week": 8,
+                  "score": 162.4,
+                  "result": "W"
+                },
+                {
+                  "week": 9,
+                  "score": 144.4,
+                  "result": "W"
+                },
+                {
+                  "week": 10,
+                  "score": 134.7,
+                  "result": "L"
+                },
+                {
+                  "week": 11,
+                  "score": 118.9,
+                  "result": "L"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "playoff",
+              "swing": 0,
+              "a": {
+                "franchiseId": "0001",
+                "now": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "winChance": 0.2301
+              },
+              "b": {
+                "franchiseId": "0002",
+                "now": {
+                  "playoff": 1,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 1,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 1,
+                  "bye": 0
+                },
+                "winChance": 0.7699
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 5,
+                "cells": [
+                  {
+                    "week": 12,
+                    "bye": false,
+                    "opps": [
+                      "DEN"
+                    ],
+                    "step": 4
+                  }
+                ]
+              },
+              "b": {
+                "rank": 12,
+                "cells": [
+                  {
+                    "week": 12,
+                    "bye": false,
+                    "opps": [
+                      "KC"
+                    ],
+                    "step": 1
+                  }
+                ]
+              }
+            },
+            "live": {
+              "through": "Friday",
+              "a": {
+                "score": 9.3,
+                "left": 5,
+                "projFinal": 84.5
+              },
+              "b": {
+                "score": 114.6,
+                "left": 1,
+                "projFinal": 132
+              },
+              "done": [
+                {
+                  "id": "16162",
+                  "name": "Jahmyr Gibbs",
+                  "position": "RB",
+                  "nflTeam": "DET",
+                  "score": 48.2,
+                  "franchiseId": "0002"
+                },
+                {
+                  "id": "16579",
+                  "name": "Caleb Williams",
+                  "position": "QB",
+                  "nflTeam": "CHI",
+                  "score": 29.3,
+                  "franchiseId": "0002"
+                },
+                {
+                  "id": "15710",
+                  "name": "Kyren Williams",
+                  "position": "RB",
+                  "nflTeam": "LAR",
+                  "score": 16.5,
+                  "franchiseId": "0002"
+                },
+                {
+                  "id": "17503",
+                  "name": "Germie Bernard",
+                  "position": "WR",
+                  "nflTeam": "PIT",
+                  "score": 6.8,
+                  "franchiseId": "0002"
+                }
+              ]
+            },
+            "keyGame": {
+              "away": "BAL",
+              "home": "HOU",
+              "kickoff": 1795975200,
+              "projTotal": 44.7,
+              "players": [
+                {
+                  "franchiseId": "0002",
+                  "name": "C.J. Stroud",
+                  "position": "QB",
+                  "nflTeam": "HOU",
+                  "proj": 24.17
+                },
+                {
+                  "franchiseId": "0001",
+                  "name": "David Montgomery",
+                  "position": "RB",
+                  "nflTeam": "HOU",
+                  "proj": 12.35
+                },
+                {
+                  "franchiseId": "0001",
+                  "name": "Justice Hill",
+                  "position": "RB",
+                  "nflTeam": "BAL",
+                  "proj": 8.14
+                }
+              ]
+            },
+            "story": [
+              "The Broncos are 8-3 and at about 100% to make the playoffs, but a first-round bye is off the table.",
+              "Denver has 114.6 points already in and Jahmyr Gibbs scored 48.2 of them. The Chiefs are at 9.3 with five starters still to play.",
+              "My pick: Broncos, 132-85. Denver's projected 132 is far ahead of Kansas City's 84."
+            ]
+          },
+          {
+            "a": {
+              "franchiseId": "0012",
+              "wins": 2,
+              "losses": 6,
+              "ties": 0,
+              "streak": "W1",
+              "form": [
+                "L",
+                "L",
+                "W",
+                "L",
+                "L",
+                "L",
+                "L",
+                "W"
+              ],
+              "weekly": [
+                110.9,
+                146.6,
+                117.2,
+                141.8,
+                100.5,
+                108.1,
+                144.2,
+                143.7
+              ],
+              "ppg": 126.6,
+              "allPlay": {
+                "wins": 23,
+                "losses": 65,
+                "ties": 0
+              },
+              "luck": -0.1
+            },
+            "b": {
+              "franchiseId": "0007",
+              "wins": 3,
+              "losses": 5,
+              "ties": 0,
+              "streak": "L2",
+              "form": [
+                "L",
+                "L",
+                "L",
+                "W",
+                "W",
+                "W",
+                "L",
+                "L"
+              ],
+              "weekly": [
+                137.6,
+                159.7,
+                166.9,
+                177,
+                172.4,
+                170.1,
+                132.9,
+                133.1
+              ],
+              "ppg": 156.2,
+              "allPlay": {
+                "wins": 54,
+                "losses": 34,
+                "ties": 0
+              },
+              "luck": -1.9
+            },
+            "series": {
+              "disputed": false,
+              "games": 1,
+              "aWins": 1,
+              "bWins": 0,
+              "ties": 0,
+              "since": 2026,
+              "streak": {
+                "franchiseId": "0012",
+                "count": 1
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2026,
+                "week": 6,
+                "winnerId": "0012",
+                "score": 133.74,
+                "opp": 131.06
+              },
+              "closest": {
+                "year": 2026,
+                "week": 6,
+                "winnerId": "0012",
+                "score": 133.74,
+                "opp": 131.06
+              }
+            },
+            "recent": [
+              {
+                "year": 2026,
+                "week": 6,
+                "score": 133.74,
+                "opp": 131.06
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 7,
+                  "score": 141.8,
+                  "result": "L"
+                },
+                {
+                  "week": 8,
+                  "score": 100.5,
+                  "result": "L"
+                },
+                {
+                  "week": 9,
+                  "score": 108.1,
+                  "result": "L"
+                },
+                {
+                  "week": 10,
+                  "score": 144.2,
+                  "result": "L"
+                },
+                {
+                  "week": 11,
+                  "score": 143.7,
+                  "result": "W"
+                }
+              ],
+              "b": [
+                {
+                  "week": 7,
+                  "score": 177,
+                  "result": "W"
+                },
+                {
+                  "week": 8,
+                  "score": 172.4,
+                  "result": "W"
+                },
+                {
+                  "week": 9,
+                  "score": 170.1,
+                  "result": "W"
+                },
+                {
+                  "week": 10,
+                  "score": 132.9,
+                  "result": "L"
+                },
+                {
+                  "week": 11,
+                  "score": 133.1,
+                  "result": "L"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "playoff",
+              "swing": 0,
+              "a": {
+                "franchiseId": "0012",
+                "now": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "winChance": 0.2557
+              },
+              "b": {
+                "franchiseId": "0007",
+                "now": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "winChance": 0.7443
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 3,
+                "cells": [
+                  {
+                    "week": 12,
+                    "bye": false,
+                    "opps": [
+                      "LAR"
+                    ],
+                    "step": 5
+                  }
+                ]
+              },
+              "b": {
+                "rank": 11,
+                "cells": [
+                  {
+                    "week": 12,
+                    "bye": false,
+                    "opps": [
+                      "SF"
+                    ],
+                    "step": 2
+                  }
+                ]
+              }
+            },
+            "live": {
+              "through": "Friday",
+              "a": {
+                "score": 26.8,
+                "left": 4,
+                "projFinal": 66.8
+              },
+              "b": {
+                "score": 60.8,
+                "left": 2,
+                "projFinal": 74.7
+              },
+              "done": [
+                {
+                  "id": "16616",
+                  "name": "Rome Odunze",
+                  "position": "WR",
+                  "nflTeam": "CHI",
+                  "score": 26.7,
+                  "franchiseId": "0007"
+                },
+                {
+                  "id": "15715",
+                  "name": "James Cook",
+                  "position": "RB",
+                  "nflTeam": "BUF",
+                  "score": 19.5,
+                  "franchiseId": "0012"
+                },
+                {
+                  "id": "17477",
+                  "name": "Jonah Coleman",
+                  "position": "RB",
+                  "nflTeam": "DEN",
+                  "score": 15.2,
+                  "franchiseId": "0007"
+                },
+                {
+                  "id": "15284",
+                  "name": "Jaylen Waddle",
+                  "position": "WR",
+                  "nflTeam": "DEN",
+                  "score": 10.3,
+                  "franchiseId": "0007"
+                }
+              ]
+            },
+            "keyGame": {
+              "away": "LVR",
+              "home": "CLE",
+              "kickoff": 1796001600,
+              "projTotal": 84.4,
+              "players": [
+                {
+                  "franchiseId": "0007",
+                  "name": "Deshaun Watson",
+                  "position": "QB",
+                  "nflTeam": "CLE",
+                  "proj": 23.84
+                },
+                {
+                  "franchiseId": "0012",
+                  "name": "Fernando Mendoza",
+                  "position": "QB",
+                  "nflTeam": "LVR",
+                  "proj": 20.88
+                },
+                {
+                  "franchiseId": "0007",
+                  "name": "Ashton Jeanty",
+                  "position": "RB",
+                  "nflTeam": "LVR",
+                  "proj": 15.95
+                },
+                {
+                  "franchiseId": "0007",
+                  "name": "Harold Fannin",
+                  "position": "TE",
+                  "nflTeam": "CLE",
+                  "proj": 13.89
+                }
+              ]
+            },
+            "story": [
+              "Both teams are under .500, and the 49ers lead 26.8 to 60.8 only on the Rams' side. The Rams are 3-8.",
+              "Rome Odunze already scored 26.7 for the Rams. San Francisco still has four starters to play.",
+              "My pick: Rams, 75-67. Los Angeles projects to 75 against the 49ers' 67."
+            ]
+          }
+        ],
+        "moreGames": 0,
+        "race": {
+          "week": 12,
+          "lastWeek": 12,
+          "spots": 6,
+          "hasByes": true,
+          "teams": [
+            {
+              "franchiseId": "0006",
+              "wins": 11,
+              "losses": 0,
+              "ties": 0,
+              "playoff": 1,
+              "bye": 1,
+              "low": 1,
+              "high": 1,
+              "sked": 9
+            },
+            {
+              "franchiseId": "0002",
+              "wins": 8,
+              "losses": 3,
+              "ties": 0,
+              "playoff": 1,
+              "bye": 0,
+              "low": 1,
+              "high": 1,
+              "sked": 12
+            },
+            {
+              "franchiseId": "0011",
+              "wins": 8,
+              "losses": 3,
+              "ties": 0,
+              "playoff": 1,
+              "bye": 0.7599,
+              "low": 1,
+              "high": 1,
+              "sked": 2
+            },
+            {
+              "franchiseId": "0009",
+              "wins": 7,
+              "losses": 4,
+              "ties": 0,
+              "playoff": 1,
+              "bye": 0.2401,
+              "low": 1,
+              "high": 1,
+              "sked": 4
+            },
+            {
+              "franchiseId": "0010",
+              "wins": 6,
+              "losses": 5,
+              "ties": 0,
+              "playoff": 0.9854,
+              "bye": 0,
+              "low": 0.9673,
+              "high": 1,
+              "sked": 7
+            },
+            {
+              "franchiseId": "0005",
+              "wins": 6,
+              "losses": 5,
+              "ties": 0,
+              "playoff": 0.7723,
+              "bye": 0,
+              "low": 0.5569,
+              "high": 1,
+              "sked": 8
+            },
+            {
+              "franchiseId": "0008",
+              "wins": 5,
+              "losses": 6,
+              "ties": 0,
+              "playoff": 0.2423,
+              "bye": 0,
+              "low": 0,
+              "high": 0.5425,
+              "sked": 6
+            }
+          ],
+          "aboveCount": 0,
+          "lineAt": 6,
+          "lockedIds": [],
+          "outIds": [
+            "0001",
+            "0012",
+            "0007",
+            "0003",
+            "0004"
+          ],
+          "teamCount": 12
+        },
+        "closing": [
+          "Games still to watch: NO at CIN has Chase Brown and Travis Etienne on the Ravens side, with Kyle Pitts in ATL.",
+          "Check the standings to see how these results move the playoff picture."
+        ]
+      },
+      "storyVersion": 2
+    },
+    {
+      "id": "wire_50623183",
+      "timestamp": "2026-11-28T19:02:41Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Falcons release Tua Tagovailoa, ending veteran QB's brief Atlanta stint",
+      "body": "The Falcons have released Tua Tagovailoa, ending the veteran quarterback's time in Atlanta after less than nine months.",
+      "link": "https://www.espn.com/nfl/story/_/id/50623183/sources-falcons-agree-part-ways-qb-tua-tagovailoa",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "14778"
+      ]
+    },
+    {
+      "id": "wire_50622799",
+      "timestamp": "2026-11-28T18:54:47Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Rams TE Davis Allen to IR; Tyler Higbee has chest injury",
+      "body": "The injuries to the Rams' tight end room continue, with Davis Allen heading to IR after injuring his ankle and Tyler Higbee dealing with a pulmonary contusion.",
+      "link": "https://www.espn.com/nfl/story/_/id/50622799/rams-te-davis-allen-ir-tyler-higbee-chest-injury",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "16219",
+        "12678"
+      ]
+    },
+    {
+      "id": "espn_f5ea82d657a18",
+      "timestamp": "2026-11-28T18:28:31.316Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "The Falcons and QB Tua Tagovailoa have agreed to part ways, per me and Adam Schefter. \n\nAnother QB with plenty of starting experience available.",
+      "body": "The Falcons and QB Tua Tagovailoa have agreed to part ways, per me and Adam Schefter. \n\nAnother QB with plenty of starting experience available.",
+      "link": "https://www.espn.com/contributor/ian-rapoport/f5ea82d657a18",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "14778"
+      ]
+    },
+    {
+      "id": "espn_5f5951e3fe586",
+      "timestamp": "2026-11-28T18:27:51.904Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Just in: Falcons and QB Tua Tagovailoa have agreed to part ways, per @RapSheet and me.",
+      "body": "Just in: Falcons and QB Tua Tagovailoa have agreed to part ways, per @RapSheet and me.",
+      "link": "https://www.espn.com/contributor/adam-schefter/5f5951e3fe586",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "14778"
+      ]
+    },
+    {
+      "id": "espn_2ee7e7b998248",
+      "timestamp": "2026-11-28T18:10:46.028Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "A second opinion on Bears TE Colston Loveland’s sprained MCL showed that he now is expected to avoid being placed on injured reserve, and the team is considering him week to week, per source.",
+      "body": "A second opinion on Bears TE Colston Loveland’s sprained MCL showed that he now is expected to avoid being placed on injured reserve, and the team is considering him week to week, per source.",
+      "link": "https://www.espn.com/contributor/adam-schefter/2ee7e7b998248",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "sandbox"
+    },
+    {
+      "id": "inj_16800_1795885461919",
+      "timestamp": "2026-11-28T17:04:21.919Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "Davante Adams (LAR) → Injured Reserve",
+      "body": "Davante Adams (LAR) has been moved to Injured Reserve after his game (hamstring). Next up is word on how serious it is.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0011"
+      ],
+      "playerIds": [
+        "11675"
+      ],
+      "league": "sandbox"
+    },
+    {
+      "id": "wire_50596874",
+      "timestamp": "2026-11-28T11:00:10Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "How has Fernando Mendoza played in his first two starts?",
+      "body": "We took a look at what Raiders' Fernando Mendoza did well -- and not so well -- in his first two starts.",
+      "link": "https://www.espn.com/nfl/story/_/id/50596874/las-vegas-raiders-quarterback-fernando-mendoza-first-two-starts",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "17462"
+      ]
+    },
+    {
+      "id": "wire_50608001",
+      "timestamp": "2026-11-28T11:00:04Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "A must-listen: KC Concepcion's powerful message on stuttering",
+      "body": "There's more to the story for this Browns rookie receiver: \"Me being able to inspire people all over the world, it just means everything.\"",
+      "link": "https://www.espn.com/nfl/story/_/id/50608001/cleveland-browns-kc-concepcion-message-stuttering",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "sandbox"
+    },
+    {
+      "id": "wire_50614599",
+      "timestamp": "2026-11-28T11:00:01Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "'Give him the ball': Falcons focus on feeding Bijan Robinson",
+      "body": "The Falcons know how getting away from feeding Bijan reflects in the win-loss column, and they vow changes.",
+      "link": "https://www.espn.com/nfl/story/_/id/50614599/falcons-focus-bijan-robinson",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "16161"
+      ]
+    },
+    {
+      "id": "wire_50618212",
+      "timestamp": "2026-11-28T04:38:06Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Singled out in NFL officiating video, Bears' Simmons draws false-start ire from Lions",
+      "body": "Bears DT Jeffery Simmons was the subject of controversy during Chicago's win at Detroit on Thanksgiving Day.",
+      "link": "https://www.espn.com/nfl/story/_/id/50618212/singled-nfl-officiating-video-bears-simmons-draws-false-start-ire-lions",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "kalyn-kahler",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "14163"
+      ]
+    },
+    {
+      "id": "wire_50618077",
+      "timestamp": "2026-11-28T04:00:51Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Steelers, fueled by jabs over Aaron Rodgers drama, 'come together' to rout Broncos",
+      "body": "Turned into a national punchline following Aaron Rodgers' release, the Steelers played with a sense of \"urgency\" and \"anger\" Friday night in a 27-5 win over Denver.",
+      "link": "https://www.espn.com/nfl/story/_/id/50618077/steelers-fueled-jabs-aaron-rodgers-drama-rout-broncos",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "7836"
+      ]
+    },
+    {
+      "id": "wire_50617060",
+      "timestamp": "2026-11-28T01:53:37Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Bo Nix, after one of his worst games for Broncos, says 'I let the team down'",
+      "body": "After one of the most difficult starts of his NFL career, Broncos quarterback Bo Nix said \"I let the team down'' in a 27-5 loss to the Steelers on Friday.",
+      "link": "https://www.espn.com/nfl/story/_/id/50617060/qb-bo-nix-says-let-team-broncos-routed-steelers",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "16582"
+      ]
+    },
+    {
+      "id": "wire_50616624",
+      "timestamp": "2026-11-28T00:52:41Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Sam Darnold 'ready to roll' vs. 49ers as Seahawks fight to stay in NFC West race",
+      "body": "Seahawks QB Sam Darnold, who missed the past two games with a quad injury, will return to start against the Niners in a pivotal NFC West showdown.",
+      "link": "https://www.espn.com/nfl/story/_/id/50616624/seahawks-sam-darnold-return-vs-49ers-2-game-absence",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "13592"
+      ]
+    },
+    {
+      "id": "wire_50615818",
+      "timestamp": "2026-11-27T23:36:10Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "DJ Uiagalelei to start for Chargers with Justin Herbert in concussion protocol",
+      "body": "Chargers quarterback Justin Herbert was ruled out for Sunday as he remains in concussion protocol, coach Jim Harbaugh said Friday, meaning DJ Uiagalelei will get the start against Tommy DeVito and...",
+      "link": "https://www.espn.com/nfl/story/_/id/50615818/qb-dj-uiagalelei-start-chargers-justin-herbert-concussion-protocol",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "17308",
+        "14779",
+        "16441"
+      ]
+    },
+    {
+      "id": "wire_50615653",
+      "timestamp": "2026-11-27T23:05:19Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "49ers rule QB Brock Purdy (ankle) out; Mac Jones to start vs. Seahawks",
+      "body": "49ers quarterback Brock Purdy (ankle) will not play on Sunday against the Seahawks, according to coach Kyle Shanahan, paving the way for Mac Jones to start vs. Seattle.",
+      "link": "https://www.espn.com/nfl/story/_/id/50615653/49ers-rule-qb-purdy-ankle-start-jones-vs-seahawks",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "15698",
+        "15241"
+      ]
+    },
+    {
+      "id": "wire_50615482",
+      "timestamp": "2026-11-27T22:55:00Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Raiders TE Brock Bowers (ankle) doesn't practice Friday, questionable vs. Browns",
+      "body": "Raiders tight end Brock Bowers is questionable for Sunday night's game at Cleveland because of an ankle injury he suffered in Week 10.",
+      "link": "https://www.espn.com/nfl/story/_/id/50615482/raiders-brock-bowers-questionable-snf-vs-browns-ankle-injury",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "16641"
+      ]
+    },
+    {
+      "id": "inj_4685553_1795819759741",
+      "timestamp": "2026-11-27T22:49:19.741Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Brenen Thompson (LAC) → Doubtful",
+      "body": "Brenen Thompson (WR, LAC) → Doubtful. Hamstring. Could go either way by game day.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0009"
+      ],
+      "playerIds": [
+        "17529"
+      ],
+      "league": "sandbox"
+    },
+    {
+      "id": "inj_4596334_1795818904570",
+      "timestamp": "2026-11-27T22:35:04.570Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "Keaton Mitchell (LAC) → Out",
+      "body": "Breaking from the medical tent: Keaton Mitchell (LAC) is Out. Diagnosis: knee. Fantasy impact is significant.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0010"
+      ],
+      "playerIds": [
+        "16178"
+      ],
+      "league": "sandbox"
+    },
+    {
+      "id": "inj_4361741_1795818904570",
+      "timestamp": "2026-11-27T22:35:04.570Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "Brock Purdy (SF) → Out",
+      "body": "Confirmed: Brock Purdy (QB, SF) → Out. Ankle. This changes lineup calculations across the league.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0016"
+      ],
+      "playerIds": [
+        "15698"
+      ],
+      "league": "sandbox"
+    },
+    {
+      "id": "inj_4038941_1795818904570",
+      "timestamp": "2026-11-27T22:35:04.570Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "Justin Herbert (LAC) → Out",
+      "body": "This is a big one. Justin Herbert has been moved to Out with concussion. Fantasy managers, adjust accordingly.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0011"
+      ],
+      "playerIds": [
+        "14779"
+      ],
+      "league": "sandbox"
+    },
+    {
+      "id": "espn_498c1694504ca",
+      "timestamp": "2026-11-27T22:21:14.115Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "49ers ruled out QB Brock Purdy, who did not practice this week due to a sprained ankle. 49ers QB Mac Jones will start Sunday vs. Seattle.",
+      "body": "49ers ruled out QB Brock Purdy, who did not practice this week due to a sprained ankle. 49ers QB Mac Jones will start Sunday vs. Seattle.",
+      "link": "https://www.espn.com/contributor/adam-schefter/498c1694504ca",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "15698",
+        "15241"
+      ]
+    },
+    {
+      "id": "espn_dd4d02f5b237a",
+      "timestamp": "2026-11-27T22:15:29.28Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Chargers ruled out QB Justin Herbert, who is in concussion protocol. Chargers QB DJ Uiagalelei now is expected to make his first NFL start vs. the Patriots.\n\nUiagalelei was a highly recruited college quarterback who played at three major programs.",
+      "body": "Chargers ruled out QB Justin Herbert, who is in concussion protocol. Chargers QB DJ Uiagalelei now is expected to make his first NFL start vs.",
+      "link": "https://www.espn.com/contributor/adam-schefter/dd4d02f5b237a",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "14779",
+        "17308"
+      ]
+    },
+    {
+      "id": "wire_50614804",
+      "timestamp": "2026-11-27T22:03:18Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Bengals WR Tee Higgins dealing with 'sore' hamstring, says coach Zac Taylor",
+      "body": "Bengals receiver Tee Higgins is dealing with a \"sore\" hamstring, according to coach Zac Taylor, and is listed as questionable for Sunday's game vs. the Saints.",
+      "link": "https://www.espn.com/nfl/story/_/id/50614804/bengals-wr-higgins-dealing-sore-hamstring-says-taylor",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "14835"
+      ]
+    },
+    {
+      "id": "espn_f6d0775f4e59a",
+      "timestamp": "2026-11-27T21:39:57.796Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Jaguars ruled out RB Bhayshul Tuten for Sunday’s game against the Titans. The Jaguars now will be without Tuten and WR Parker Washington.",
+      "body": "Jaguars ruled out RB Bhayshul Tuten for Sunday’s game against the Titans. The Jaguars now will be without Tuten and WR Parker Washington.",
+      "link": "https://www.espn.com/contributor/adam-schefter/f6d0775f4e59a",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "sandbox",
+      "namedPlayerIds": [
+        "17052",
+        "16192"
+      ]
+    },
+    {
       "id": "inj_4882093_1795814367583",
       "timestamp": "2026-11-27T21:19:27.583Z",
       "type": "injury",
@@ -18578,40 +20995,34 @@
       ]
     }
   ],
-  "lastEspnTimestamp": "2026-11-27T17:17:14.408Z",
-  "lastNflWireTimestamp": "2026-11-27T21:33:18.000Z",
+  "lastEspnTimestamp": "2026-11-28T21:04:23.480Z",
+  "lastNflWireTimestamp": "2026-11-28T22:00:46.000Z",
   "lastOddsWeek": 12,
-  "lastScanTimestamp": "2026-11-25T17:04:58.411Z",
+  "lastScanTimestamp": "2026-11-28T20:43:43.373Z",
   "lastProcessedMflTimestamp": "0",
   "lastInjurySnapshot": {
     "14945": "Questionable",
     "15168": "Out",
     "16737": "Questionable",
-    "16802": "Questionable",
-    "16837": "Questionable",
+    "16800": "Injured Reserve",
+    "16837": "Out",
     "2573401": "Questionable",
-    "2576925": "Questionable",
     "2971027": "Out",
-    "2971622": "Questionable",
-    "2972342": "Questionable",
+    "2972342": "Out",
     "2976560": "Out",
-    "2977680": "Questionable",
+    "2977680": "Out",
     "2979860": "Questionable",
     "2980097": "Out",
     "3045463": "Out",
-    "3045474": "Questionable",
     "3051746": "Injured Reserve",
     "3051890": "Injured Reserve",
     "3052180": "Out",
     "3057524": "Questionable",
-    "3110565": "Questionable",
-    "3115312": "Questionable",
+    "3115312": "Out",
     "3115336": "Out",
-    "3115485": "Questionable",
     "3116689": "Out",
-    "3117253": "Questionable",
+    "3117253": "Out",
     "3117255": "Questionable",
-    "3120358": "Questionable",
     "3121023": "Questionable",
     "3122797": "Out",
     "3123076": "Questionable",
@@ -18621,34 +21032,34 @@
     "3127294": "Out",
     "3129308": "Out",
     "3139368": "Questionable",
+    "3728281": "Questionable",
     "3858276": "Out",
-    "3859006": "Injured Reserve",
+    "3859006": "Questionable",
     "3863182": "Out",
     "3863820": "Injured Reserve",
     "3909013": "Injured Reserve",
-    "3912189": "Questionable",
+    "3912189": "Injured Reserve",
     "3915487": "Out",
     "3916075": "Injured Reserve",
     "3916903": "Questionable",
     "3916923": "Out",
-    "3920814": "Injured Reserve",
-    "3924327": "Questionable",
     "3929630": "Questionable",
     "3929645": "Out",
     "3929850": "Out",
     "3932886": "Out",
+    "3932901": "Out",
     "4002046": "Injured Reserve",
-    "4034790": "Questionable",
+    "4034790": "Out",
     "4034948": "Questionable",
     "4035245": "Out",
     "4035656": "Injured Reserve",
     "4035663": "Out",
-    "4036063": "Questionable",
+    "4036063": "Out",
     "4036131": "Questionable",
     "4037333": "Out",
     "4037361": "Out",
     "4038849": "Out",
-    "4038941": "Questionable",
+    "4038941": "Out",
     "4039007": "Out",
     "4039057": "Out",
     "4039505": "Questionable",
@@ -18656,114 +21067,101 @@
     "4043041": "Out",
     "4044540": "Out",
     "4047365": "Out",
-    "4047646": "Out",
+    "4047646": "Injured Reserve",
     "4239694": "Out",
     "4239944": "Questionable",
     "4239993": "Questionable",
     "4240090": "Out",
     "4240123": "Out",
     "4240585": "Out",
+    "4240619": "Injured Reserve",
     "4241250": "Questionable",
     "4241374": "Out",
     "4241478": "Questionable",
-    "4241597": "Questionable",
+    "4241597": "Out",
     "4241820": "Out",
     "4241985": "Suspension",
     "4242355": "Out",
     "4242391": "Questionable",
     "4242402": "Out",
     "4242459": "Questionable",
-    "4242488": "Questionable",
     "4242512": "Injured Reserve",
-    "4242975": "Questionable",
-    "4243916": "Injured Reserve",
+    "4243916": "Questionable",
     "4245171": "Out",
     "4248528": "Questionable",
     "4248911": "Injured Reserve",
     "4256062": "Injured Reserve",
     "4257591": "Out",
-    "4259646": "Injured Reserve",
-    "4271632": "Questionable",
+    "4259646": "Questionable",
     "4360078": "Injured Reserve",
     "4360319": "Out",
     "4360488": "Out",
     "4360745": "Questionable",
     "4360887": "Out",
     "4361093": "Out",
-    "4361196": "Injured Reserve",
+    "4361196": "Questionable",
     "4361266": "Injured Reserve",
     "4361409": "Out",
     "4361432": "Injured Reserve",
-    "4361741": "Questionable",
+    "4361741": "Out",
     "4361985": "Out",
     "4362294": "Out",
     "4362474": "Out",
     "4362504": "Out",
     "4362523": "Out",
     "4362847": "Injured Reserve",
-    "4362851": "Questionable",
-    "4364623": "Questionable",
     "4367199": "Out",
-    "4368003": "Injured Reserve",
+    "4368003": "Questionable",
+    "4372030": "Questionable",
     "4372070": "Injured Reserve",
-    "4372780": "Questionable",
     "4379778": "Out",
     "4426386": "Out",
     "4426485": "Out",
-    "4426553": "Doubtful",
-    "4427963": "Questionable",
+    "4426553": "Injured Reserve",
     "4428085": "Out",
     "4428394": "Questionable",
-    "4428617": "Injured Reserve",
     "4429022": "Out",
-    "4429071": "Questionable",
-    "4429109": "Questionable",
-    "4429190": "Questionable",
+    "4429109": "Out",
+    "4429190": "Doubtful",
     "4429205": "Out",
-    "4429211": "Questionable",
     "4429511": "Questionable",
     "4429607": "Out",
     "4429731": "Questionable",
     "4429835": "Injured Reserve",
     "4430379": "Questionable",
     "4430478": "Questionable",
-    "4430681": "Questionable",
+    "4430681": "Out",
     "4430834": "Injured Reserve",
     "4430841": "Out",
-    "4430878": "Questionable",
+    "4430896": "Questionable",
     "4431194": "Out",
     "4431258": "Injured Reserve",
     "4431321": "Questionable",
-    "4431414": "Questionable",
+    "4431414": "Injured Reserve",
     "4431442": "Questionable",
     "4431452": "Out",
-    "4431466": "Questionable",
+    "4431466": "Out",
     "4431533": "Out",
+    "4431590": "Questionable",
     "4431611": "Questionable",
-    "4431664": "Questionable",
     "4432208": "Injured Reserve",
     "4432571": "Questionable",
     "4432620": "Out",
     "4432665": "Questionable",
-    "4432734": "Questionable",
-    "4433974": "Questionable",
     "4565200": "Questionable",
-    "4565779": "Questionable",
     "4566092": "Out",
     "4567048": "Out",
     "4567111": "Out",
     "4567747": "Out",
+    "4567979": "Questionable",
     "4568510": "Out",
     "4569497": "Injured Reserve",
-    "4569620": "Questionable",
     "4569661": "Out",
-    "4570037": "Injured Reserve",
     "4573152": "Out",
     "4591008": "Out",
-    "4596334": "Questionable",
+    "4596334": "Out",
     "4597310": "Questionable",
     "4598574": "Out",
-    "4601080": "Injured Reserve",
     "4602984": "Out",
     "4603189": "Injured Reserve",
     "4606711": "Questionable",
@@ -18771,15 +21169,13 @@
     "4678008": "Injured Reserve",
     "4682618": "Questionable",
     "4683153": "Out",
-    "4683243": "Questionable",
     "4683643": "Questionable",
     "4685263": "Out",
     "4685266": "Out",
     "4685324": "Injured Reserve",
-    "4685472": "Questionable",
     "4685522": "Out",
-    "4685553": "Questionable",
-    "4685637": "Questionable",
+    "4685553": "Doubtful",
+    "4685978": "Out",
     "4686468": "Out",
     "4687592": "Injured Reserve",
     "4689333": "Out",
@@ -18793,8 +21189,7 @@
     "4722908": "Questionable",
     "4723086": "Doubtful",
     "4723820": "Out",
-    "4725996": "Questionable",
-    "4816107": "Questionable",
+    "4816107": "Injured Reserve",
     "4832793": "Out",
     "4832800": "Questionable",
     "4839498": "Out",
@@ -18802,13 +21197,13 @@
     "4869533": "Out",
     "4870612": "Out",
     "4870808": "Injured Reserve",
-    "4870998": "Questionable",
+    "4875266": "Injured Reserve",
+    "4875295": "Injured Reserve",
     "4875592": "Questionable",
     "4877376": "Out",
     "4879250": "Out",
     "4882093": "Out",
     "4892240": "Out",
-    "4950400": "Questionable",
     "5076951": "Out",
     "5081338": "Out",
     "5081508": "Out",
