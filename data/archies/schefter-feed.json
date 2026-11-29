@@ -2,6 +2,255 @@
   "$comment": "Archie's Fantasy Football League news feed. Starts empty; the weekly Gauntlet column is the first thing written here.",
   "posts": [
     {
+      "id": "sf_notebook_archies_20261129",
+      "timestamp": "2026-11-29T17:48:00.000Z",
+      "type": "transaction",
+      "transactionSubType": "NOTEBOOK",
+      "format": "notebook",
+      "tier": "minor",
+      "headline": "Around the league: Nov 29 notebook",
+      "body": "Notes from around the league today:\n- Lumberjacks claim RB, Chris Rodriguez\n- Goats claim QB, Mac Jones\n- Stingers sign WR, Jakobi Meyers\n- Phantoms pick up QB, Anthony Richardson\n- Beasts add WR, Jakobi Meyers\n- Beasts pick up WR, KC Concepcion\n- Barracudas grab QB, Geno Smith\n- Dragons pick up WR, Jack Bech\n- KitKats claim TE, Dalton Schultz\n- Roos pick up TE, Brenton Strange\n- Terminators sign QB, Geno Smith\n- Roos pick up RB, Chris Rodriguez\n- Chickens add RB, Aaron Jones",
+      "franchiseIds": [
+        "0068",
+        "0003",
+        "0046",
+        "0090",
+        "0082",
+        "0075",
+        "0011",
+        "0097",
+        "0045",
+        "0089",
+        "0006"
+      ],
+      "playerIds": [
+        "16174",
+        "15241",
+        "14127",
+        "16152",
+        "17501",
+        "11150",
+        "17078",
+        "13772",
+        "16269",
+        "13319"
+      ],
+      "sourceTimestamp": "1795974480",
+      "items": [
+        {
+          "sourceTimestamp": "1795956895",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Lumberjacks claim RB, Chris Rodriguez",
+          "franchiseIds": [
+            "0068"
+          ],
+          "playerIds": [
+            "16174"
+          ]
+        },
+        {
+          "sourceTimestamp": "1795965506",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Goats claim QB, Mac Jones",
+          "franchiseIds": [
+            "0003"
+          ],
+          "playerIds": [
+            "15241"
+          ]
+        },
+        {
+          "sourceTimestamp": "1795969443",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Stingers sign WR, Jakobi Meyers",
+          "franchiseIds": [
+            "0046"
+          ],
+          "playerIds": [
+            "14127"
+          ]
+        },
+        {
+          "sourceTimestamp": "1795969473",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Phantoms pick up QB, Anthony Richardson",
+          "franchiseIds": [
+            "0090"
+          ],
+          "playerIds": [
+            "16152"
+          ]
+        },
+        {
+          "sourceTimestamp": "1795970237",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Beasts add WR, Jakobi Meyers",
+          "franchiseIds": [
+            "0082"
+          ],
+          "playerIds": [
+            "14127"
+          ]
+        },
+        {
+          "sourceTimestamp": "1795970281",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Beasts pick up WR, KC Concepcion",
+          "franchiseIds": [
+            "0082"
+          ],
+          "playerIds": [
+            "17501"
+          ]
+        },
+        {
+          "sourceTimestamp": "1795971443",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Barracudas grab QB, Geno Smith",
+          "franchiseIds": [
+            "0075"
+          ],
+          "playerIds": [
+            "11150"
+          ]
+        },
+        {
+          "sourceTimestamp": "1795972149",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Dragons pick up WR, Jack Bech",
+          "franchiseIds": [
+            "0011"
+          ],
+          "playerIds": [
+            "17078"
+          ]
+        },
+        {
+          "sourceTimestamp": "1795972214",
+          "transactionSubType": "FREE_AGENT",
+          "line": "KitKats claim TE, Dalton Schultz",
+          "franchiseIds": [
+            "0097"
+          ],
+          "playerIds": [
+            "13772"
+          ]
+        },
+        {
+          "sourceTimestamp": "1795973662",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Roos pick up TE, Brenton Strange",
+          "franchiseIds": [
+            "0045"
+          ],
+          "playerIds": [
+            "16269"
+          ]
+        },
+        {
+          "sourceTimestamp": "1795973732",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Terminators sign QB, Geno Smith",
+          "franchiseIds": [
+            "0089"
+          ],
+          "playerIds": [
+            "11150"
+          ]
+        },
+        {
+          "sourceTimestamp": "1795973990",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Roos pick up RB, Chris Rodriguez",
+          "franchiseIds": [
+            "0045"
+          ],
+          "playerIds": [
+            "16174"
+          ]
+        },
+        {
+          "sourceTimestamp": "1795974480",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Chickens add RB, Aaron Jones",
+          "franchiseIds": [
+            "0006"
+          ],
+          "playerIds": [
+            "13319"
+          ]
+        }
+      ],
+      "league": "archies"
+    },
+    {
+      "id": "sf_1795956883_y1uh",
+      "timestamp": "2026-11-29T12:54:43.000Z",
+      "type": "transaction",
+      "transactionSubType": "IR",
+      "format": "ir",
+      "formatVersion": 1,
+      "tier": "minor",
+      "headline": "Lumberjacks place A.J. Brown on IR",
+      "body": "Lumberjacks placed WR A.J. Brown on injured reserve. Brown has a hamstring injury.",
+      "franchiseIds": [
+        "0068"
+      ],
+      "playerIds": [
+        "14104"
+      ],
+      "placedIds": [
+        "14104"
+      ],
+      "activatedIds": [],
+      "sourceTimestamp": "1795956883",
+      "league": "archies"
+    },
+    {
+      "id": "sf_notebook_archies_20261128",
+      "timestamp": "2026-11-29T04:37:54.000Z",
+      "type": "transaction",
+      "transactionSubType": "NOTEBOOK",
+      "format": "notebook",
+      "tier": "minor",
+      "headline": "Around the league: Nov 28 notebook",
+      "body": "Notes from around the league today:\n- Outlaws pick up TE, Darren Waller\n- Crushers claim WR, Jakobi Meyers",
+      "franchiseIds": [
+        "0071",
+        "0091"
+      ],
+      "playerIds": [
+        "12263",
+        "14127"
+      ],
+      "sourceTimestamp": "1795927074",
+      "items": [
+        {
+          "sourceTimestamp": "1795921534",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Outlaws pick up TE, Darren Waller",
+          "franchiseIds": [
+            "0071"
+          ],
+          "playerIds": [
+            "12263"
+          ]
+        },
+        {
+          "sourceTimestamp": "1795927074",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Crushers claim WR, Jakobi Meyers",
+          "franchiseIds": [
+            "0091"
+          ],
+          "playerIds": [
+            "14127"
+          ]
+        }
+      ],
+      "league": "archies"
+    },
+    {
       "id": "sf_2026_matchup_preview_w12",
       "timestamp": "2026-11-28T20:43:35.358Z",
       "type": "article",
@@ -17414,6 +17663,6 @@
       }
     }
   ],
-  "lastScanTimestamp": "2026-11-28T20:43:35.364Z",
-  "lastProcessedMflTimestamp": "1795827816"
+  "lastScanTimestamp": "2026-11-29T18:03:52.767Z",
+  "lastProcessedMflTimestamp": "1795974480"
 }
