@@ -207,8 +207,10 @@ describe('admin-only ops categories', () => {
     // should hear only about things that are broken — plus the two sales
     // leads (demo questionnaire, product requests), which Brandon asked to be
     // pushed (2026-11-16) so no paying customer waits on him.
+    // 9 since auto-sub (2026-12-01): its swaps only ever reach an owner who
+    // turned auto-sub on, so its default is not one more unasked-for alert.
     const on = visibleCategoriesForLeague(FEATURES, ADMIN).filter((c) => c.defaultOn);
-    expect(on.length).toBeLessThanOrEqual(8);
+    expect(on.length).toBeLessThanOrEqual(9);
   });
 
   it('offers them in both leagues — admin-ness is about the person, not the league', () => {

@@ -85,7 +85,7 @@ const SCHEDULED_BRIDGES = [
  * `push-watch` is the one-minute MFL checker for the app's alerts
  * (src/utils/push-watch.ts, the owner's 2026-10-27 choice).
  */
-const IN_PROCESS_CRONS = ['src/pages/api/cron/push-watch.ts'];
+const IN_PROCESS_CRONS = ['src/pages/api/cron/push-watch.ts', 'src/pages/api/cron/auto-sub.ts'];
 
 /**
  * Strip comments before scanning for CODE shapes.
