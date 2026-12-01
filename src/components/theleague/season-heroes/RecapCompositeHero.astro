@@ -31,9 +31,11 @@ import { resolveRecapDestination } from '../../../utils/hero-recap-destination';
 export interface Props {
   state: HeroState;
   resolveLeaguePath: (path: string) => string;
+  /** Monday night's last game is over: recap the whole week, not "so far". */
+  weekFinal?: boolean;
 }
 
-const { state, resolveLeaguePath: r } = Astro.props;
+const { state, resolveLeaguePath: r, weekFinal = false } = Astro.props;
 
 // No-arg season year: env-pinned to the last COMPLETED season, so the data is
 // real regardless of the testDate driving the slot (the phase machine keys off
@@ -53,7 +55,7 @@ const players = getPlayerMap(year);
 // exists to prevent — so a weekless read yields no candidates instead.
 // On a Monday morning (before MNF) the slot recaps the week still being played
 // — Sunday's games are final — so the card says "so far" instead of "led".
-const { week, sundayOnly } = getRecapWeek(year, 'theleague', state.metadata.referenceDate);
+const { week, sundayOnly } = getRecapWeek(year, 'theleague', state.metadata.referenceDate, { weekFinal });
 const candidates = week > 0 ? getWeeklyTopScorerCandidates(year, 'theleague', week) : [];
 const model = candidates.length > 0 ? castBestScoredModel(candidates, players, undefined, 'Top Scorer') : null;
 

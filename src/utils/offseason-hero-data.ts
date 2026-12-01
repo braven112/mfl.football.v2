@@ -593,11 +593,14 @@ export function getRecapWeek(
   seasonYear: number,
   league: CanonicalLeagueSlug = 'theleague',
   now: Date = new Date(),
+  opts: { weekFinal?: boolean } = {},
 ): { week: number; sundayOnly: boolean } {
   const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short' }).format(now);
   if (weekday === 'Mon') {
     const live = nflWeekFor(seasonYear, now);
-    if (live > 0 && getLatestScoredWeek(seasonYear, league) === live) return { week: live, sundayOnly: true };
+    // `weekFinal`: Monday night's last game is over (the live board says every
+    // starter is final), so the whole week is in the books, not just Sunday.
+    if (live > 0 && getLatestScoredWeek(seasonYear, league) === live) return { week: live, sundayOnly: !opts.weekFinal };
   }
   return { week: getWeekInTheBooks(seasonYear, league, now), sundayOnly: false };
 }

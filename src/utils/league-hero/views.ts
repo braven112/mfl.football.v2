@@ -555,6 +555,32 @@ export function recapSlotView({ env, recap }: SlotContext): EventHeroView {
 }
 
 /**
+ * THE RECAP NAMES ITS TOP SCORER, the same card TheLeague shows
+ * (RecapCompositeHero): "Weekly Recap · Week 12 / Jahmyr Gibbs led the week."
+ * with his points. Applied by the page AFTER casting, because only the cast
+ * knows who the top scorer is (Brandon, Nov 2026: "same thing as the league").
+ * `franchiseName` empty → the sentence names no club rather than guessing one.
+ */
+export function topScorerRecapView(
+  view: EventHeroView,
+  t: { name: string; week: number; sundayOnly: boolean; franchiseName: string; points: number },
+): EventHeroView {
+  const soFar = t.sundayOnly ? ' so far' : '';
+  return {
+    ...view,
+    pill: `${t.sundayOnly ? 'SUNDAY RECAP' : 'WEEKLY RECAP'} · WEEK ${t.week}`,
+    headline: t.name,
+    accentWord: t.sundayOnly ? 'leads the week.' : 'led the week.',
+    summary: t.franchiseName
+      ? `${t.franchiseName} rostered the week's highest score${soFar}. See how the rest of the league stacked up.`
+      : `The week's highest fantasy score${soFar}. See how the rest of the league stacked up.`,
+    countValue: t.points.toFixed(1),
+    countLabel: `POINTS · WEEK ${t.week}`,
+    composite: view.composite ? { ...view.composite, wordmark: `WEEK\u00a0${t.week}` } : view.composite,
+  };
+}
+
+/**
  * WAIVER DAY IS NOT ONE DAY, AND ITS DAY IS NOT OURS TO HARDCODE. The slot
  * runs Tuesday 2pm PT → Wednesday 8pm PT (`getDailySlot`); `waiver` carries
  * the day, the hour and the viewer's clock, all read from MFL's calendar by

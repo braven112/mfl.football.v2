@@ -22,7 +22,8 @@ import { isSaturdayEveningPT } from '../sunday-ticket-window';
 import { hasSubmittedLineup } from '../lineup-submitted';
 import { getCurrentNFLWeek } from '../current-week';
 import { getCurrentSeasonYear } from '../league-year';
-import { getRecapWeek, getOwnersByPlayer, HERO_CASTING_FEEDS, preloadOffseasonHeroData } from '../offseason-hero-data';
+import { getRecapWeek, getOwnersByPlayer, getWeeklyTopScorerCandidates, HERO_CASTING_FEEDS, preloadOffseasonHeroData } from '../offseason-hero-data';
+import { getLeagueTeamBrands } from '../league-team-brands';
 import { resolveRecapDestination } from '../hero-recap-destination';
 import { resolveWaiverWindow } from '../waiver-window';
 import { mflTradeCutoff } from '../mfl-trade-deadline.mjs';
@@ -33,6 +34,7 @@ import { postByline } from '../persona-server';
 import { resolveHeroFranchiseAccent } from '../hero-franchise-accent';
 import type { PreferenceOwner } from '../viewer-preferences-page';
 import { castLeagueHeroModel } from './casting';
+import { topScorerRecapView } from './views';
 import { resolveLeagueHeroState } from './resolver';
 import { getLeagueHeroProfile, heroPath } from './profiles';
 import type { LeagueHeroState, PeckingOrderHeroIssue } from './types';
@@ -77,6 +79,11 @@ export interface LeagueHomeHeroInput {
   /** THIS week's power-rankings issue, when the league runs one and it is out. */
   /** See `LeagueHeroResolverInput.mondayNightQuiet`. */
   mondayNightQuiet?: boolean;
+  /**
+   * Monday night's last game is over (`isWeekFinal`): the quiet fallback
+   * recaps the whole week ("Week N is in the books"), not "Sunday".
+   */
+  mondayWeekFinal?: boolean;
   peckingOrder?: PeckingOrderHeroIssue;
   /**
    * Which feed posts are the league's weekly column. Absent, the league has no
@@ -145,7 +152,7 @@ export async function resolveLeagueHomeHero(input: LeagueHomeHeroInput): Promise
   // its Sunday is scored (`sundayOnly`) — the same rule TheLeague's recap card
   // follows, so both leagues recap the same Sunday.
   const liveSeasonYear = getCurrentSeasonYear(effectiveDate);
-  const recapWeek = getRecapWeek(liveSeasonYear, league.slug, effectiveDate);
+  const recapWeek = getRecapWeek(liveSeasonYear, league.slug, effectiveDate, { weekFinal: input.mondayWeekFinal });
   const resolvedRecap = {
     ...resolveRecapDestination({ league: league.slug, completedWeek: recapWeek.week }),
     ...(recapWeek.sundayOnly ? { sundayOnly: true } : {}),
@@ -236,6 +243,29 @@ export async function resolveLeagueHomeHero(input: LeagueHomeHeroInput): Promise
     // The SAME franchise carries the crest, so the glow and the mark can never
     // disagree about whose hero this is.
     state.view.modelFranchiseId = heroAccent.franchiseId;
+
+    // The recap card names its top scorer, as TheLeague's does: his name, his
+    // points, and the club that rostered him (the viewer's own pool first,
+    // the same franchise the glow and crest already use).
+    const model = state.view.model;
+    if ('slot' in state && state.slot === 'recap' && model?.descriptor === 'Top Scorer' && recap.week > 0) {
+      const scored = getWeeklyTopScorerCandidates(liveSeasonYear, league.slug, recap.week)
+        .filter((c) => c.playerId === model.mflId)
+        .sort((a, b) => b.score - a.score)[0];
+      if (scored) {
+        const franchiseId =
+          heroAccent.franchiseId && scored.franchiseIds.includes(heroAccent.franchiseId)
+            ? heroAccent.franchiseId
+            : scored.franchiseId;
+        state.view = topScorerRecapView(state.view, {
+          name: model.name,
+          week: recap.week,
+          sundayOnly: !!recapWeek.sundayOnly,
+          franchiseName: getLeagueTeamBrands(league.slug)[franchiseId]?.name ?? '',
+          points: scored.score,
+        });
+      }
+    }
   }
 
   return state;
