@@ -2437,7 +2437,10 @@ const spriteUrl = spriteUrlFor(Astro.url);
         quickRow.innerHTML = quickHtml;
         quickRow.hidden = !quickHtml;
       }
-      if (actionsRow) actionsRow.classList.toggle('pdm-actions--hero', !!quickHtml);
+      // A tabbed sheet is the Rosters pattern, so its Watch / Claim row is
+      // the compact hero row even when the opener sends no quick actions of
+      // its own (Free Agents, or a signed-out viewer on an AFL roster).
+      if (actionsRow) actionsRow.classList.toggle('pdm-actions--hero', !!quickHtml || sheetTabs.length > 0);
 
       const weekHtml = renderThisWeek(data.thisWeek);
       if (weekBody) weekBody.innerHTML = weekHtml;

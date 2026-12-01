@@ -3084,12 +3084,17 @@ const spriteUrl = spriteUrlFor(Astro.url);
 <script>
   import { initPlayerModalTrigger } from '../../utils/player-modal-trigger';
   import { openSearchedPlayer } from '../../utils/player-search-deeplink';
+  import { buildFreeAgentSheetFields } from '../../utils/free-agents-sheet';
 
   function initModalTrigger() {
     const tbody = document.getElementById('player-table-body');
     if (tbody && !tbody.dataset.modalInit) {
       tbody.dataset.modalInit = 'true';
-      initPlayerModalTrigger(tbody, { rowTapMedia: '(max-width: 767px)' });
+      initPlayerModalTrigger(tbody, {
+        rowTapMedia: '(max-width: 767px)',
+        // The Roster sheet: Summary + Game log tabs, My Rank, compact hero row.
+        enrich: (data, { row }) => ({ ...data, ...buildFreeAgentSheetFields(row) }),
+      });
       // `?player=&q=` from the header's inline search opens that player's sheet.
       openSearchedPlayer();
     }
