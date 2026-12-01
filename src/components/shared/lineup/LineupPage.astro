@@ -32,6 +32,9 @@ import type { LeagueDefinition } from '../../../config/leagues';
 import type { AuthUser } from '../../../utils/auth';
 import { findWeekMatchups, preloadLineupFeeds, resolveRostersPayload, resolveLineupFillState, resolveWeekLineup, resolvePlayerName } from '../../../utils/lineup-sources';
 import LineupGameStrip from '../LineupGameStrip.astro';
+import AutoSubPanel from './AutoSubPanel.astro';
+import { loginUrlFor } from '../../../utils/login-redirect';
+import { leagueHasFeature } from '../../../config/leagues';
 import { buildMatchupCards } from '../../../utils/lineup-matchup-cards';
 import { crestStrokeIndex, resolveDarkSurfaceCrest } from '../../../utils/dark-surface-crest';
 import { resolveThrowbackIdentity } from '../../../utils/throwback-identity';
@@ -674,6 +677,16 @@ const rosterPlayerPath = resolveLeaguePath(
   `/${PAGE_LEAGUE_SLUG}/rosters?franchise=${user.franchiseId}`,
   Astro.locals.hideLeaguePrefix ?? false,
 );
+// Auto-sub (AutoSubPanel.astro): only where the registry turns it on, and
+// only for a week that can still take a lineup.
+const autoSubEnabled = leagueHasFeature(league.slug, 'autoSub') && !weekIsPast;
+const hidePrefix = Astro.locals.hideLeaguePrefix ?? false;
+const autoSubLoginHref = loginUrlFor({
+  league,
+  returnTo: `/${PAGE_LEAGUE_SLUG}/lineup`,
+  hideLeaguePrefix: hidePrefix,
+});
+const autoSubGuideHref = resolveLeaguePath(`/${PAGE_LEAGUE_SLUG}/guides/auto-sub`, hidePrefix);
 const initialProblems = problemsEnabled
   ? findLineupProblems({
       slots,
@@ -1001,6 +1014,15 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
         })}
       </ul>
     </section>
+
+    {autoSubEnabled && (
+      <AutoSubPanel
+        leagueSlug={PAGE_LEAGUE_SLUG}
+        layout={slotLayout}
+        loginHref={autoSubLoginHref}
+        guideHref={autoSubGuideHref}
+      />
+    )}
 
     <!-- Submit bar (fixed bottom) -->
     <div class="lineup-submit-bar" id="lineup-submit-bar">
@@ -1343,6 +1365,8 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
         updateFaceoffTotal();
         renderBench();
         saveDraft();
+        // Auto-sub's backup list follows the live slots (AutoSubPanel.astro).
+        document.dispatchEvent(new CustomEvent('lineup:slots-changed', { detail: { slots: currentSlots } }));
       }
 
       // ---------------------------------------------------------------------------

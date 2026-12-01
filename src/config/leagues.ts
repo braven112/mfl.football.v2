@@ -77,6 +77,12 @@ export interface LeagueFeatures {
   /** The League History pages (Rafters, Record Book, rivalries, owners, Ask the History). */
   leagueHistory: boolean;
   liveLineups: boolean;
+  /**
+   * Auto-sub: an owner picks a backup for each starter, and if the starter is
+   * ruled out (Out, IR, Suspended) before his game locks, the cron swaps the
+   * backup in on MFL with the owner's own stored login (src/utils/auto-sub-run.ts).
+   */
+  autoSub: boolean;
   schefterFeed: boolean;
   /**
    * Anonymous tip submission + rumor-mill pipeline (tip page, style book,

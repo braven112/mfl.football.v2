@@ -130,6 +130,14 @@ export const FEATURE_CATALOG = [
     requires: ['pushNotifications'],
   },
   {
+    key: 'autoSub',
+    label: 'Auto-sub',
+    description:
+      'Owners pick a backup for each starter; if a starter is ruled out before his game locks, the backup goes in and the owner gets a push.',
+    group: 'live',
+    requires: ['pushNotifications'],
+  },
+  {
     key: 'playoffs',
     label: 'Playoffs',
     description:
