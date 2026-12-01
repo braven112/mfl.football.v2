@@ -303,6 +303,11 @@ outcome (`auto-sub` category). Brandon's rules, 2026-11-30:
   Questionable and Doubtful never trigger. `planAutoSubs`
   (`src/utils/auto-sub-rules.ts`) owns all of it and the picker imports the
   same `isLegalSwap`, so the UI never offers a backup the cron would refuse.
+- **A backup is picked in the starter sheet, not a second picker** (Brandon,
+  2026-12-01). `AutoSubPanel` sends `lineup:pick-backup` with the legal
+  candidate ids; LineupPage's change-player sheet opens in backup mode (same
+  current card, same table, plus a "No backup" row) and answers with
+  `lineup:backup-chosen`. Never grow a separate backup sheet again.
 - **It writes with the OWNER's stored login, never commissioner access.**
   Both leagues keep MFL lockout on, which refuses every impersonating write
   ("Can not impersonate another franchise when LOCKOUT is on"). Turning

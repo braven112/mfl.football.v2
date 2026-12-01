@@ -1039,7 +1039,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
 
         <div class="lineup-cdm__replacements">
           <div class="lineup-cdm__replacements-header">
-            <h3 class="section-title">Eligible Replacements</h3>
+            <h3 class="section-title" id="cdm-list-title">Eligible Replacements</h3>
             <button type="button" class="lineup-cdm__sort-label" id="cdm-sort-toggle" aria-label="Sort eligible replacements">by Projection</button>
           </div>
           <div class="lineup-cdm__table-scroll">
@@ -1135,6 +1135,8 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
     let onMotionPermissionClick: (() => void) | null = null;
     let onDeviceMotion: ((e: DeviceMotionEvent) => void) | null = null;
     let stopRankingsWatch: (() => void) | null = null;
+    /** Auto-sub's "pick a backup" request rides on `document`, which outlives a swap. */
+    let stopBackupWatch: (() => void) | null = null;
 
     function init() {
       // Drop the previous page's global registrations before building this
@@ -1145,6 +1147,8 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
       onDeviceMotion = null;
       stopRankingsWatch?.();
       stopRankingsWatch = null;
+      stopBackupWatch?.();
+      stopBackupWatch = null;
 
 
       // ---------------------------------------------------------------------------
@@ -1219,6 +1223,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
       const cdmThead = document.getElementById('cdm-thead')!;
       const cdmTbody = document.getElementById('cdm-tbody')!;
       const cdmSortToggle = document.getElementById('cdm-sort-toggle') as HTMLButtonElement;
+      const cdmListTitle = document.getElementById('cdm-list-title');
       const announcer = document.getElementById('lineup-announcer')!;
       const toastEl = document.getElementById('lineup-toast')!;
       const toastText = document.getElementById('lineup-toast-text')!;
@@ -1239,6 +1244,13 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
       const benchCount = document.getElementById('bench-count')!;
 
       let activeSlotIndex: number | null = null;
+      /**
+       * Auto-sub reuses this sheet to pick a starter's BACKUP (Brandon,
+       * 2026-12-01: "use the same UI for selecting starters as for auto
+       * subs"). AutoSubPanel decides who may back him up — the cron's own
+       * legality rule — and this sheet only shows them and reports the tap.
+       */
+      let backupMode: { starterId: string; current: string | null; candidateIds: string[] } | null = null;
       /** Why MFL refused the last submit; cleared by any edit. */
       let refusal: { message: string; reason?: string; fixUrl?: string } | null = null;
 
@@ -1625,7 +1637,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
         if (!rankings.available) return;
         cdmSort = cdmSort === 'rank' ? 'projection' : 'rank';
         haptic('light');
-        if (activeSlotIndex !== null) renderCdmList(activeSlotIndex);
+        rerenderCdm();
         updateSortToggle();
         announce(cdmSort === 'rank'
           ? `Sorted by ${rankings.fullName}.`
@@ -1644,7 +1656,13 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
           .map((s) => data.roster.find((p: any) => p.id === s.playerId)?.position ?? '');
       }
 
-      function renderCdmList(slotIndex: number): number {
+      function rerenderCdm() {
+        if (backupMode) renderCdmList(null);
+        else if (activeSlotIndex !== null) renderCdmList(activeSlotIndex);
+      }
+
+      function renderCdmList(slotIndex: number | null): number {
+        if (backupMode || slotIndex === null) return renderBackupList();
         const slot = currentSlots[slotIndex];
 
         // Eligible replacements
@@ -1670,12 +1688,36 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
             '| sample:', data.roster.slice(0, 5).map((p: any) => ({ name: p.name, pos: p.position, slots: p.eligibleSlots, locked: p.gameLocked })));
         }
 
+        renderCdmRows(eligible, null);
+        return eligible.length;
+      }
+
+      /** Auto-sub's backup list: the panel's candidates, plus a "No backup" row. */
+      function renderBackupList(): number {
+        if (!backupMode) return 0;
+        const eligible = backupMode.candidateIds
+          .map((id) => rosterMap.get(id))
+          .filter(Boolean);
+        renderCdmRows(eligible, backupMode.current);
+        return eligible.length;
+      }
+
+      function sortCandidates(eligible: any[]) {
         if (cdmSort === 'rank' && rankings.available) {
           eligible.sort(byRank(rankings));
         } else {
           eligible.sort((a: any, b: any) => (b.projection ?? 0) - (a.projection ?? 0));
         }
+      }
+
+      /**
+       * The table both modes share. `selectedId` is set only when picking a
+       * backup: it marks the saved choice and adds the "No backup" row on top.
+       */
+      function renderCdmRows(eligible: any[], selectedId: string | null) {
+        sortCandidates(eligible);
         updateSortToggle();
+        const colCount = 5 + (rankings.available ? 1 : 0);
 
         cdmThead.innerHTML = `<tr>
           <th class="cdm-th cdm-th--player">Player</th>
@@ -1686,7 +1728,13 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
           <th class="cdm-th cdm-th--num">Avg</th>
         </tr>`;
 
-        cdmTbody.innerHTML = eligible.map((p: any, i: number) => {
+        const noBackupRow = backupMode
+          ? `<tr class="cdm-row cdm-row--none${!selectedId ? ' cdm-row--selected' : ''}" role="option" tabindex="0" data-player-id="" aria-selected="${!selectedId}">
+              <td class="cdm-td cdm-td--none" colspan="${colCount}">No backup${!selectedId ? '<span class="cdm-row__check">Selected</span>' : ''}</td>
+            </tr>`
+          : '';
+
+        cdmTbody.innerHTML = noBackupRow + eligible.map((p: any, i: number) => {
           const game = getGame(p);
           const oppTeam = game ? (p.nflTeam === game.home ? game.away : game.home) : null;
 
@@ -1715,8 +1763,9 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
 
           const matchupHtml = cdmMatchupHTML(p);
 
-          return `<tr class="cdm-row" role="option" tabindex="${i === 0 ? '0' : '-1'}" data-player-id="${esc(p.id)}" aria-selected="false">
-            <td class="cdm-td cdm-td--player">${cell}${matchupHtml}</td>
+          const selected = selectedId != null && p.id === selectedId;
+          return `<tr class="cdm-row${selected ? ' cdm-row--selected' : ''}" role="option" tabindex="${i === 0 && !backupMode ? '0' : '-1'}" data-player-id="${esc(p.id)}" aria-selected="${selected}">
+            <td class="cdm-td cdm-td--player">${cell}${matchupHtml}${selected ? '<span class="cdm-row__check">Backup</span>' : ''}</td>
             ${rankings.available ? `<td class="cdm-td cdm-td--num cdm-td--rank">${rankings.rank(p.id) ?? '-'}</td>` : ''}
             <td class="cdm-td cdm-td--num ${fpaClass}">${esc(fpaRank)}</td>
             <td class="cdm-td cdm-td--num cdm-td--proj">${p.projection != null ? p.projection.toFixed(1) : '-'}</td>
@@ -1724,11 +1773,80 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
             <td class="cdm-td cdm-td--num">${p.seasonAvg != null ? p.seasonAvg.toFixed(1) : '-'}</td>
           </tr>`;
         }).join('');
+      }
 
-        return eligible.length;
+      /** The "Current Starter" card — the same card whichever mode opened the sheet. */
+      function currentCardHTML(title: string, currentPlayer: any): string {
+        if (!currentPlayer) {
+          return `
+            <h3 class="lineup-cdm__section-title section-title">${esc(title)}</h3>
+            <div class="ui-card lineup-cdm__current-card lineup-cdm__current-card--empty">
+              <span>No player assigned</span>
+            </div>
+          `;
+        }
+        const cell = buildPlayerCellHTML({
+          name: currentPlayer.name,
+          headshot: currentPlayer.headshot,
+          position: currentPlayer.position,
+          nflTeam: currentPlayer.nflTeam,
+          mflId: currentPlayer.id,
+          espnId: currentPlayer.espnId,
+          size: 'compact',
+          afterName: currentPlayer.injury ? injuryBadgeHTML(currentPlayer.injury) : '',
+        });
+        return `
+          <h3 class="lineup-cdm__section-title section-title">${esc(title)}</h3>
+          <div class="ui-card lineup-cdm__current-card">
+            <div class="lineup-cdm__current-player">${cell}${cdmMatchupHTML(currentPlayer)}</div>
+            <div class="lineup-cdm__current-stats">
+              ${rankings.available && rankings.rank(currentPlayer.id) != null ? `<span class="lineup-cdm__stat lineup-cdm__stat--rank" title="${esc(rankings.fullName)}">#${rankings.rank(currentPlayer.id)} ${esc(rankings.label)}</span>` : ''}
+              ${currentPlayer.projection != null ? `<span class="lineup-cdm__stat"><strong>${currentPlayer.projection.toFixed(1)}</strong> proj</span>` : ''}
+              ${currentPlayer.last3Avg != null ? `<span class="lineup-cdm__stat">${currentPlayer.last3Avg.toFixed(1)} L3</span>` : ''}
+              ${currentPlayer.seasonAvg != null ? `<span class="lineup-cdm__stat">${currentPlayer.seasonAvg.toFixed(1)} avg</span>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      function showCdm() {
+        cdmEl.ariaHidden = 'false';
+        cdmEl.classList.add('lineup-cdm--open');
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => {
+          const firstRow = cdmTbody.querySelector('.cdm-row') as HTMLElement;
+          (firstRow || cdmClose).focus();
+        }, 320);
+      }
+
+      /** Auto-sub: pick the backup for one starter, in this same sheet. */
+      function openBackupPicker(detail: { starterId: string; current: string | null; candidateIds: string[] }) {
+        backupMode = detail;
+        activeSlotIndex = null;
+        previousFocus = document.activeElement as HTMLElement;
+        const starter = getPlayer(detail.starterId);
+        cdmEl.setAttribute('aria-label', 'Choose a backup');
+        cdmCurrent.innerHTML = currentCardHTML('If this starter is ruled out', starter);
+        if (cdmListTitle) cdmListTitle.textContent = 'Eligible Backups';
+        const count = renderBackupList();
+        showCdm();
+        announce(`Choose a backup for ${starter?.name ?? 'this starter'}. ${count} players available.`);
+      }
+
+      function chooseBackup(backupId: string) {
+        if (!backupMode) return;
+        const starterId = backupMode.starterId;
+        haptic('light');
+        document.dispatchEvent(new CustomEvent('lineup:backup-chosen', {
+          detail: { starterId, backupId: backupId || null },
+        }));
+        closeCDM();
       }
 
       function openCDM(slotIndex: number) {
+        backupMode = null;
+        cdmEl.setAttribute('aria-label', 'Choose replacement player');
+        if (cdmListTitle) cdmListTitle.textContent = 'Eligible Replacements';
         activeSlotIndex = slotIndex;
         const slot = currentSlots[slotIndex];
         const currentPlayer = getPlayer(slot.playerId);
@@ -1737,51 +1855,12 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
         const slotEl = slotsContainer.children[slotIndex] as HTMLElement;
         slotEl?.classList.add('lineup-slot--active');
 
-        // Current starter card
-        if (currentPlayer) {
-          const cell = buildPlayerCellHTML({
-            name: currentPlayer.name,
-            headshot: currentPlayer.headshot,
-            position: currentPlayer.position,
-            nflTeam: currentPlayer.nflTeam,
-            mflId: currentPlayer.id,
-            espnId: currentPlayer.espnId,
-            size: 'compact',
-            afterName: currentPlayer.injury ? injuryBadgeHTML(currentPlayer.injury) : '',
-          });
-          cdmCurrent.innerHTML = `
-            <h3 class="lineup-cdm__section-title section-title">Current Starter</h3>
-            <div class="ui-card lineup-cdm__current-card">
-              <div class="lineup-cdm__current-player">${cell}${cdmMatchupHTML(currentPlayer)}</div>
-              <div class="lineup-cdm__current-stats">
-                ${rankings.available && rankings.rank(currentPlayer.id) != null ? `<span class="lineup-cdm__stat lineup-cdm__stat--rank" title="${esc(rankings.fullName)}">#${rankings.rank(currentPlayer.id)} ${esc(rankings.label)}</span>` : ''}
-                ${currentPlayer.projection != null ? `<span class="lineup-cdm__stat"><strong>${currentPlayer.projection.toFixed(1)}</strong> proj</span>` : ''}
-                ${currentPlayer.last3Avg != null ? `<span class="lineup-cdm__stat">${currentPlayer.last3Avg.toFixed(1)} L3</span>` : ''}
-                ${currentPlayer.seasonAvg != null ? `<span class="lineup-cdm__stat">${currentPlayer.seasonAvg.toFixed(1)} avg</span>` : ''}
-              </div>
-            </div>
-          `;
-        } else {
-          cdmCurrent.innerHTML = `
-            <h3 class="lineup-cdm__section-title section-title">Current Starter</h3>
-            <div class="ui-card lineup-cdm__current-card lineup-cdm__current-card--empty">
-              <span>No player assigned</span>
-            </div>
-          `;
-        }
+        cdmCurrent.innerHTML = currentCardHTML('Current Starter', currentPlayer);
 
         const eligibleCount = renderCdmList(slotIndex);
-
-        cdmEl.ariaHidden = 'false';
-        cdmEl.classList.add('lineup-cdm--open');
-        document.body.style.overflow = 'hidden';
+        showCdm();
 
         announce(`Choose replacement for ${slot.position} slot. ${eligibleCount} players available.`);
-
-        setTimeout(() => {
-          const firstRow = cdmTbody.querySelector('.cdm-row') as HTMLElement;
-          (firstRow || cdmClose).focus();
-        }, 320);
       }
 
       function closeCDM() {
@@ -1797,6 +1876,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
           cdmEl.ariaHidden = 'true';
           previousFocus?.focus();
           activeSlotIndex = null;
+          backupMode = null;
         }, 260);
       }
 
@@ -2206,6 +2286,12 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
       });
 
       cdmOverlay.addEventListener('click', closeCDM);
+      const onPickBackup = (e: Event) => {
+        const d = (e as CustomEvent).detail;
+        if (d?.starterId && Array.isArray(d.candidateIds)) openBackupPicker(d);
+      };
+      document.addEventListener('lineup:pick-backup', onPickBackup);
+      stopBackupWatch = () => document.removeEventListener('lineup:pick-backup', onPickBackup);
       cdmClose.addEventListener('click', closeCDM);
       cdmSortToggle?.addEventListener('click', toggleCdmSort);
 
@@ -2218,13 +2304,14 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
         if (!rankings.available) cdmSort = 'projection';
         updateSortToggle();
         refreshRankChips();
-        if (activeSlotIndex !== null) renderCdmList(activeSlotIndex);
+        rerenderCdm();
       });
       updateSortToggle();
       refreshRankChips();
 
       cdmTbody.addEventListener('click', (e) => {
         const row = (e.target as HTMLElement).closest('.cdm-row') as HTMLElement;
+        if (row && backupMode) { chooseBackup(row.dataset.playerId ?? ''); return; }
         if (!row || activeSlotIndex === null) return;
         const playerId = row.dataset.playerId;
         if (playerId) performSwap(activeSlotIndex, playerId);
@@ -2243,7 +2330,8 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
         } else if ((e.key === 'Enter' || e.key === ' ') && focusedIdx >= 0) {
           e.preventDefault();
           const playerId = rows[focusedIdx]?.dataset.playerId;
-          if (playerId && activeSlotIndex !== null) performSwap(activeSlotIndex, playerId);
+          if (backupMode) chooseBackup(playerId ?? '');
+          else if (playerId && activeSlotIndex !== null) performSwap(activeSlotIndex, playerId);
         } else if (e.key === 'Home') {
           e.preventDefault(); rows[0]?.focus();
         } else if (e.key === 'End') {
@@ -3221,6 +3309,19 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
   }
   .cdm-row:hover { background: var(--color-gray-50, #f9fafb); }
   .cdm-row:focus-visible { box-shadow: inset 0 0 0 2px var(--color-primary, #1c497c); }
+  /* Auto-sub's backup picker: the saved choice, and the "No backup" row. */
+  .cdm-row--selected { background: var(--content-bg-muted); }
+  .cdm-row--selected .cdm-td--player { border-left: 3px solid var(--color-primary, #1c497c); }
+  .cdm-td--none { font-weight: 600; color: var(--color-gray-700, #374151); padding-top: 0.75rem; padding-bottom: 0.75rem; }
+  .cdm-row__check {
+    display: inline-block;
+    margin-left: 0.5rem;
+    font-size: var(--font-size-3xs);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--color-primary, #1c497c);
+  }
 
   .fpa--good { color: var(--lineup-fpa-good); font-weight: 600; }
   .fpa--bad { color: var(--lineup-fpa-bad); font-weight: 600; }
