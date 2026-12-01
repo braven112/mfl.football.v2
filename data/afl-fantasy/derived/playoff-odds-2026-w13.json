@@ -1,0 +1,723 @@
+{
+  "league": "afl-fantasy",
+  "year": 2026,
+  "completedWeek": 12,
+  "week": 13,
+  "lastWeek": 14,
+  "format": {
+    "groupBy": "conference",
+    "rankBy": "pct",
+    "vpBuckets": [
+      3,
+      2,
+      1
+    ],
+    "tiebreakers": [
+      "PCT",
+      "H2H",
+      "DIVPCT",
+      "CONFPCT",
+      "PWR",
+      "PTS",
+      "ALL_PLAY_PCT",
+      "VICTORY_POINTS",
+      "OPP_PTS"
+    ],
+    "divisionPlaces": 1,
+    "wildCards": 2,
+    "byes": 0
+  },
+  "conferenceNames": {
+    "00": "American League",
+    "01": "National League"
+  },
+  "iterations": 10000,
+  "teams": [
+    {
+      "franchiseId": "0001",
+      "division": "00",
+      "conference": "00",
+      "wins": 12,
+      "losses": 3,
+      "ties": 0,
+      "pf": 1722.97,
+      "playoff": 1,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0002",
+      "division": "00",
+      "conference": "00",
+      "wins": 8,
+      "losses": 7,
+      "ties": 0,
+      "pf": 1683.33,
+      "playoff": 0.3294,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0003",
+      "division": "01",
+      "conference": "00",
+      "wins": 4,
+      "losses": 11,
+      "ties": 0,
+      "pf": 1278.2,
+      "playoff": 0,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0004",
+      "division": "00",
+      "conference": "00",
+      "wins": 8,
+      "losses": 7,
+      "ties": 0,
+      "pf": 1460.32,
+      "playoff": 0.377,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0005",
+      "division": "01",
+      "conference": "00",
+      "wins": 7,
+      "losses": 8,
+      "ties": 0,
+      "pf": 1328.34,
+      "playoff": 0.0323,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0006",
+      "division": "00",
+      "conference": "00",
+      "wins": 4,
+      "losses": 11,
+      "ties": 0,
+      "pf": 1379.05,
+      "playoff": 0,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0007",
+      "division": "01",
+      "conference": "00",
+      "wins": 5,
+      "losses": 10,
+      "ties": 0,
+      "pf": 1255.68,
+      "playoff": 0,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0008",
+      "division": "01",
+      "conference": "00",
+      "wins": 11,
+      "losses": 4,
+      "ties": 0,
+      "pf": 1628.38,
+      "playoff": 1,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0009",
+      "division": "01",
+      "conference": "00",
+      "wins": 5,
+      "losses": 10,
+      "ties": 0,
+      "pf": 1477.06,
+      "playoff": 0,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0010",
+      "division": "00",
+      "conference": "00",
+      "wins": 8,
+      "losses": 7,
+      "ties": 0,
+      "pf": 1522.6,
+      "playoff": 0.2613,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0011",
+      "division": "01",
+      "conference": "00",
+      "wins": 7,
+      "losses": 8,
+      "ties": 0,
+      "pf": 1368.42,
+      "playoff": 0,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0012",
+      "division": "00",
+      "conference": "00",
+      "wins": 11,
+      "losses": 4,
+      "ties": 0,
+      "pf": 1490.61,
+      "playoff": 1,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0013",
+      "division": "03",
+      "conference": "01",
+      "wins": 4,
+      "losses": 11,
+      "ties": 0,
+      "pf": 1377.76,
+      "playoff": 0,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0014",
+      "division": "03",
+      "conference": "01",
+      "wins": 9,
+      "losses": 6,
+      "ties": 0,
+      "pf": 1498.59,
+      "playoff": 0.979,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0015",
+      "division": "02",
+      "conference": "01",
+      "wins": 14,
+      "losses": 1,
+      "ties": 0,
+      "pf": 1860.07,
+      "playoff": 1,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0016",
+      "division": "03",
+      "conference": "01",
+      "wins": 10,
+      "losses": 5,
+      "ties": 0,
+      "pf": 1588.55,
+      "playoff": 0.9887,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0017",
+      "division": "02",
+      "conference": "01",
+      "wins": 5,
+      "losses": 10,
+      "ties": 0,
+      "pf": 1413,
+      "playoff": 0,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0018",
+      "division": "03",
+      "conference": "01",
+      "wins": 7,
+      "losses": 8,
+      "ties": 0,
+      "pf": 1405.29,
+      "playoff": 0,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0019",
+      "division": "02",
+      "conference": "01",
+      "wins": 5,
+      "losses": 10,
+      "ties": 0,
+      "pf": 1292.57,
+      "playoff": 0,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0020",
+      "division": "03",
+      "conference": "01",
+      "wins": 6,
+      "losses": 9,
+      "ties": 0,
+      "pf": 1236.84,
+      "playoff": 0,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0021",
+      "division": "03",
+      "conference": "01",
+      "wins": 5,
+      "losses": 10,
+      "ties": 0,
+      "pf": 1342.95,
+      "playoff": 0,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0022",
+      "division": "02",
+      "conference": "01",
+      "wins": 13,
+      "losses": 2,
+      "ties": 0,
+      "pf": 1635.28,
+      "playoff": 1,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0023",
+      "division": "02",
+      "conference": "01",
+      "wins": 4,
+      "losses": 11,
+      "ties": 0,
+      "pf": 1285.01,
+      "playoff": 0,
+      "bye": 0
+    },
+    {
+      "franchiseId": "0024",
+      "division": "02",
+      "conference": "01",
+      "wins": 8,
+      "losses": 7,
+      "ties": 0,
+      "pf": 1437.44,
+      "playoff": 0.0323,
+      "bye": 0
+    }
+  ],
+  "games": [
+    {
+      "week": 13,
+      "a": {
+        "franchiseId": "0001",
+        "playoff": 1,
+        "bye": 0,
+        "winChance": 0.5261,
+        "win": {
+          "playoff": 1,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 1,
+          "bye": 0
+        }
+      },
+      "b": {
+        "franchiseId": "0002",
+        "playoff": 0.3294,
+        "bye": 0,
+        "winChance": 0.4739,
+        "win": {
+          "playoff": 0.5986,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0.0869,
+          "bye": 0
+        }
+      },
+      "stakes": {
+        "kind": "playoff",
+        "swing": 0.5117
+      }
+    },
+    {
+      "week": 13,
+      "a": {
+        "franchiseId": "0004",
+        "playoff": 0.377,
+        "bye": 0,
+        "winChance": 0.472,
+        "win": {
+          "playoff": 0.5339,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0.2367,
+          "bye": 0
+        }
+      },
+      "b": {
+        "franchiseId": "0012",
+        "playoff": 1,
+        "bye": 0,
+        "winChance": 0.528,
+        "win": {
+          "playoff": 1,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 1,
+          "bye": 0
+        }
+      },
+      "stakes": {
+        "kind": "playoff",
+        "swing": 0.2972
+      }
+    },
+    {
+      "week": 13,
+      "a": {
+        "franchiseId": "0010",
+        "playoff": 0.2613,
+        "bye": 0,
+        "winChance": 0.61,
+        "win": {
+          "playoff": 0.3757,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0.0823,
+          "bye": 0
+        }
+      },
+      "b": {
+        "franchiseId": "0006",
+        "playoff": 0,
+        "bye": 0,
+        "winChance": 0.39,
+        "win": {
+          "playoff": 0,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0,
+          "bye": 0
+        }
+      },
+      "stakes": {
+        "kind": "playoff",
+        "swing": 0.2934
+      }
+    },
+    {
+      "week": 13,
+      "a": {
+        "franchiseId": "0007",
+        "playoff": 0,
+        "bye": 0,
+        "winChance": 0.4342,
+        "win": {
+          "playoff": 0,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0,
+          "bye": 0
+        }
+      },
+      "b": {
+        "franchiseId": "0005",
+        "playoff": 0.0323,
+        "bye": 0,
+        "winChance": 0.5658,
+        "win": {
+          "playoff": 0.0571,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0,
+          "bye": 0
+        }
+      },
+      "stakes": {
+        "kind": "playoff",
+        "swing": 0.0571
+      }
+    },
+    {
+      "week": 13,
+      "a": {
+        "franchiseId": "0024",
+        "playoff": 0.0323,
+        "bye": 0,
+        "winChance": 0.6177,
+        "win": {
+          "playoff": 0.0523,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0,
+          "bye": 0
+        }
+      },
+      "b": {
+        "franchiseId": "0023",
+        "playoff": 0,
+        "bye": 0,
+        "winChance": 0.3823,
+        "win": {
+          "playoff": 0,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0,
+          "bye": 0
+        }
+      },
+      "stakes": {
+        "kind": "playoff",
+        "swing": 0.0523
+      }
+    },
+    {
+      "week": 13,
+      "a": {
+        "franchiseId": "0014",
+        "playoff": 0.979,
+        "bye": 0,
+        "winChance": 0.4225,
+        "win": {
+          "playoff": 1,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0.9636,
+          "bye": 0
+        }
+      },
+      "b": {
+        "franchiseId": "0016",
+        "playoff": 0.9887,
+        "bye": 0,
+        "winChance": 0.5775,
+        "win": {
+          "playoff": 1,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0.9733,
+          "bye": 0
+        }
+      },
+      "stakes": {
+        "kind": "playoff",
+        "swing": 0.0364
+      }
+    },
+    {
+      "week": 13,
+      "a": {
+        "franchiseId": "0003",
+        "playoff": 0,
+        "bye": 0,
+        "winChance": 0.4218,
+        "win": {
+          "playoff": 0,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0,
+          "bye": 0
+        }
+      },
+      "b": {
+        "franchiseId": "0011",
+        "playoff": 0,
+        "bye": 0,
+        "winChance": 0.5782,
+        "win": {
+          "playoff": 0,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0,
+          "bye": 0
+        }
+      },
+      "stakes": {
+        "kind": "playoff",
+        "swing": 0
+      }
+    },
+    {
+      "week": 13,
+      "a": {
+        "franchiseId": "0008",
+        "playoff": 1,
+        "bye": 0,
+        "winChance": 0.6142,
+        "win": {
+          "playoff": 1,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 1,
+          "bye": 0
+        }
+      },
+      "b": {
+        "franchiseId": "0009",
+        "playoff": 0,
+        "bye": 0,
+        "winChance": 0.3858,
+        "win": {
+          "playoff": 0,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0,
+          "bye": 0
+        }
+      },
+      "stakes": {
+        "kind": "playoff",
+        "swing": 0
+      }
+    },
+    {
+      "week": 13,
+      "a": {
+        "franchiseId": "0018",
+        "playoff": 0,
+        "bye": 0,
+        "winChance": 0.5262,
+        "win": {
+          "playoff": 0,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0,
+          "bye": 0
+        }
+      },
+      "b": {
+        "franchiseId": "0013",
+        "playoff": 0,
+        "bye": 0,
+        "winChance": 0.4738,
+        "win": {
+          "playoff": 0,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0,
+          "bye": 0
+        }
+      },
+      "stakes": {
+        "kind": "playoff",
+        "swing": 0
+      }
+    },
+    {
+      "week": 13,
+      "a": {
+        "franchiseId": "0020",
+        "playoff": 0,
+        "bye": 0,
+        "winChance": 0.4125,
+        "win": {
+          "playoff": 0,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0,
+          "bye": 0
+        }
+      },
+      "b": {
+        "franchiseId": "0021",
+        "playoff": 0,
+        "bye": 0,
+        "winChance": 0.5875,
+        "win": {
+          "playoff": 0,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0,
+          "bye": 0
+        }
+      },
+      "stakes": {
+        "kind": "playoff",
+        "swing": 0
+      }
+    },
+    {
+      "week": 13,
+      "a": {
+        "franchiseId": "0019",
+        "playoff": 0,
+        "bye": 0,
+        "winChance": 0.4033,
+        "win": {
+          "playoff": 0,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0,
+          "bye": 0
+        }
+      },
+      "b": {
+        "franchiseId": "0017",
+        "playoff": 0,
+        "bye": 0,
+        "winChance": 0.5967,
+        "win": {
+          "playoff": 0,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0,
+          "bye": 0
+        }
+      },
+      "stakes": {
+        "kind": "playoff",
+        "swing": 0
+      }
+    },
+    {
+      "week": 13,
+      "a": {
+        "franchiseId": "0022",
+        "playoff": 1,
+        "bye": 0,
+        "winChance": 0.3233,
+        "win": {
+          "playoff": 1,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 1,
+          "bye": 0
+        }
+      },
+      "b": {
+        "franchiseId": "0015",
+        "playoff": 1,
+        "bye": 0,
+        "winChance": 0.6767,
+        "win": {
+          "playoff": 1,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 1,
+          "bye": 0
+        }
+      },
+      "stakes": {
+        "kind": "playoff",
+        "swing": 0
+      }
+    }
+  ]
+}

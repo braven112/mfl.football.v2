@@ -1,157 +1,30 @@
 {
+  "version": "1.0",
+  "encoding": "utf-8",
   "league": {
-    "survivorPool": "Yes",
-    "fantasyPoolStartWeek": "1",
-    "draftTimer": "ON",
-    "defaultTradeExpirationDays": "7",
-    "draft_kind": "live",
-    "baseURL": "https://www44.myfantasyleague.com",
-    "playerLimitUnit": "LEAGUE",
-    "injuredReserve": "2",
-    "rostersPerPlayer": "1",
-    "survivorPoolEndWeek": "16",
     "standingsSort": "PCT,PTS,VICTORY_POINTS,",
     "endWeek": "16",
-    "fantasyPoolType": "",
-    "taxiSquad": "0",
-    "loadRosters": "live_draft",
-    "franchises": {
-      "count": "12",
-      "franchise": [
-        {
-          "waiverSortOrder": "4",
-          "name": "Chiefs",
-          "icon": "https://rmiuadurellunapf.public.blob.vercel-storage.com/KC.png",
-          "abbrev": "Chiefs",
-          "id": "0001",
-          "division": "00"
-        },
-        {
-          "name": "Broncos",
-          "waiverSortOrder": "11",
-          "id": "0002",
-          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_icon0002.png",
-          "abbrev": "Broncos",
-          "division": "00"
-        },
-        {
-          "waiverSortOrder": "2",
-          "abbrev": "Bills",
-          "division": "00",
-          "name": "Bills",
-          "logo": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_logo0002.png",
-          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/39163_franchise_icon0003.png",
-          "id": "0003"
-        },
-        {
-          "id": "0004",
-          "icon": "https://rmiuadurellunapf.public.blob.vercel-storage.com/PATRIOTS.png",
-          "logo": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_logo0004.png",
-          "name": "Patriots",
-          "division": "00",
-          "abbrev": "Patriots",
-          "waiverSortOrder": "1"
-        },
-        {
-          "division": "00",
-          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/39163_franchise_icon0005.png",
-          "abbrev": "Ravens",
-          "logo": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_logo0005.png",
-          "id": "0005",
-          "waiverSortOrder": "8",
-          "name": "Ravens"
-        },
-        {
-          "waiverSortOrder": "12",
-          "abbrev": "Chargers",
-          "division": "00",
-          "name": "TEXANS",
-          "id": "0006",
-          "logo": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_logo0006.png",
-          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_icon0006.png"
-        },
-        {
-          "waiverSortOrder": "3",
-          "abbrev": "Rams",
-          "division": "01",
-          "name": "Rams",
-          "id": "0007",
-          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/41527_franchise_icon0007.png",
-          "logo": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_logo0007.png"
-        },
-        {
-          "waiverSortOrder": "6",
-          "abbrev": "Seattle",
-          "division": "01",
-          "name": "Seahawks",
-          "id": "0008",
-          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_icon0008.png",
-          "logo": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_logo0008.png"
-        },
-        {
-          "id": "0009",
-          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_icon0009.png",
-          "logo": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_logo0009.png",
-          "name": "Eagles",
-          "division": "01",
-          "abbrev": "Eagles",
-          "waiverSortOrder": "9"
-        },
-        {
-          "division": "01",
-          "id": "0010",
-          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/41527_franchise_icon0010.png",
-          "abbrev": "DET",
-          "name": "LIONS",
-          "waiverSortOrder": "7"
-        },
-        {
-          "name": "Bears",
-          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/39163_franchise_icon0011.png",
-          "logo": "https://www44.myfantasyleague.com/fflnetdynamic2023/70558_franchise_logo0011.png",
-          "id": "0011",
-          "waiverSortOrder": "10",
-          "division": "01",
-          "abbrev": "CHI"
-        },
-        {
-          "name": "SF",
-          "waiverSortOrder": "5",
-          "id": "0012",
-          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/41527_franchise_icon0012.png",
-          "abbrev": "SF",
-          "division": "01"
-        }
-      ]
+    "id": "39163",
+    "mobileAlerts": "",
+    "defaultTradeExpirationDays": "7",
+    "history": {
+      "league": {
+        "year": "2026",
+        "url": "https://www44.myfantasyleague.com/2026/home/39163"
+      }
     },
-    "startWeek": "1",
-    "lastRegularSeasonWeek": "12",
-    "starters": {
-      "position": [
-        {
-          "name": "QB",
-          "limit": "1-2"
-        },
-        {
-          "limit": "1-4",
-          "name": "RB"
-        },
-        {
-          "limit": "1-4",
-          "name": "WR"
-        },
-        {
-          "name": "TE",
-          "limit": "1-4"
-        }
-      ],
-      "count": "8",
-      "iop_starters": "8"
-    },
-    "tiebreakerCount": "1",
-    "draftLimitHours": "0:01",
     "bestLineup": "Yes",
-    "tiebreakerPosition": "WR",
+    "usesContractYear": "0",
+    "loadRosters": "live_draft",
+    "rosterSize": "22",
+    "survivorPoolEndWeek": "16",
+    "rostersPerPlayer": "1",
+    "usesSalaries": "0",
+    "baseURL": "https://www44.myfantasyleague.com",
+    "precision": "2",
+    "startWeek": "1",
+    "draftLimitHours": "0:01",
+    "currentWaiverType": "FCFS",
     "divisions": {
       "count": "2",
       "division": [
@@ -165,30 +38,157 @@
         }
       ]
     },
-    "mobileAlerts": "",
-    "nflPoolType": "",
-    "history": {
-      "league": {
-        "url": "https://www44.myfantasyleague.com/2026/home/39163",
-        "year": "2026"
-      }
-    },
-    "id": "39163",
-    "nflPoolEndWeek": "16",
-    "lockout": "No",
-    "draftPlayerPool": "Both",
-    "survivorPoolStartWeek": "1",
-    "h2h": "YES",
-    "usesContractYear": "0",
-    "tiebreaker": "nonstarter",
     "name": "2027 Sandbox",
-    "nflPoolStartWeek": "1",
-    "usesSalaries": "0",
+    "lastRegularSeasonWeek": "12",
     "fantasyPoolEndWeek": "16",
-    "precision": "2",
-    "currentWaiverType": "FCFS",
-    "rosterSize": "22"
-  },
-  "version": "1.0",
-  "encoding": "utf-8"
+    "nflPoolEndWeek": "16",
+    "draftPlayerPool": "Both",
+    "fantasyPoolStartWeek": "1",
+    "draftTimer": "ON",
+    "draft_kind": "live",
+    "taxiSquad": "0",
+    "playerLimitUnit": "LEAGUE",
+    "survivorPool": "Yes",
+    "tiebreaker": "nonstarter",
+    "survivorPoolStartWeek": "1",
+    "franchises": {
+      "franchise": [
+        {
+          "waiverSortOrder": "3",
+          "abbrev": "Chiefs",
+          "division": "00",
+          "name": "Chiefs",
+          "id": "0001",
+          "icon": "https://rmiuadurellunapf.public.blob.vercel-storage.com/KC.png"
+        },
+        {
+          "division": "00",
+          "abbrev": "Broncos",
+          "waiverSortOrder": "11",
+          "name": "Broncos",
+          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_icon0002.png",
+          "id": "0002"
+        },
+        {
+          "waiverSortOrder": "1",
+          "abbrev": "Bills",
+          "division": "00",
+          "logo": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_logo0002.png",
+          "name": "Bills",
+          "id": "0003",
+          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/39163_franchise_icon0003.png"
+        },
+        {
+          "waiverSortOrder": "2",
+          "abbrev": "Patriots",
+          "division": "00",
+          "logo": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_logo0004.png",
+          "name": "Patriots",
+          "id": "0004",
+          "icon": "https://rmiuadurellunapf.public.blob.vercel-storage.com/PATRIOTS.png"
+        },
+        {
+          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/39163_franchise_icon0005.png",
+          "id": "0005",
+          "name": "Ravens",
+          "abbrev": "Ravens",
+          "waiverSortOrder": "8",
+          "division": "00",
+          "logo": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_logo0005.png"
+        },
+        {
+          "division": "00",
+          "logo": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_logo0006.png",
+          "abbrev": "Chargers",
+          "waiverSortOrder": "12",
+          "name": "TEXANS",
+          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_icon0006.png",
+          "id": "0006"
+        },
+        {
+          "abbrev": "Rams",
+          "waiverSortOrder": "5",
+          "division": "01",
+          "logo": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_logo0007.png",
+          "name": "Rams",
+          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/41527_franchise_icon0007.png",
+          "id": "0007"
+        },
+        {
+          "division": "01",
+          "logo": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_logo0008.png",
+          "abbrev": "Seattle",
+          "waiverSortOrder": "7",
+          "name": "Seahawks",
+          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_icon0008.png",
+          "id": "0008"
+        },
+        {
+          "logo": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_logo0009.png",
+          "division": "01",
+          "abbrev": "Eagles",
+          "waiverSortOrder": "9",
+          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/39410_franchise_icon0009.png",
+          "id": "0009",
+          "name": "Eagles"
+        },
+        {
+          "name": "LIONS",
+          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/41527_franchise_icon0010.png",
+          "id": "0010",
+          "abbrev": "DET",
+          "waiverSortOrder": "6",
+          "division": "01"
+        },
+        {
+          "name": "Bears",
+          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/39163_franchise_icon0011.png",
+          "id": "0011",
+          "logo": "https://www44.myfantasyleague.com/fflnetdynamic2023/70558_franchise_logo0011.png",
+          "division": "01",
+          "abbrev": "CHI",
+          "waiverSortOrder": "10"
+        },
+        {
+          "division": "01",
+          "waiverSortOrder": "4",
+          "abbrev": "SF",
+          "id": "0012",
+          "icon": "https://www44.myfantasyleague.com/fflnetdynamic2026/41527_franchise_icon0012.png",
+          "name": "SF"
+        }
+      ],
+      "count": "12"
+    },
+    "nflPoolType": "",
+    "tiebreakerPosition": "WR",
+    "fantasyPoolType": "",
+    "h2h": "YES",
+    "nflPoolStartWeek": "1",
+    "tiebreakerCount": "1",
+    "injuredReserve": "2",
+    "starters": {
+      "count": "8",
+      "iop_starters": "8",
+      "position": [
+        {
+          "limit": "1-2",
+          "name": "QB"
+        },
+        {
+          "limit": "1-4",
+          "name": "RB"
+        },
+        {
+          "name": "WR",
+          "limit": "1-4"
+        },
+        {
+          "limit": "1-4",
+          "name": "TE"
+        }
+      ]
+    },
+    "lockout": "No"
+  }
 }
