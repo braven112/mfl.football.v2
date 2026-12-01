@@ -16,8 +16,10 @@
  * bye or already playing is still listed with that note — the choice
  * persists, and next week he may be fine.
  *
- * The sheet keeps its header and footer fixed and scrolls only the middle
- * (Brandon's rule for every sheet with buttons).
+ * Picking a backup opens the SAME sheet Set Lineup uses to pick a starter
+ * (Brandon, 2026-12-01): this panel sends `lineup:pick-backup` with the legal
+ * candidates, LineupPage's change-player sheet shows them in its own table,
+ * and the tap comes back as `lineup:backup-chosen`.
  */
 import type { LineupSlotLayout } from '../../../utils/lineup-slots';
 
@@ -64,28 +66,12 @@ const layoutJson = JSON.stringify(layout);
       <a class="cta-link auto-sub__guide" href={guideHref}>How auto-sub works</a>
     </div>
   </div>
-
-  <div class="lineup-cdm auto-sub-sheet" id="auto-sub-sheet" role="dialog" aria-modal="true"
-       aria-labelledby="auto-sub-sheet-title" aria-hidden="true">
-    <div class="ui-scrim lineup-cdm__overlay" data-auto-sub-close></div>
-    <div class="ui-modal auto-sub-sheet__panel">
-      <header class="auto-sub-sheet__head">
-        <div class="lineup-cdm__handle" aria-hidden="true"><span class="lineup-cdm__handle-bar"></span></div>
-        <h2 class="auto-sub-sheet__title" id="auto-sub-sheet-title">Pick a backup</h2>
-        <p class="auto-sub-sheet__sub" id="auto-sub-sheet-sub"></p>
-      </header>
-      <ul class="auto-sub-sheet__list" id="auto-sub-sheet-list"></ul>
-      <footer class="auto-sub-sheet__foot">
-        <button type="button" class="cta cta--ghost" id="auto-sub-clear">No backup</button>
-        <button type="button" class="cta cta--primary" data-auto-sub-close>Done</button>
-      </footer>
-    </div>
-  </div>
 </section>
 
 <script>
   import { isLegalSwap, isAutoSubTrigger } from '../../../utils/auto-sub-rules';
   import { injuryBadgeHTML } from '../../../utils/mfl-injuries';
+  import { buildPlayerCellHTML } from '../../../utils/player-cell-html';
   import type { LineupSlotLayout } from '../../../utils/lineup-slots';
   import type { LineupPlayer } from '../../../types/lineups';
 
@@ -95,6 +81,7 @@ const layoutJson = JSON.stringify(layout);
    * outlives a swap (`document`'s slots-changed) is torn down first.
    */
   let stopSlotsWatch: (() => void) | null = null;
+  let stopChosenWatch: (() => void) | null = null;
 
   interface Slot { position: string; playerId: string | null }
   interface Settings { enabled: boolean; backups: Record<string, string> }
@@ -105,6 +92,8 @@ const layoutJson = JSON.stringify(layout);
   function init() {
     stopSlotsWatch?.();
     stopSlotsWatch = null;
+    stopChosenWatch?.();
+    stopChosenWatch = null;
 
     const lineupRoot = document.querySelector<HTMLElement>('.lineup-page[data-controller="lineup"]');
     const leagueSlug = lineupRoot?.dataset.league;
@@ -120,17 +109,12 @@ const layoutJson = JSON.stringify(layout);
     const roster = new Map<string, LineupPlayer>((data.roster as LineupPlayer[]).map((p) => [p.id, p]));
     let slots: Slot[] = (data.slots as Slot[]).map((s) => ({ position: s.position, playerId: s.playerId }));
     let settings: Settings = { enabled: false, backups: {} };
-    let editingStarter: string | null = null;
     let saving = false;
 
     const toggle = root.querySelector<HTMLInputElement>('#auto-sub-toggle')!;
     const statusEl = root.querySelector<HTMLElement>('#auto-sub-status')!;
     const body = root.querySelector<HTMLElement>('#auto-sub-body')!;
     const list = root.querySelector<HTMLElement>('#auto-sub-list')!;
-    const sheet = root.querySelector<HTMLElement>('#auto-sub-sheet')!;
-    const sheetList = root.querySelector<HTMLElement>('#auto-sub-sheet-list')!;
-    const sheetSub = root.querySelector<HTMLElement>('#auto-sub-sheet-sub')!;
-    const clearBtn = root.querySelector<HTMLButtonElement>('#auto-sub-clear')!;
 
     const setStatus = (html: string, tone: 'muted' | 'ok' | 'warn' = 'muted') => {
       statusEl.innerHTML = html;
@@ -156,11 +140,18 @@ const layoutJson = JSON.stringify(layout);
         .sort((a, b) => (b.projection ?? -1) - (a.projection ?? -1));
     }
 
-    function playerLine(p: LineupPlayer): string {
-      const badge = p.injury ? injuryBadgeHTML(p.injury) : '';
-      return `<span class="auto-sub__pos" data-pos="${esc(p.position)}">${esc(p.position)}</span>
-        <span class="auto-sub__name">${esc(p.name)} ${badge}</span>
-        <span class="auto-sub__team">${esc(p.nflTeam || '')}</span>`;
+    /** The same player cell the lineup slots and the change-player sheet use. */
+    function playerCell(p: LineupPlayer): string {
+      return buildPlayerCellHTML({
+        name: p.name,
+        headshot: p.headshot,
+        position: p.position,
+        nflTeam: p.nflTeam,
+        mflId: p.id,
+        espnId: p.espnId,
+        size: 'compact',
+        afterName: p.injury ? injuryBadgeHTML(p.injury) : '',
+      });
     }
 
     function renderRows() {
@@ -177,7 +168,7 @@ const layoutJson = JSON.stringify(layout);
         const legal = backup ? candidatesFor(id).some((c) => c.id === backup.id) : false;
         const note = backup ? (legal ? playerNote(backup) : 'Can’t replace him — pick again') : '';
         return `<li class="auto-sub__row">
-          <div class="auto-sub__starter">${playerLine(p)}</div>
+          <div class="auto-sub__starter">${playerCell(p)}</div>
           <button type="button" class="auto-sub__pick${backup ? ' auto-sub__pick--set' : ''}" data-starter="${esc(id)}"
             aria-label="${esc(backup ? `Backup for ${p.name}: ${backup.name}. Change` : `Pick a backup for ${p.name}`)}">
             <span class="auto-sub__pick-label">${backup ? 'Backup' : 'No backup'}</span>
@@ -226,46 +217,22 @@ const layoutJson = JSON.stringify(layout);
       }
     }
 
-    function openSheet(starterId: string) {
-      editingStarter = starterId;
-      const p = roster.get(starterId);
-      sheetSub.textContent = p ? `If ${p.name} is ruled out, this player starts instead.` : '';
-      const current = settings.backups[starterId];
-      const candidates = candidatesFor(starterId);
-      sheetList.innerHTML = candidates.length
-        ? candidates.map((c) => {
-            const note = playerNote(c);
-            return `<li><button type="button" class="auto-sub-sheet__option${c.id === current ? ' is-selected' : ''}"
-                data-backup="${esc(c.id)}" aria-pressed="${c.id === current}">
-              ${playerLine(c)}
-              ${note ? `<span class="auto-sub__pick-note">${esc(note)}</span>` : ''}
-              ${c.projection != null ? `<span class="auto-sub__proj">${c.projection.toFixed(1)}</span>` : ''}
-            </button></li>`;
-          }).join('')
-        : '<li class="auto-sub__empty">No one on your bench can legally replace him.</li>';
-      clearBtn.disabled = !current;
-      sheet.setAttribute('aria-hidden', 'false');
-      sheet.classList.add('lineup-cdm--open');
-      document.body.style.overflow = 'hidden';
-      setTimeout(() => (sheetList.querySelector('button') as HTMLElement | null)?.focus(), 250);
+    function openPicker(starterId: string) {
+      document.dispatchEvent(new CustomEvent('lineup:pick-backup', {
+        detail: {
+          starterId,
+          current: settings.backups[starterId] ?? null,
+          candidateIds: candidatesFor(starterId).map((c) => c.id),
+        },
+      }));
     }
 
-    function closeSheet() {
-      sheet.classList.remove('lineup-cdm--open');
-      sheet.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-      const opener = editingStarter ? list.querySelector<HTMLElement>(`[data-starter="${CSS.escape(editingStarter)}"]`) : null;
-      editingStarter = null;
-      opener?.focus();
-    }
-
-    async function choose(backupId: string | null) {
-      if (!editingStarter) return;
+    async function choose(starterId: string, backupId: string | null) {
+      if ((settings.backups[starterId] ?? null) === backupId) return;
       const backups = { ...settings.backups };
-      if (backupId) backups[editingStarter] = backupId;
-      else delete backups[editingStarter];
-      const ok = await save({ enabled: settings.enabled, backups });
-      if (ok) closeSheet();
+      if (backupId) backups[starterId] = backupId;
+      else delete backups[starterId];
+      await save({ enabled: settings.enabled, backups });
     }
 
     toggle.addEventListener('change', () => {
@@ -275,15 +242,14 @@ const layoutJson = JSON.stringify(layout);
     });
     list.addEventListener('click', (e) => {
       const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-starter]');
-      if (btn?.dataset.starter) openSheet(btn.dataset.starter);
+      if (btn?.dataset.starter) openPicker(btn.dataset.starter);
     });
-    sheetList.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-backup]');
-      if (btn?.dataset.backup) void choose(btn.dataset.backup);
-    });
-    clearBtn.addEventListener('click', () => void choose(null));
-    sheet.querySelectorAll('[data-auto-sub-close]').forEach((el) => el.addEventListener('click', closeSheet));
-    sheet.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+    const onChosen = (e: Event) => {
+      const d = (e as CustomEvent<{ starterId: string; backupId: string | null }>).detail;
+      if (d?.starterId) void choose(d.starterId, d.backupId);
+    };
+    document.addEventListener('lineup:backup-chosen', onChosen);
+    stopChosenWatch = () => document.removeEventListener('lineup:backup-chosen', onChosen);
 
     const onSlots = (e: Event) => {
       const next = (e as CustomEvent<{ slots: Slot[] }>).detail?.slots;
@@ -390,35 +356,8 @@ const layoutJson = JSON.stringify(layout);
     align-items: center;
   }
 
-  .auto-sub__starter,
-  .auto-sub-sheet__option {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 0.5rem;
-    align-items: center;
-    min-width: 0;
-  }
-  .auto-sub__pos {
-    grid-row: span 2;
-    font-size: var(--font-size-3xs);
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    padding: 0.2rem 0.35rem;
-    border-radius: var(--radius-sm);
-    background: var(--content-bg-muted);
-    color: var(--color-gray-700);
-    min-width: 2.25rem;
-    text-align: center;
-  }
-  .auto-sub__name {
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: var(--color-gray-900);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .auto-sub__team { font-size: var(--font-size-2xs); color: var(--content-text-muted); }
+  .auto-sub__starter { min-width: 0; }
+  .auto-sub__starter .player-cell__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .auto-sub__pick {
     display: flex;
@@ -454,69 +393,7 @@ const layoutJson = JSON.stringify(layout);
   .auto-sub__empty { font-size: var(--font-size-xs); color: var(--content-text-muted); padding: 0.5rem 0; }
   .auto-sub__guide { display: inline-block; margin-top: 0.875rem; font-size: var(--font-size-xs); }
 
-  /* The sheet: header and footer fixed, only the list scrolls. */
-  .auto-sub-sheet__panel {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-height: 88vh;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-    overflow: hidden;
-    animation: lineup-cdm-enter-mobile 0.25s ease-out;
-  }
-  .auto-sub-sheet__head { flex: none; padding: 0 1.25rem 0.75rem; border-bottom: 1px solid var(--content-border); }
-  .auto-sub-sheet__title { margin: 0; font-size: var(--font-size-sm); font-weight: 700; color: var(--color-gray-900); }
-  .auto-sub-sheet__sub { margin: 0.25rem 0 0; font-size: var(--font-size-xs); color: var(--content-text-muted); }
-  .auto-sub-sheet__list {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    list-style: none;
-    margin: 0;
-    padding: 0.5rem 1.25rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.375rem;
-  }
-  .auto-sub-sheet__option {
-    width: 100%;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    padding: 0.625rem 0.75rem;
-    min-height: var(--touch-target-min, 44px);
-    border: 1px solid var(--content-border);
-    border-radius: var(--radius-md);
-    background: transparent;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
-  }
-  .auto-sub-sheet__option .auto-sub__pos { grid-row: span 3; }
-  .auto-sub-sheet__option .auto-sub__proj { grid-column: 3; grid-row: 1 / span 2; font-size: var(--font-size-sm); font-weight: 600; color: var(--content-text-muted); }
-  .auto-sub-sheet__option .auto-sub__pick-note { grid-column: 2; }
-  .auto-sub-sheet__option:hover { border-color: var(--color-primary); }
-  .auto-sub-sheet__option.is-selected { border-color: var(--color-primary); outline: 1px solid var(--color-primary); outline-offset: -2px; }
-  .auto-sub-sheet__foot {
-    flex: none;
-    display: flex;
-    justify-content: flex-end;
-    gap: 0.5rem;
-    padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
-    border-top: 1px solid var(--content-border);
-  }
-
-  @media (min-width: 768px) {
-    .auto-sub-sheet__panel {
-      max-width: 440px;
-      border-radius: var(--radius-lg);
-      animation: lineup-cdm-enter-desktop 0.22s ease-out;
-    }
-    .auto-sub-sheet__head { padding-top: 1.25rem; }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .auto-sub__switch, .auto-sub__switch::after, .auto-sub-sheet__panel { transition: none; animation: none; }
+    .auto-sub__switch, .auto-sub__switch::after { transition: none; }
   }
 </style>
