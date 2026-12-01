@@ -155,3 +155,23 @@ export function selectMondaySpotlight(input: SelectMondaySpotlightInput): Monday
     others: close.filter((c) => c !== lead).slice(0, maxOthers).map((c) => c.game),
   };
 }
+
+/**
+ * Whether every starter in the league has finished his NFL game — the week is
+ * over for fantasy purposes. Monday night after the last game ends, the quiet
+ * fallback recaps the WHOLE week rather than "Sunday" (Brandon, Nov 2026: the
+ * card said "Sunday of Week 12 is in the books" at 10 PM, after MNF).
+ *
+ * Reads game-seconds, not projections: a starter projected for 0 can still
+ * have a game to play. No starter rows at all is "don't know", never final.
+ */
+export function isWeekFinal(players: Readonly<Record<string, readonly LivePlayerRow[]>> | undefined): boolean {
+  let rows = 0;
+  for (const list of Object.values(players ?? {})) {
+    for (const r of list) {
+      rows += 1;
+      if (r.secondsRemaining > 0) return false;
+    }
+  }
+  return rows > 0;
+}

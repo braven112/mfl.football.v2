@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { selectMondaySpotlight } from '../src/utils/monday-spotlight';
+import { isWeekFinal, selectMondaySpotlight } from '../src/utils/monday-spotlight';
 import type { LivePlayerRow } from '../src/types/live-scoring';
 
 const FINAL = 0;
@@ -126,5 +126,20 @@ describe('buildMondaySpotlightProps', () => {
       projectionsImpl: async () => new Map(),
     });
     expect(props).toBeUndefined();
+  });
+});
+
+describe('isWeekFinal', () => {
+  it('is final once every starter has finished his game', () => {
+    expect(isWeekFinal({ A: [row('a1', 10, FINAL)], B: [row('b1', 4, FINAL)] })).toBe(true);
+  });
+
+  it('is not final while any starter still has game time left', () => {
+    expect(isWeekFinal({ A: [row('a1', 10, FINAL)], B: [row('b1', 0, UNPLAYED)] })).toBe(false);
+  });
+
+  it('treats no starter rows as unknown, never final', () => {
+    expect(isWeekFinal({})).toBe(false);
+    expect(isWeekFinal(undefined)).toBe(false);
   });
 });

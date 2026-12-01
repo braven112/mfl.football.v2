@@ -73,7 +73,7 @@ import {
   buildLiveScoringHeroProps,
   type BuiltLiveScoringProps,
 } from '../../utils/live-scoring-hero-props';
-import { buildMondaySpotlightProps, type MondaySpotlightHeroProps } from '../../utils/monday-spotlight-props';
+import { buildMondayNight, type MondaySpotlightHeroProps } from '../../utils/monday-spotlight-props';
 import type { MFLPlayerInfo, MFLRawTransaction, RosterPlayer } from '../../types/contract-eligibility';
 import { getSchefterFeed } from '../../utils/schefter-league-data';
 import { getWhatsNewEntriesForLeague } from '../../utils/whats-new-entries';
@@ -814,13 +814,15 @@ if (heroState.slot === 'live-scoring' && heroState.metadata.week) {
 // player who swings it. Undefined (no close game, or a failed read) keeps the
 // scoreboard above — see monday-spotlight.ts.
 let mondaySpotlight: MondaySpotlightHeroProps | undefined;
+// Monday night's last game is over: a quiet Monday recaps the whole week, not "Sunday".
+let mondayWeekFinal = false;
 if (liveScoring && heroState.metadata.gameWindow === 'mnf' && heroState.metadata.week) {
-  mondaySpotlight = await buildMondaySpotlightProps({
+  ({ spotlight: mondaySpotlight, weekFinal: mondayWeekFinal } = await buildMondayNight({
     league: THELEAGUE.slug,
     week: heroState.metadata.week,
     teams: allTeams,
     userFranchiseId: heroFranchiseId,
-  });
+  }));
 }
 
 // Fetch playoff bracket data when slot is 'standings' during the playoff rounds
@@ -930,6 +932,7 @@ const labels = await getPersonaLabels('theleague');
         spriteUrl={spriteUrl}
         liveScoring={liveScoring}
         mondaySpotlight={mondaySpotlight}
+        mondayWeekFinal={mondayWeekFinal}
         userFranchiseId={heroFranchiseId}
         lineupSubmitted={lineupSubmitted}
         country={viewerCountry}

@@ -77,6 +77,11 @@ export interface LeagueHomeHeroInput {
   /** THIS week's power-rankings issue, when the league runs one and it is out. */
   /** See `LeagueHeroResolverInput.mondayNightQuiet`. */
   mondayNightQuiet?: boolean;
+  /**
+   * Monday night's last game is over (`isWeekFinal`): the quiet fallback
+   * recaps the whole week ("Week N is in the books"), not "Sunday".
+   */
+  mondayWeekFinal?: boolean;
   peckingOrder?: PeckingOrderHeroIssue;
   /**
    * Which feed posts are the league's weekly column. Absent, the league has no
@@ -145,7 +150,7 @@ export async function resolveLeagueHomeHero(input: LeagueHomeHeroInput): Promise
   // its Sunday is scored (`sundayOnly`) — the same rule TheLeague's recap card
   // follows, so both leagues recap the same Sunday.
   const liveSeasonYear = getCurrentSeasonYear(effectiveDate);
-  const recapWeek = getRecapWeek(liveSeasonYear, league.slug, effectiveDate);
+  const recapWeek = getRecapWeek(liveSeasonYear, league.slug, effectiveDate, { weekFinal: input.mondayWeekFinal });
   const resolvedRecap = {
     ...resolveRecapDestination({ league: league.slug, completedWeek: recapWeek.week }),
     ...(recapWeek.sundayOnly ? { sundayOnly: true } : {}),

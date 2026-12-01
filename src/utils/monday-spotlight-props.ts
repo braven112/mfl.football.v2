@@ -11,7 +11,7 @@ import { getLeagueBySlug, type CanonicalLeagueSlug } from '../config/leagues';
 import { getCurrentSeasonYear } from './league-year';
 import { loadLiveScoringPayload } from './live-scoring-source';
 import { loadLeagueWeekProjections } from './live/projections';
-import { selectMondaySpotlight, type MondaySpotlightHeroProps, type SpotlightTeam } from './monday-spotlight';
+import { isWeekFinal, selectMondaySpotlight, type MondaySpotlightHeroProps, type SpotlightTeam } from './monday-spotlight';
 
 export type { MondaySpotlightHeroProps, SpotlightTeam };
 import { castBestScoredModel } from './hero-casting';
@@ -32,9 +32,20 @@ export interface BuildMondaySpotlightInput {
 export async function buildMondaySpotlightProps(
   input: BuildMondaySpotlightInput,
 ): Promise<MondaySpotlightHeroProps | undefined> {
+  return (await buildMondayNight(input)).spotlight;
+}
+
+/**
+ * Monday night in one read: the spotlight (undefined when no close game is
+ * left) and whether the week is over (`isWeekFinal`), so a quiet Monday night
+ * after the last game recaps the whole week instead of "Sunday".
+ */
+export async function buildMondayNight(
+  input: BuildMondaySpotlightInput,
+): Promise<{ spotlight?: MondaySpotlightHeroProps; weekFinal: boolean }> {
   const { league, week, userFranchiseId, scopeFranchiseIds } = input;
   const registry = getLeagueBySlug(league);
-  if (!registry || !(week > 0)) return undefined;
+  if (!registry || !(week > 0)) return { weekFinal: false };
   const load = input.loadImpl ?? loadLiveScoringPayload;
   const loadProjections = input.projectionsImpl ?? loadLeagueWeekProjections;
 
@@ -44,7 +55,8 @@ export async function buildMondaySpotlightProps(
       load({ leagueId: registry.id, year: seasonYear, week }),
       loadProjections(league, week, seasonYear),
     ]);
-    if (data.ok === false) return undefined;
+    if (data.ok === false) return { weekFinal: false };
+    const weekFinal = isWeekFinal(data.players);
 
     const spotlight = selectMondaySpotlight({
       matchups: data.matchups,
@@ -53,7 +65,7 @@ export async function buildMondaySpotlightProps(
       userFranchiseId,
       scopeFranchiseIds,
     });
-    if (!spotlight) return undefined;
+    if (!spotlight) return { weekFinal };
 
     const players = getPlayerMap(seasonYear);
     // Most projected points left first; the cast skips anyone with no cutout.
@@ -65,7 +77,7 @@ export async function buildMondaySpotlightProps(
     );
     const featured = spotlight.players.find((p) => p.playerId === model?.mflId) ?? spotlight.players[0];
     const name = players.get(featured.playerId)?.name ?? '';
-    if (!name) return undefined;
+    if (!name) return { weekFinal };
 
     const teams: Record<string, SpotlightTeam> = {};
     for (const t of input.teams) {
@@ -77,15 +89,18 @@ export async function buildMondaySpotlightProps(
     }
 
     return {
-      league,
-      week,
-      game: spotlight.game,
-      others: spotlight.others,
-      teams,
-      model,
-      player: { ...featured, name },
+      weekFinal,
+      spotlight: {
+        league,
+        week,
+        game: spotlight.game,
+        others: spotlight.others,
+        teams,
+        model,
+        player: { ...featured, name },
+      },
     };
   } catch {
-    return undefined;
+    return { weekFinal: false };
   }
 }
