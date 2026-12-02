@@ -30,7 +30,7 @@ import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
 import PlayerDetailsModal from '../PlayerDetailsModal.astro';
 import TeamIconCell from '../TeamIconCell.astro';
-import { getLeagueBySlug } from '../../../config/leagues';
+import { getLeagueBySlug, leagueHasFeature } from '../../../config/leagues';
 import type { CanonicalLeagueSlug } from '../../../config/leagues';
 import type { TopPlayersFile, TopPlayerRow } from '../../../types/top-players';
 import {
@@ -305,7 +305,7 @@ const COLUMNS: { key: SortKey; label: string; title: string }[] = isWeek
     )}
   </div>
 
-  <PlayerDetailsModal />
+  <PlayerDetailsModal tabbed hideContract={!leagueHasFeature(leagueSlug, 'contracts')} />
 </TheLeagueLayout>
 
 <script>

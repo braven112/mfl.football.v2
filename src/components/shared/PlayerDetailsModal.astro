@@ -33,6 +33,14 @@ export interface Props {
    * showing the "Free Agent" fallback is misleading there.
    */
   hideContract?: boolean;
+  /**
+   * Open every player in the Roster sheet's shape (Summary and Game log tabs,
+   * the compact Watch row up top) unless the opener says `tabbed: false`.
+   * A page-level default, so every opener on the page gets it without each
+   * card passing `tabbed: true` (Brandon, 2026-12-01: the Roster sheet
+   * everywhere).
+   */
+  tabbed?: boolean;
   /** Stories/previews only — see PlayerDetailsPreview. */
   preview?: PlayerDetailsPreview;
   /** Stories/previews only: render already-open instead of `display: none`. */
@@ -93,7 +101,7 @@ export interface PlayerDetailsPreview {
   sheet?: Pick<PlayerModalData, 'tabbed' | 'salarySheet' | 'sheetTab' | 'thisWeek' | 'quickActions' | 'moreActions' | 'myRank'>;
 }
 
-const { class: className, hideContract = false, preview, previewOpen = false } = Astro.props;
+const { class: className, hideContract = false, tabbed = false, preview, previewOpen = false } = Astro.props;
 
 /** Falls back to the em dash this skeleton has always shipped. */
 const t = (value?: string) => value ?? '\u2014';
@@ -127,7 +135,7 @@ import { spriteUrlFor } from '../../utils/sprite-url';
 const spriteUrl = spriteUrlFor(Astro.url);
 ---
 
-<div class:list={['player-details-modal', previewOpen && 'active', className]}>
+<div class:list={['player-details-modal', previewOpen && 'active', className]} data-tabbed-default={tabbed ? 'true' : undefined}>
   <div class="ui-scrim player-details-modal__overlay"></div>
   <!-- A modal dialog, named by the player's name: focus moves in on open,
        Tab stays inside while it is open, and focus goes back to whatever
@@ -2436,7 +2444,9 @@ const spriteUrl = spriteUrlFor(Astro.url);
       sheetData = data;
       // An action with nothing to call would be a dead button — drop them.
       const actionable = typeof data.onAction === 'function';
-      sheetTabs = resolveSheetTabs(data);
+      // The page's default (the `tabbed` prop) applies unless the opener chose.
+      const pageTabbed = document.querySelector<HTMLElement>('.player-details-modal')?.dataset.tabbedDefault === 'true';
+      sheetTabs = resolveSheetTabs({ ...data, tabbed: data.tabbed ?? pageTabbed });
       if (tabList) tabList.hidden = sheetTabs.length === 0;
       for (const btn of tabButtons) btn.hidden = !sheetTabs.includes(btn.dataset.tab as SheetTabId);
       selectTab(resolveInitialTab(sheetTabs, data.sheetTab, keepTab ? activeTab : null));
