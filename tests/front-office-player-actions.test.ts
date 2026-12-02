@@ -3,11 +3,9 @@
  * TheLeague's side (the AFL's own KeeperPlanner/AflKeeperPlannerPanel wiring
  * is covered in tests/afl-keeper-planner-features.test.ts).
  *
- * Both FreeAgentNeedsCard.astro and FrontOfficePanel.astro are ALSO
- * used by rosters.astro's `nextyear`/planner view, which does not mount
- * WatchListBridge — so the kebab is opt-in (`showActions`), defaulting off,
- * turned on only by the Front Office panel. Without the opt-in gate, a
- * kebab would render on rosters.astro too with no listener behind it.
+ * FreeAgentNeedsCard carries no ⋮ action sheet of its own (Brandon,
+ * 2026-12-01: "an extra action sheet we don't need"). A tap opens the
+ * Roster-style player sheet, which offers Bid/Claim and Watch itself.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -21,15 +19,15 @@ const ROUTE_SRC = readFileSync('src/pages/theleague/front-office/index.astro', '
 
 describe('TheLeaguePlannerPanel mounts the player modal + watch bridge once', () => {
   it('mounts PlayerDetailsModal and WatchListBridge with the league\'s own claim verb', () => {
-    expect(PANEL_SRC).toMatch(/<PlayerDetailsModal hideContract=\{!contracts\} \/>/);
+    expect(PANEL_SRC).toMatch(/<PlayerDetailsModal hideContract=\{!contracts\} tabbed \/>/);
     // "TheLeague bids, the AFL claims — never normalize these." One panel
     // serves both, so the verb is chosen per league rather than hardcoded.
     expect(PANEL_SRC).toMatch(/claimVerb=\{claimVerb\}/);
     expect(PANEL_SRC).toMatch(/claimVerb =[\s\S]{0,80}?'Claim' : 'Bid'/);
   });
 
-  it('turns showActions on for FreeAgentNeedsCard', () => {
-    expect(PANEL_SRC).toMatch(/<FreeAgentNeedsCard[\s\S]*?showActions/);
+  it('renders FreeAgentNeedsCard with no separate action sheet', () => {
+    expect(PANEL_SRC).not.toMatch(/<FreeAgentNeedsCard[^>]*showActions/);
   });
 
   it('threads signedIn from the route, derived from the viewer\'s own franchise, not the selected team', () => {
@@ -42,15 +40,15 @@ describe('TheLeaguePlannerPanel mounts the player modal + watch bridge once', ()
   });
 });
 
-describe('FreeAgentNeedsCard renders a claimable kebab only when asked', () => {
-  it('defaults showActions to false so rosters.astro is unaffected', () => {
-    expect(CARD_SRC).toMatch(/showActions\s*=\s*false/);
+describe('FreeAgentNeedsCard opens the player sheet, never a ⋮ sheet', () => {
+  it('renders no kebab', () => {
+    expect(CARD_SRC).not.toMatch(/pa-kebab/);
+    expect(CARD_SRC).not.toMatch(/showActions/);
   });
 
-  it('renders the shared .pa-kebab with data-pa-claimable="true" (these are real free agents)', () => {
-    expect(CARD_SRC).toMatch(/\{showActions && \(/);
-    expect(CARD_SRC).toMatch(/class="pa-kebab"/);
-    expect(CARD_SRC).toMatch(/data-pa-claimable="true"/);
-    expect(CARD_SRC).toMatch(/data-pa-sub="Free agent"/);
+  it('marks its rows claimable and opens the Free Agents sheet on tap', () => {
+    expect(CARD_SRC).toMatch(/claimable: true/);
+    expect(CARD_SRC).toMatch(/buildFreeAgentSheetFields/);
+    expect(CARD_SRC).toMatch(/astro:page-load/);
   });
 });
