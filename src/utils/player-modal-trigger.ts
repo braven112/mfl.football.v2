@@ -125,6 +125,14 @@ export interface PlayerModalData {
    */
   hideOwnerStrip?: boolean;
   /**
+   * Drop the Contract tile and Details › Contract row for an UNSIGNED player
+   * (no salary, no owner), where they could only say "FA / Free Agent". Sent
+   * by Free Agents, where every such row is a free agent by definition and the
+   * tile crowded the metric row to five (Brandon, 2026-12-01). A rostered
+   * player opened from the same page keeps both.
+   */
+  hideFreeAgentContract?: boolean;
+  /**
    * Called with a SheetAction id (or a Salary-tab option / year-pill id) when
    * the viewer picks one. Travels IN THE PAYLOAD — never a window global, which
    * outlives a ClientRouter swap (the Sept 2026 lineup outage). JSON cannot

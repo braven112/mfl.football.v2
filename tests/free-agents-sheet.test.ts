@@ -14,6 +14,8 @@ describe('free-agents sheet', () => {
     expect(fields.tabbed).toBe(true);
     expect(fields.sheetTab).toBe('summary');
     expect(fields).not.toHaveProperty('salarySheet');
+    // An unsigned player's "FA / Free Agent" tile says nothing on this page.
+    expect(fields.hideFreeAgentContract).toBe(true);
   });
 
   it('prefers the My Rank composite over the other ranking columns', () => {
