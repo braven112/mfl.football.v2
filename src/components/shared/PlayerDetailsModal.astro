@@ -805,6 +805,15 @@ const spriteUrl = spriteUrlFor(Astro.url);
     text-align: left;
     cursor: pointer;
     transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    /* Claim is a <button>, while Trade and the signed-out "Sign in to claim"
+       are <a>. A button resets its font and line-height and an <a> inherits the
+       body's (16px / 24px) and the content-box sizing, so the hero row's
+       44px min-height grew by its padding and border on the links: "Sign in
+       to claim" came out 10px taller than "Claim player". Pin all three so the
+       card is the same size in every state (Brandon, 2026-12-01). */
+    box-sizing: border-box;
+    font-size: var(--font-size-sm);
+    line-height: normal;
   }
   .pdm-claim[hidden] { display: none; }
   .pdm-claim:hover {
