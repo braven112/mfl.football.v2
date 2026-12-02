@@ -2,6 +2,36 @@
   "$comment": "Archie's Fantasy Football League news feed. Starts empty; the weekly Gauntlet column is the first thing written here.",
   "posts": [
     {
+      "id": "sf_notebook_archies_20261201",
+      "timestamp": "2026-12-01T12:55:28.000Z",
+      "type": "transaction",
+      "transactionSubType": "NOTEBOOK",
+      "format": "notebook",
+      "tier": "minor",
+      "headline": "Around the league: Dec 1 notebook",
+      "body": "Notes from around the league today:\n- KitKats waive TE, Evan Engram",
+      "franchiseIds": [
+        "0097"
+      ],
+      "playerIds": [],
+      "sourceTimestamp": "1796129728",
+      "items": [
+        {
+          "sourceTimestamp": "1796129728",
+          "transactionSubType": "FREE_AGENT",
+          "line": "KitKats waive TE, Evan Engram",
+          "franchiseIds": [
+            "0097"
+          ],
+          "playerIds": []
+        }
+      ],
+      "league": "archies",
+      "namedPlayerIds": [
+        "13189"
+      ]
+    },
+    {
       "id": "sf_notebook_archies_20261129",
       "timestamp": "2026-11-29T17:48:00.000Z",
       "type": "transaction",
@@ -17663,6 +17693,6 @@
       }
     }
   ],
-  "lastScanTimestamp": "2026-11-29T18:03:52.767Z",
-  "lastProcessedMflTimestamp": "1795974480"
+  "lastScanTimestamp": "2026-12-01T13:06:53.391Z",
+  "lastProcessedMflTimestamp": "1796129728"
 }
