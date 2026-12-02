@@ -81,3 +81,16 @@ describe('free-agents sheet: This week', () => {
       .toEqual({ label: 'Opponent', value: '@ LAR' });
   });
 });
+
+describe('espnIdFromHeadshot', async () => {
+  const { espnIdFromHeadshot } = await import('../src/utils/player-modal-trigger');
+  it('reads the id from an ESPN NFL headshot', () => {
+    expect(espnIdFromHeadshot('https://a.espncdn.com/i/headshots/nfl/players/full/3127310.png')).toBe('3127310');
+    expect(espnIdFromHeadshot('https://a.espncdn.com/combiner/i?img=/i/headshots/nfl/players/full/4241478.png&w=96')).toBe('4241478');
+  });
+  it('ignores college and non-ESPN images', () => {
+    expect(espnIdFromHeadshot('https://a.espncdn.com/i/headshots/college-football/players/full/123.png')).toBeNull();
+    expect(espnIdFromHeadshot('/assets/silhouette.svg')).toBeNull();
+    expect(espnIdFromHeadshot(null)).toBeNull();
+  });
+});

@@ -225,7 +225,7 @@ const clientConfig = {
             data-fa-needs-team-id={team.id}
             style={`display: ${team.id === selectedTeamId ? 'block' : 'none'}`}
           >
-            <FreeAgentNeedsCard needs={contracts.freeAgentNeedsByTeam[team.id] ?? []} franchiseId={team.id} showActions />
+            <FreeAgentNeedsCard needs={contracts.freeAgentNeedsByTeam[team.id] ?? []} franchiseId={team.id} />
           </div>
         ))}
       </div>

@@ -307,6 +307,15 @@ export function initPlayerModalTrigger(
         playerData.acqUrl = acq.dataset.paAcqUrl || null;
         playerData.acqLabel = acq.dataset.paAcqLabel || null;
       }
+      // The sheet's hero photo needs an ESPN id. Cards that send only a
+      // headshot URL to the cell (Front Office, its Free Agent Needs) would
+      // otherwise open a sheet with no player in it: lift the id from the
+      // cell's own ESPN headshot.
+      if (!playerData.espnId) {
+        const img = modalTrigger.closest('.player-cell, tr')?.querySelector<HTMLImageElement>('img');
+        const espnId = espnIdFromHeadshot(img?.getAttribute('src'));
+        if (espnId) playerData.espnId = espnId;
+      }
       const verdict = row?.querySelector<HTMLElement>('[data-pa-claimable]');
       if (verdict && playerData.claimable === undefined) {
         playerData.claimable = verdict.dataset.paClaimable === 'true';
@@ -319,6 +328,12 @@ export function initPlayerModalTrigger(
       // Silently ignore malformed JSON
     }
   });
+}
+
+/** ESPN's NFL headshot URL → its athlete id; anything else → null. */
+export function espnIdFromHeadshot(src: string | null | undefined): string | null {
+  const m = /espncdn\.com\/(?:combiner\/i\?img=\/)?i\/headshots\/nfl\/players\/full\/(\d+)\.png/.exec(String(src ?? ''));
+  return m ? m[1] : null;
 }
 
 /**
