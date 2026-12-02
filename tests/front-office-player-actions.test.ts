@@ -64,14 +64,25 @@ describe('Front Office sheets carry the page’s own actions', () => {
 
   it('every Front Office opener enriches its sheet with buildFrontOfficeSheetFields', () => {
     for (const file of OPENERS) {
-      expect(readFileSync(file, 'utf-8'), file).toMatch(/buildFrontOfficeSheetFields\(document, data\)/);
+      expect(readFileSync(file, 'utf-8'), file).toMatch(/buildFrontOfficeSheetFields\(document, data[,)]/);
     }
   });
 
-  it('never writes itself: each action presses the card’s own button', () => {
+  it('extension and tag press the card’s own button; only Cut files from the sheet', () => {
     expect(SHEET_SRC).toMatch(/extend\.click\(\)/);
     expect(SHEET_SRC).toMatch(/btn\.click\(\)/);
-    expect(SHEET_SRC).toMatch(/cut\.click\(\)/);
-    expect(SHEET_SRC).not.toMatch(/fetch\(/);
+    // The one write is the cut, and it is reached only through the sheet's
+    // own second tap.
+    expect(SHEET_SRC.match(/fetch\(/g)?.length).toBe(1);
+    expect(SHEET_SRC).toMatch(/fetch\('\/api\/cut-player'/);
+    expect(SHEET_SRC).toMatch(/actionId === 'fo-cut-confirm'/);
+  });
+
+  it('the Cuts card has no Cut button; Cut is the sheet’s primary from there', () => {
+    const card = readFileSync('src/components/shared/front-office-hub/CutCandidatesCard.astro', 'utf-8');
+    expect(card).not.toMatch(/fo-cut-btn/);
+    expect(card).toMatch(/data-sheet-row/);
+    const panel = readFileSync('src/components/shared/front-office-hub/FrontOfficePanel.astro', 'utf-8');
+    expect(panel).toMatch(/primary: 'cut'/);
   });
 });

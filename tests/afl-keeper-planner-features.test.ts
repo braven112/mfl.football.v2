@@ -266,7 +266,7 @@ describe('the AFL Front Office panel turns on the player modal and a manage/watc
     // it. The listener moved into the stacks component with the markup and
     // self-wires on its own .fo-stacks root.
     expect(STACKS_SRC).toMatch(/from '\.\.\/\.\.\/\.\.\/utils\/player-modal-trigger'/);
-    expect(STACKS_SRC).toMatch(/initPlayerModalTrigger\(el\)/);
+    expect(STACKS_SRC).toMatch(/initPlayerModalTrigger\(el, \{/);
     expect(STACKS_SRC).toMatch(/document\.querySelectorAll<HTMLElement>\('\.fo-stacks'\)/);
     // Idempotence must be an ELEMENT flag, not a module variable: under the
     // ClientRouter the module survives a navigation and the element does not.

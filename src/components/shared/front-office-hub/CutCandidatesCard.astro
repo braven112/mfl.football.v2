@@ -17,7 +17,11 @@
  * OWNER-ONLY by construction: `/api/cut-player` authenticates with the
  * viewer's own MFL cookie and verifies they roster the player, so this card
  * is rendered only when the selected team is the viewer's own. Showing it
- * otherwise would offer a button the server is going to refuse.
+ * otherwise would offer a cut the server is going to refuse.
+ *
+ * NO CUT BUTTON ON THE ROW (Brandon, 2026-12-02): tapping a row opens the
+ * player sheet, where Cut is the main button and confirms in place
+ * (front-office-sheet.ts). The row carries what that flow needs.
  */
 import PlayerCell from '../PlayerCell.astro';
 import { calculateCutPenalty } from '../../../utils/salary-calculations';
@@ -75,7 +79,15 @@ const rows = players
     <Fragment>
       <ul class="fo-cuts__list">
         {rows.map((row, i) => (
-          <li class="fo-cuts__row" data-cut-row hidden={i >= visibleCount}>
+          <li
+            class="fo-cuts__row"
+            data-cut-row
+            data-sheet-row
+            data-cut-player-id={row.player.id}
+            data-cut-player-name={row.player.name}
+            data-cut-dead={row.penalty.totalPenalty}
+            hidden={i >= visibleCount}
+          >
             <div class="fo-cuts__player">
               <PlayerCell
                 name={row.player.name}
@@ -104,13 +116,6 @@ const rows = players
                 {row.netSaved < 0 ? '−' : '+'}{currencyFormatter.format(Math.abs(row.netSaved))}
               </span>
             </div>
-            <button
-              type="button"
-              class="fo-cut-btn"
-              data-cut-player-id={row.player.id}
-              data-cut-player-name={row.player.name}
-              data-cut-dead={row.penalty.totalPenalty}
-            >Cut</button>
           </li>
         ))}
       </ul>
@@ -206,25 +211,17 @@ const rows = players
      exists; it must not read the same as one that helps. */
   .fo-cuts__net--negative { color: #dc2626; }
 
-  .fo-cut-btn {
-    flex: 0 0 auto;
-    padding: 0.3rem 0.6rem;
-    border: 1px solid #dc2626;
-    border-radius: 0.375rem;
-    background: transparent;
-    color: #dc2626;
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    cursor: pointer;
+  /* The whole row opens the player sheet, where Cut lives (Brandon,
+     2026-12-02: no Cut button on the list). */
+  .fo-cuts__row { cursor: pointer; }
+
+  @media (hover: hover) {
+    .fo-cuts__row:hover { background: var(--content-bg-muted, #f3f4f6); }
   }
 
-  .fo-cut-btn:hover:not(:disabled) { background: #dc2626; color: #fff; }
+  .fo-cuts__row--done { opacity: 0.45; }
 
-  .fo-cut-btn:focus-visible { outline: 2px solid #dc2626; outline-offset: 2px; }
-
-  .fo-cut-btn:disabled { opacity: 0.55; cursor: default; }
-
-  .fo-cuts__more {
+    .fo-cuts__more {
     margin-top: 0.5rem;
     padding: 0.35rem 0.7rem;
     border: 1px solid var(--content-border, #e5e7eb);
