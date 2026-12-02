@@ -98,7 +98,7 @@ const clientConfig = {
 ---
 
 {/* The player modal hides contract rows for a league that has none. */}
-<PlayerDetailsModal hideContract={!contracts} />
+<PlayerDetailsModal hideContract={!contracts} tabbed />
 
 {/* Action sheets are mounted only where something on the page triggers one,
     and they are NOT interchangeable. AFLActionModal carries real roster
@@ -308,6 +308,25 @@ const clientConfig = {
     </p>
   </div>
 </div>
+
+<script>
+  // The extension and cut cards draw PlayerCell names styled as clickable, but
+  // nothing opened them: wire both to this page's player sheet. Same idempotent
+  // element-flag pattern as NflCollegeStacks (the element is replaced on a
+  // ClientRouter swap, so the flag re-arms on the new DOM).
+  import { initPlayerModalTrigger } from '../../../utils/player-modal-trigger';
+
+  function initFrontOfficeCardSheets() {
+    document.querySelectorAll<HTMLElement>('.vxc, .fo-cuts').forEach((el) => {
+      if (el.dataset.modalInit === '1') return;
+      el.dataset.modalInit = '1';
+      initPlayerModalTrigger(el);
+    });
+  }
+
+  initFrontOfficeCardSheets();
+  document.addEventListener('astro:page-load', initFrontOfficeCardSheets);
+</script>
 
 <script id="front-office-panel-config" type="application/json" set:html={JSON.stringify(clientConfig)}></script>
 
