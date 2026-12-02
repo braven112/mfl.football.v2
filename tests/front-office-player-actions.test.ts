@@ -52,3 +52,26 @@ describe('FreeAgentNeedsCard opens the player sheet, never a ⋮ sheet', () => {
     expect(CARD_SRC).toMatch(/astro:page-load/);
   });
 });
+
+describe('Front Office sheets carry the page’s own actions', () => {
+  const SHEET_SRC = readFileSync('src/utils/front-office-sheet.ts', 'utf-8');
+  const OPENERS = [
+    'src/components/shared/front-office-hub/FrontOfficePanel.astro',
+    'src/components/shared/front-office-hub/NflCollegeStacks.astro',
+    'src/components/shared/FranchiseOptions.astro',
+    'src/components/shared/VeteranExtensionCandidates.astro',
+  ];
+
+  it('every Front Office opener enriches its sheet with buildFrontOfficeSheetFields', () => {
+    for (const file of OPENERS) {
+      expect(readFileSync(file, 'utf-8'), file).toMatch(/buildFrontOfficeSheetFields\(document, data\)/);
+    }
+  });
+
+  it('never writes itself: each action presses the card’s own button', () => {
+    expect(SHEET_SRC).toMatch(/extend\.click\(\)/);
+    expect(SHEET_SRC).toMatch(/btn\.click\(\)/);
+    expect(SHEET_SRC).toMatch(/cut\.click\(\)/);
+    expect(SHEET_SRC).not.toMatch(/fetch\(/);
+  });
+});
