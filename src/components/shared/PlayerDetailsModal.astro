@@ -1159,6 +1159,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
     gap: 0;
   }
 
+  .pdm-detail[hidden] { display: none; }
   .pdm-detail {
     display: flex;
     align-items: baseline;
@@ -2813,6 +2814,13 @@ const spriteUrl = spriteUrlFor(Astro.url);
       // ── Metrics: Contract ──
 
       var contractCard = document.getElementById('metric-card-contract');
+      // Free Agents drops both for an unsigned player (hideFreeAgentContract);
+      // reset on every open, since one modal serves every row.
+      var hideFaContract = playerData.hideFreeAgentContract === true
+        && playerData.salary == null && !ownerBrand;
+      if (contractCard) contractCard.hidden = hideFaContract;
+      var contractRow = document.getElementById('detail-row-contract');
+      if (contractRow) contractRow.hidden = hideFaContract;
       if (playerData.salary != null) {
         setText('metric-contract-value', formatSalaryCompact(playerData.salary) || '\u2014');
         var yrsLabel = playerData.contractYears

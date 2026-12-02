@@ -112,9 +112,10 @@ export function buildFreeAgentSheetFields(
   row: ParentNode | null,
   data?: Pick<PlayerModalData, 'nflTeam' | 'position'>,
   week?: FaWeekContext | null,
-): Pick<PlayerModalData, 'tabbed' | 'sheetTab' | 'myRank' | 'thisWeek'> {
+): Pick<PlayerModalData, 'tabbed' | 'sheetTab' | 'myRank' | 'thisWeek' | 'hideFreeAgentContract'> {
   return {
     tabbed: true,
+    hideFreeAgentContract: true,
     sheetTab: 'summary',
     myRank: liftFreeAgentRank(row),
     thisWeek: freeAgentThisWeek(week, data?.nflTeam, data?.position),
