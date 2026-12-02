@@ -149,12 +149,15 @@ const getCollegeAssets = (collegeName?: string | null) => {
   // swap re-running this init against the arriving DOM is the correct result,
   // not the cross-wiring the gate exists to prevent.
   import { initPlayerModalTrigger } from '../../../utils/player-modal-trigger';
+  import { buildFrontOfficeSheetFields } from '../../../utils/front-office-sheet';
 
   function initStacksModalTrigger() {
     document.querySelectorAll<HTMLElement>('.fo-stacks').forEach((el) => {
       if (el.dataset.modalInit === '1') return;
       el.dataset.modalInit = '1';
-      initPlayerModalTrigger(el);
+      initPlayerModalTrigger(el, {
+        enrich: (data) => ({ ...data, ...buildFrontOfficeSheetFields(document, data) }),
+      });
     });
   }
 

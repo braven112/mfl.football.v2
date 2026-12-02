@@ -315,12 +315,17 @@ const clientConfig = {
   // element-flag pattern as NflCollegeStacks (the element is replaced on a
   // ClientRouter swap, so the flag re-arms on the new DOM).
   import { initPlayerModalTrigger } from '../../../utils/player-modal-trigger';
+  import { buildFrontOfficeSheetFields } from '../../../utils/front-office-sheet';
 
   function initFrontOfficeCardSheets() {
     document.querySelectorAll<HTMLElement>('.vxc, .fo-cuts').forEach((el) => {
       if (el.dataset.modalInit === '1') return;
       el.dataset.modalInit = '1';
-      initPlayerModalTrigger(el);
+      initPlayerModalTrigger(el, {
+        // The page's own actions for this player (Extend, Tag, Cut) ride in
+        // the sheet; each presses the card's own button.
+        enrich: (data) => ({ ...data, ...buildFrontOfficeSheetFields(document, data) }),
+      });
     });
   }
 
