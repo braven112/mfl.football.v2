@@ -423,6 +423,11 @@ const COLUMNS: { key: SortKey; label: string; title: string }[] = isWeek
      than shrinking type to unreadable. The summary row is deliberately narrow
      so the weekly detail lives in the expander instead of adding 17 columns. */
   .tp-table-wrap {
+    /* Positioned so the cells' absolutely positioned .visually-hidden labels
+       are clipped by this scroller. Unpositioned, they escaped it, widened the
+       page past the phone, and every fixed layer (the player sheet, the nav
+       overlay) was sized to that wider page and cut off on the right. */
+    position: relative;
     overflow-x: auto;
     border: 1px solid var(--content-border);
     border-radius: var(--radius-md);
