@@ -2481,7 +2481,8 @@ const spriteUrl = spriteUrlFor(Astro.url);
     const paintGamelogEmpty = () => {
       if (!gamelogEmpty) return;
       const weekly = document.getElementById('section-weekly-results');
-      gamelogEmpty.hidden = !(sheetTabs.includes('gamelog') && (!weekly || weekly.style.display === 'none'));
+      gamelogEmpty.hidden = !(sheetTabs.includes('gamelog') && (!weekly || weekly.style.display === 'none'))
+        || weekly?.dataset.loading === '1';
     };
 
     const sheetApi: SheetActionApi = {
@@ -2988,6 +2989,8 @@ const spriteUrl = spriteUrlFor(Astro.url);
 
         var playerWeeks = weeklyPlayerData[playerData.id];
 
+        var paintWeeks = function (playerWeeks: any) {
+        if (!weeklySection || !weeklyBody) return;
         if (playerWeeks && playerWeeks.length > 0) {
           weeklySection.style.display = '';
 
@@ -3128,6 +3131,28 @@ const spriteUrl = spriteUrlFor(Astro.url);
           if (weeklyFoot) weeklyFoot.style.display = 'none';
           var posRankCardNone = document.getElementById('metric-card-posrank');
           if (posRankCardNone) posRankCardNone.hidden = true;
+        }
+        };
+        paintWeeks(playerWeeks);
+
+        // A page that ships no island (Top Players, Front Office, the
+        // homepage) asks the server for this one player's weeks instead —
+        // the island is ~1.2 MB, too heavy for a page not built around it.
+        // Painted only if the sheet still shows the same player when it lands.
+        weeklySection.dataset.forPlayer = playerData.id || '';
+        delete weeklySection.dataset.loading;
+        if (!weeklyDataEl && playerData.id) {
+          var forId = String(playerData.id);
+          weeklySection.dataset.loading = '1';
+          fetch('/api/player-season-results?league=' + encodeURIComponent(activeRankingsScope()) + '&id=' + encodeURIComponent(forId))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .catch(function () { return null; })
+            .then(function (res) {
+              if (!weeklySection || weeklySection.dataset.forPlayer !== forId) return;
+              delete weeklySection.dataset.loading;
+              if (res && Array.isArray(res.weeks) && res.weeks.length) paintWeeks(res.weeks);
+              paintGamelogEmpty();
+            });
         }
       }
 
