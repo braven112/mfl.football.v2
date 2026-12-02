@@ -13,7 +13,7 @@
       "sleeper": "cached",
       "nflverse": "https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_2026.csv.gz"
     },
-    "fetchedAt": "2026-12-01T12:04:00.050Z"
+    "fetchedAt": "2026-12-02T14:03:52.666Z"
   },
   "players": [
     {
@@ -168,7 +168,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "TE"
         ],
@@ -206,7 +206,12 @@
         ]
       },
       "gamesPlayed": 11,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "17549",
+          "name": "Roush, Sam"
+        }
+      ]
     },
     {
       "id": "15255",
@@ -297,8 +302,8 @@
           "RB"
         ],
         "experience": 3,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -376,8 +381,8 @@
           "RB"
         ],
         "experience": 6,
-        "injuryStatus": "Sus",
-        "injuryBodyPart": "Personal",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -662,12 +667,12 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 1,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
         "experience": 3,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Shoulder",
         "gsisId": null
       },
@@ -699,7 +704,16 @@
         ]
       },
       "gamesPlayed": 10,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "14127",
+          "name": "Meyers, Jakobi"
+        },
+        {
+          "id": "17527",
+          "name": "Cameron, Josh"
+        }
+      ]
     },
     {
       "id": "14138",
@@ -1282,8 +1296,8 @@
           "WR"
         ],
         "experience": 0,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Knee",
+        "injuryStatus": "Doubtful",
+        "injuryBodyPart": "Knee - Meniscus",
         "gsisId": null
       },
       "nflverse": {
@@ -1442,7 +1456,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": null,
-        "depthChartOrder": 7,
+        "depthChartOrder": 8,
         "fantasyPositions": [
           "WR"
         ],
@@ -1585,7 +1599,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "TE"
         ],
@@ -1623,12 +1637,7 @@
         ]
       },
       "gamesPlayed": 11,
-      "depthChartAhead": [
-        {
-          "id": "17104",
-          "name": "Loveland, Colston"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "17482",
@@ -2068,7 +2077,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "TE"
         ],
@@ -2106,12 +2115,7 @@
         ]
       },
       "gamesPlayed": 11,
-      "depthChartAhead": [
-        {
-          "id": "13192",
-          "name": "Njoku, David"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "16152",
@@ -2516,7 +2520,7 @@
           "WR"
         ],
         "experience": 6,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Hamstring",
         "gsisId": null
       },
@@ -2593,8 +2597,8 @@
           "QB"
         ],
         "experience": 11,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Hamstring",
         "gsisId": "00-0031503"
       },
       "nflverse": {
@@ -3184,7 +3188,7 @@
         "id": "13274",
         "fullName": "Germie Bernard",
         "team": "PIT",
-        "age": 22,
+        "age": 23,
         "height": "73",
         "weight": "206",
         "number": 17,
@@ -3928,7 +3932,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 6,
+        "depthChartOrder": 7,
         "fantasyPositions": [
           "RB"
         ],
@@ -5266,7 +5270,7 @@
           "WR"
         ],
         "experience": 3,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Thumb",
         "gsisId": null
       },
@@ -5401,7 +5405,7 @@
         "age": 25,
         "height": "74",
         "weight": "195",
-        "number": 11,
+        "number": 15,
         "college": "Rice",
         "birthDate": "2001-04-02",
         "status": "Active",
@@ -5413,7 +5417,7 @@
           "WR"
         ],
         "experience": 2,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Neck",
         "gsisId": null
       },
@@ -5726,7 +5730,7 @@
           "RB"
         ],
         "experience": 2,
-        "injuryStatus": "Questionable",
+        "injuryStatus": "Doubtful",
         "injuryBodyPart": "Knee",
         "gsisId": null
       },
@@ -6505,7 +6509,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 5,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "RB"
         ],
@@ -6544,10 +6548,6 @@
         {
           "id": "16601",
           "name": "Shipley, Will"
-        },
-        {
-          "id": "17069",
-          "name": "Blue, Jaydon"
         }
       ]
     },
@@ -6924,17 +6924,17 @@
         "number": 6,
         "college": "Virginia",
         "birthDate": "2001-01-04",
-        "status": "Active",
+        "status": "Inactive",
         "active": true,
         "position": "WR",
-        "depthChartPosition": "SWR",
+        "depthChartPosition": null,
         "depthChartOrder": 7,
         "fantasyPositions": [
           "WR"
         ],
         "experience": 2,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Knee",
+        "injuryStatus": "IR",
+        "injuryBodyPart": "Knee - ACL",
         "gsisId": null
       },
       "nflverse": {
@@ -6966,20 +6966,7 @@
         ]
       },
       "gamesPlayed": 11,
-      "depthChartAhead": [
-        {
-          "id": "17599",
-          "name": "Douglas, Caleb"
-        },
-        {
-          "id": "17506",
-          "name": "Bell, Chris"
-        },
-        {
-          "id": "17528",
-          "name": "Coleman, Kevin"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "14071",
@@ -7232,7 +7219,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "WR"
         ],
@@ -7278,6 +7265,10 @@
         {
           "id": "13163",
           "name": "Godwin, Chris"
+        },
+        {
+          "id": "17520",
+          "name": "Hurst, Ted"
         }
       ]
     },
@@ -7601,7 +7592,7 @@
           "TE"
         ],
         "experience": 8,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Shoulder",
         "gsisId": "00-0034351"
       },
@@ -7889,7 +7880,7 @@
           "TE"
         ],
         "experience": 10,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Chest",
         "gsisId": "00-0033110"
       },
@@ -8402,8 +8393,8 @@
           "TE"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -8810,7 +8801,7 @@
         "id": "4199",
         "fullName": "Aaron Jones Sr.",
         "team": "MIN",
-        "age": 31,
+        "age": 32,
         "height": "70",
         "weight": "208",
         "number": 33,
@@ -9537,7 +9528,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -9576,10 +9567,6 @@
       },
       "gamesPlayed": 11,
       "depthChartAhead": [
-        {
-          "id": "16192",
-          "name": "Washington, Parker"
-        },
         {
           "id": "14127",
           "name": "Meyers, Jakobi"
@@ -9832,8 +9819,8 @@
           "QB"
         ],
         "experience": 10,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": "00-0032950"
       },
       "nflverse": {
@@ -10130,7 +10117,7 @@
           "QB"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Back",
         "gsisId": null
       },
@@ -10193,8 +10180,8 @@
           "RB"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -10608,7 +10595,7 @@
           "RB"
         ],
         "experience": 1,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Ankle",
         "gsisId": null
       },
@@ -10704,7 +10691,7 @@
           "WR"
         ],
         "experience": 3,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Hip",
         "gsisId": null
       },
@@ -10742,12 +10729,12 @@
           "name": "Collins, Nico"
         },
         {
-          "id": "16201",
-          "name": "Hutchinson, Xavier"
-        },
-        {
           "id": "16204",
           "name": "Dell, Tank"
+        },
+        {
+          "id": "16201",
+          "name": "Hutchinson, Xavier"
         }
       ]
     },
@@ -10931,17 +10918,17 @@
         "number": 6,
         "college": "Louisville",
         "birthDate": "1999-09-28",
-        "status": "Active",
+        "status": "Inactive",
         "active": true,
         "position": "QB",
         "depthChartPosition": "QB",
-        "depthChartOrder": 1,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "QB"
         ],
         "experience": 1,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Shoulder",
+        "injuryStatus": "Out",
+        "injuryBodyPart": "Shoulder - AC Joint",
         "gsisId": null
       },
       "nflverse": {
@@ -11143,7 +11130,7 @@
           "TE"
         ],
         "experience": 6,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Hamstring",
         "gsisId": null
       },
@@ -11309,32 +11296,10 @@
       "headshot": "https://www49.myfantasyleague.com/player_photos_2014/14860_thumb.jpg",
       "externalIds": {
         "mfl": "14860",
-        "sleeper": "7049",
+        "sleeper": null,
         "gsis": null
       },
-      "sleeper": {
-        "id": "7049",
-        "fullName": "Jauan Jennings",
-        "team": "MIN",
-        "age": 29,
-        "height": "75",
-        "weight": "212",
-        "number": 14,
-        "college": "Tennessee",
-        "birthDate": "1997-07-10",
-        "status": "Active",
-        "active": true,
-        "position": "WR",
-        "depthChartPosition": null,
-        "depthChartOrder": null,
-        "fantasyPositions": [
-          "WR"
-        ],
-        "experience": 6,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
-        "gsisId": null
-      },
+      "sleeper": null,
       "nflverse": {
         "week": 12,
         "season": "2026",
@@ -11628,7 +11593,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "WR"
         ],
@@ -11670,6 +11635,10 @@
         {
           "id": "15290",
           "name": "Collins, Nico"
+        },
+        {
+          "id": "16204",
+          "name": "Dell, Tank"
         }
       ]
     },
@@ -12108,7 +12077,7 @@
           "TE"
         ],
         "experience": 4,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Knee",
         "gsisId": null
       },
@@ -13347,8 +13316,8 @@
         "status": "Active",
         "active": true,
         "position": "RB",
-        "depthChartPosition": "RB",
-        "depthChartOrder": 3,
+        "depthChartPosition": null,
+        "depthChartOrder": null,
         "fantasyPositions": [
           "RB"
         ],
@@ -13379,16 +13348,7 @@
         ]
       },
       "gamesPlayed": 4,
-      "depthChartAhead": [
-        {
-          "id": "13604",
-          "name": "Barkley, Saquon"
-        },
-        {
-          "id": "16601",
-          "name": "Shipley, Will"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "17078",
@@ -13685,12 +13645,12 @@
           "name": "Godwin, Chris"
         },
         {
-          "id": "17079",
-          "name": "Johnson, Tez"
-        },
-        {
           "id": "17520",
           "name": "Hurst, Ted"
+        },
+        {
+          "id": "17079",
+          "name": "Johnson, Tez"
         }
       ]
     },
@@ -13972,7 +13932,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 4,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -14018,10 +13978,6 @@
         {
           "id": "13163",
           "name": "Godwin, Chris"
-        },
-        {
-          "id": "17079",
-          "name": "Johnson, Tez"
         }
       ]
     },
@@ -14389,7 +14345,7 @@
         "number": 4,
         "college": "Clemson",
         "birthDate": "1995-09-14",
-        "status": "Active",
+        "status": "Inactive",
         "active": true,
         "position": "QB",
         "depthChartPosition": "QB",
@@ -14398,8 +14354,8 @@
           "QB"
         ],
         "experience": 9,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Knee",
+        "injuryStatus": "IR",
+        "injuryBodyPart": "Knee - ACL",
         "gsisId": "00-0033537"
       },
       "nflverse": {
@@ -15181,12 +15137,12 @@
       "gamesPlayed": 9,
       "depthChartAhead": [
         {
-          "id": "13192",
-          "name": "Njoku, David"
-        },
-        {
           "id": "17099",
           "name": "Gadsden, Oronde"
+        },
+        {
+          "id": "13192",
+          "name": "Njoku, David"
         }
       ]
     },
@@ -15329,7 +15285,7 @@
         "number": 2,
         "college": "Missouri",
         "birthDate": "1996-11-10",
-        "status": "Active",
+        "status": "Inactive",
         "active": true,
         "position": "QB",
         "depthChartPosition": "QB",
@@ -15338,8 +15294,8 @@
           "QB"
         ],
         "experience": 7,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "IR",
+        "injuryBodyPart": "Elbow",
         "gsisId": " 00-0035704"
       },
       "nflverse": {
@@ -15718,12 +15674,12 @@
       "gamesPlayed": 7,
       "depthChartAhead": [
         {
-          "id": "17104",
-          "name": "Loveland, Colston"
-        },
-        {
           "id": "17549",
           "name": "Roush, Sam"
+        },
+        {
+          "id": "17104",
+          "name": "Loveland, Colston"
         }
       ]
     },
@@ -15923,7 +15879,7 @@
           "WR"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Hamstring",
         "gsisId": null
       },
@@ -16215,7 +16171,7 @@
           "RB"
         ],
         "experience": 3,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Knee",
         "gsisId": null
       },
@@ -16511,7 +16467,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "WR"
         ],
@@ -16549,12 +16505,7 @@
         ]
       },
       "gamesPlayed": 11,
-      "depthChartAhead": [
-        {
-          "id": "16192",
-          "name": "Washington, Parker"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "13163",
@@ -16873,7 +16824,7 @@
           "TE"
         ],
         "experience": 3,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Concussion",
         "gsisId": null
       },
@@ -17903,8 +17854,8 @@
           "TE"
         ],
         "experience": 2,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -18371,7 +18322,7 @@
           "QB"
         ],
         "experience": 6,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Concussion",
         "gsisId": null
       },
@@ -18593,7 +18544,7 @@
           "WR"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Hamstring",
         "gsisId": null
       },
@@ -18888,8 +18839,8 @@
           "RB"
         ],
         "experience": 3,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Shoulder",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -19384,8 +19335,8 @@
           "QB"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": null,
@@ -19801,7 +19752,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "RB"
         ],
@@ -19839,7 +19790,12 @@
         ]
       },
       "gamesPlayed": 11,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "16593",
+          "name": "Corum, Blake"
+        }
+      ]
     },
     {
       "id": "0527",
@@ -21945,7 +21901,7 @@
           "WR"
         ],
         "experience": 4,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Concussion",
         "gsisId": null
       },
@@ -22018,7 +21974,7 @@
           "WR"
         ],
         "experience": 4,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Hamstring",
         "gsisId": null
       },
@@ -22818,7 +22774,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "RB"
         ],
@@ -22856,12 +22812,7 @@
         ]
       },
       "gamesPlayed": 11,
-      "depthChartAhead": [
-        {
-          "id": "15710",
-          "name": "Williams, Kyren"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "16723",
@@ -23041,7 +22992,7 @@
         "id": "12527",
         "fullName": "Ashton Jeanty",
         "team": "LV",
-        "age": 22,
+        "age": 23,
         "height": "68",
         "weight": "208",
         "number": 2,
@@ -23451,7 +23402,7 @@
           "RB"
         ],
         "experience": 7,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Finger",
         "gsisId": " 00-0035700"
       },
@@ -24271,13 +24222,13 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 9,
+        "depthChartOrder": 6,
         "fantasyPositions": [
           "WR"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -25447,7 +25398,7 @@
           "WR"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Quadriceps",
         "gsisId": null
       },
@@ -25587,7 +25538,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -25623,10 +25574,6 @@
         {
           "id": "15290",
           "name": "Collins, Nico"
-        },
-        {
-          "id": "16201",
-          "name": "Hutchinson, Xavier"
         }
       ]
     },
@@ -26170,7 +26117,7 @@
           "QB"
         ],
         "experience": 4,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Ankle",
         "gsisId": null
       },
@@ -27427,7 +27374,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "TE"
         ],
@@ -27459,7 +27406,12 @@
         ]
       },
       "gamesPlayed": 5,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "17099",
+          "name": "Gadsden, Oronde"
+        }
+      ]
     },
     {
       "id": "14600",
@@ -27818,8 +27770,8 @@
           "QB"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": null,
