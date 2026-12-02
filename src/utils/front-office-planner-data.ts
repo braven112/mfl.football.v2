@@ -166,6 +166,8 @@ export interface FrontOfficeTagPlayer {
   contractYears: number;
   /** MFL contract designation ('RC', 'TO', '' …) — rookie contracts cannot take a veteran extension. */
   contractInfo: string;
+  /** Roster bucket, for the cap rules (IR and practice squad count differently). */
+  status?: 'ACTIVE' | 'PRACTICE' | 'INJURED';
   gamesPlayed?: number;
   birthdate: number | null;
 }
@@ -393,7 +395,11 @@ export async function buildFrontOfficePlannerData(selectedTeamId: string): Promi
   }
 
   const allPlayers: FrontOfficeTagPlayer[] = Object.values(seasonData.teams ?? {}).flatMap((team: any) =>
-    [...(team.players ?? []), ...(team.practiceSquad ?? []), ...(team.injuredReserve ?? [])].map((player: any) => ({
+    [
+      ...(team.players ?? []).map((p: any) => ({ ...p, __bucket: 'ACTIVE' })),
+      ...(team.practiceSquad ?? []).map((p: any) => ({ ...p, __bucket: 'PRACTICE' })),
+      ...(team.injuredReserve ?? []).map((p: any) => ({ ...p, __bucket: 'INJURED' })),
+    ].map((player: any) => ({
       id: player.id,
       name: player.name,
       position: player.position,
@@ -407,6 +413,7 @@ export async function buildFrontOfficePlannerData(selectedTeamId: string): Promi
       contractInfo: player.contractInfo ?? '',
       gamesPlayed: player.gamesPlayed ?? undefined,
       birthdate: player.birthdate ?? null,
+      status: player.__bucket,
     })),
   );
 

@@ -1,12 +1,11 @@
 /**
  * TheLeague Front Office → the player sheet's actions.
  *
- * Front Office cards each carry their own action button for a player
- * (Veteran extension's +1 / +2 yrs and Extend, Franchise Tag's Tag, the
- * extension candidates' Extend). Brandon (2026-12-01): those actions belong
- * in the player sheet, as on Rosters. For those the sheet never writes: each
- * closes the sheet and presses the card's OWN button, so every confirm step,
- * cap check and declaration stays exactly where it lives today.
+ * Brandon (2026-12-01): a player's Front Office actions belong in the player
+ * sheet, as on Rosters. Since 2026-12-02 the cards carry no buttons of their
+ * own: Veteran extension and Franchise tag open the guide's steps
+ * (/guides/veteran-extensions) and add the move to the saved plan, which the
+ * plan bar's Review & submit files (front-office-plan.ts).
  *
  * Cut is the exception (Brandon, 2026-12-02): the Cuts card has no button of
  * its own any more, so the sheet IS the cut flow: Cut, then Confirm cut
@@ -18,6 +17,7 @@
 
 import type { PlayerModalData, SheetAction, SheetActionApi } from './player-modal-trigger';
 import { formatSalaryCompact } from './contract-actions-client';
+import { frontOfficePlanReady, openFrontOfficePlanStep } from './front-office-plan';
 
 interface FoAction {
   action: SheetAction;
@@ -29,38 +29,46 @@ const cssId = (id: string) => id.replace(/[^0-9A-Za-z_-]/g, '');
 /** The card's own confirm appears beside its button, so bring it on screen. */
 const reveal = (el: Element) => el.scrollIntoView({ block: 'center', behavior: 'smooth' });
 
-const text = (el: Element | null | undefined) => (el?.textContent ?? '').replace(/\s+/g, ' ').trim();
-
 /** Every Front Office action on the page for one player, in card order. */
 export function collectFrontOfficeActions(root: ParentNode, playerId: string): FoAction[] {
   const id = cssId(playerId);
   if (!id) return [];
   const out: FoAction[] = [];
 
-  // Veteran extension: one action per term, each picks the term then files.
-  const vxcRow = root.querySelector<HTMLElement>(`[data-vxc-row][data-player-id="${id}"]`);
-  const extend = vxcRow?.querySelector<HTMLButtonElement>('[data-vxc-extend]');
-  if (vxcRow && extend && !extend.disabled) {
-    vxcRow.querySelectorAll<HTMLButtonElement>('[data-vxc-term]').forEach((term) => {
-      const years = term.dataset.vxcTerm ?? '';
-      const price = vxcRow.querySelector(`[data-vxc-price="${cssId(years)}"] .vxc__new`);
+  // Veteran extension and franchise tag run the guide's steps into the plan
+  // (front-office-plan.ts), the same Contract Declaration Modal as Rosters.
+  if (frontOfficePlanReady()) {
+    const vxcRow = root.querySelector<HTMLElement>(`[data-vxc-row][data-player-id="${id}"]`);
+    if (vxcRow && vxcRow.dataset.vxcCanFile === 'true') {
+      const yearOptions = (vxcRow.dataset.vxcTerms ?? '')
+        .split(',')
+        .map(Number)
+        .filter((n) => n > 0);
       out.push({
         action: {
-          id: `fo-vxc-${years}`,
-          label: `Veteran extension, +${years} ${years === '1' ? 'yr' : 'yrs'}`,
-          desc: text(price) || undefined,
+          id: 'fo-vxc',
+          label: 'Veteran extension',
+          desc: yearOptions.length > 1 ? 'Extend contract 1 to 2 years' : 'Extend contract 1 year',
           icon: 'icon-coin',
         },
-        run: () => {
-          reveal(vxcRow);
-          term.click();
-          extend.click();
-        },
+        run: () => void openFrontOfficePlanStep(playerId, 'extension', { yearOptions }),
       });
-    });
+    }
+    if (root.querySelector(`tr[data-fo-tag][data-player-id="${id}"]`)) {
+      out.push({
+        action: {
+          id: 'fo-tag',
+          label: 'Franchise tag',
+          desc: '1 year at the higher of 120% or position average',
+          icon: 'icon-franchise-tag',
+        },
+        run: () => void openFrontOfficePlanStep(playerId, 'franchise'),
+      });
+    }
   }
 
-  // Franchise tag and the extension candidates' Extend share one button class.
+  // Any card that still carries its own declare button (none on the Front
+  // Office since 2026-12-02; kept for a page that renders one).
   root.querySelectorAll<HTMLButtonElement>(`.fo-declare-btn[data-player-id="${id}"]`).forEach((btn, i) => {
     if (btn.disabled) return;
     const kind = btn.dataset.declare ?? '';
@@ -149,7 +157,7 @@ async function fileCut(playerId: string): Promise<void> {
 export function buildFrontOfficeSheetFields(
   root: ParentNode,
   data: PlayerModalData,
-  opts: { primary?: 'cut' } = {},
+  opts: { primary?: 'cut' | 'extension' | 'franchise' } = {},
 ): Pick<PlayerModalData, 'quickActions' | 'moreActions' | 'onAction'> {
   const playerId = data.id ? String(data.id) : '';
   const found = playerId ? collectFrontOfficeActions(root, playerId) : [];
@@ -171,8 +179,10 @@ export function buildFrontOfficeSheetFields(
   const menu = (items: SheetAction[]): SheetAction[] =>
     items.length ? [{ id: 'fo-menu', label: 'Contract options', icon: 'icon-menu', menu: items }] : [];
 
-  const quickActions: SheetAction[] =
-    opts.primary === 'cut' && cutAction ? [cutAction, ...menu(others)] : menu(all);
+  const primaryId = opts.primary === 'extension' ? 'fo-vxc' : opts.primary === 'franchise' ? 'fo-tag' : null;
+  const primary = opts.primary === 'cut' ? cutAction : others.find((a) => a.id === primaryId) ?? null;
+  const rest = all.filter((a) => a !== primary);
+  const quickActions: SheetAction[] = primary ? [primary, ...menu(rest)] : menu(all);
 
   const fields: Pick<PlayerModalData, 'quickActions' | 'moreActions' | 'onAction'> = {
     quickActions,
