@@ -933,6 +933,36 @@ describe('the Set Lineup game strip', () => {
     expect(cards[0].title).toBe('Team 0003 vs Team 0001');
   });
 
+  it('labels the scoreboard with short names and shows each team name once', () => {
+    // Brandon, 2026-12-01: the card named both teams twice (panel chips AND
+    // the scoreboard) and the scoreboard printed "PACIFIC PI…". The scoreboard
+    // now carries the league's short name, and the panel chips are hidden.
+    const cards = buildMatchupCards({
+      userFranchiseId: '0001',
+      matchups: [{ opponentFranchiseId: '0013', userIsHome: false }],
+      week: 13,
+      weekIsPast: false,
+      userSideIds: [],
+      userProjTotal: 100,
+      franchiseList: [],
+      resultsWeekEntry: null,
+      projMap: new Map(),
+      playerScoresMap: new Map(),
+      identityMap: new Map(),
+      slotPositions: ['QB'],
+      slotEligibility: { QB: ['QB'] },
+      brandFor: (id) => (id === '0001'
+        ? { name: 'Pacific Pigskins', shortName: 'Pigskins' }
+        : { name: 'Gridiron Geeks' }),
+    });
+    expect(cards[0]).toMatchObject({ awayShort: 'Pigskins', homeShort: 'Gridiron Geeks', awayChip: 'Pacific Pigskins' });
+    const strip = readFileSync(join(process.cwd(), STRIP), 'utf8');
+    expect(strip).toContain('{card.awayShort}');
+    expect(strip).toContain('{card.homeShort}');
+    expect(strip).not.toMatch(/text-overflow:\s*ellipsis/);
+    expect(strip).toMatch(/\.lineup-faceoff :global\(\.foc__chip\)\s*\{\s*display:\s*none/);
+  });
+
   it('re-inits the carousel on astro:page-load', () => {
     // The ClientRouter does not re-evaluate an already-loaded module, so a
     // once-at-module-scope init leaves the arrows dead on a return visit.

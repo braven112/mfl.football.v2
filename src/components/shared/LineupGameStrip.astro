@@ -74,7 +74,7 @@ const isMultiGame = cards.length > 1;
                 aria-label="Projected points"
               >
                 <div class="lineup-faceoff__side lineup-faceoff__side--away">
-                  <span class="lineup-faceoff__team">{card.awayChip}</span>
+                  <span class="lineup-faceoff__team">{card.awayShort}</span>
                   <span
                     class="lineup-faceoff__total"
                     data-side="away"
@@ -90,7 +90,7 @@ const isMultiGame = cards.length > 1;
                     data-total={card.homeProjTotal.toFixed(1)}
                     aria-label={`${card.homeChip} projected ${card.homeProjTotal.toFixed(1)} points`}
                   >{card.homeProjTotal.toFixed(1)}</span>
-                  <span class="lineup-faceoff__team">{card.homeChip}</span>
+                  <span class="lineup-faceoff__team">{card.homeShort}</span>
                 </div>
               </div>
             ) : (
@@ -345,9 +345,15 @@ const isMultiGame = cards.length > 1;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: rgba(255, 255, 255, 0.6);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    /* A short name (ten characters at most) always fits; if one ever does
+       not, it wraps rather than printing an ellipsis (Brandon, 2026-12-01). */
+    overflow-wrap: anywhere;
+  }
+
+  /* The panels' own team chips repeated the names the scoreboard below
+     already gives; on this page the scoreboard is the one place they live. */
+  .lineup-faceoff :global(.foc__chip) {
+    display: none;
   }
 
   .lineup-faceoff__total {

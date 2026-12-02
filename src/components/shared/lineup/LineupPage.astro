@@ -58,6 +58,7 @@ import { eventZonesFor } from '../../../utils/viewer-preferences';
 import { leagueClock } from '../../../config/leagues';
 import type { LineupPlayer } from '../../../types/lineups';
 import { DEFAULT_LINEUP_SLOTS, assignLineupSlots, eligibleSlotsFor, type LineupSlotLayout } from '../../../utils/lineup-slots';
+import { applySavedSlotOrder, loadLineupOrder } from '../../../utils/lineup-slot-order';
 import { findLineupProblems, hasBlockingProblem } from '../../../utils/lineup-problems';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
 
@@ -465,7 +466,14 @@ const candidatePool = hasStarters
 
 // Seat them: fixed positions first, then FLEX — the same helper the MFL
 // Football app's lineup endpoint uses (utils/lineup-slots.ts).
-const slots = assignLineupSlots(candidatePool, slotLayout);
+// A saved lineup is seated in the owner's own arrangement when the site has
+// one that still matches what MFL holds — MFL stores starters as a set, so
+// which WR sits in FLEX lives only on our side (utils/lineup-slot-order.ts).
+const savedSlotOrder = hasStarters
+  ? await loadLineupOrder({ leagueId: league.id, year: leagueYear, week, franchiseId: user.franchiseId })
+  : null;
+const slots = applySavedSlotOrder(savedSlotOrder, candidatePool, slotLayout)
+  ?? assignLineupSlots(candidatePool, slotLayout);
 
 // What the nine slots actually represent, and whether saving them is safe.
 const fillState = resolveLineupFillState({
@@ -558,6 +566,18 @@ const crestStrokes = crestStrokeIndex(league.navSlug, teams);
 // other league reads its config directly below.
 const usesBrandRegistry = league.slug === DEFAULT_LEAGUE_SLUG;
 
+// The scoreboard's short label: the league config's `nameShort`, or an era's
+// own short name during Throwback Week.
+const shortNameFor = (franchiseId: string): string | undefined => {
+  const team = teamsById.get(franchiseId);
+  if (!team) return undefined;
+  if (throwbackActive) {
+    const identity = resolveThrowbackIdentity(team, throwbackOverrides[franchiseId], throwbackScope!, teams, throwbackOverrides);
+    if (identity.isHistorical) return identity.nameShort || identity.name;
+  }
+  return team.nameShort || undefined;
+};
+
 const matchupCards = buildMatchupCards({
   userFranchiseId: user.franchiseId,
   matchups: userMatchups,
@@ -580,7 +600,7 @@ const matchupCards = buildMatchupCards({
       // crest resolves to the era artwork and is never ringed — see
       // `getThrowbackFranchiseBrand`.
       const crest = resolveDarkSurfaceCrest(brand, league.navSlug, crestStrokes);
-      return { name: brand.name, color: brand.color, watermark: crest.src, watermarkFilter: crest.filter };
+      return { name: brand.name, shortName: shortNameFor(franchiseId), color: brand.color, watermark: crest.src, watermarkFilter: crest.filter };
     }
 
     const team = teamsById.get(franchiseId);
@@ -602,6 +622,7 @@ const matchupCards = buildMatchupCards({
       if (identity.isHistorical) {
         return {
           name: identity.nameShort || identity.name,
+          shortName: shortNameFor(franchiseId),
           color: identity.colorPrimary ?? team.colorPrimary,
           // Era art has no dark cut and was never stroke-measured, so it
           // renders as authored — no filter.
@@ -613,6 +634,7 @@ const matchupCards = buildMatchupCards({
     const crest = resolveDarkSurfaceCrest(team, league.navSlug, crestStrokes);
     return {
       name: team?.nameShort || team?.name || '',
+      shortName: shortNameFor(franchiseId),
       color: team?.colorPrimary,
       watermark: crest?.src,
       watermarkFilter: crest?.filter,

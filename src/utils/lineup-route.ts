@@ -33,6 +33,7 @@ import { getCurrentWeekForYear } from './current-week';
 import { buildMflExportUrl } from './mfl-url';
 import { json } from './api-response';
 import { getLeagueBySlug, type CanonicalLeagueSlug } from '../config/leagues';
+import { saveLineupOrder } from './lineup-slot-order';
 
 export function createLineupRoute(slug: CanonicalLeagueSlug): { GET: APIRoute; POST: APIRoute } {
   const league = getLeagueBySlug(slug);
@@ -47,10 +48,11 @@ export function createLineupRoute(slug: CanonicalLeagueSlug): { GET: APIRoute; P
       const parsed = parseLineupSubmission(await request.json(), 9);
       if (!parsed.ok) return json({ error: parsed.error }, 400);
 
+      const year = getLeagueYearForSlug(league.slug);
       const result = await submitLineupToMfl({
         ...parsed.value,
         leagueId: league.id,
-        year: getLeagueYearForSlug(league.slug),
+        year,
         ownerCookie: user.id,
         mflHost: league.mflHost,
         irEligibleStatuses: league.irEligibleInjuryStatuses,
@@ -64,6 +66,13 @@ export function createLineupRoute(slug: CanonicalLeagueSlug): { GET: APIRoute; P
       // numbers on their app icon. Fire-and-forget: a stale badge must never
       // fail a lineup MFL has already accepted.
       void invalidateAppBadge(league.id, user.franchiseId);
+      // MFL keeps the nine as a set; the page posts them in SLOT order, so
+      // this is where the owner's WR-vs-FLEX arrangement is kept
+      // (utils/lineup-slot-order.ts). Never throws.
+      await saveLineupOrder(
+        { leagueId: league.id, year, week: parsed.value.week, franchiseId: user.franchiseId },
+        parsed.value.starters,
+      );
       await recordInsightAction(user, 'lineup_submit');
       return json({ success: true, message: 'Lineup submitted successfully.' });
     } catch (error) {
