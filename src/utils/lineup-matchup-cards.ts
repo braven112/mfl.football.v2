@@ -30,6 +30,12 @@ import {
 /** The franchise identity a card's panel wears (name chip, tint, crest). */
 export interface MatchupCardBrand {
   name: string;
+  /**
+   * The league's short name (`nameShort`, ten characters at most) — the
+   * scoreboard label beside each projected total, where the full name only
+   * fit as "PACIFIC PI…" on a phone. Falls back to `name`.
+   */
+  shortName?: string;
   color?: string;
   /**
    * Crest for the panel watermark, already resolved for a DARK surface — the
@@ -49,6 +55,9 @@ export interface MatchupCard {
   faceoff: { away: FaceoffSide; home: FaceoffSide; statSource: FaceoffScoreSource } | null;
   awayChip: string;
   homeChip: string;
+  /** Short names for the scoreboard labels (never truncated with an ellipsis). */
+  awayShort: string;
+  homeShort: string;
   title: string;
   /** Which panel is ours — the accent, and the total the client recomputes. */
   userScoreSide: 'away' | 'home';
@@ -298,6 +307,8 @@ export function buildMatchupCards(input: BuildMatchupCardsInput): MatchupCard[] 
 
   const chipFor = (franchiseId: string) => brandFor(franchiseId).name || `Franchise ${franchiseId}`;
   const userChip = matchups.length > 0 ? chipFor(userFranchiseId) : '';
+  const shortFor = (franchiseId: string) => brandFor(franchiseId).shortName || chipFor(franchiseId);
+  const userShort = matchups.length > 0 ? shortFor(userFranchiseId) : '';
 
   const cards: MatchupCard[] = [];
   for (const m of matchups) {
@@ -312,11 +323,14 @@ export function buildMatchupCards(input: BuildMatchupCardsInput): MatchupCard[] 
     // Panel order is away/home; the user sits home when the schedule says so —
     // per GAME, because a double-header puts them on both sides of the week.
     const oppChip = chipFor(m.opponentFranchiseId);
+    const oppShort = shortFor(m.opponentFranchiseId);
     const card: MatchupCard = {
       opponentFranchiseId: m.opponentFranchiseId,
       faceoff,
       awayChip: m.userIsHome ? oppChip : userChip,
       homeChip: m.userIsHome ? userChip : oppChip,
+      awayShort: m.userIsHome ? oppShort : userShort,
+      homeShort: m.userIsHome ? userShort : oppShort,
       title: m.userIsHome ? `${oppChip} vs ${userChip}` : `${userChip} vs ${oppChip}`,
       userScoreSide: m.userIsHome ? 'home' : 'away',
       awayProjTotal: m.userIsHome ? opponentProjTotal : userProjTotal,

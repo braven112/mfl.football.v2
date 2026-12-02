@@ -566,6 +566,18 @@ const crestStrokes = crestStrokeIndex(league.navSlug, teams);
 // other league reads its config directly below.
 const usesBrandRegistry = league.slug === DEFAULT_LEAGUE_SLUG;
 
+// The scoreboard's short label: the league config's `nameShort`, or an era's
+// own short name during Throwback Week.
+const shortNameFor = (franchiseId: string): string | undefined => {
+  const team = teamsById.get(franchiseId);
+  if (!team) return undefined;
+  if (throwbackActive) {
+    const identity = resolveThrowbackIdentity(team, throwbackOverrides[franchiseId], throwbackScope!, teams, throwbackOverrides);
+    if (identity.isHistorical) return identity.nameShort || identity.name;
+  }
+  return team.nameShort || undefined;
+};
+
 const matchupCards = buildMatchupCards({
   userFranchiseId: user.franchiseId,
   matchups: userMatchups,
@@ -588,7 +600,7 @@ const matchupCards = buildMatchupCards({
       // crest resolves to the era artwork and is never ringed — see
       // `getThrowbackFranchiseBrand`.
       const crest = resolveDarkSurfaceCrest(brand, league.navSlug, crestStrokes);
-      return { name: brand.name, color: brand.color, watermark: crest.src, watermarkFilter: crest.filter };
+      return { name: brand.name, shortName: shortNameFor(franchiseId), color: brand.color, watermark: crest.src, watermarkFilter: crest.filter };
     }
 
     const team = teamsById.get(franchiseId);
@@ -610,6 +622,7 @@ const matchupCards = buildMatchupCards({
       if (identity.isHistorical) {
         return {
           name: identity.nameShort || identity.name,
+          shortName: shortNameFor(franchiseId),
           color: identity.colorPrimary ?? team.colorPrimary,
           // Era art has no dark cut and was never stroke-measured, so it
           // renders as authored — no filter.
@@ -621,6 +634,7 @@ const matchupCards = buildMatchupCards({
     const crest = resolveDarkSurfaceCrest(team, league.navSlug, crestStrokes);
     return {
       name: team?.nameShort || team?.name || '',
+      shortName: shortNameFor(franchiseId),
       color: team?.colorPrimary,
       watermark: crest?.src,
       watermarkFilter: crest?.filter,
