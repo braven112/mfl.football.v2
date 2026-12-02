@@ -250,7 +250,7 @@ describe('the AFL Front Office panel turns on the player modal and a manage/watc
     // did nothing.
     // One shared panel now, so `hideContract` is an expression rather than a
     // bare attribute — a league with no contracts hides those modal rows.
-    expect(PANEL_SRC).toMatch(/<PlayerDetailsModal hideContract=\{!contracts\} \/>/);
+    expect(PANEL_SRC).toMatch(/<PlayerDetailsModal hideContract=\{!contracts\} tabbed \/>/);
     // AFLActionModal, NOT the generic WatchListBridge sheet, and only where
     // the keeper board is: it carries real roster writes (IR / Cut / Trade
     // block), so mounting it while browsing another owner's team would offer
