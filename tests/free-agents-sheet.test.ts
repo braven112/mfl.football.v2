@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildFreeAgentSheetFields, liftFreeAgentRank } from '../src/utils/free-agents-sheet';
+import { buildFreeAgentSheetFields, freeAgentThisWeek, liftFreeAgentRank } from '../src/utils/free-agents-sheet';
 
 /** A row stub that answers `querySelector` from a selector → text map. */
 function row(cells: Record<string, string>): ParentNode {
@@ -31,5 +31,51 @@ describe('free-agents sheet', () => {
     expect(liftFreeAgentRank(row({ 'td.col-ranking-composite': '-' }))).toBeNull();
     expect(liftFreeAgentRank(row({}))).toBeNull();
     expect(liftFreeAgentRank(null)).toBeNull();
+  });
+});
+
+describe('free-agents sheet: This week', () => {
+  const ctx = {
+    week: 13,
+    teams: {
+      KC: { opp: '@ LAR', spread: '+2.5', ou: '42.5', wx: '72° · Dome', fpa: { WR: [4, 24.1] as [number, number] } },
+      JAX: { opp: 'vs TEN', spread: null, ou: null, wx: null },
+    },
+  };
+
+  it('uses the roster sheet labels, with the position-specific matchup', () => {
+    expect(freeAgentThisWeek(ctx, 'KC', 'WR')).toEqual({
+      rows: [
+        { label: 'Opponent', value: '@ LAR' },
+        { label: 'Spread', value: '+2.5' },
+        { label: 'Opp rank vs pos', value: '#4' },
+        { label: 'Opp avg allowed', value: '24.1' },
+        { label: 'O/U', value: '42.5' },
+        { label: 'Weather', value: '72° · Dome' },
+      ],
+    });
+  });
+
+  it('skips the matchup lines for a position the opponent has none for', () => {
+    expect(freeAgentThisWeek(ctx, 'KC', 'DEF')?.rows.map((r) => r.label)).toEqual(['Opponent', 'Spread', 'O/U', 'Weather']);
+  });
+
+  it("finds a club under MFL's spelling", () => {
+    expect(freeAgentThisWeek(ctx, 'JAC', 'RB')?.rows).toEqual([{ label: 'Opponent', value: 'vs TEN' }]);
+  });
+
+  it('calls a club missing from the slate a bye', () => {
+    expect(freeAgentThisWeek(ctx, 'BUF', 'QB')).toEqual({ rows: [], empty: 'Bye week — no game this week.' });
+  });
+
+  it('shows nothing for an unsigned player or with no slate at all', () => {
+    expect(freeAgentThisWeek(ctx, 'FA', 'WR')).toBeNull();
+    expect(freeAgentThisWeek(ctx, 'NFL', 'WR')).toBeNull();
+    expect(freeAgentThisWeek(null, 'KC', 'WR')).toBeNull();
+  });
+
+  it('rides along in the sheet fields', () => {
+    expect(buildFreeAgentSheetFields(row({}), { nflTeam: 'KC', position: 'WR' }, ctx).thisWeek?.rows[0])
+      .toEqual({ label: 'Opponent', value: '@ LAR' });
   });
 });
