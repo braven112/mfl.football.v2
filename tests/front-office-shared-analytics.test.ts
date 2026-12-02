@@ -312,10 +312,13 @@ describe('Phase D — the hub can act, but only where the server will let it', (
   it('both render paths of each card carry the button, not just the SSR one', () => {
     // These cards re-render themselves in JS on every team switch. A button
     // added only to the Astro pass disappears the first time you switch.
-    for (const f of [
-      'src/components/shared/VeteranExtensionCandidates.astro',
-      'src/components/shared/FranchiseOptions.astro',
-    ]) {
+    // FranchiseOptions has no button since 2026-12-02 (the row opens the
+    // sheet), so its two passes must both mark the row instead.
+    const tags = readFileSync('src/components/shared/FranchiseOptions.astro', 'utf-8');
+    expect(tags).toMatch(/data-fo-tag=\{showActions/); // Astro pass
+    expect(tags).toMatch(/\$\{showActions \? ` data-fo-tag/); // client re-render
+    expect(tags).toMatch(/dataset\.showActions === 'true'/);
+    for (const f of ['src/components/shared/VeteranExtensionCandidates.astro']) {
       const src = readFileSync(f, 'utf-8');
       expect(src).toMatch(/\{showActions && \(/); // Astro pass
       expect(src).toMatch(/\$\{showActions \? `<td/); // client re-render

@@ -63,7 +63,7 @@ Four/five distinct inline CSS spinners. At audit time each was defined per-file 
 | File | Class | Treatment |
 |---|---|---|
 | [theleague/lineup.astro](../../src/pages/theleague/lineup.astro) | `.lineup-submit--loading` | opacity + text only, no spinner — duplicated in [afl-fantasy/lineup.astro](../../src/pages/afl-fantasy/lineup.astro) |
-| [ContractDeclarationModal.astro](../../src/components/theleague/ContractDeclarationModal.astro) | `.cdm-submit.loading` | opacity only, no spinner |
+| [ContractDeclarationModal.astro](../../src/components/shared/ContractDeclarationModal.astro) | `.cdm-submit.loading` | opacity only, no spinner |
 | [src/styles/loading.css](../../src/styles/loading.css) | `.loading-btn.is-loading` | `::after` spinner — this IS the model; import the stylesheet and add `loading-btn` + `is-loading` |
 
 Plus ~11 React components that only set `disabled` during fetch (no spinner): `SchefterReactionBar`, `SchefterWhisperBack`, `SchefterReplyThread`, trade-builder `LoginModal`/`TradeConfirmationModal`, suggestions `IdeaComposer`/`CommentComposer`/`PollCreator`/`ImageUploader`, `DraftQueuePanel`, `AskInput`.

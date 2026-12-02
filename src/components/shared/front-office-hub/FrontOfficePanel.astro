@@ -39,6 +39,7 @@ import CapProjectionTable from './CapProjectionTable.astro';
 import ScenarioBar from './ScenarioBar.astro';
 import CutCandidatesCard from './CutCandidatesCard.astro';
 import FrontOfficeActions from './FrontOfficeActions.astro';
+import FrontOfficePlan from './FrontOfficePlan.astro';
 import VeteranExtensionCard from './VeteranExtensionCard.astro';
 import { WRITE_VETERAN_EXTENSIONS_TO_MFL } from '../../../utils/veteran-extension-filing';
 import DraftAssetChips from './DraftAssetChips.astro';
@@ -120,6 +121,34 @@ const clientConfig = {
       year={leagueYear}
       salaryAverages={contracts.salaryAveragesBySeason[contracts.extensionSeason] ?? {}}
       extensionSeason={contracts.extensionSeason}
+    />
+  )}
+
+  {/* The guide's extension and tag steps, the saved plan and Review &
+      submit (Brandon, 2026-12-02) — the owner's own team only. */}
+  {contracts && canAct && (
+    <FrontOfficePlan
+      leagueId={league.id}
+      franchiseId={selectedTeamId}
+      franchiseName={teamsList.find((t) => t.id === selectedTeamId)?.name ?? selectedTeamId}
+      capLimit={contracts.capLimit}
+      salaryYears={[0, 1, 2, 3, 4].map((i) => leagueYear + i)}
+      extensionSeason={contracts.extensionSeason}
+      salaryAverages={{ [contracts.extensionSeason]: contracts.salaryAveragesBySeason[contracts.extensionSeason] ?? {} }}
+      deadMoneyByYear={contracts.deadMoneyByYearForTeam}
+      roster={contracts.cutCandidates.map((p) => ({
+        id: String(p.id),
+        name: p.name,
+        position: p.position,
+        salary: Number(p.salary) || 0,
+        contractYears: Number(p.contractYears) || 0,
+        contractInfo: p.contractInfo,
+        status: p.status ?? 'ACTIVE',
+        headshot: p.headshot,
+        nflTeam: p.nflTeam,
+        nflLogo: p.nflLogo,
+        birthdate: p.birthdate,
+      }))}
     />
   )}
 
@@ -321,16 +350,16 @@ const clientConfig = {
     document.querySelectorAll<HTMLElement>('.vxc, .fo-cuts').forEach((el) => {
       if (el.dataset.modalInit === '1') return;
       el.dataset.modalInit = '1';
-      // Opened from the Cuts card, Cut is the sheet's main button and a tap
-      // anywhere on the row opens it (the row has no button of its own).
-      const fromCuts = el.classList.contains('fo-cuts');
+      // Neither card has buttons of its own (Brandon, 2026-12-02): a tap
+      // anywhere on the row opens the sheet, whose main button is that card's
+      // move. Cut confirms in the sheet; Veteran extension opens the guide's
+      // steps into the saved plan (front-office-plan.ts).
+      const primary = el.classList.contains('fo-cuts') ? 'cut' : 'extension';
       initPlayerModalTrigger(el, {
-        rowTapMedia: fromCuts ? 'all' : undefined,
-        // The page's own actions for this player (Extend, Tag, Cut) ride in
-        // the sheet.
+        rowTapMedia: 'all',
         enrich: (data) => ({
           ...data,
-          ...buildFrontOfficeSheetFields(document, data, fromCuts ? { primary: 'cut' } : {}),
+          ...buildFrontOfficeSheetFields(document, data, { primary }),
         }),
       });
     });

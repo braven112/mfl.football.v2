@@ -395,7 +395,7 @@ describe('band wiring', () => {
     'src/components/shared/PlayerDetailsModal.astro',
     'src/components/theleague/PlayerNewsModal.astro',
     'src/components/shared/PlayerInjuryModal.astro',
-    'src/components/theleague/ContractDeclarationModal.astro',
+    'src/components/shared/ContractDeclarationModal.astro',
   ];
 
   it('gives every band a crest element to paint into', () => {
@@ -432,7 +432,7 @@ describe('band wiring', () => {
   });
 
   it('leaves the contract modal with one identity block, and it is the band', () => {
-    const src = read('src/components/theleague/ContractDeclarationModal.astro');
+    const src = read('src/components/shared/ContractDeclarationModal.astro');
     expect(src).toContain('class="cdm-band pmb"');
     // The old avatar-chip hero is gone; anything still reaching for it is a
     // caller that was missed.

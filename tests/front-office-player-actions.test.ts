@@ -68,9 +68,11 @@ describe('Front Office sheets carry the page’s own actions', () => {
     }
   });
 
-  it('extension and tag press the card’s own button; only Cut files from the sheet', () => {
-    expect(SHEET_SRC).toMatch(/extend\.click\(\)/);
-    expect(SHEET_SRC).toMatch(/btn\.click\(\)/);
+  it('extension and tag open the guide’s steps into the saved plan; only Cut files from the sheet', () => {
+    // Brandon, 2026-12-02: the same Contract Declaration Modal steps and the
+    // same saved plan as Rosters, filed from the plan bar's Review & submit.
+    expect(SHEET_SRC).toMatch(/openFrontOfficePlanStep\(playerId, 'extension'/);
+    expect(SHEET_SRC).toMatch(/openFrontOfficePlanStep\(playerId, 'franchise'\)/);
     // The one write is the cut, and it is reached only through the sheet's
     // own second tap.
     expect(SHEET_SRC.match(/fetch\(/g)?.length).toBe(1);
@@ -83,6 +85,22 @@ describe('Front Office sheets carry the page’s own actions', () => {
     expect(card).not.toMatch(/fo-cut-btn/);
     expect(card).toMatch(/data-sheet-row/);
     const panel = readFileSync('src/components/shared/front-office-hub/FrontOfficePanel.astro', 'utf-8');
-    expect(panel).toMatch(/primary: 'cut'/);
+    expect(panel).toMatch(/'fo-cuts'\) \? 'cut' : 'extension'/);
+    expect(panel).toMatch(/rowTapMedia: 'all'/);
+  });
+
+  it('the extension card and tag table carry no buttons; the row opens the guide flow', () => {
+    const vxc = readFileSync('src/components/shared/front-office-hub/VeteranExtensionCard.astro', 'utf-8');
+    expect(vxc).not.toMatch(/vxc__extend|vxc__term[" {]|data-vxc-term=/);
+    expect(vxc).toMatch(/data-sheet-row/);
+    const tags = readFileSync('src/components/shared/FranchiseOptions.astro', 'utf-8');
+    expect(tags).not.toMatch(/fo-declare-btn/);
+    expect(tags).toMatch(/primary: 'franchise'/);
+    // The plan mounts only for an owner who can act, with the real wizard.
+    const plan = readFileSync('src/utils/front-office-plan.ts', 'utf-8');
+    expect(plan).toMatch(/createCdmWizard\(/);
+    expect(plan).toMatch(/\/api\/gm-plan/);
+    const panel = readFileSync('src/components/shared/front-office-hub/FrontOfficePanel.astro', 'utf-8');
+    expect(panel).toMatch(/<FrontOfficePlan/);
   });
 });
