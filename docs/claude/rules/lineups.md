@@ -289,3 +289,28 @@ Sunday is push only.
   chat fallback after the push. Only the owners a push REACHED are marked
   alerted, so an unreached owner is retried by the next slot's run on Monday
   or Thursday, where the chat fallback is allowed again.
+
+
+## MFL stores starters as a SET, so the slot arrangement lives on our side
+
+MFL's lineup import takes the nine starters with no notion of which one is in
+the WR slot and which is in FLEX. The page used to rebuild the slots from MFL's
+list after every load (`assignLineupSlots`: fixed positions first, in roster
+order). An owner who moved Amon-Ra into the WR slot and D.J. Moore into FLEX saw
+"Lineup Saved", then watched the page put Moore back at WR. The save had
+worked, but the arrangement had nowhere to live (Brandon, 2026-11-30: "Submit
+lineup isn't working").
+
+- **`src/utils/lineup-slot-order.ts` owns it.** The page already POSTs the
+  starters in slot order, so `createLineupRoute` stores that ordered list after
+  MFL accepts it (Redis `lineup-order:<mflLeagueId>:<year>:<week>:<franchiseId>`,
+  keyed by MFL league id because both leagues have a franchise 0001).
+- **The stored order is honored only while it describes exactly MFL's
+  starters.** `applySavedSlotOrder` returns null when the set differs (the
+  lineup was changed on MFL or by another client) or a player can't fill his
+  stored slot, and the page falls back to `assignLineupSlots`. Never seat a
+  stored order over a lineup MFL doesn't hold.
+- The MFL Football app's `/api/mfl-live/lineup` does not store or read the
+  order yet; it still shows the default layout.
+
+`tests/lineup-slot-order.test.ts` pins the fallback rules and the wiring.
