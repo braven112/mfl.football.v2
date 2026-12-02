@@ -1,7 +1,8 @@
 ---
 /**
  * The Front Office hub's write layer: declare an extension or a franchise
- * tag, or cut a player, without leaving the page.
+ * tag without leaving the page. (A cut is filed from the player sheet:
+ * see front-office-sheet.ts.)
  *
  * WHY THIS IS NOT rosters.astro's CONTRACT DECISION MODAL. That flow is a
  * multi-step wizard (cdm-wizard.ts) driven by the roster page's own state —
@@ -208,43 +209,8 @@ const config = { leagueId, franchiseId, franchiseName, year, salaryAverages, ext
         }
         return;
       }
-
-      // --- cut a player ---
-      const cutBtn = target?.closest<HTMLButtonElement>('.fo-cut-btn');
-      if (cutBtn) {
-        const cfg = readConfig();
-        const dead = Number(cutBtn.dataset.cutDead) || 0;
-        const name = cutBtn.dataset.cutPlayerName ?? 'this player';
-        // Unlike a declaration, this writes to MFL immediately with no
-        // approval step, so the confirm names the cost rather than just asking.
-        if (!(await confirmInPlace(cutBtn, `Cut · ${formatSalaryCompact(dead)} dead`))) return;
-
-        cutBtn.disabled = true;
-        cutBtn.textContent = 'Cutting…';
-        try {
-          const res = await fetch('/api/cut-player', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ playerId: String(cutBtn.dataset.cutPlayerId), year: cfg.year }),
-          });
-          const data = await res.json().catch(() => ({}));
-          // 409 = already off the roster on MFL. The desired end state is
-          // true, so count it as done rather than as a failure to retry.
-          if (res.status !== 409 && (!res.ok || !data?.success)) {
-            throw new Error(data?.message || `HTTP ${res.status}`);
-          }
-          cutBtn.textContent = 'Cut';
-          document.dispatchEvent(
-            new CustomEvent('fo:action-filed', { detail: { playerId: cutBtn.dataset.cutPlayerId } }),
-          );
-          cutBtn.closest<HTMLElement>('[data-cut-row]')?.style.setProperty('opacity', '0.45');
-          say(`${name} cut. Reload to see the updated cap.`);
-        } catch (err) {
-          cutBtn.disabled = false;
-          cutBtn.textContent = 'Cut';
-          say(err instanceof Error ? err.message : 'Could not cut. Try again.', true);
-        }
-      }
+      // Cut has no button here any more: it lives in the player sheet
+      // (front-office-sheet.ts), which confirms and files it itself.
     };
 
     document.addEventListener('click', clickHandler);

@@ -321,10 +321,17 @@ const clientConfig = {
     document.querySelectorAll<HTMLElement>('.vxc, .fo-cuts').forEach((el) => {
       if (el.dataset.modalInit === '1') return;
       el.dataset.modalInit = '1';
+      // Opened from the Cuts card, Cut is the sheet's main button and a tap
+      // anywhere on the row opens it (the row has no button of its own).
+      const fromCuts = el.classList.contains('fo-cuts');
       initPlayerModalTrigger(el, {
+        rowTapMedia: fromCuts ? 'all' : undefined,
         // The page's own actions for this player (Extend, Tag, Cut) ride in
-        // the sheet; each presses the card's own button.
-        enrich: (data) => ({ ...data, ...buildFrontOfficeSheetFields(document, data) }),
+        // the sheet.
+        enrich: (data) => ({
+          ...data,
+          ...buildFrontOfficeSheetFields(document, data, fromCuts ? { primary: 'cut' } : {}),
+        }),
       });
     });
   }

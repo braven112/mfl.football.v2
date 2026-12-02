@@ -282,7 +282,8 @@ export function initPlayerModalTrigger(
     if (!modalTrigger && options.rowTapMedia && window.matchMedia(options.rowTapMedia).matches) {
       // A control elsewhere in the row keeps its own click.
       if (clicked.closest('a, button, input, select, textarea, label')) return;
-      const row = clicked.closest('tr');
+      // A list card opts its `<li>` rows in with `data-sheet-row`.
+      const row = clicked.closest<HTMLElement>('tr, [data-sheet-row]');
       if (row && container.contains(row)) {
         modalTrigger = row.querySelector<HTMLElement>('[data-player-modal]');
       }

@@ -340,7 +340,9 @@ describe('Phase D — the hub can act, but only where the server will let it', (
   it('a cut names the dead money it leaves behind', () => {
     // Unlike a declaration, a cut writes to MFL immediately with no
     // approval step. The confirm has to state the cost, not just ask.
-    expect(ACTIONS).toMatch(/Cut · \$\{formatSalaryCompact\(dead\)\} dead|Cut · \$\{formatSalaryCompact/);
+    // The cut is filed from the player sheet now (front-office-sheet.ts).
+    const SHEET = readFileSync('src/utils/front-office-sheet.ts', 'utf-8');
+    expect(SHEET).toMatch(/Confirm cut · \$\{formatSalaryCompact\(cut\.dead\)\} dead/);
     expect(CUTS).toMatch(/cannot be undone/i);
   });
 
@@ -373,7 +375,7 @@ describe('Phase D — the hub can act, but only where the server will let it', (
 
   it('treats a 409 cut as done, not as a failure to retry', () => {
     // 409 = already off the roster on MFL. The desired end state is true.
-    expect(ACTIONS).toMatch(/res\.status !== 409/);
+    expect(readFileSync('src/utils/front-office-sheet.ts', 'utf-8')).toMatch(/res\.status !== 409/);
   });
 });
 
