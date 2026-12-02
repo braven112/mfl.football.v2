@@ -74,9 +74,9 @@ export interface Props {
   /** Future draft picks the franchise currently owns for this year. */
   draftPicks?: KeeperPlannerDraftPick[];
   /**
-   * Render a ⋮ kebab on every card/slot that opens AFLActionModal (Watch,
-   * Move to IR / Activate, Cut, Trade block, Trade), and self-wire the
-   * player-details modal trigger on this component's own root.
+   * Self-wire the player sheet on this component's own root, carrying the
+   * owner's roster moves (Move to IR / Activate, Cut, Trade block, Trade)
+   * inside the sheet, which hands each to AFLActionModal. No ⋮ on the cards.
    *
    * OFF by default: rosters.astro's `?view=planner` tab renders this same
    * component but already wires the details-modal trigger itself at the PAGE
@@ -84,7 +84,7 @@ export interface Props {
    * would double-open that modal there — two delegated listeners, one click.
    * The Front Office hub panel is the one caller that needs this component
    * fully self-sufficient. A host that sets this must also mount
-   * <AFLActionModal />; without it the kebab is inert rather than broken.
+   * <AFLActionModal />; without it the sheet's actions are inert, not broken.
    */
   showActions?: boolean;
   /** The league's registry dataPath — the AFL's by default (the demo's keeper slot passes its own). */
@@ -348,28 +348,6 @@ try {
               <path d="M5 15l7-7 7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
-          {showActions && (
-            <button
-              type="button"
-              class="pa-kebab"
-              data-kp-action
-              data-kp-id={player.id}
-              data-kp-name={player.name}
-              data-kp-status={player.status}
-              data-kp-pos={player.position}
-              data-kp-team={player.team}
-              data-kp-bait={player.isOnTradeBait ? 'true' : 'false'}
-              data-kp-birthdate={player.birthdate ?? ''}
-              aria-label={`Manage ${player.name}`}
-              title="Manage player"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="5" r="2"></circle>
-                <circle cx="12" cy="12" r="2"></circle>
-                <circle cx="12" cy="19" r="2"></circle>
-              </svg>
-            </button>
-          )}
         </li>
       ))}
     </ul>
@@ -444,6 +422,7 @@ try {
   import { LINEUP_SLOTS, BENCH_CREDIT, slotGroupFor, type SlotGroup } from '../../../utils/afl-keeper-analysis';
   import { buildRankingLookup, onRankingsChanged, COMPOSITE_IMPORT_ID } from '../../../utils/rankings-lookup';
   import { initPlayerModalTrigger } from '../../../utils/player-modal-trigger';
+  import { buildAflSheetFields, createAflSheetActionHandler, type AflSheetActionId } from '../../../utils/rosters/afl-phone-sheet';
 
   interface PlayerLookup {
     id: string;
@@ -486,7 +465,26 @@ try {
     // The Front Office hub panel (the one caller that sets showActions) does
     // not wire this itself the way rosters.astro's page-level script does
     // for its own `.roster-page` container — see the Props comment.
-    if (showActions) initPlayerModalTrigger(root);
+    // Owner's own board: the sheet carries the roster moves (no ⋮ sheet on the
+    // cards), the AFL Rosters sheet's own action set.
+    let openKeeperAction: ((id: string, name: string, action: AflSheetActionId) => void) | null = null;
+    if (showActions) {
+      initPlayerModalTrigger(root, {
+        enrich: (data) => {
+          const card = data.id ? findCard(String(data.id)) : null;
+          if (!card) return data;
+          return {
+            ...data,
+            ...buildAflSheetFields(card, {
+              isOwner: true,
+              status: card.dataset.status ?? '',
+              onTradeBait: card.dataset.bait === 'true',
+            }),
+            onAction: createAflSheetActionHandler((action) => openKeeperAction?.(String(data.id), data.name ?? '', action)),
+          };
+        },
+      });
+    }
 
     const slotsEl = root.querySelector<HTMLElement>('[data-slots]');
     const cardsEl = root.querySelector<HTMLElement>('[data-cards]');
@@ -659,28 +657,6 @@ try {
           arrow.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 9l-7 7-7-7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" /></svg>';
           slot.appendChild(arrow);
 
-          if (showActions) {
-            // Mirrors the cut-pool card's kebab. The source card is the one
-            // place this data lives client-side, so a kept player's sheet
-            // carries the same payload as the same player's sheet below the
-            // line — including trade-block state, which a stale copy would
-            // get backwards (offering Add for someone already on the block).
-            const kebab = document.createElement('button');
-            kebab.type = 'button';
-            kebab.className = 'pa-kebab';
-            kebab.dataset.kpAction = '';
-            kebab.dataset.kpId = playerId;
-            kebab.dataset.kpName = info?.name || playerId;
-            kebab.dataset.kpStatus = card?.dataset.status || 'ROSTER';
-            kebab.dataset.kpPos = info?.position || '';
-            kebab.dataset.kpTeam = card?.dataset.team || '';
-            kebab.dataset.kpBait = card?.dataset.bait || 'false';
-            kebab.dataset.kpBirthdate = card?.dataset.birthdate || '';
-            kebab.setAttribute('aria-label', `Manage ${info?.name || playerId}`);
-            kebab.title = 'Manage player';
-            kebab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
-            slot.appendChild(kebab);
-          }
 
           slot.draggable = true;
           slot.dataset.playerId = playerId;
@@ -750,36 +726,31 @@ try {
     // rather than a thrown error, so a caller that renders the kebab without
     // the sheet degrades to an inert button instead of a broken page.
     if (showActions) {
-      root.addEventListener('click', (e) => {
-        const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-kp-action]');
-        if (!btn) return;
-        e.stopPropagation();
+      // The sheet's actions hand off here (IR / Cut / Trade block / Trade),
+      // straight to that action's confirm step in AFLActionModal.
+      openKeeperAction = (playerId: string, name: string, action: AflSheetActionId) => {
         const opener = (window as any).openAFLActionModal as ((p: Record<string, unknown>) => void) | undefined;
         if (typeof opener !== 'function') return;
-        const d = btn.dataset;
-        const id = d.kpId || '';
-        if (!id) return;
-        // The avatar the PlayerCell actually resolved (NFL photo, college
-        // photo or the team-colour placeholder) — same source the roster
-        // page's sheet reads, so the hero matches what the row shows.
-        const host = btn.closest('[data-card], [data-slot-index]');
+        const card = findCard(playerId);
+        const d = card?.dataset ?? {};
+        // The avatar the PlayerCell actually resolved — the hero matches the row.
         const headshot =
-          (host?.querySelector('.player-cell__avatar img') as HTMLImageElement | null)?.src || undefined;
-        const birthdate = Number(d.kpBirthdate);
+          (card?.querySelector('.player-cell__avatar img') as HTMLImageElement | null)?.src || undefined;
+        const birthdate = Number(d.birthdate);
         opener({
-          playerId: id,
-          playerName: d.kpName || id,
-          status: d.kpStatus || 'ROSTER',
-          isOnTradeBait: d.kpBait === 'true',
+          action,
+          playerId,
+          playerName: name || playerId,
+          status: d.status || 'ROSTER',
+          isOnTradeBait: d.bait === 'true',
           franchiseId,
           headshot,
-          position: d.kpPos || undefined,
-          nflTeam: d.kpTeam || undefined,
+          nflTeam: d.team || undefined,
           birthdate: Number.isFinite(birthdate) && birthdate > 0 ? birthdate : null,
           isOwner: true,
           signedIn: true,
         });
-      });
+      };
 
       // The sheet's own optimistic updates edit roster <tr>s and no-op here,
       // so the board reconciles itself: a cut player leaves entirely (card,
@@ -805,11 +776,6 @@ try {
         if (detail?.action === 'ir-from') card.dataset.status = 'ROSTER';
         if (detail?.action === 'trade-bait-add') card.dataset.bait = 'true';
         if (detail?.action === 'trade-bait-remove') card.dataset.bait = 'false';
-        const cardKebab = card.querySelector<HTMLElement>('[data-kp-action]');
-        if (cardKebab) {
-          cardKebab.dataset.kpStatus = card.dataset.status || 'ROSTER';
-          cardKebab.dataset.kpBait = card.dataset.bait || 'false';
-        }
         renderSlots();
       };
       document.addEventListener('afl-action:done', aflActionDoneHandler);
@@ -1717,14 +1683,6 @@ try {
     box-shadow: var(--shadow-sm);
   }
 
-  /* .pa-kebab's shared stylesheet (player-action-button.css, loaded by
-     whichever host mounts WatchListBridge) has no flex-shrink of its own —
-     pin it here so it holds its size next to .kp-arrow instead of getting
-     squeezed as the row's real slack, .kp-card__player, absorbs the squeeze. */
-  .keeper-planner .pa-kebab {
-    flex-shrink: 0;
-  }
-
   .kp-arrow:focus-visible {
     outline: 2px solid var(--color-primary, #1c497c);
     outline-offset: 1px;
@@ -2203,6 +2161,32 @@ try {
   @media (max-width: 720px) {
     .kp-finalize__lists {
       grid-template-columns: 1fr;
+    }
+  }
+
+  /* Phone: the stat line moves under the name instead of beside it, so the
+     name gets the row's full width (it was squeezed to one letter). */
+  @media (max-width: 600px) {
+    .kp-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-areas:
+        'player meta arrow'
+        'stats stats stats';
+      column-gap: 0.5rem;
+      row-gap: 0.125rem;
+    }
+    .kp-card__player { grid-area: player; }
+    .kp-card__meta { grid-area: meta; }
+    .kp-card .kp-arrow { grid-area: arrow; }
+    .kp-card__stats {
+      grid-area: stats;
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: flex-start;
+      gap: 0.5rem;
+      margin-right: 0;
+      padding-left: 3rem;
     }
   }
 </style>
