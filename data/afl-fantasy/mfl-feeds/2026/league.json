@@ -1,33 +1,46 @@
 {
   "version": "1.0",
   "league": {
-    "h2h": "YES",
-    "victoryPointsWin": "2",
-    "mobileAlerts": "",
-    "draftLimitHours": "12:00",
-    "conferences": {
-      "conference": [
+    "standingsSort": "PCT,H2H,DIVPCT,CONFPCT,PWR,PTS,ALL_PLAY_PCT,VICTORY_POINTS,OPP_PTS,",
+    "partialLineupAllowed": "NO",
+    "name": "American Football League",
+    "draftTimer": "ON",
+    "rostersPerPlayer": "1",
+    "playerLimitUnit": "CONFERENCE",
+    "rosterLimits": {
+      "position": [
         {
-          "name": "American League",
-          "id": "00"
+          "limit": "0-0",
+          "name": "QB"
         },
         {
-          "id": "01",
-          "name": "National League"
+          "limit": "0-0",
+          "name": "RB"
+        },
+        {
+          "limit": "0-0",
+          "name": "WR"
+        },
+        {
+          "name": "TE",
+          "limit": "0-0"
+        },
+        {
+          "limit": "0-0",
+          "name": "PK"
+        },
+        {
+          "name": "Def",
+          "limit": "0-0"
         }
-      ],
-      "count": "2"
+      ]
     },
-    "victoryPointsBuckets": "2 1 0",
+    "victoryPointsWin": "2",
+    "victoryPointsStartWeek": "1",
     "draft_kind": "email",
-    "endWeek": "18",
-    "injuredReserve": "10",
-    "maxKeepers": "7",
     "lockout": "Yes",
-    "lastRegularSeasonWeek": "14",
-    "playerLimitUnit": "CONFERENCE",
-    "victoryPointsTie": "1",
-    "baseURL": "https://www44.myfantasyleague.com",
+    "maxWaiverRounds": "8",
+    "injuredReserve": "10",
     "history": {
       "league": [
         {
@@ -47,24 +60,24 @@
           "year": "2005"
         },
         {
-          "url": "https://www45.myfantasyleague.com/2006/home/49793",
-          "year": "2006"
+          "year": "2006",
+          "url": "https://www45.myfantasyleague.com/2006/home/49793"
         },
         {
           "url": "https://www43.myfantasyleague.com/2007/home/47555",
           "year": "2007"
         },
         {
-          "year": "2008",
-          "url": "https://www44.myfantasyleague.com/2008/home/13233"
+          "url": "https://www44.myfantasyleague.com/2008/home/13233",
+          "year": "2008"
         },
         {
           "year": "2009",
           "url": "https://www47.myfantasyleague.com/2009/home/21465"
         },
         {
-          "year": "2010",
-          "url": "https://www46.myfantasyleague.com/2010/home/30033"
+          "url": "https://www46.myfantasyleague.com/2010/home/30033",
+          "year": "2010"
         },
         {
           "url": "https://www49.myfantasyleague.com/2011/home/36377",
@@ -75,12 +88,12 @@
           "url": "https://www45.myfantasyleague.com/2012/home/26792"
         },
         {
-          "url": "https://www45.myfantasyleague.com/2013/home/48338",
-          "year": "2013"
+          "year": "2013",
+          "url": "https://www45.myfantasyleague.com/2013/home/48338"
         },
         {
-          "year": "2014",
-          "url": "https://www45.myfantasyleague.com/2014/home/40840"
+          "url": "https://www45.myfantasyleague.com/2014/home/40840",
+          "year": "2014"
         },
         {
           "url": "https://www44.myfantasyleague.com/2015/home/14236",
@@ -91,8 +104,8 @@
           "url": "https://www44.myfantasyleague.com/2016/home/19621"
         },
         {
-          "url": "http://www44.myfantasyleague.com/2017/home/19621",
-          "year": "2017"
+          "year": "2017",
+          "url": "http://www44.myfantasyleague.com/2017/home/19621"
         },
         {
           "url": "http://www44.myfantasyleague.com/2018/home/19621",
@@ -107,20 +120,20 @@
           "url": "https://www44.myfantasyleague.com/2020/home/19621"
         },
         {
-          "year": "2021",
-          "url": "https://www44.myfantasyleague.com/2021/home/19621"
+          "url": "https://www44.myfantasyleague.com/2021/home/19621",
+          "year": "2021"
         },
         {
-          "url": "https://www44.myfantasyleague.com/2022/home/19621",
-          "year": "2022"
+          "year": "2022",
+          "url": "https://www44.myfantasyleague.com/2022/home/19621"
         },
         {
           "url": "https://www44.myfantasyleague.com/2023/home/19621",
           "year": "2023"
         },
         {
-          "year": "2024",
-          "url": "https://www44.myfantasyleague.com/2024/home/19621"
+          "url": "https://www44.myfantasyleague.com/2024/home/19621",
+          "year": "2024"
         },
         {
           "url": "https://www44.myfantasyleague.com/2025/home/19621",
@@ -128,264 +141,233 @@
         }
       ]
     },
-    "taxiSquad": "0",
-    "minKeepers": "7",
+    "baseURL": "https://www44.myfantasyleague.com",
+    "currentWaiverType": "WAIVERS_FCFS",
     "franchises": {
       "franchise": [
         {
-          "id": "0001",
-          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/smokane.png",
+          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/smokane.png",
+          "waiverSortOrder": "4",
           "abbrev": "SMOKE",
           "division": "00",
-          "waiverSortOrder": "4",
           "name": "Smokane FC",
-          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/smokane.png"
+          "id": "0001",
+          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/smokane.png"
         },
         {
-          "abbrev": "DRUNK",
+          "name": "Drunk Indians",
           "id": "0002",
           "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/drunk_indians.png",
-          "waiverSortOrder": "20",
-          "name": "Drunk Indians",
+          "waiverSortOrder": "16",
           "division": "00",
+          "abbrev": "DRUNK",
           "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/drunk_indians.png"
         },
         {
-          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/minty.png",
+          "division": "01",
           "abbrev": "MINT",
-          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/minty.png",
-          "id": "0003",
+          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/minty.png",
           "name": "Team Minty Fresh",
-          "waiverSortOrder": "9",
-          "division": "01"
+          "id": "0003",
+          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/minty.png",
+          "waiverSortOrder": "9"
         },
         {
           "division": "00",
-          "waiverSortOrder": "17",
+          "abbrev": "DITKA",
+          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/ditka.png",
           "name": "Get off my Ditka",
           "id": "0004",
           "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/ditka.png",
-          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/ditka.png",
-          "abbrev": "DITKA"
+          "waiverSortOrder": "22"
         },
         {
-          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/computer_jocks.png",
-          "name": "Computer Jocks",
-          "waiverSortOrder": "23",
-          "division": "01",
           "abbrev": "JOCKS",
+          "division": "01",
+          "name": "Computer Jocks",
+          "id": "0005",
           "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/computer_jocks.png",
-          "id": "0005"
+          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/computer_jocks.png",
+          "waiverSortOrder": "18"
         },
         {
-          "division": "00",
-          "name": "Da Dangsters",
-          "waiverSortOrder": "14",
-          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/da_dangsters.png",
           "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/da_dangsters.png",
-          "id": "0006",
-          "abbrev": "DANG"
+          "abbrev": "DANG",
+          "division": "00",
+          "waiverSortOrder": "12",
+          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/da_dangsters.png",
+          "name": "Da Dangsters",
+          "id": "0006"
         },
         {
-          "abbrev": "AMISH",
           "id": "0007",
-          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/amish.png",
+          "name": "Avenging Amish",
           "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/amish.png",
           "waiverSortOrder": "3",
-          "name": "Avenging Amish",
+          "division": "01",
+          "abbrev": "AMISH",
+          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/amish.png"
+        },
+        {
+          "waiverSortOrder": "24",
+          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/harambe.png",
+          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/harambe.png",
+          "name": "Dicks out for Harambe",
+          "id": "0008",
+          "abbrev": "DICK",
           "division": "01"
         },
         {
-          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/harambe.png",
-          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/harambe.png",
-          "id": "0008",
-          "abbrev": "DICK",
-          "division": "01",
-          "name": "Dicks out for Harambe",
-          "waiverSortOrder": "10"
-        },
-        {
           "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/vitside_mafia.png",
-          "id": "0009",
-          "abbrev": "VIT",
-          "division": "01",
           "name": "Vitside Mafia",
+          "id": "0009",
+          "division": "01",
+          "abbrev": "VIT",
           "waiverSortOrder": "6",
           "sound": "http://leadingedgegym.com/files/VitDraftClimax.mp3",
           "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/vitside_mafia.png"
         },
         {
-          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/fullybaked.png",
-          "abbrev": "BAKD",
-          "id": "0010",
           "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/fullybaked.png",
-          "waiverSortOrder": "1",
           "name": "Fullybaked",
-          "division": "00"
+          "id": "0010",
+          "abbrev": "BAKD",
+          "division": "00",
+          "waiverSortOrder": "1",
+          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/fullybaked.png"
         },
         {
-          "waiverSortOrder": "5",
-          "name": "Midwestside Connection",
           "division": "01",
           "abbrev": "MWS",
+          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/midwestside.png",
           "id": "0011",
+          "name": "Midwestside Connection",
           "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/midwestside.png",
-          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/midwestside.png"
+          "waiverSortOrder": "5"
         },
         {
-          "division": "00",
-          "waiverSortOrder": "22",
-          "name": "Suh girls, one cup",
-          "id": "0012",
-          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/suh.png",
           "abbrev": "SHIT",
-          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/suh.png"
+          "division": "00",
+          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/suh.png",
+          "id": "0012",
+          "name": "Suh girls, one cup",
+          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/suh.png",
+          "waiverSortOrder": "23"
         },
         {
-          "abbrev": "MICKS",
           "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/micks.png",
+          "abbrev": "MICKS",
+          "division": "03",
+          "waiverSortOrder": "10",
           "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/micks.png",
           "id": "0013",
-          "name": "Muck Juggling Micks",
-          "waiverSortOrder": "11",
-          "division": "03"
+          "name": "Muck Juggling Micks"
         },
         {
-          "waiverSortOrder": "12",
-          "name": "A Bruin Pegs Me",
           "division": "03",
-          "abbrev": "PEGME",
-          "id": "0014",
           "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/bruin.png",
-          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/bruin.png"
+          "abbrev": "PEGME",
+          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/bruin.png",
+          "id": "0014",
+          "name": "A Bruin Pegs Me",
+          "waiverSortOrder": "11"
         },
         {
-          "stadium": "Koga Stadium",
+          "waiverSortOrder": "19",
           "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/ninjas.png",
+          "id": "0015",
           "name": "The Mariachi Ninjas",
-          "waiverSortOrder": "24",
-          "division": "02",
-          "abbrev": "NINJAS",
           "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/ninjas.png",
-          "id": "0015"
-        },
-        {
-          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/swift.png",
-          "id": "0016",
-          "abbrev": "SWIFTY",
-          "division": "03",
-          "name": "Swiftie 4 Life",
-          "waiverSortOrder": "7",
-          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/swift.png"
-        },
-        {
-          "id": "0017",
-          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/titsburgh_feelers.png",
-          "abbrev": "TITS",
+          "abbrev": "NINJAS",
           "division": "02",
-          "waiverSortOrder": "16",
+          "stadium": "Koga Stadium"
+        },
+        {
+          "division": "03",
+          "abbrev": "SWIFTY",
+          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/swift.png",
+          "name": "Swiftie 4 Life",
+          "id": "0016",
+          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/swift.png",
+          "waiverSortOrder": "7"
+        },
+        {
+          "division": "02",
+          "stadium": "Elland Road",
+          "abbrev": "TITS",
+          "id": "0017",
           "name": "Titsburgh Feelers",
+          "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/titsburgh_feelers.png",
           "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/titsburgh_feelers.png",
-          "stadium": "Elland Road"
+          "waiverSortOrder": "21"
         },
         {
-          "abbrev": "JEW",
-          "id": "0018",
           "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/jewpacabra.png",
-          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/jewpacabra.png",
-          "waiverSortOrder": "15",
           "name": "Jewpacabra",
-          "division": "03"
+          "id": "0018",
+          "abbrev": "JEW",
+          "division": "03",
+          "waiverSortOrder": "13",
+          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/jewpacabra.png"
         },
         {
-          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/badd_boys.png",
+          "name": "Badd Boys",
           "id": "0019",
           "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/badd_boys.png",
           "abbrev": "BADD",
           "division": "02",
-          "waiverSortOrder": "19",
-          "name": "Badd Boys"
+          "waiverSortOrder": "15",
+          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/badd_boys.png"
         },
         {
-          "id": "0020",
+          "waiverSortOrder": "20",
+          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/saints.png",
           "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/saints.png",
-          "abbrev": "SAINTS",
-          "division": "03",
-          "waiverSortOrder": "13",
+          "id": "0020",
           "name": "The Boondock Saints",
-          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/saints.png"
+          "division": "03",
+          "abbrev": "SAINTS"
         },
         {
           "waiverSortOrder": "8",
-          "name": "Chatmaster",
-          "division": "03",
-          "abbrev": "CHAT",
-          "id": "0021",
+          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/chat.png",
           "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/chat.png",
+          "name": "Chatmaster",
+          "id": "0021",
           "stadium": "AOL Field",
-          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/chat.png"
+          "division": "03",
+          "abbrev": "CHAT"
         },
         {
-          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/balls_deep.png",
           "division": "02",
-          "name": "Balls Deep",
-          "waiverSortOrder": "21",
+          "abbrev": "BALLS",
           "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/balls_deep.png",
+          "name": "Balls Deep",
           "id": "0022",
-          "abbrev": "BALLS"
+          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/balls_deep.png",
+          "waiverSortOrder": "17"
         },
         {
-          "name": "The Show",
-          "waiverSortOrder": "18",
           "division": "02",
           "abbrev": "Show",
-          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/the_show.png",
           "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/the_show.png",
-          "id": "0023"
+          "name": "The Show",
+          "id": "0023",
+          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/the_show.png",
+          "waiverSortOrder": "14"
         },
         {
-          "abbrev": "SOUP",
           "logo": "https://mflfootballv2.vercel.app/assets/afl/banners/no_soup.png",
           "id": "0024",
           "name": "No Soup For You",
           "waiverSortOrder": "2",
           "division": "02",
-          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/no_soup.png"
+          "icon": "https://mflfootballv2.vercel.app/assets/afl/icons/no_soup.png",
+          "abbrev": "SOUP"
         }
       ],
       "count": "24"
     },
-    "draftPlayerPool": "Both",
-    "divisions": {
-      "count": "4",
-      "division": [
-        {
-          "name": "North",
-          "conference": "00",
-          "id": "00"
-        },
-        {
-          "name": "South",
-          "conference": "00",
-          "id": "01"
-        },
-        {
-          "conference": "01",
-          "id": "02",
-          "name": "East"
-        },
-        {
-          "conference": "01",
-          "id": "03",
-          "name": "West"
-        }
-      ]
-    },
-    "victoryPointsStartWeek": "1",
-    "usesSalaries": "0",
-    "maxWaiverRounds": "8",
-    "defaultTradeExpirationDays": "7",
-    "rostersPerPlayer": "1",
     "starters": {
       "count": "9",
       "position": [
@@ -398,16 +380,16 @@
           "limit": "1-4"
         },
         {
-          "limit": "1-4",
-          "name": "WR"
+          "name": "WR",
+          "limit": "1-4"
         },
         {
           "limit": "1-4",
           "name": "TE"
         },
         {
-          "limit": "1",
-          "name": "PK"
+          "name": "PK",
+          "limit": "1"
         },
         {
           "name": "Def",
@@ -415,48 +397,66 @@
         }
       ]
     },
-    "id": "19621",
-    "partialLineupAllowed": "NO",
-    "loadRosters": "email_draft",
-    "rosterSize": "16",
-    "bestLineup": "No",
-    "victoryPointsLoss": "0",
-    "precision": "2",
-    "victoryPointsEndWeek": "13",
-    "name": "American Football League",
-    "currentWaiverType": "WAIVERS_FCFS",
-    "rosterLimits": {
-      "position": [
+    "draftLimitHours": "12:00",
+    "maxKeepers": "7",
+    "usesContractYear": "0",
+    "conferences": {
+      "count": "2",
+      "conference": [
         {
-          "limit": "0-0",
-          "name": "QB"
+          "id": "00",
+          "name": "American League"
         },
         {
-          "name": "RB",
-          "limit": "0-0"
-        },
-        {
-          "limit": "0-0",
-          "name": "WR"
-        },
-        {
-          "name": "TE",
-          "limit": "0-0"
-        },
-        {
-          "name": "PK",
-          "limit": "0-0"
-        },
-        {
-          "limit": "0-0",
-          "name": "Def"
+          "name": "National League",
+          "id": "01"
         }
       ]
     },
-    "draftTimer": "ON",
-    "standingsSort": "PCT,H2H,DIVPCT,CONFPCT,PWR,PTS,ALL_PLAY_PCT,VICTORY_POINTS,OPP_PTS,",
+    "endWeek": "18",
+    "loadRosters": "email_draft",
+    "minKeepers": "7",
+    "mobileAlerts": "",
+    "victoryPointsEndWeek": "13",
+    "defaultTradeExpirationDays": "7",
+    "draftPlayerPool": "Both",
+    "divisions": {
+      "division": [
+        {
+          "conference": "00",
+          "id": "00",
+          "name": "North"
+        },
+        {
+          "name": "South",
+          "id": "01",
+          "conference": "00"
+        },
+        {
+          "id": "02",
+          "name": "East",
+          "conference": "01"
+        },
+        {
+          "name": "West",
+          "id": "03",
+          "conference": "01"
+        }
+      ],
+      "count": "4"
+    },
+    "lastRegularSeasonWeek": "14",
+    "id": "19621",
+    "victoryPointsLoss": "0",
+    "taxiSquad": "0",
     "startWeek": "1",
-    "usesContractYear": "0"
+    "victoryPointsTie": "1",
+    "precision": "2",
+    "h2h": "YES",
+    "victoryPointsBuckets": "2 1 0",
+    "bestLineup": "No",
+    "usesSalaries": "0",
+    "rosterSize": "16"
   },
   "encoding": "utf-8"
 }
