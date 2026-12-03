@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-12-01T05-02-36.029Z",
+  "snapshot": "2026-12-02T15-03-29.611Z",
   "week": 12,
   "metadata": {
     "leagueId": "13522",
@@ -15,9 +15,9 @@
       "sleeper": "cached",
       "nflverse": "https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_2026.csv.gz"
     },
-    "fetchedAt": "2026-12-01T05:02:36.004Z",
+    "fetchedAt": "2026-12-02T15:03:29.587Z",
     "description": "Top salary averages calculated for franchise tag (top 3) and extension (top 5).",
-    "generatedAt": "2026-12-01T05:02:36.028Z"
+    "generatedAt": "2026-12-02T15:03:29.609Z"
   },
   "positions": {
     "PK": {
@@ -215,14 +215,14 @@
     },
     "Def": {
       "totalPlayers": 32,
-      "top3Average": 1970833.33,
-      "top5Average": 1717900,
-      "top10Average": 1407400,
-      "starterAverage": 1225104.38,
-      "starterMedian": 1062500,
+      "top3Average": 1950666.67,
+      "top5Average": 1657400,
+      "top10Average": 1355150,
+      "starterAverage": 1182565.31,
+      "starterMedian": 1025000,
       "starterCount": 16,
-      "averageSalary": 938069.38,
-      "medianSalary": 853437.5,
+      "averageSalary": 904085,
+      "medianSalary": 824312.5,
       "topPlayers": [
         {
           "id": "0511",
@@ -235,12 +235,6 @@
           "name": "Chiefs, Kansas City",
           "salary": 1875000,
           "franchiseId": "0010"
-        },
-        {
-          "id": "0523",
-          "name": "Packers, Green Bay",
-          "salary": 1512500,
-          "franchiseId": "0007"
         },
         {
           "id": "0530",
@@ -415,6 +409,12 @@
           "name": "Titans, Tennessee",
           "salary": 467500,
           "franchiseId": "0006"
+        },
+        {
+          "id": "0523",
+          "name": "Packers, Green Bay",
+          "salary": 425000,
+          "franchiseId": "0007"
         }
       ]
     },
