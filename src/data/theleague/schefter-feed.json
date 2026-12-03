@@ -1,7 +1,1243 @@
 {
-  "lastScanTimestamp": "2026-12-01T17:06:43.549Z",
-  "lastProcessedMflTimestamp": "1795975200",
+  "lastScanTimestamp": "2026-12-03T05:54:55.474Z",
+  "lastProcessedMflTimestamp": "1796277295",
   "posts": [
+    {
+      "id": "sf_1796277295_t5qt",
+      "timestamp": "2026-12-03T05:54:55.000Z",
+      "type": "transaction",
+      "transactionSubType": "FREE_AGENT",
+      "franchiseIds": [
+        "0001"
+      ],
+      "sourceTimestamp": "1796277295",
+      "league": "theleague",
+      "tier": "minor",
+      "headline": "Pacific Pigskins sign QB Spencer Rattler, cut RB Pierre Strong Jr.",
+      "body": "Pacific Pigskins signed Saints QB Spencer Rattler off the free-agent wire and released Packers RB Pierre Strong Jr. to clear the spot. Looks like a backup-quarterback add.",
+      "playerIds": [
+        "16586"
+      ],
+      "storyVersion": 4,
+      "addedIds": [
+        "16586"
+      ],
+      "droppedIds": [
+        "15733"
+      ],
+      "namedPlayerIds": [
+        "15733"
+      ]
+    },
+    {
+      "id": "sf_roster_0005_20261202",
+      "timestamp": "2026-12-03T04:30:05.000Z",
+      "type": "transaction",
+      "transactionSubType": "ROSTER_MOVES",
+      "format": "roster-list",
+      "formatVersion": 1,
+      "tier": "minor",
+      "headline": "The Mariachi Ninjas roster moves: 1 added, 1 released, 1 to IR",
+      "body": "Notable roster moves today for The Mariachi Ninjas:\n\n🏈 Added:\nQB Shedeur Sanders\n\n🏈 Released:\nQB Tanner McKee\n\n🏈 Placed on IR:\nWR Malik Washington",
+      "franchiseIds": [
+        "0005"
+      ],
+      "playerIds": [
+        "16684",
+        "17031",
+        "15702"
+      ],
+      "sourceTimestamp": "1796272205",
+      "moves": [
+        {
+          "sourceTimestamp": "1796271997",
+          "transactionSubType": "IR",
+          "placedIds": [
+            "16684"
+          ],
+          "activatedIds": []
+        },
+        {
+          "sourceTimestamp": "1796272205",
+          "transactionSubType": "FREE_AGENT",
+          "addedIds": [
+            "17031"
+          ],
+          "droppedIds": [
+            "15702"
+          ],
+          "headline": "The Mariachi Ninjas add Shedeur Sanders",
+          "body": "The Mariachi Ninjas signed QB Shedeur Sanders and released QB Tanner McKee.",
+          "storyVersion": 4
+        }
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "sf_1796271212_azld",
+      "timestamp": "2026-12-03T04:13:32.000Z",
+      "type": "transaction",
+      "transactionSubType": "FREE_AGENT",
+      "franchiseIds": [
+        "0004"
+      ],
+      "sourceTimestamp": "1796271212",
+      "league": "theleague",
+      "tier": "minor",
+      "headline": "Dead Cap Walking sign kicker Brandon McManus off the free-agent wire",
+      "body": "Dead Cap Walking signed Rams PK Brandon McManus as a first-come free-agent pickup. Looks like a kicker stash for a roster that needed one.",
+      "playerIds": [
+        "11947"
+      ],
+      "storyVersion": 4,
+      "addedIds": [
+        "11947"
+      ],
+      "droppedIds": []
+    },
+    {
+      "id": "sf_1796270989_hrjx",
+      "timestamp": "2026-12-03T04:09:49.000Z",
+      "type": "transaction",
+      "transactionSubType": "FREE_AGENT",
+      "franchiseIds": [
+        "0001"
+      ],
+      "sourceTimestamp": "1796270989",
+      "league": "theleague",
+      "tier": "minor",
+      "headline": "Pacific Pigskins sign Jaylen Wright off the free-agent wire",
+      "body": "Pacific Pigskins added Dolphins RB Jaylen Wright as a first-come free-agent pickup. Looks like a depth stash at running back.",
+      "playerIds": [
+        "16610"
+      ],
+      "storyVersion": 4,
+      "addedIds": [
+        "16610"
+      ],
+      "droppedIds": []
+    },
+    {
+      "id": "sf_1796270904_tqs4",
+      "timestamp": "2026-12-03T04:08:24.000Z",
+      "type": "transaction",
+      "transactionSubType": "IR",
+      "format": "ir",
+      "formatVersion": 1,
+      "tier": "minor",
+      "headline": "Pacific Pigskins place Kenneth Gainwell on IR",
+      "body": "Pacific Pigskins placed RB Kenneth Gainwell on injured reserve. Gainwell has a shoulder injury.",
+      "franchiseIds": [
+        "0001"
+      ],
+      "playerIds": [
+        "15255"
+      ],
+      "placedIds": [
+        "15255"
+      ],
+      "activatedIds": [],
+      "sourceTimestamp": "1796270904",
+      "league": "theleague"
+    },
+    {
+      "id": "sf_1796266800_hqdf",
+      "timestamp": "2026-12-03T03:00:00.000Z",
+      "type": "transaction",
+      "transactionSubType": "FREE_AGENT",
+      "franchiseIds": [
+        "0006"
+      ],
+      "sourceTimestamp": "1796266800",
+      "league": "theleague",
+      "tier": "standard",
+      "headline": "Music City Mafia land Drew Stevens on blind-bid waivers, release Nick Folk",
+      "body": "Music City Mafia won Commanders kicker Drew Stevens on blind-bid waivers and cut Nick Folk to clear the spot. Contract salary is $425K. Looks like a move to shore up the kicker spot.",
+      "playerIds": [
+        "17726"
+      ],
+      "storyVersion": 4,
+      "addedIds": [
+        "17726"
+      ],
+      "droppedIds": [
+        "8851"
+      ],
+      "namedPlayerIds": [
+        "8851"
+      ]
+    },
+    {
+      "id": "sf_1796266800_03k4",
+      "timestamp": "2026-12-03T03:00:00.000Z",
+      "type": "transaction",
+      "transactionSubType": "FREE_AGENT",
+      "franchiseIds": [
+        "0011"
+      ],
+      "sourceTimestamp": "1796266800",
+      "league": "theleague",
+      "tier": "standard",
+      "headline": "Midwestside Connection land Mason Rudolph on blind-bid waivers, cut Demario Douglas",
+      "body": "Midwestside Connection won Steelers QB Mason Rudolph on blind-bid waivers and released WR Demario Douglas to clear the spot. The contract comes in at $1.02M. Looks like a backup quarterback play.",
+      "playerIds": [
+        "13595"
+      ],
+      "storyVersion": 4,
+      "addedIds": [
+        "13595"
+      ],
+      "droppedIds": [
+        "16342"
+      ],
+      "namedPlayerIds": [
+        "16342"
+      ]
+    },
+    {
+      "id": "wire_50670317",
+      "timestamp": "2026-12-03T02:27:46Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Chargers QB Justin Herbert returns to practice on limited basis",
+      "body": "Chargers quarterback Justin Herbert returned to practice on a limited basis on Wednesday but still hasn't cleared concussion protocol.",
+      "link": "https://www.espn.com/nfl/story/_/id/50670317/chargers-qb-justin-herbert-returns-practice-limited-basis",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "14779"
+      ]
+    },
+    {
+      "id": "wire_50068479",
+      "timestamp": "2026-12-03T01:03:22Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "2027 NFL draft rankings: Jordan Reid's top 50 prospects, scouting reports",
+      "body": "With the regular season over, Jordan Reid added 25 more prospect reports to his top-50 list. How does the class look less than six months out?",
+      "link": "https://www.espn.com/nfl/draft2027/story/_/id/50068479/2027-nfl-draft-rankings-jordan-reid-top-prospects-players-positions",
+      "linkLabel": "Read draft analysis →",
+      "authorId": "jordan-reid",
+      "franchiseIds": [],
+      "league": "theleague"
+    },
+    {
+      "id": "wire_50667513",
+      "timestamp": "2026-12-03T00:43:56Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Taylor Swift talks Travis Kelce, wedding photos, first date in new interview",
+      "body": "Swift dished on a number of topics, including an amusing question she asked of Kelce on the newlywed couple's first date.",
+      "link": "https://www.espn.com/nfl/story/_/id/50667513/taylor-swift-travis-kelce-wedding-photos-first-date",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "11244"
+      ]
+    },
+    {
+      "id": "inj_4711533_1796256421311",
+      "timestamp": "2026-12-03T00:07:01.311Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Ollie Gordon II (MIA) → Questionable",
+      "body": "Status change for Ollie Gordon II (MIA): now Questionable. Ankle. Watch the injury report closely.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0007"
+      ],
+      "playerIds": [
+        "17059"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4686612_1796256421311",
+      "timestamp": "2026-12-03T00:07:01.311Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Tre' Harris (LAC) → Questionable",
+      "body": "Tre' Harris has been moved to Questionable. Arm. Not ideal, but not panic time yet.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0007"
+      ],
+      "playerIds": [
+        "17072"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4367209_1796256421311",
+      "timestamp": "2026-12-03T00:07:01.311Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Greg Dulcich (MIA) → Questionable",
+      "body": "Greg Dulcich (TE, MIA) → Questionable. Knee. Could go either way by game day.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0008"
+      ],
+      "playerIds": [
+        "15797"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "wire_50668765",
+      "timestamp": "2026-12-03T00:04:49Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Saints don't plan to put Tyler Shough on IR due to shoulder injury",
+      "body": "Kellen Moore said the Saints won't put QB Tyler Shough on injured reserve as he recovers from a shoulder injury.",
+      "link": "https://www.espn.com/nfl/story/_/id/50668765/saints-plan-put-tyler-shough-shoulder-ir",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "17039"
+      ]
+    },
+    {
+      "id": "wire_50667988",
+      "timestamp": "2026-12-02T23:53:15Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Lions RB Jahmyr Gibbs making case to become NFL's first non-QB MVP since 2012",
+      "body": "Gibbs leads the NFL in rushing, scrimmage yards and touchdowns. He is making his case to be the first RB since 2012 to win MVP.",
+      "link": "https://www.espn.com/nfl/story/_/id/50667988/lions-rb-jahmyr-gibbs-nfl-mvp-case",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "16162"
+      ]
+    },
+    {
+      "id": "inj_4432708_1796252709167",
+      "timestamp": "2026-12-02T23:05:09.167Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Marvin Harrison Jr. (HOU) → Questionable",
+      "body": "Marvin Harrison Jr. (WR, HOU) → Questionable. Hamstring. Could go either way by game day.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0009"
+      ],
+      "playerIds": [
+        "16614"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4431545_1796252709167",
+      "timestamp": "2026-12-02T23:05:09.167Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Will Shipley (PHI) → Questionable",
+      "body": "Will Shipley (RB, PHI) now listed as Questionable. Foot. Monitor through the week.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0008"
+      ],
+      "playerIds": [
+        "16601"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4430656_1796252709167",
+      "timestamp": "2026-12-02T23:05:09.167Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Myles Price (MIN) → Questionable",
+      "body": "Injury update: Myles Price (MIN) — Questionable. Dealing with groin. Keep an eye on practice reports.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0005"
+      ],
+      "playerIds": [
+        "17360"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4371733_1796252709167",
+      "timestamp": "2026-12-02T23:05:09.167Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "Kenny Gainwell (TB) → Injured Reserve",
+      "body": "Kenny Gainwell officially Injured Reserve. Shoulder. If you were counting on him this week, you need a new plan. Now.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0001"
+      ],
+      "playerIds": [
+        "15255"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4035538_1796252709167",
+      "timestamp": "2026-12-02T23:05:09.167Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "David Montgomery (HOU) → Questionable",
+      "body": "Status change for David Montgomery (HOU): now Questionable. Foot. Watch the injury report closely.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0005"
+      ],
+      "playerIds": [
+        "14071"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "wire_50667468",
+      "timestamp": "2026-12-02T22:59:13Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Brandon Aiyuk won't say if he paid $1.1M for No. 11 jersey with Commanders",
+      "body": "Brandon Aiyuk said he and Luke McCaffrey \"worked out a great deal\" so he could wear No. 11 with the Commanders, but didn't confirm or deny paying $1.1 million for it.",
+      "link": "https://www.espn.com/nfl/story/_/id/50667468/commanders-brandon-aiyuk-say-paid-11m-no-11",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "14840",
+        "16635"
+      ]
+    },
+    {
+      "id": "wire_50668089",
+      "timestamp": "2026-12-02T22:58:02Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Bengals' Joe Burrow tapes up ankle, limited in practice",
+      "body": "Joe Burrow's left ankle was noticeably covered in black tape as he was a limited participant at Wednesday's practice, but the Bengals QB said he \"felt great.\"",
+      "link": "https://www.espn.com/nfl/story/_/id/50668089/bengals-joe-burrow-tapes-ankle-limited-practice",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "14777"
+      ]
+    },
+    {
+      "id": "wire_50667708",
+      "timestamp": "2026-12-02T22:32:23Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Falcons' Kevin Stefanski maps out QB plan for Michael Penix Jr., Daniel Jones",
+      "body": "Kevin Stefanski said Michael Penix Jr. will remain Atlanta's QB1, and for now, newly signed Daniel Jones will not see many practice reps.",
+      "link": "https://www.espn.com/nfl/story/_/id/50667708/falcons-map-michael-penix-jr-daniel-jones-qb-plan",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "16583",
+        "14059"
+      ]
+    },
+    {
+      "id": "inj_4871023_1796249235707",
+      "timestamp": "2026-12-02T22:07:15.707Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Carnell Tate (TEN) → Questionable",
+      "body": "Status change for Carnell Tate (TEN): now Questionable. Shoulder. Watch the injury report closely.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0014"
+      ],
+      "playerIds": [
+        "17497"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4870653_1796249235707",
+      "timestamp": "2026-12-02T22:07:15.707Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "KC Concepcion (CLE) → Questionable",
+      "body": "KC Concepcion (WR, CLE) → Questionable. Hamstring. Could go either way by game day.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0013"
+      ],
+      "playerIds": [
+        "17501"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4701936_1796249235707",
+      "timestamp": "2026-12-02T22:07:15.707Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Matthew Golden (GB) → Questionable",
+      "body": "Injury update: Matthew Golden (GB) — Questionable. Dealing with ankle. Keep an eye on practice reports.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0012"
+      ],
+      "playerIds": [
+        "17075"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4595348_1796249235707",
+      "timestamp": "2026-12-02T22:07:15.707Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Malik Nabers (NYG) → Questionable",
+      "body": "Malik Nabers (WR, NYG) → Questionable. Heel. Could go either way by game day.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0010"
+      ],
+      "playerIds": [
+        "16615"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4568490_1796249235707",
+      "timestamp": "2026-12-02T22:07:15.707Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "RJ Harvey (DEN) → Injured Reserve",
+      "body": "Major update: RJ Harvey (DEN) is now listed as Injured Reserve. Dealing with knee. If he's on your roster, it's time for Plan B.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0003"
+      ],
+      "playerIds": [
+        "17068"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4241463_1796249235707",
+      "timestamp": "2026-12-02T22:07:15.707Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Jerry Jeudy (CLE) → Questionable",
+      "body": "Status change for Jerry Jeudy (CLE): now Questionable. Hip. Watch the injury report closely.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0003"
+      ],
+      "playerIds": [
+        "14833"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_3916433_1796249235707",
+      "timestamp": "2026-12-02T22:07:15.707Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Jakobi Meyers (JAX) → Questionable",
+      "body": "Status change for Jakobi Meyers (JAX): now Questionable. Ankle. Watch the injury report closely.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0010"
+      ],
+      "playerIds": [
+        "14127"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_3123076_1796245708446",
+      "timestamp": "2026-12-02T21:08:28.446Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "David Njoku (LAC) → Questionable",
+      "body": "Injury update: David Njoku (LAC) — Questionable. Dealing with shoulder. Keep an eye on practice reports.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0016"
+      ],
+      "playerIds": [
+        "13192"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_2576925_1796245708446",
+      "timestamp": "2026-12-02T21:08:28.446Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Darren Waller (CAR) → Questionable",
+      "body": "Darren Waller (TE, CAR) now listed as Questionable. Knee. Monitor through the week.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0012"
+      ],
+      "playerIds": [
+        "12263"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "espn_a0299ef71a0e3",
+      "timestamp": "2026-12-02T21:03:47.466Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Buccaneers placed running back Kenny Gainwell on Injured Reserve due to a shoulder injury, sidelining him for a minimum of four weeks.",
+      "body": "Buccaneers placed running back Kenny Gainwell on Injured Reserve due to a shoulder injury, sidelining him for a minimum of four weeks.",
+      "link": "https://www.espn.com/contributor/adam-schefter/a0299ef71a0e3",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4710714_1796241935163",
+      "timestamp": "2026-12-02T20:05:35.163Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "De'Zhaun Stribling (SF) → Injured Reserve",
+      "body": "Major update: De'Zhaun Stribling (SF) is now listed as Injured Reserve. Dealing with ankle. If he's on your roster, it's time for Plan B.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0009"
+      ],
+      "playerIds": [
+        "17514"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4430841_1796241935163",
+      "timestamp": "2026-12-02T20:05:35.163Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Carson Beck (ARI) → Doubtful",
+      "body": "Injury update: Carson Beck (ARI) — Doubtful. Dealing with back. Keep an eye on practice reports.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0006"
+      ],
+      "playerIds": [
+        "17466"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4430034_1796241935163",
+      "timestamp": "2026-12-02T20:05:35.163Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "Xavier Legette (CAR) → Injured Reserve",
+      "body": "Breaking from the medical tent: Xavier Legette (CAR) is Injured Reserve. Diagnosis: knee. Fantasy impact is significant.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0003"
+      ],
+      "playerIds": [
+        "16639"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4241464_1796241935163",
+      "timestamp": "2026-12-02T20:05:35.163Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Mac Jones (SF) → Questionable",
+      "body": "Mac Jones (QB, SF) → Questionable. Ankle. Could go either way by game day.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0004"
+      ],
+      "playerIds": [
+        "15241"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_16737_1796241935163",
+      "timestamp": "2026-12-02T20:05:35.163Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Mike Evans (SF) → Questionable",
+      "body": "Mike Evans has been moved to Questionable. Achilles. Not ideal, but not panic time yet.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0007"
+      ],
+      "playerIds": [
+        "11671"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "wire_50666481",
+      "timestamp": "2026-12-02T20:00:20Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Sources: Broncos, RB J.K. Dobbins in process of parting ways",
+      "body": "The Broncos and running back J.K. Dobbins are in the process of parting ways, sources told ESPN's Adam Schefter and Jeremy Fowler on Wednesday.",
+      "link": "https://www.espn.com/nfl/story/_/id/50666481/broncos-rb-jk-dobbins-process-parting-ways",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "14800"
+      ]
+    },
+    {
+      "id": "wire_50666108",
+      "timestamp": "2026-12-02T19:45:50Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Panthers place WR Xavier Legette (knee) on IR, activate RB Jonathon Brooks",
+      "body": "The Panthers placed WR Xavier Legette on injured reserve on Wednesday and activated RB Jonathon Brooks ahead of Sunday's matchup against the Vikings.",
+      "link": "https://www.espn.com/nfl/story/_/id/50666108/panthers-place-wr-legette-ir-activate-rb-brooks",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "16639",
+        "16597"
+      ]
+    },
+    {
+      "id": "espn_3187456da56cd",
+      "timestamp": "2026-12-02T19:40:03.695Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Broncos and RB J.K. Dobbins are in the process of parting ways, sources tell @JFowlerESPN and me. Broncos are poised to get back RB RJ Harvey as early as this week, and Dobbins has wanted a fresh start elsewhere. Dobbins now is expected to go on waivers.",
+      "body": "Broncos and RB J.K. Dobbins are in the process of parting ways, sources tell @JFowlerESPN and me.",
+      "link": "https://www.espn.com/contributor/adam-schefter/3187456da56cd",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "14800",
+        "17068"
+      ]
+    },
+    {
+      "id": "espn_9bf6ea3498d56",
+      "timestamp": "2026-12-02T19:25:17.527Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "49ers QB Mac Jones also now has an ankle injury, and both he and Brock Purdy will be limited at today’s practice.",
+      "body": "49ers QB Mac Jones also now has an ankle injury, and both he and Brock Purdy will be limited at today’s practice.",
+      "link": "https://www.espn.com/contributor/adam-schefter/9bf6ea3498d56",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "15241",
+        "15698"
+      ]
+    },
+    {
+      "id": "inj_5083076_1796238293433",
+      "timestamp": "2026-12-02T19:04:53.433Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Harold Fannin Jr. (CLE) → Questionable",
+      "body": "Injury update: Harold Fannin Jr. (CLE) — Questionable. Dealing with concussion. Keep an eye on practice reports.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0011"
+      ],
+      "playerIds": [
+        "17103"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_5081432_1796238293433",
+      "timestamp": "2026-12-02T19:04:53.433Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "Antonio Williams (WSH) → Out",
+      "body": "Confirmed: Antonio Williams (WR, WSH) → Out. Knee - Meniscus. This changes lineup calculations across the league.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0001"
+      ],
+      "playerIds": [
+        "17512"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4432710_1796238293433",
+      "timestamp": "2026-12-02T19:04:53.433Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "TreVeyon Henderson (NE) → Injured Reserve",
+      "body": "Major update: TreVeyon Henderson (NE) is now listed as Injured Reserve. Dealing with illness. If he's on your roster, it's time for Plan B.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0003"
+      ],
+      "playerIds": [
+        "17043"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4431268_1796238293433",
+      "timestamp": "2026-12-02T19:04:53.433Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Chimere Dike (TEN) → Questionable",
+      "body": "Chimere Dike (WR, TEN) → Questionable. Shoulder. Could go either way by game day.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0013"
+      ],
+      "playerIds": [
+        "17171"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4429013_1796238293433",
+      "timestamp": "2026-12-02T19:04:53.433Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "Tank Bigsby (PHI) → Injured Reserve",
+      "body": "Tank Bigsby officially Injured Reserve. Abdomen. If you were counting on him this week, you need a new plan. Now.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0004"
+      ],
+      "playerIds": [
+        "16164"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_3121023_1796238293433",
+      "timestamp": "2026-12-02T19:04:53.433Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Dallas Goedert (PHI) → Doubtful",
+      "body": "Status change for Dallas Goedert (PHI): now Doubtful. Shoulder. Watch the injury report closely.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0005"
+      ],
+      "playerIds": [
+        "13674"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "wire_50665959",
+      "timestamp": "2026-12-02T18:56:16Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Commanders WR Antonio Williams (knee) could return this season",
+      "body": "Commanders receiver Antonio Williams might return this season after undergoing surgery on his right knee, coach Dan Quinn said.",
+      "link": "https://www.espn.com/nfl/story/_/id/50665959/commanders-wr-antonio-williams-knee-return-season",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "17512"
+      ]
+    },
+    {
+      "id": "wire_50665837",
+      "timestamp": "2026-12-02T18:53:44Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Why AJ Barner is a top-10 fantasy TE for Week 13",
+      "body": "Why AJ Barner is a top-10 fantasy TE for Week 13",
+      "link": "https://www.espn.com/video/clip/_/id/50665837/why-aj-barner-top-10-fantasy-te-week-13",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "16723"
+      ]
+    },
+    {
+      "id": "wire_50665830",
+      "timestamp": "2026-12-02T18:49:19Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Sources: Eagles TE Dallas Goedert out vs. Cardinals with shoulder injury",
+      "body": "Eagles tight end Dallas Goedert will miss Sunday's game against the Cardinals because of a right shoulder injury, sources told NFL Network's Ian Rapoport.",
+      "link": "https://www.espn.com/nfl/story/_/id/50665830/eagles-te-dallas-goedert-shoulder-vs-cardinals",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "13674"
+      ]
+    },
+    {
+      "id": "wire_50665769",
+      "timestamp": "2026-12-02T18:29:41Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Why Daniel Dopp considers Cam Ward a top-12 QB in Week 13",
+      "body": "Why Daniel Dopp considers Cam Ward a top-12 QB in Week 13",
+      "link": "https://www.espn.com/video/clip/_/id/50665769/why-daniel-dopp-considers-cam-ward-top-12-qb-week-13",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "17030"
+      ]
+    },
+    {
+      "id": "wire_50665686",
+      "timestamp": "2026-12-02T18:28:52Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Why Rome Odunze is in a great spot for fantasy in Week 13",
+      "body": "Why Rome Odunze is in a great spot for fantasy in Week 13",
+      "link": "https://www.espn.com/video/clip/_/id/50665686/why-rome-odunze-great-spot-fantasy-week-13",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "16616"
+      ]
+    },
+    {
+      "id": "espn_d71e004d69288",
+      "timestamp": "2026-12-02T18:11:41.426Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "After missing the past three games due to a groin injury, Chiefs RB Kenneth Walker has no injury status for Thursday night’s game vs. the Rams and is good to go.",
+      "body": "After missing the past three games due to a groin injury, Chiefs RB Kenneth Walker has no injury status for Thursday night’s game vs. the Rams and is good to go.",
+      "link": "https://www.espn.com/contributor/adam-schefter/d71e004d69288",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "15711"
+      ]
+    },
+    {
+      "id": "inj_5083076_1796234857672",
+      "timestamp": "2026-12-02T18:07:37.672Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Harold Fannin Jr. (CLE) → Questionable",
+      "body": "Injury update: Harold Fannin Jr. (CLE) — Questionable. Dealing with concussion. Keep an eye on practice reports.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0011"
+      ],
+      "playerIds": [
+        "17103"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_5081432_1796234857672",
+      "timestamp": "2026-12-02T18:07:37.672Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "Antonio Williams (WSH) → Out",
+      "body": "Confirmed: Antonio Williams (WR, WSH) → Out. Knee - Meniscus. This changes lineup calculations across the league.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0001"
+      ],
+      "playerIds": [
+        "17512"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4431268_1796234857672",
+      "timestamp": "2026-12-02T18:07:37.672Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Chimere Dike (TEN) → Questionable",
+      "body": "Status change for Chimere Dike (TEN): now Questionable. Shoulder. Watch the injury report closely.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0013"
+      ],
+      "playerIds": [
+        "17171"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "inj_4429013_1796234857672",
+      "timestamp": "2026-12-02T18:07:37.672Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "Tank Bigsby (PHI) → Injured Reserve",
+      "body": "Tank Bigsby officially Injured Reserve. Abdomen. If you were counting on him this week, you need a new plan. Now.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0004"
+      ],
+      "playerIds": [
+        "16164"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "wire_50664996",
+      "timestamp": "2026-12-02T17:12:05Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Tracking Ann Michael Maye's 'Bakemas' recipes -- and Drake Maye's grades",
+      "body": "Here's every recipe Ann Michael Maye posted during her annual 'Bakemas' tradition.",
+      "link": "https://www.espn.com/nfl/story/_/id/50664996/ann-michael-maye-drake-maye-bakemas",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague"
+    },
+    {
+      "id": "sf_2026_gauntlet_w13_theleague",
+      "timestamp": "2026-12-02T17:08:51.167Z",
+      "type": "article",
+      "category": "articles",
+      "tier": "analysis",
+      "headline": "Cowboy Up Faces the Toughest Road, Dead Cap Close Behind",
+      "body": "Cowboy Up's remaining schedule got tougher, and the hardest roads ahead belong to Cowboy Up and Dead Cap Walking.",
+      "franchiseIds": [],
+      "link": "/theleague/news/sf_2026_gauntlet_w13_theleague",
+      "linkLabel": "Read The Gauntlet",
+      "league": "theleague",
+      "authorId": "claude",
+      "content": [
+        "<p>Boom! Cowboy Up has the hardest remaining schedule at difficulty 69, and it got harder by 10 points this week.</p><p>League sources tell me their remaining opponents are averaging 113.9 points per game.</p><p>Dead Cap Walking is right behind at difficulty 68, facing opponents averaging 120.6 PPG, the toughest scoring group left on the board.</p>",
+        "<p>Wascawy Wabbits round out the buzz saws at difficulty 63.</p><p>The Mariachi Ninjas have the easiest road at difficulty 23, with remaining opponents averaging just 83.6 PPG. Check the full picture on <a href=\"/theleague/schedule-strength\">the Gauntlet rankings</a>, and if you think your road is rougher than the numbers say, <a href=\"/theleague/front-office/trade-builder\">the trade builder</a> is where you go to fix it.</p>"
+      ],
+      "scheduleStrength": {
+        "year": 2026,
+        "week": 13
+      }
+    },
+    {
+      "id": "wire_50664848",
+      "timestamp": "2026-12-02T16:43:28Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Jameson Williams vs. Tetairoa McMillan: Who's the better Week 13 start?",
+      "body": "Jameson Williams vs. Tetairoa McMillan: Who's the better Week 13 start?",
+      "link": "https://www.espn.com/video/clip/_/id/50664848/better-week-13-start",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "15756",
+        "17071"
+      ]
+    },
+    {
+      "id": "wire_50664806",
+      "timestamp": "2026-12-02T16:34:33Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Kirk Cousins vs. Baker Mayfield: Who's the better Week 13 start?",
+      "body": "Kirk Cousins vs. Baker Mayfield: Who's the better Week 13 start?",
+      "link": "https://www.espn.com/video/clip/_/id/50664806/better-week-13-start",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "10700",
+        "13590"
+      ]
+    },
+    {
+      "id": "wire_50664815",
+      "timestamp": "2026-12-02T16:30:10Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Javonte Williams vs. Jonah Coleman: Who's the better Week 13 start?",
+      "body": "Javonte Williams vs. Jonah Coleman: Who's the better Week 13 start?",
+      "link": "https://www.espn.com/video/clip/_/id/50664815/better-week-13-start",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "15256",
+        "17477"
+      ]
+    },
+    {
+      "id": "wire_50664763",
+      "timestamp": "2026-12-02T16:02:25Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Greg Dulcich's Week 13 fantasy preview",
+      "body": "Greg Dulcich's Week 13 fantasy preview",
+      "link": "https://www.espn.com/video/clip/_/id/50664763/greg-dulcich-week-13-fantasy-preview",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague"
+    },
+    {
+      "id": "wire_50664685",
+      "timestamp": "2026-12-02T15:29:30Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Sources: Giants QB Jameis Winston has minor hamstring injury, may still play",
+      "body": "Giants backup quarterback Jameis Winston is dealing with a minor hamstring injury, sources told ESPN, but there is still a strong chance he'll be available to play this week.",
+      "link": "https://www.espn.com/nfl/story/_/id/50664685/sources-giants-qb-jameis-winston-minor-hamstring-injury",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "12140"
+      ]
+    },
+    {
+      "id": "wire_50664591",
+      "timestamp": "2026-12-02T15:22:20Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Chase Brown's Week 13 fantasy preview",
+      "body": "Chase Brown's Week 13 fantasy preview",
+      "link": "https://www.espn.com/video/clip/_/id/50664591/chase-brown-week-13-fantasy-preview",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague"
+    },
+    {
+      "id": "wire_50664174",
+      "timestamp": "2026-12-02T14:40:11Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Rome Odunze's Week 13 fantasy preview",
+      "body": "Rome Odunze's Week 13 fantasy preview",
+      "link": "https://www.espn.com/video/clip/_/id/50664174/rome-odunze-week-13-fantasy-preview",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague"
+    },
+    {
+      "id": "sf_1796222036_0tg5",
+      "timestamp": "2026-12-02T14:33:56.000Z",
+      "type": "transaction",
+      "transactionSubType": "FREE_AGENT",
+      "franchiseIds": [
+        "0007"
+      ],
+      "sourceTimestamp": "1796222036",
+      "league": "theleague",
+      "tier": "standard",
+      "headline": "Fire Ready Aim release Green Bay Packers defense",
+      "body": "Fire Ready Aim cut the Green Bay Packers DEF to open a spot, with nothing added in return. The defense carried a $1.51M contract, so the move is more about clearing that salary than picking up a replacement.",
+      "playerIds": [
+        "0523"
+      ],
+      "bigDrop": {
+        "playerId": "0523",
+        "salary": 1512500
+      },
+      "storyVersion": 4,
+      "addedIds": [],
+      "droppedIds": [
+        "0523"
+      ]
+    },
+    {
+      "id": "wire_50660984",
+      "timestamp": "2026-12-02T14:03:30Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Fantasy football matchup ranks: Sam Darnold, Stefon Diggs with prime matchups",
+      "body": "The most and least favorable matchups in the NFL for this week's games at the four key fantasy positions.",
+      "link": "https://www.espn.com/fantasy/football/story/_/id/50660984/fantasy-football-rankings-start-sit-matchup-qb-rb-wr-te",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "13592",
+        "12186"
+      ]
+    },
+    {
+      "id": "wire_50663734",
+      "timestamp": "2026-12-02T13:37:15Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Jayden Daniels' Week 13 fantasy preview",
+      "body": "Jayden Daniels' Week 13 fantasy preview",
+      "link": "https://www.espn.com/video/clip/_/id/50663734/jayden-daniels-week-13-fantasy-preview",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague",
+      "namedPlayerIds": [
+        "16581"
+      ]
+    },
+    {
+      "id": "inj_2969939_1796216864332",
+      "timestamp": "2026-12-02T13:07:44.332Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Jameis Winston (NYG) → Questionable",
+      "body": "Jameis Winston (QB, NYG) → Questionable. Hamstring. Could go either way by game day.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0002"
+      ],
+      "playerIds": [
+        "12140"
+      ],
+      "league": "theleague"
+    },
+    {
+      "id": "wire_50657914",
+      "timestamp": "2026-12-02T11:00:01Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "How the Aaron Rodgers-Mike McCarthy reunion imploded again",
+      "body": "Amid an unprecedented week between quarterback and coach, more than a dozen sources detailed to ESPN an unstable relationship that spans years and teams.",
+      "link": "https://www.espn.com/nfl/story/_/id/50657914/aaron-rodgers-mike-mccarthy-pittsburgh-steelers",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "theleague"
+    },
     {
       "id": "wire_50660974",
       "timestamp": "2026-12-02T06:59:33Z",
@@ -9774,19 +11010,21 @@
       "league": "theleague"
     }
   ],
-  "lastEspnTimestamp": "2026-12-01T22:01:40.861Z",
-  "lastNflWireTimestamp": "2026-12-02T06:59:33.000Z",
+  "lastEspnTimestamp": "2026-12-02T21:03:47.466Z",
+  "lastNflWireTimestamp": "2026-12-03T05:57:40.000Z",
   "tradeBaitState": {
     "0001": {
       "committedBlock": [
         "13592",
         "13593",
-        "15255"
+        "15255",
+        "16610"
       ],
       "observedBlock": [
         "13592",
         "13593",
-        "15255"
+        "15255",
+        "16610"
       ],
       "firstChangeTs": null,
       "lastChangeTs": null
@@ -9841,12 +11079,10 @@
     },
     "0011": {
       "committedBlock": [
-        "0524",
-        "16342"
+        "0524"
       ],
       "observedBlock": [
-        "0524",
-        "16342"
+        "0524"
       ],
       "firstChangeTs": null,
       "lastChangeTs": null
@@ -9867,33 +11103,41 @@
   "archivedThroughTimestamp": "2026-11-25T23:05:31Z",
   "lastOddsWeek": 13,
   "pendingTradeWatermark": [],
-  "tradeBaitStateAt": "2026-11-29T18:03:46.373Z",
+  "tradeBaitStateAt": "2026-12-03T04:58:59.723Z",
   "retractedIds": [
     "sf_2026_waiver_pickups_w11",
     "sf_rumor_1794672395063_7a2515b2"
   ],
   "lastInjurySnapshot": {
+    "14931": "Questionable",
+    "16737": "Questionable",
+    "16771": "Questionable",
     "16800": "Injured Reserve",
-    "16837": "Questionable",
-    "2573401": "Questionable",
+    "2576702": "Questionable",
+    "2576736": "Questionable",
+    "2576925": "Questionable",
+    "2969939": "Questionable",
     "2971027": "Questionable",
+    "2971282": "Questionable",
     "2972342": "Out",
-    "2976560": "Questionable",
+    "2976560": "Doubtful",
+    "2977670": "Questionable",
     "2977680": "Questionable",
+    "2979860": "Questionable",
     "2991662": "Questionable",
-    "3045463": "Questionable",
-    "3050916": "Questionable",
-    "3051746": "Injured Reserve",
+    "3042702": "Questionable",
     "3052180": "Out",
+    "3057524": "Questionable",
+    "3068267": "Questionable",
     "3115312": "Questionable",
     "3115336": "Questionable",
-    "3116689": "Questionable",
-    "3117253": "Questionable",
-    "3121023": "Questionable",
-    "3122132": "Questionable",
+    "3115485": "Questionable",
+    "3116748": "Questionable",
+    "3120464": "Questionable",
+    "3121023": "Doubtful",
     "3122840": "Injured Reserve",
+    "3123076": "Questionable",
     "3124005": "Questionable",
-    "3125082": "Questionable",
     "3125356": "Injured Reserve",
     "3126486": "Questionable",
     "3129308": "Questionable",
@@ -9904,57 +11148,76 @@
     "3858276": "Out",
     "3859006": "Injured Reserve",
     "3863182": "Out",
-    "3863820": "Injured Reserve",
     "3912189": "Injured Reserve",
     "3915511": "Questionable",
     "3916387": "Injured Reserve",
+    "3916433": "Questionable",
     "3916923": "Questionable",
+    "3917660": "Questionable",
     "3919117": "Injured Reserve",
     "3924327": "Injured Reserve",
     "3929630": "Questionable",
     "3929645": "Questionable",
+    "3929846": "Out",
     "3929850": "Questionable",
+    "3932335": "Questionable",
     "3932901": "Questionable",
     "4002046": "Injured Reserve",
     "4033812": "Questionable",
     "4034790": "Questionable",
     "4035245": "Out",
-    "4035434": "Questionable",
+    "4035538": "Questionable",
     "4035663": "Questionable",
     "4036063": "Questionable",
-    "4037333": "Questionable",
+    "4036131": "Questionable",
     "4037361": "Out",
     "4038849": "Questionable",
     "4038941": "Questionable",
-    "4039007": "Questionable",
+    "4039505": "Questionable",
+    "4040537": "Questionable",
     "4040982": "Questionable",
-    "4043041": "Questionable",
+    "4043041": "Out",
     "4044540": "Questionable",
     "4045305": "Questionable",
     "4047365": "Questionable",
-    "4047646": "Injured Reserve",
     "4239094": "Injured Reserve",
     "4239694": "Questionable",
     "4239993": "Questionable",
+    "4240456": "Questionable",
+    "4240619": "Injured Reserve",
+    "4240920": "Questionable",
+    "4241250": "Questionable",
+    "4241411": "Questionable",
+    "4241463": "Questionable",
+    "4241464": "Questionable",
     "4241478": "Questionable",
     "4241597": "Questionable",
-    "4242154": "Questionable",
+    "4242208": "Questionable",
     "4242227": "Questionable",
     "4242283": "Injured Reserve",
     "4242355": "Questionable",
     "4242402": "Questionable",
-    "4242459": "Questionable",
+    "4242433": "Injured Reserve",
+    "4242459": "Out",
     "4242512": "Injured Reserve",
     "4242554": "Out",
+    "4244049": "Questionable",
     "4244606": "Questionable",
     "4245171": "Questionable",
+    "4245273": "Questionable",
     "4248528": "Questionable",
     "4248533": "Injured Reserve",
     "4257591": "Questionable",
     "4259606": "Questionable",
+    "4259646": "Questionable",
+    "4259762": "Injured Reserve",
     "4259804": "Questionable",
+    "4262199": "Questionable",
     "4271632": "Questionable",
+    "4334300": "Questionable",
+    "4334405": "Questionable",
     "4360078": "Injured Reserve",
+    "4360277": "Questionable",
     "4360287": "Injured Reserve",
     "4360488": "Questionable",
     "4360502": "Questionable",
@@ -9962,8 +11225,12 @@
     "4360689": "Out",
     "4361090": "Questionable",
     "4361093": "Questionable",
+    "4361272": "Questionable",
     "4361409": "Questionable",
+    "4361422": "Questionable",
+    "4361423": "Questionable",
     "4361432": "Injured Reserve",
+    "4361529": "Injured Reserve",
     "4361577": "Injured Reserve",
     "4361741": "Questionable",
     "4361985": "Questionable",
@@ -9972,99 +11239,135 @@
     "4362523": "Out",
     "4362847": "Injured Reserve",
     "4367199": "Questionable",
+    "4367209": "Questionable",
     "4369835": "Questionable",
-    "4371733": "Questionable",
+    "4371733": "Injured Reserve",
+    "4372030": "Questionable",
+    "4372716": "Questionable",
     "4373280": "Questionable",
+    "4373809": "Questionable",
     "4379778": "Questionable",
-    "4426386": "Questionable",
     "4426448": "Out",
     "4426485": "Questionable",
     "4426553": "Injured Reserve",
     "4426948": "Questionable",
-    "4427325": "Questionable",
+    "4427673": "Questionable",
     "4427728": "Doubtful",
+    "4428328": "Questionable",
     "4428350": "Questionable",
-    "4428394": "Questionable",
+    "4429013": "Injured Reserve",
     "4429022": "Questionable",
+    "4429035": "Questionable",
     "4429071": "Out",
     "4429109": "Out",
     "4429190": "Questionable",
     "4429205": "Questionable",
+    "4429281": "Injured Reserve",
     "4429511": "Questionable",
-    "4429607": "Questionable",
-    "4429731": "Questionable",
-    "4430261": "Questionable",
+    "4430034": "Injured Reserve",
     "4430379": "Questionable",
     "4430539": "Questionable",
+    "4430656": "Questionable",
     "4430681": "Questionable",
-    "4430737": "Questionable",
     "4430834": "Injured Reserve",
-    "4430841": "Questionable",
+    "4430841": "Doubtful",
     "4430896": "Out",
     "4430968": "Doubtful",
     "4431194": "Questionable",
+    "4431268": "Questionable",
     "4431321": "Questionable",
     "4431414": "Injured Reserve",
+    "4431442": "Questionable",
     "4431452": "Out",
     "4431463": "Questionable",
     "4431466": "Questionable",
-    "4431611": "Questionable",
+    "4431545": "Questionable",
+    "4431573": "Questionable",
+    "4431664": "Questionable",
     "4432208": "Injured Reserve",
     "4432571": "Questionable",
     "4432620": "Questionable",
     "4432665": "Out",
+    "4432708": "Questionable",
+    "4432710": "Injured Reserve",
+    "4432730": "Questionable",
+    "4565200": "Questionable",
     "4566092": "Questionable",
+    "4566094": "Questionable",
     "4567111": "Questionable",
     "4567156": "Questionable",
+    "4567225": "Questionable",
+    "4567802": "Questionable",
     "4567979": "Questionable",
+    "4568490": "Injured Reserve",
     "4568510": "Questionable",
     "4569465": "Injured Reserve",
     "4569603": "Injured Reserve",
     "4574105": "Suspension",
-    "4591008": "Questionable",
+    "4591008": "Out",
+    "4595348": "Questionable",
     "4596334": "Questionable",
+    "4597310": "Questionable",
     "4603189": "Injured Reserve",
     "4606711": "Questionable",
     "4613104": "Questionable",
-    "4678008": "Injured Reserve",
     "4682618": "Questionable",
-    "4682789": "Questionable",
     "4682980": "Injured Reserve",
-    "4683643": "Questionable",
-    "4685120": "Doubtful",
+    "4683347": "Injured Reserve",
+    "4684527": "Questionable",
+    "4685120": "Out",
     "4685248": "Questionable",
     "4685263": "Questionable",
+    "4685298": "Questionable",
     "4685324": "Injured Reserve",
+    "4685461": "Questionable",
     "4685553": "Questionable",
     "4685724": "Questionable",
     "4685978": "Out",
+    "4686308": "Questionable",
     "4686468": "Out",
+    "4686612": "Questionable",
+    "4686906": "Questionable",
+    "4692025": "Questionable",
+    "4693644": "Questionable",
     "4696981": "Questionable",
     "4697745": "Injured Reserve",
     "4699354": "Questionable",
+    "4701936": "Questionable",
     "4710000": "Injured Reserve",
     "4710067": "Injured Reserve",
     "4710661": "Questionable",
+    "4710714": "Injured Reserve",
+    "4711533": "Questionable",
     "4723086": "Out",
     "4723820": "Out",
+    "4725996": "Questionable",
     "4816107": "Injured Reserve",
+    "4820574": "Questionable",
     "4832793": "Out",
     "4832800": "Questionable",
-    "4837286": "Questionable",
     "4839498": "Questionable",
-    "4870612": "Questionable",
+    "4869579": "Questionable",
+    "4870653": "Questionable",
+    "4870694": "Questionable",
     "4870808": "Injured Reserve",
     "4870914": "Questionable",
+    "4871023": "Questionable",
     "4871063": "Questionable",
+    "4873232": "Questionable",
+    "4875266": "Injured Reserve",
     "4875295": "Injured Reserve",
+    "4876319": "Injured Reserve",
+    "4876658": "Questionable",
     "4882093": "Questionable",
     "4892240": "Out",
-    "4921249": "Questionable",
-    "5081432": "Doubtful",
-    "5082630": "Questionable",
+    "5081432": "Out",
+    "5082630": "Injured Reserve",
+    "5083076": "Questionable",
     "5092959": "Doubtful",
     "5103940": "Injured Reserve",
     "5150662": "Injured Reserve",
-    "5157289": "Questionable"
+    "5157289": "Questionable",
+    "5219831": "Questionable"
   }
 }
