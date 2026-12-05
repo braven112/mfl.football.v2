@@ -6,7 +6,8 @@
  * an auction at the league minimum. So it is an acquisition control, and it
  * belongs to exactly one phase of the year.
  *
- * The Free Agents page carried three of these. The main acquisition column had
+ * The Free Agents page carried three of these (two since the Value view was
+ * removed in Dec 2026). The main acquisition column had
  * always chosen per phase (`isAuctionSeason ? O=43 : add_drop`). The Value view's
  * Bid column and the Auction view's Bid column had not — and the Auction TAB
  * itself was shown whenever the feed carried any auction data at all
@@ -54,7 +55,9 @@ describe('MFL Place Bid deep-links on Free Agents', () => {
   it('still has the Place Bid sites this test exists to guard', () => {
     // If this drops to zero the assertions below pass vacuously, which is the
     // one way this file could go quiet while the bug came back.
-    expect(bidUrlLines.length).toBeGreaterThanOrEqual(3);
+    // Two remain since the admin-only Value view (and its Place Bid column)
+    // was removed in Dec 2026: the main acquisition column and the Auction view.
+    expect(bidUrlLines.length).toBeGreaterThanOrEqual(2);
   });
 
   it('renders no Bid link anywhere without an isAuctionSeason gate', () => {
@@ -69,14 +72,6 @@ describe('MFL Place Bid deep-links on Free Agents', () => {
         `${PAGE}:${n} builds an MFL Place Bid URL but nothing within the next 12 lines gates it on isAuctionSeason`
       ).toContain('isAuctionSeason');
     }
-  });
-
-  it('keeps the Value view Place Bid column out of the keep-list out of season', () => {
-    // The value view hides every cell and re-shows a keep-list, so the column is
-    // gated by whether its selectors are IN that list.
-    expect(source).toMatch(
-      /isAuctionSeason\s*\?\s*\[\s*'\.players-table th\.col-place-bid',\s*'\.players-table td\.col-place-bid'\s*\]\s*:\s*\[\]/
-    );
   });
 
   it('hides the Auction view Place Bid column out of season', () => {

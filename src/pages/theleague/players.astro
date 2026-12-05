@@ -16,9 +16,7 @@ import { getCurrentLeagueYear, getTestDateFromSearchParams } from '../../utils/l
 import { getPlayerMap } from '../../utils/player-map';
 import { buildWeeklyPlayerResults } from '../../utils/weekly-player-results';
 import { parsePlayerWeekScores } from '../../utils/player-week-scores.mjs';
-import { getFrozenSalaryAveragesYear } from '../../utils/salary-calculations';
-import { calculateAllSurplusValues } from '../../utils/surplus-value';
-import { getAuthUser, isCommissionerOrAdmin, franchiseIdForLeague } from '../../utils/auth';
+import { getAuthUser, franchiseIdForLeague } from '../../utils/auth';
 import { readBidRules } from '../../utils/waiver-claim';
 import { claimVerb as claimVerbFor } from '../../utils/claim-context';
 import { resolveWaiverWindow, describeWaiverWindow, waiverWindowShortLabel } from '../../utils/waiver-window';
@@ -174,19 +172,6 @@ const snapCountModules: Record<string, unknown> = Object.fromEntries(
     listLeagueData('data/nfl/snap-counts-*.json').map(async (path) => [path, await loadLeagueData(path)] as const),
   ),
 );
-// Salary averages: the frozen year is this league year or the one before, and
-// the newest file is the fallback — those are the only files read.
-const salaryAvgModules: Record<string, unknown> = await (async () => {
-  const keys = listLeagueData('src/data/mfl-salary-averages-*.json');
-  const leagueYear = getCurrentLeagueYear();
-  const newest = [...keys].sort().reverse()[0];
-  const wanted = keys.filter(
-    (k) => k.includes(String(leagueYear)) || k.includes(String(leagueYear - 1)) || k === newest,
-  );
-  return Object.fromEntries(
-    await Promise.all(wanted.map(async (k) => [k, await loadLeagueData(k)] as const)),
-  );
-})();
 // Player salaries for the last three completed league years only.
 const playerSalaryHistoryModules: Record<string, unknown> = Object.fromEntries(
   (
@@ -396,89 +381,6 @@ if (cachedRosterPlayers && Object.keys(cachedRosterPlayers).length > 0) {
   }
 }
 
-// Build surplus value lookup (same pattern as trade-builder.astro)
-const surplusMap = new Map<string, { dollarValue: number; estimatedCost: number; surplusValue: number }>();
-{
-  // Resolve frozen salary averages year
-  const salaryAvgYear = String(getFrozenSalaryAveragesYear(salaryAvgModules, getModuleData));
-  let salaryAvgData: any = null;
-  for (const [path, mod] of Object.entries(salaryAvgModules)) {
-    if (path.includes(salaryAvgYear)) {
-      salaryAvgData = getModuleData(mod);
-      break;
-    }
-  }
-  if (!salaryAvgData) {
-    const keys = Object.keys(salaryAvgModules).sort().reverse();
-    if (keys.length > 0) salaryAvgData = getModuleData(salaryAvgModules[keys[0]]);
-  }
-
-  // Build input arrays for the surplus calculator
-  const projScoresArray: Array<{ id: string; score: string }> = [];
-  if (projectedScoresData?.projectedScores?.playerScore) {
-    const scores = Array.isArray(projectedScoresData.projectedScores.playerScore)
-      ? projectedScoresData.projectedScores.playerScore
-      : [projectedScoresData.projectedScores.playerScore];
-    for (const s of scores) {
-      if (s?.id && s?.score) projScoresArray.push({ id: s.id, score: s.score });
-    }
-  }
-
-  const rawPlayersList = playersData?.players?.player;
-  const playersArray: Array<{ id: string; name: string; position: string; team: string; birthdate?: string; draftYear?: number }> = [];
-  if (Array.isArray(rawPlayersList)) {
-    for (const p of rawPlayersList) {
-      if (!p?.id || !p?.name || !p?.position) continue;
-      const draftYear = p.draft_year ? parseInt(p.draft_year, 10) : undefined;
-      playersArray.push({
-        id: p.id,
-        name: p.name,
-        position: p.position === 'Def' ? 'DEF' : p.position,
-        team: p.team || '',
-        birthdate: p.birthdate,
-        draftYear: Number.isFinite(draftYear) ? draftYear : undefined,
-      });
-    }
-  }
-
-  const rostersArray: Array<{ id: string; player: Array<{ id: string; salary: string; contractYear: string; status: string }> }> = [];
-  if (rostersData?.rosters?.franchise) {
-    const franchises = Array.isArray(rostersData.rosters.franchise)
-      ? rostersData.rosters.franchise
-      : [rostersData.rosters.franchise];
-    for (const f of franchises) {
-      const fPlayers = f?.player ? (Array.isArray(f.player) ? f.player : [f.player]) : [];
-      rostersArray.push({
-        id: f.id,
-        player: fPlayers.map((rp: any) => ({
-          id: rp.id,
-          salary: rp.salary ?? '0',
-          contractYear: rp.contractYear ?? '0',
-          status: rp.status ?? 'ROSTER',
-        })),
-      });
-    }
-  }
-
-  if (projScoresArray.length > 0 && salaryAvgData) {
-    const surplusResults = calculateAllSurplusValues({
-      leagueYear: currentYear,
-      projectedScores: projScoresArray,
-      players: playersArray,
-      rosters: rostersArray,
-      salaryAverages: salaryAvgData,
-      adpDynasty: adpDynMap,
-    });
-    for (const r of surplusResults) {
-      surplusMap.set(r.playerId, {
-        dollarValue: r.dollarValue,
-        estimatedCost: r.estimatedCost,
-        surplusValue: r.surplusValue,
-      });
-    }
-  }
-}
-const hasSurplusData = surplusMap.size > 0;
 
 // Build auction results lookup (seed from build-time data, updated by polling)
 const auctionMap = new Map<string, { bid: number; franchise: string; status: string }>();
@@ -592,9 +494,6 @@ interface PlayerRow {
   salaryYear1: number | null;
   salaryYear2: number | null;
   salaryYear3: number | null;
-  dollarValue: number | null;
-  estimatedCost: number | null;
-  surplusValue: number | null;
   auctionBid: number | null;
   auctionStatus: string | null;
   auctionBidTime: number | null;
@@ -722,9 +621,6 @@ if (Array.isArray(allPlayers)) {
       salaryYear1: historicalSalaryByYearMap.get(p.id)?.[salaryYear1] ?? null,
       salaryYear2: historicalSalaryByYearMap.get(p.id)?.[salaryYear2] ?? null,
       salaryYear3: historicalSalaryByYearMap.get(p.id)?.[salaryYear3] ?? null,
-      dollarValue: surplusMap.get(p.id)?.dollarValue ?? null,
-      estimatedCost: surplusMap.get(p.id)?.estimatedCost ?? null,
-      surplusValue: surplusMap.get(p.id)?.surplusValue ?? null,
       auctionBid: auctionMap.get(p.id)?.bid ?? null,
       auctionStatus: auctionMap.get(p.id)?.status ?? null,
       auctionBidTime: null,
@@ -840,9 +736,6 @@ const nflAvatarRingDarkJson = JSON.stringify(nflAvatarRingDark);
 // team-keyed map inlined 42 KB of data URIs into this page for no visible
 // difference. See NO_HEADSHOT_SILHOUETTE in utils/nfl-team-colors.
 const noHeadshot = NO_HEADSHOT_SILHOUETTE;
-
-// Admin gate: Value view is only visible to admin franchises (same auth as nav sidebar)
-const isAdmin = !!authUser && isCommissionerOrAdmin(authUser);
 
 // ── Waiver claim context ────────────────────────────────────────────────────
 // Owners can bid on a free agent without leaving for MFL. Bid rules come from
@@ -1015,7 +908,6 @@ const spriteUrl = spriteUrlFor(Astro.url);
               the page every month of the year. Gate on the window instead — it
               comes back on its own when the next auction opens. */}
           {isAuctionSeason && <button class="col-group-btn" data-group="auction" id="col-group-btn-auction" type="button" aria-pressed="false">Auction</button>}
-          {isAdmin && (hasSurplusData || hasAuctionData) && <button class="col-group-btn" data-group="value" id="col-group-btn-value" type="button" aria-pressed="false">Value</button>}
           {/* aria-label carries the full "My Watch List" regardless of
               breakpoint — "My " visually dropping via CSS at narrow widths
               would otherwise drop it from the accessible name too, since
@@ -1277,27 +1169,6 @@ const spriteUrl = spriteUrlFor(Astro.url);
                 <div class="th-content">Proj</div>
               </th>
             )}
-            {isAdmin && (
-              <th class="sortable col-num col-group--value col-value-money col-value-bid" data-sort="auctionBid" aria-label="Auction bid price">
-                <div class="th-content">Bid</div>
-              </th>
-            )}
-            {isAdmin && hasSurplusData && (
-              <th class="sortable col-num col-group--value col-value-money" data-sort="estimatedCost">
-                <div class="th-content">Est. Cost</div>
-              </th>
-            )}
-            {isAdmin && hasSurplusData && (
-              <th class="sortable col-num col-group--value col-value-money" data-sort="dollarValue">
-                <div class="th-content">$ Value</div>
-              </th>
-            )}
-            <th class="sortable col-num col-group--value col-value-money col-steal" data-sort="stealValue" aria-label="Dollar value minus current bid — higher means bigger steal">
-              <div class="th-content">Steal</div>
-            </th>
-            <th class="col-group--value col-value-money col-place-bid" aria-label="Place a bid on this player">
-              <div class="th-content"></div>
-            </th>
             <!-- Auction view columns -->
             <th class="sortable col-num col-group--auction col-auction-rank" data-sort="auctionRank" style="display: none;">
               <div class="th-content">Rank</div>
@@ -1361,7 +1232,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
 {!claimFranchiseId && <SignInModal config={signInConfig} />}
 <WatchListBridge signedIn={watchSignedIn} claimVerb={claimVerb} promptSignIn={promptSignIn} />
 
-<script define:vars={{ snapSeasonLabel, byeWeeksJson, canClaim, promptSignIn, playerDataJson, hasProjected, hasSeasonPts, hasPpg, hasSnapCounts, nflTeamsJson, hasSurplusData, hasAuctionData, isAuctionSeason, auctionEndMs, isAdmin, currentYear, mflHost, mflLeagueId, mflActionYear, franchiseNamesJson, franchiseBannersJson, defSpotlightJson, nflAvatarBgJson, nflAvatarBgFallback, nflAvatarBorderJson, nflAvatarBorderFallback, nflAvatarRingJson, nflAvatarRingFallback, nflAvatarRingDarkJson, nflAvatarRingDarkFallback, noHeadshot, logoOnerror: NFL_LOGO_ONERROR, collegeLogoOnerror: COLLEGE_LOGO_ONERROR, collegeLogoOnload: COLLEGE_LOGO_ONLOAD, rookieDraftComplete }}>
+<script define:vars={{ snapSeasonLabel, byeWeeksJson, canClaim, promptSignIn, playerDataJson, hasProjected, hasSeasonPts, hasPpg, hasSnapCounts, nflTeamsJson, hasAuctionData, isAuctionSeason, auctionEndMs, currentYear, mflHost, mflLeagueId, mflActionYear, franchiseNamesJson, franchiseBannersJson, defSpotlightJson, nflAvatarBgJson, nflAvatarBgFallback, nflAvatarBorderJson, nflAvatarBorderFallback, nflAvatarRingJson, nflAvatarRingFallback, nflAvatarRingDarkJson, nflAvatarRingDarkFallback, noHeadshot, logoOnerror: NFL_LOGO_ONERROR, collegeLogoOnerror: COLLEGE_LOGO_ONERROR, collegeLogoOnload: COLLEGE_LOGO_ONLOAD, rookieDraftComplete }}>
   // define:vars creates const — copy to let so polling can update at runtime
   let _hasAuctionData = hasAuctionData;
   const players = JSON.parse(playerDataJson);
@@ -1416,7 +1287,6 @@ const spriteUrl = spriteUrlFor(Astro.url);
   // Column group visibility
   // 'stats' = traditional stat columns
   // 'rankings' = ranking import columns
-  // 'value' = focused value view (My Rank + money columns + age)
   let activeView = isAuctionSeason ? 'auction' : 'stats';
   let hasRankingColumns = false;
   let hasExplicitViewPref = false;
@@ -1424,7 +1294,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
   function loadViewPref() {
     try {
       const saved = localStorage.getItem('playersViewMode');
-      if (saved === 'rankings' || saved === 'stats' || saved === 'value' || saved === 'auction' || saved === 'watchlist') {
+      if (saved === 'rankings' || saved === 'stats' || saved === 'auction' || saved === 'watchlist') {
         // A watch-list view is meaningless signed out: fall back to Stats
         // rather than paint a stale cache or a "build your list" empty state.
         activeView = saved === 'watchlist' && !watchListSignedIn() ? 'stats' : saved;
@@ -1458,16 +1328,12 @@ const spriteUrl = spriteUrlFor(Astro.url);
 
   function applyGroupVisibility() {
     const canShowRankingsView = hasRankingColumns;
-    const canShowValueView = isAdmin && (hasSurplusData || _hasAuctionData);
     // In season only — see the toggle-bar comment. `_hasAuctionData` is true
     // from the results feed all year, so it cannot be the whole condition.
     const canShowAuctionView = _hasAuctionData && isAuctionSeason;
 
     if (activeView === 'rankings' && !canShowRankingsView) {
-      activeView = canShowAuctionView ? 'auction' : (canShowValueView ? 'value' : 'stats');
-    }
-    if (activeView === 'value' && !canShowValueView) {
-      activeView = canShowRankingsView ? 'rankings' : 'stats';
+      activeView = canShowAuctionView ? 'auction' : 'stats';
     }
     if (activeView === 'auction' && !canShowAuctionView) {
       activeView = canShowRankingsView ? 'rankings' : 'stats';
@@ -1482,7 +1348,6 @@ const spriteUrl = spriteUrlFor(Astro.url);
       t.setAttribute('data-stats-view', String(showStats));
     });
     const showRankings = activeView === 'rankings' && canShowRankingsView;
-    const showValue = activeView === 'value' && canShowValueView;
     const showAuctionView = activeView === 'auction' && canShowAuctionView;
 
     // First reset all cell/header display styles.
@@ -1490,36 +1355,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
       el.style.display = '';
     });
 
-    if (showValue) {
-      // Value view: keep only Player, Age, one ranking column (My Rank or Avg), and the value money columns.
-      document.querySelectorAll('.players-table th, .players-table td').forEach(el => {
-        el.style.display = 'none';
-      });
-      const hasMyRank = document.querySelector('.players-table th.col-my-rank') !== null;
-      const rankTh = hasMyRank ? '.players-table th.col-my-rank' : '.players-table th.col-ranking-avg';
-      const rankTd = hasMyRank ? '.players-table td.col-my-rank' : '.players-table td.col-ranking-avg';
-      const keepSelectors = [
-        '.players-table th.col-rank',
-        '.players-table th[data-sort="name"]',
-        '.players-table th[data-sort="age"]',
-        rankTh,
-        '.players-table th.col-value-money',
-        '.players-table td.cell-rank',
-        '.players-table td.cell-player',
-        '.players-table td.cell-age',
-        rankTd,
-        '.players-table td.col-value-money',
-        // Place Bid is an MFL deep-link that OPENS AN AUCTION, so it only
-        // belongs on the page while the auction window is open. Outside it the
-        // column stays hidden by the blanket hide above — see the render site.
-        ...(isAuctionSeason ? ['.players-table th.col-place-bid', '.players-table td.col-place-bid'] : []),
-      ];
-      for (const selector of keepSelectors) {
-        document.querySelectorAll(selector).forEach(el => {
-          el.style.display = '';
-        });
-      }
-    } else if (showAuctionView) {
+    if (showAuctionView) {
       // Auction view: Player + auction-specific columns only
       document.querySelectorAll('.players-table th, .players-table td').forEach(el => {
         el.style.display = 'none';
@@ -1559,10 +1395,6 @@ const spriteUrl = spriteUrlFor(Astro.url);
       document.querySelectorAll('.col-group--rankings').forEach(el => {
         el.style.display = showRankings ? '' : 'none';
       });
-      // Hide value-only columns outside value view. Keep My Rank visible in rankings view.
-      document.querySelectorAll('.col-group--value:not(.col-group--rankings)').forEach(el => {
-        el.style.display = 'none';
-      });
       // Hide auction columns outside auction view
       document.querySelectorAll('.col-group--auction').forEach(el => {
         el.style.display = 'none';
@@ -1570,7 +1402,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
     }
 
     // Update button active states
-    for (const group of ['stats', 'rankings', 'auction', 'value', 'watchlist']) {
+    for (const group of ['stats', 'rankings', 'auction', 'watchlist']) {
       const btn = document.querySelector(`.col-group-btn[data-group="${group}"]`);
       if (btn) {
         const isActive = group === activeView;
@@ -1584,8 +1416,6 @@ const spriteUrl = spriteUrlFor(Astro.url);
     if (rankingsBtn) rankingsBtn.style.display = canShowRankingsView ? '' : 'none';
     const auctionBtn = document.getElementById('col-group-btn-auction');
     if (auctionBtn) auctionBtn.style.display = canShowAuctionView ? '' : 'none';
-    const valueBtn = document.getElementById('col-group-btn-value');
-    if (valueBtn) valueBtn.style.display = canShowValueView ? '' : 'none';
 
     // The bar always has My Watch List as an alternate view now, so it is
     // always shown; the other buttons still hide individually above.
@@ -1594,9 +1424,9 @@ const spriteUrl = spriteUrlFor(Astro.url);
     const scopeBar = document.getElementById('watch-scope');
     if (scopeBar) scopeBar.style.display = activeView === 'watchlist' ? '' : 'none';
 
-    // Show/hide auction indicators in Value/Stats/Auction views. Out of season
+    // Show/hide auction indicators in Stats/Auction views. Out of season
     // the elements are not rendered at all; the guard keeps the intent local.
-    const showAuctionIndicators = isAuctionSeason && (showValue || showAuctionView || showStats);
+    const showAuctionIndicators = isAuctionSeason && (showAuctionView || showStats);
     const freshnessEl = document.getElementById('auction-freshness');
     if (freshnessEl) {
       freshnessEl.style.display = (showAuctionIndicators && lastAuctionFetchTime > 0) ? '' : 'none';
@@ -1619,7 +1449,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
   function applyContractVisibility() {
     // Show contract columns (Yrs, Sal/Bid) when viewing rostered players
     // OR when auction data exists (free agents have bids in the Sal/Bid column)
-    const showContract = (showRostered || _hasAuctionData || activeView === 'watchlist') && activeView !== 'value' && activeView !== 'auction';
+    const showContract = (showRostered || _hasAuctionData || activeView === 'watchlist') && activeView !== 'auction';
     document.querySelectorAll('.col-contract').forEach(el => {
       el.style.display = showContract ? '' : 'none';
     });
@@ -1666,12 +1496,6 @@ const spriteUrl = spriteUrlFor(Astro.url);
     activeView = view;
     hasExplicitViewPref = true;
     saveViewPref();
-    // Default sort Value view by Steal descending (biggest steals first)
-    if (view === 'value' && !hasExplicitSortPref) {
-      currentSort = 'stealValue';
-      sortDirection = 'desc';
-      sortPlayers();
-    }
     // Default sort Auction view by Time Left ascending (soonest to expire first)
     if (view === 'auction') {
       currentSort = 'auctionTimeLeft';
@@ -1685,9 +1509,9 @@ const spriteUrl = spriteUrlFor(Astro.url);
 
   loadViewPref();
 
-  // Query string override: ?view=stats|rankings|value|auction
+  // Query string override: ?view=stats|rankings|auction|watchlist
   const viewParam = new URLSearchParams(window.location.search).get('view');
-  if (viewParam && ['stats', 'rankings', 'value', 'auction', 'watchlist'].includes(viewParam)) {
+  if (viewParam && ['stats', 'rankings', 'auction', 'watchlist'].includes(viewParam)) {
     activeView = viewParam === 'watchlist' && !watchListSignedIn() ? 'stats' : viewParam;
   }
 
@@ -2071,10 +1895,6 @@ const spriteUrl = spriteUrlFor(Astro.url);
           aVal = a.ppg ?? -1;
           bVal = b.ppg ?? -1;
           break;
-        case 'estimatedCost':
-          aVal = a.estimatedCost ?? -1;
-          bVal = b.estimatedCost ?? -1;
-          break;
         case 'salaryYear1':
           aVal = a.salaryYear1 ?? -1;
           bVal = b.salaryYear1 ?? -1;
@@ -2086,18 +1906,6 @@ const spriteUrl = spriteUrlFor(Astro.url);
         case 'salaryYear3':
           aVal = a.salaryYear3 ?? -1;
           bVal = b.salaryYear3 ?? -1;
-          break;
-        case 'dollarValue':
-          aVal = a.dollarValue ?? -1;
-          bVal = b.dollarValue ?? -1;
-          break;
-        case 'surplusValue':
-          aVal = a.surplusValue ?? -Infinity;
-          bVal = b.surplusValue ?? -Infinity;
-          break;
-        case 'stealValue':
-          aVal = (a.dollarValue != null && a.auctionBid != null && a.auctionBid > 0) ? a.dollarValue - a.auctionBid : -Infinity;
-          bVal = (b.dollarValue != null && b.auctionBid != null && b.auctionBid > 0) ? b.dollarValue - b.auctionBid : -Infinity;
           break;
         case 'auctionBid':
           aVal = a.auctionBid ?? -1;
@@ -2402,7 +2210,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
         const avgCls = col.isAverage ? ' col-ranking-avg' : '';
         const compositeCls = col.isComposite ? ' col-ranking-composite' : '';
         const borderCls = col.isLastCompositeMember ? ' col-ranking-member-last' : '';
-        const myRankCls = col.isComposite ? ' col-my-rank col-group--value' : '';
+        const myRankCls = col.isComposite ? ' col-my-rank' : '';
         html += `<td class="cell-num col-group--rankings${avgCls}${compositeCls}${borderCls}${myRankCls}">${rnk != null ? rnk : '<span class="na">-</span>'}</td>`;
       }
 
@@ -2422,66 +2230,6 @@ const spriteUrl = spriteUrlFor(Astro.url);
 
       if (hasProjected) {
         html += `<td class="cell-num cell-pts col-group--stats col-projected" style="display: none;">${p.projected != null ? p.projected.toFixed(1) : '<span class="na">-</span>'}</td>`;
-      }
-
-      // Auction bid cell (admin only, always rendered when admin so column count matches <th>)
-      if (isAdmin) {
-        const tierCls = getBidTierClass(p.auctionStatus, p.auctionBidTime);
-        const changedCls = changedPlayerIds.has(p.id) ? ' col-value-bid--changed' : '';
-        if (p.auctionBid != null && p.auctionBid > 0) {
-          const bidFmt = p.auctionBid >= 1000000
-            ? '$' + (p.auctionBid / 1000000).toFixed(1) + 'M'
-            : '$' + (p.auctionBid / 1000).toFixed(0) + 'K';
-          const titleText = getBidTitleText(p.auctionStatus, p.auctionBidTime);
-          html += `<td class="cell-num col-group--value col-value-money col-value-bid ${tierCls}${changedCls}" title="${titleText}">${bidFmt}</td>`;
-        } else {
-          html += `<td class="cell-num col-group--value col-value-money col-value-bid col-value-bid--none"><span class="na">&mdash;</span></td>`;
-        }
-      }
-
-      if (isAdmin && hasSurplusData) {
-        const fmtDollar = (v) => {
-          if (v == null) return '<span class="na">-</span>';
-          const abs = Math.abs(v);
-          const sign = v < 0 ? '-' : '';
-          return sign + '$' + (abs >= 1000000 ? (abs / 1000000).toFixed(1) + 'M' : (abs / 1000).toFixed(0) + 'K');
-        };
-        html += `<td class="cell-num col-group--value col-value-money">${fmtDollar(p.estimatedCost)}</td>`;
-        html += `<td class="cell-num col-group--value col-value-money">${fmtDollar(p.dollarValue)}</td>`;
-      }
-
-      // Steal = $ Value - Bid (how much value you get for the current price)
-      {
-        const steal = (p.dollarValue != null && p.auctionBid != null && p.auctionBid > 0)
-          ? p.dollarValue - p.auctionBid
-          : null;
-        if (steal != null) {
-          const abs = Math.abs(steal);
-          const formatted = abs >= 1000000 ? (abs / 1000000).toFixed(1) + 'M' : (abs / 1000).toFixed(0) + 'K';
-          const isPositive = steal > 0;
-          const prefix = isPositive ? '+$' : '-$';
-          // Green intensity gradient: bigger steal = brighter green
-          let cls = 'steal-neutral';
-          if (isPositive && abs >= 3000000) cls = 'steal-hot';
-          else if (isPositive && abs >= 1000000) cls = 'steal-warm';
-          else if (isPositive) cls = 'steal-mild';
-          else cls = 'steal-negative';
-          html += `<td class="cell-num col-group--value col-value-money col-steal ${cls}">${prefix}${formatted}</td>`;
-        } else {
-          html += `<td class="cell-num col-group--value col-value-money col-steal"><span class="na">&mdash;</span></td>`;
-        }
-      }
-
-      // Place Bid button (Value view only — links to MFL's Place Bid page with
-      // player pre-selected). AUCTION WINDOW ONLY. `O=43` does not join a bidding
-      // war already in progress; on a player nobody has nominated it OPENS an
-      // auction, which is why this cannot be left standing out of season — see
-      // the auction-view cell below for the incident.
-      {
-        const bidUrl = `https://${mflHost}/${mflActionYear}/options?L=${mflLeagueId}&O=43&P=${encodeURIComponent(p.id)}`;
-        html += isAuctionSeason
-          ? `<td class="col-group--value col-value-money col-place-bid"><a href="${escapeAttr(bidUrl)}" target="_blank" rel="noopener" class="place-bid-link" aria-label="Place bid on ${escapeAttr(p.name)} (opens in new tab)">Bid &#8599;</a></td>`
-          : `<td class="col-group--value col-value-money col-place-bid"></td>`;
       }
 
       // ── Auction view cells ──
@@ -2538,7 +2286,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
 
         // Place Bid (auction view) — AUCTION WINDOW ONLY.
         //
-        // This link and the Value view's twin were the only two acquisition
+        // This link and the retired Value view's twin were the only two acquisition
         // controls on the page never gated on `isAuctionSeason`. The Auction tab
         // itself is shown whenever the feed carries any auction data
         // (`canShowAuctionView`), which is true all year, so out of season the
@@ -2624,7 +2372,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
   }
 
   // Columns that default to desc when first clicked
-  const descDefaults = new Set(['projected', 'exp', 'height', 'weight', 'seasonPts', 'snaps', 'snapPct', 'contractYrs', 'salary', 'snapGames', 'ppg', 'estimatedCost', 'salaryYear1', 'salaryYear2', 'salaryYear3', 'dollarValue', 'surplusValue', 'stealValue', 'auctionBid', 'auctionInitTime', 'auctionBidTime']);
+  const descDefaults = new Set(['projected', 'exp', 'height', 'weight', 'seasonPts', 'snaps', 'snapPct', 'contractYrs', 'salary', 'snapGames', 'ppg', 'salaryYear1', 'salaryYear2', 'salaryYear3', 'auctionBid', 'auctionInitTime', 'auctionBidTime']);
 
   // CustomEvent-based API for the rankings module script to interact with this page.
   // All events use the document as the event bus — no global window properties needed.
@@ -2648,9 +2396,8 @@ const spriteUrl = spriteUrlFor(Astro.url);
       // (auction season defaults to auction view instead)
       activeView = 'rankings';
     } else if (!e.detail.hasColumns && activeView === 'rankings') {
-      // If ranking imports are removed while viewing rankings, fall back to
-      // value view when available, otherwise stats.
-      activeView = (isAdmin && (hasSurplusData || _hasAuctionData)) ? 'value' : 'stats';
+      // If ranking imports are removed while viewing rankings, fall back to Stats.
+      activeView = 'stats';
     }
     // Auto-sort by "My Rank" composite when it exists and user hasn't explicitly sorted
     if (e.detail.hasComposite && !hasExplicitSortPref && !isAuctionSeason) {
@@ -3186,8 +2933,8 @@ const spriteUrl = spriteUrlFor(Astro.url);
       el.classList.add('auction-freshness--stale');
     }
 
-    // Show in value view, stats view, or auction view (when auction data visible)
-    if (activeView === 'value' || activeView === 'stats' || activeView === 'auction') {
+    // Show in stats view or auction view (when auction data visible)
+    if (activeView === 'stats' || activeView === 'auction') {
       el.style.display = '';
     }
   }
@@ -3239,8 +2986,8 @@ const spriteUrl = spriteUrlFor(Astro.url);
       announceMilestone('Auction ends in less than 24 hours');
     }
 
-    // Show countdown in value, stats, or auction view
-    if (activeView === 'value' || activeView === 'stats' || activeView === 'auction') {
+    // Show countdown in stats or auction view
+    if (activeView === 'stats' || activeView === 'auction') {
       el.style.display = '';
     }
   }
@@ -3306,8 +3053,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
   initRankingTable({
     tableSelector: '.players-table',
     anchorSelector: '[data-sort="weight"]',
-    // My Rank doubles as the Value view's ranking column.
-    compositeThClasses: ['col-my-rank', 'col-group--value'],
+    compositeThClasses: ['col-my-rank'],
     // The site owner alone can switch My Rank between these (rankings-table.ts).
     kindChoices: [
       { kind: 'season', label: 'This season' },
@@ -4231,51 +3977,10 @@ const spriteUrl = spriteUrlFor(Astro.url);
     white-space: nowrap;
   }
 
-  /* Surplus value color coding */
-  :global(.surplus-positive) {
-    color: #059669;
-    font-weight: 600;
-  }
-  :global(.surplus-negative) {
-    color: #dc2626;
-    font-weight: 600;
-  }
-
-  /* Steal column — green intensity gradient for positive steals, red for overbid */
-  :global(.steal-hot) {
-    color: #047857;
-    font-weight: 700;
-    background: rgba(4, 120, 87, 0.08);
-  }
-  :global(.steal-warm) {
-    color: #059669;
-    font-weight: 600;
-    background: rgba(5, 150, 105, 0.05);
-  }
-  :global(.steal-mild) {
-    color: #10b981;
-    font-weight: 500;
-  }
-  :global(.steal-negative) {
-    color: #dc2626;
-    font-weight: 500;
-  }
-  :global(.steal-neutral) {
-    color: var(--color-gray-400, #9ca3af);
-  }
-  :global(.col-steal) {
-    min-width: 80px;
-  }
-
   /* .place-bid-link, button.place-bid-link and .col-fa-action now live in
      src/styles/fa-claim-button.css, imported above and shared with the AFL's
      Claim button — which emitted these same class names with nothing to match
      them. */
-  :global(.col-place-bid) {
-    min-width: 60px;
-    text-align: center;
-  }
-
   /* Rostered row — dashed left border instead of full opacity dim */
   :global(.row--rostered) {
     opacity: 0.5;

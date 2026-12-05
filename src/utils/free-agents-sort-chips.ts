@@ -66,9 +66,6 @@ export const FA_SORT_CHIP_LABELS: Readonly<Record<string, string>> = {
   auctionInitTime: 'Started',
   auctionBidTime: 'Last bid',
   auctionTimeLeft: 'Time left',
-  estimatedCost: 'Est. cost',
-  dollarValue: '$ Value',
-  stealValue: 'Steal',
 };
 
 /** The `#` column: it is a row number, not something an owner sorts by. */
