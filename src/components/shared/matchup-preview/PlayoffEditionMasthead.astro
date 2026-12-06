@@ -1,0 +1,108 @@
+---
+/**
+ * The playoff edition's masthead (AFL, Brandon 2026-12-05): a dark banner
+ * that names the round, then the bracket — each conference's semifinals and
+ * final, and the AFL Championship — so a reader sees who is still alive
+ * before the first card.
+ *
+ * The banner is dark in BOTH themes on purpose (a broadcast-style title
+ * card), so its ink is literal, never a theme token. Logos are drawn whole
+ * (object-fit: contain), never masked, and never clipped.
+ */
+import type { MatchupVisuals, PlayoffBracketGame, PlayoffBracketSide } from '../../../types/schefter';
+import type { MatchupTeam } from './MatchupPreviewSection.astro';
+import { aflBadgeSvgs, aflPageSeasonId } from '../../../utils/afl-badge-art';
+import { stampBadgeYear } from '../../../utils/afl-badge';
+import '../../../styles/playoff-edition.css';
+
+export interface Props {
+  edition: NonNullable<MatchupVisuals['playoffEdition']>;
+  teamOf: (id: string) => MatchupTeam;
+  playoffsHref?: string;
+}
+
+const { edition, teamOf, playoffsHref } = Astro.props;
+const bracket = edition.bracket;
+const roundName = (label: string, i: number, count: number) =>
+  i === count - 1 ? `${label} Final` : count - i === 2 ? 'Semifinals' : `Round ${i + 1}`;
+const tag = (fid: string) => {
+  const t = teamOf(fid);
+  return t.abbrev ?? t.short;
+};
+const sideClass = (g: PlayoffBracketGame, s: PlayoffBracketSide) =>
+  g.winner ? (g.winner === s.franchiseId ? 'pem-side pem-side--won' : 'pem-side pem-side--out') : 'pem-side';
+// The AFL Championship trophy (the league's official mark, the one the trophy
+// wall uses) heads the banner: it is what every game below is playing for.
+// Seasonal art swaps in the way it does on every other badge surface.
+const trophy = stampBadgeYear(
+  aflBadgeSvgs(aflPageSeasonId(Astro.url))['afl-championship.svg'] ?? '',
+  edition.year ?? null,
+  'pem',
+);
+const pts = (x: number | null) => (x == null ? '' : x.toFixed(1));
+---
+
+<section class="pem mpv-theme" aria-label={`Playoff Edition: ${edition.label}`}>
+  <div class="pem-banner">
+    {trophy && <span class="pem-trophy" role="img" aria-label="AFL Championship trophy" set:html={trophy} />}
+    <span class="pem-eyebrow">AFL Playoffs · Week {edition.week}</span>
+    <h2 class="pem-title">Playoff Edition</h2>
+    <span class="pem-round">{edition.label}</span>
+  </div>
+
+  {bracket && (
+    <div class="pem-bracket">
+      {bracket.conferences.map((c) => (
+        <div class="pem-conf">
+          <h3 class="pem-conf-label">{c.label}</h3>
+          <div class="pem-rounds" style={`--pem-cols: ${c.rounds.length}`}>
+            {c.rounds.map((r, i) => (
+              <div class="pem-round-col">
+                <span class="pem-round-name">{roundName(c.label, i, c.rounds.length)} · Wk {r.week}</span>
+                <div class="pem-games">
+                  {r.games.map((g) => (
+                    <div class={`pem-game${g.current ? ' pem-game--now' : ''}`}>
+                      {[g.a, g.b].map((s) => (
+                        s.franchiseId ? (
+                          <div class={sideClass(g, s)}>
+                            <span class="pem-seed">{s.seed ?? ''}</span>
+                            {teamOf(s.franchiseId).icon && <img src={teamOf(s.franchiseId).icon} alt="" width="20" height="20" loading="lazy" />}
+                            <span class="pem-name">{tag(s.franchiseId)}</span>
+                            {g.winner && <span class="pem-pts">{pts(s.points)}</span>}
+                          </div>
+                        ) : (
+                          <div class="pem-side pem-side--tbd"><span class="pem-seed"></span><span class="pem-name">TBD</span></div>
+                        )
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+      {bracket.final && (
+        <div class={`pem-final${bracket.final.current ? ' pem-game--now' : ''}`}>
+          <span class="pem-round-name">AFL Championship · Wk {bracket.final.week}</span>
+          <div class="pem-final-row">
+            {[bracket.final.a, bracket.final.b].map((s, i) => (
+              <Fragment>
+                {i === 1 && <span class="pem-final-vs">vs</span>}
+                {s.franchiseId ? (
+                  <span class={sideClass(bracket.final!, s)}>
+                    {teamOf(s.franchiseId).icon && <img src={teamOf(s.franchiseId).icon} alt="" width="28" height="28" loading="lazy" />}
+                    <span class="pem-name">{teamOf(s.franchiseId).short}</span>
+                  </span>
+                ) : (
+                  <span class="pem-side pem-side--tbd"><span class="pem-name">{s.from === 'nl' ? 'NL champion' : s.from === 'al' ? 'AL champion' : 'TBD'}</span></span>
+                )}
+              </Fragment>
+            ))}
+          </div>
+        </div>
+      )}
+      {playoffsHref && <a class="cta-link pem-link" href={playoffsHref}>The full bracket</a>}
+    </div>
+  )}
+</section>
