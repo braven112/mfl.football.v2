@@ -576,6 +576,8 @@ export interface MatchupVisuals {
   playoffEdition?: {
     label: string;
     week: number;
+    /** The season the playoffs belong to: stamped on the championship trophy. */
+    year?: number;
     bracket: PlayoffBracketStrip | null;
     /** The NIT's prize and draft bonus, worded once (playoff-preview.mjs#nitDraftNote). */
     nitNote: string | null;

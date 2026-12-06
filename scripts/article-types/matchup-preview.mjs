@@ -611,6 +611,7 @@ export function playoffEdition(extras, slate, { history, year, week, feed, nameO
     playoffEdition: {
       label: editionLabel(slate),
       week,
+      year,
       bracket: bracketStrip(feed, week),
       nitNote: nit ? nitDraftNote({ ...nit, prize: slate.prizes?.nit }) : null,
     },

@@ -11,6 +11,8 @@
  */
 import type { MatchupVisuals, PlayoffBracketGame, PlayoffBracketSide } from '../../../types/schefter';
 import type { MatchupTeam } from './MatchupPreviewSection.astro';
+import { aflBadgeSvgs, aflPageSeasonId } from '../../../utils/afl-badge-art';
+import { stampBadgeYear } from '../../../utils/afl-badge';
 import '../../../styles/playoff-edition.css';
 
 export interface Props {
@@ -29,11 +31,20 @@ const tag = (fid: string) => {
 };
 const sideClass = (g: PlayoffBracketGame, s: PlayoffBracketSide) =>
   g.winner ? (g.winner === s.franchiseId ? 'pem-side pem-side--won' : 'pem-side pem-side--out') : 'pem-side';
+// The AFL Championship trophy (the league's official mark, the one the trophy
+// wall uses) heads the banner: it is what every game below is playing for.
+// Seasonal art swaps in the way it does on every other badge surface.
+const trophy = stampBadgeYear(
+  aflBadgeSvgs(aflPageSeasonId(Astro.url))['afl-championship.svg'] ?? '',
+  edition.year ?? null,
+  'pem',
+);
 const pts = (x: number | null) => (x == null ? '' : x.toFixed(1));
 ---
 
 <section class="pem mpv-theme" aria-label={`Playoff Edition: ${edition.label}`}>
   <div class="pem-banner">
+    {trophy && <span class="pem-trophy" role="img" aria-label="AFL Championship trophy" set:html={trophy} />}
     <span class="pem-eyebrow">AFL Playoffs · Week {edition.week}</span>
     <h2 class="pem-title">Playoff Edition</h2>
     <span class="pem-round">{edition.label}</span>
