@@ -131,6 +131,33 @@ export async function fetchLiveScoring(league, year, week, { fetchImpl = fetch }
 }
 
 /**
+ * The league's playoff brackets, read live from MFL at write time, in the
+ * committed `playoff-brackets.json` shape (`playoffBrackets` metas +
+ * `brackets[id]`). The Saturday preview's playoff edition needs the round
+ * that was just filled in, which the committed copy may not have yet.
+ * Throws on an MFL error (HTTP 200 with no `playoffBrackets`).
+ */
+export async function fetchLivePlayoffBrackets(league, year, { fetchImpl = fetch } = {}) {
+  const reg = leagueRegistry(league);
+  const base = `https://${reg.mflHost}/${year}/export`;
+  const headers = { 'User-Agent': 'Mozilla/5.0 (compatible; FantasyLeague/1.0)' };
+  const res = await fetchImpl(`${base}?TYPE=playoffBrackets&L=${reg.id}&JSON=1`, { headers });
+  if (!res.ok) throw new Error(`MFL playoffBrackets export returned ${res.status}`);
+  const meta = await res.json();
+  if (!meta?.playoffBrackets) throw new Error(`MFL playoffBrackets export carried no playoffBrackets: ${JSON.stringify(meta).slice(0, 200)}`);
+  const list = [meta.playoffBrackets.playoffBracket ?? []].flat();
+  const brackets = {};
+  for (const b of list) {
+    const r = await fetchImpl(`${base}?TYPE=playoffBracket&L=${reg.id}&BRACKET_ID=${b.id}&JSON=1`, { headers });
+    if (!r.ok) throw new Error(`MFL playoffBracket ${b.id} returned ${r.status}`);
+    const body = await r.json();
+    if (!body?.playoffBracket) throw new Error(`MFL playoffBracket ${b.id} carried no playoffBracket`);
+    brackets[String(b.id)] = body;
+  }
+  return { playoffBrackets: meta.playoffBrackets, brackets };
+}
+
+/**
  * One week's MFL projections, read live. The committed projectedScores.json
  * is whatever week the roster sync last fetched: on Saturday 2026-11-28 it
  * held Week 13 while the preview wrote Week 12, so every "projected" number

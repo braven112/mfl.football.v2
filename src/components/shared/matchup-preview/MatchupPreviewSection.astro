@@ -12,6 +12,7 @@ import GameOfTheWeekPanel from './GameOfTheWeekPanel.astro';
 import TaleOfTheTapeCard from './TaleOfTheTapeCard.astro';
 import PlayoffRaceBoard from './PlayoffRaceBoard.astro';
 import StakesGameCard from './StakesGameCard.astro';
+import PlayoffEditionMasthead from './PlayoffEditionMasthead.astro';
 import { canonicalRivalryPair } from '../../../utils/rivalries';
 import { readHometowns, type StoredHometown } from '../../../utils/owner-hometowns';
 import type { MatchupVisuals } from '../../../types/schefter';
@@ -52,10 +53,12 @@ export interface Props {
   leagueSlug?: string;
   /** The league's Playoff Odds page; omit to drop the link. */
   oddsHref?: string;
+  /** The league's Playoffs page (the playoff edition's "full bracket" link); omit to drop it. */
+  playoffsHref?: string;
   part: 'top' | 'cards';
 }
 
-const { visuals, teams, rivalriesBase, leagueSlug, oddsHref, part } = Astro.props;
+const { visuals, teams, rivalriesBase, leagueSlug, oddsHref, playoffsHref, part } = Astro.props;
 
 const byId = new Map(teams.map((t) => [t.franchiseId, t]));
 const teamOf = (id: string): MatchupTeam => {
@@ -92,11 +95,47 @@ const boards: Array<{ label: string | null; race: NonNullable<MatchupVisuals['ra
       ? [{ label: null, race: visuals.race }]
       : [];
 
+// The playoff edition (AFL, Dec 2026): a masthead and bracket on top, then
+// the games in three sections — the road to the title, the AFL placement
+// games, and every NIT game under the NIT's own stakes.
+const edition = chartLed ? visuals?.playoffEdition ?? null : null;
+const poSections = edition
+  ? ([
+      ['title', 'The Road to the Title', null],
+      ['pride', 'Playing for Pride', 'Playoff teams settling the final places.'],
+      ['nit', 'The NIT', edition.nitNote],
+    ] as const)
+      .map(([key, title, note]) => ({ key, title, note, games: matchups.filter((m) => m.playoff?.section === key) }))
+      .filter((sct) => sct.games.length > 0)
+  : [];
+
 const hometowns: Record<string, StoredHometown> =
   part === 'cards' && leagueSlug && matchups.length > 0 ? await readHometowns(leagueSlug) : {};
 ---
 
-{chartLed && part === 'top' && boards.some((b) => b.race.teams.length > 0) && (
+{edition && part === 'top' && (
+  <PlayoffEditionMasthead edition={edition} teamOf={teamOf} playoffsHref={playoffsHref} />
+)}
+
+{edition && part === 'cards' && poSections.map((sct) => (
+  <section class={`mpv-section mpv-theme pem-section pem-section--${sct.key}`}>
+    <h2 class="mpv-title">{sct.title}</h2>
+    {sct.note && <p class="pem-note">{sct.note}</p>}
+    {sct.games.map((m) => (
+      <StakesGameCard
+        m={m}
+        teamA={teamOf(m.a.franchiseId)}
+        teamB={teamOf(m.b.franchiseId)}
+        kicker={m.playoff!.round}
+        rivalryHref={rivalryHref(m.a.franchiseId, m.b.franchiseId)}
+        homeA={hometowns[m.a.franchiseId] ?? null}
+        homeB={hometowns[m.b.franchiseId] ?? null}
+      />
+    ))}
+  </section>
+))}
+
+{!edition && chartLed && part === 'top' && boards.some((b) => b.race.teams.length > 0) && (
   <section class="mpv-section mpv-section--top mpv-theme">
     <h2 class="mpv-title">Playoff odds and this week's swing</h2>
     {boards.map((b) => (
@@ -109,7 +148,7 @@ const hometowns: Record<string, StoredHometown> =
   </section>
 )}
 
-{chartLed && part === 'cards' && (
+{!edition && chartLed && part === 'cards' && (
   <section class="mpv-section mpv-theme">
     <h2 class="mpv-title">Every game, biggest stakes first</h2>
     {matchups.map((m, i) => (

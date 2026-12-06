@@ -30,6 +30,17 @@ import { selectWeekMatchups, nflWeekGames, keyNflGame } from '../../src/utils/nf
 import { parseStartingLineups } from '../lib/lineup-warnings.mjs';
 import { ALIASES as NFL_CODE_ALIASES } from '../lib/nfl-logo-sources.mjs';
 import { weekSoFar, unplayedGames, liveCardSnapshot } from '../../src/utils/matchup-preview-live.mjs';
+import { REGULAR_SEASON_WEEKS } from '../../src/utils/nfl-week-starts.mjs';
+import {
+  playoffWeekSlate,
+  editionLabel,
+  bracketStrip,
+  playoffResume,
+  playoffMeetings,
+  buckNote,
+  nitDraftNote,
+  SECTION,
+} from '../../src/utils/playoff-preview.mjs';
 
 /**
  * MFL's NFL team codes (NOS, KCC, GBP…) in the standard form the cards print
@@ -56,6 +67,11 @@ export const config = {
   // (and some weeks Wednesday, Thanksgiving or Friday) games are already
   // final, and the preview starts from their points (owner's call, Nov 2026).
   liveScoring: true,
+  // A league with a playoff edition (registry `playoffPreview`, the AFL) reads
+  // MFL's brackets live at write time: the committed copy is whatever the
+  // roster sync fetched last, and a round fills in only once the one before
+  // it is final.
+  playoffBrackets: true,
   postType: 'article',
   // NOT 'breaking'. The homepage's breaking-story hero takes the freshest
   // tier:'breaking' post under 48h old at P0 (src/utils/offseason-hero-data.ts
@@ -69,11 +85,37 @@ export const config = {
   // which this column exports since Nov 2026 — not from the tier.
   // Pinned by tests/weekly-column-hero-claim.test.ts.
   tier: 'standard',
-  maxTokens: 5000,
+  // The playoff edition writes every title game long (four of them in the
+  // conference semifinal week) on top of the NIT's quick hitters.
+  maxTokens: 7000,
 };
 
-export function guardSeason(week, year, now, { currentWeek }) {
-  return isRegularSeasonOrPlayoffs(currentWeek);
+export function guardSeason(week, year, now, { currentWeek, league } = {}) {
+  if (isRegularSeasonOrPlayoffs(currentWeek)) return true;
+  // The AFL's NIT plays its finals in Week 18, after the AFL Championship:
+  // a league with a playoff edition previews that week too (Brandon,
+  // 2026-12-05). The fact sheet declines if the brackets hold no games then.
+  return Boolean(league && LEAGUES[league]?.playoffPreview) && currentWeek <= REGULAR_SEASON_WEEKS;
+}
+
+/**
+ * This week's playoff slate when the league has a playoff edition and the
+ * week is past its regular season; null otherwise (the regular preview).
+ * A slate MFL has not finished filling in is null too, with a warning: half
+ * a playoff edition is worse than the regular column.
+ */
+export function playoffSlateFor(data, week, league) {
+  const cfg = LEAGUES[league]?.playoffPreview;
+  if (!cfg) return null;
+  const lastRegular = Number(data.league?.league?.lastRegularSeasonWeek);
+  if (!Number.isFinite(lastRegular) || week <= lastRegular) return null;
+  const prizes = Object.fromEntries((LEAGUES[league].payouts?.prizes ?? []).map((p) => [p.key, p.amount]));
+  const slate = playoffWeekSlate(data.playoffBrackets, week, { prizes });
+  if (!slate.complete) {
+    console.warn(`  [playoff] Week ${week}'s brackets are not filled in yet (${slate.games.length} games resolved) — writing the regular preview.`);
+    return null;
+  }
+  return { ...slate, cfg, prizes };
 }
 
 export async function buildFactSheet(data, week, year, projectRoot, { league = DEFAULT_LEAGUE_SLUG } = {}) {
@@ -111,11 +153,16 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
   // Standings
   const standingsMap = {};
   for (const f of data.standings.leagueStandings?.franchise || []) {
-    const { wins, losses } = franchiseRecord(f);
-    standingsMap[f.id] = { wins, losses };
+    const { wins, losses, ties } = franchiseRecord(f);
+    standingsMap[f.id] = { wins, losses, ties };
   }
 
-  const pairings = getMatchupPairings(data['weekly-results-raw'], week);
+  // The playoff edition (AFL): the week's games come from the brackets, each
+  // with its round, seeds and stakes line.
+  const slate = playoffSlateFor(data, week, league);
+  const pairings = slate
+    ? slate.games.map((g) => ({ franchise1Id: g.a.franchiseId, franchise2Id: g.b.franchiseId }))
+    : getMatchupPairings(data['weekly-results-raw'], week);
   // A preview of a week with no matchups is not an article — it is the "Week 0:
   // TheLeague Waits for Kickoff" post, whose whole body was "there are no
   // matchups scheduled". That happens because the runner targets completedWeek
@@ -157,7 +204,7 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
   for (const d of [data.league?.league?.divisions?.division ?? []].flat()) {
     if (d?.conference != null) conferenceOfDivision[d.name] = conferenceName[d.conference] ?? d.conference;
   }
-  const bubble = historyDataset
+  const bubble = historyDataset && !slate
     ? { seasons: bubbleSeasons(historyDataset, conferenceOfDivision), owners: currentOwners(historyDataset) }
     : null;
   const visuals = buildMatchupVisuals({
@@ -176,11 +223,13 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
     resolveMainRepo(projectRoot), LEAGUES[league].dataPath, 'derived',
     `${name}-${year}-w${String(week).padStart(2, '0')}.json`,
   ));
-  const [odds, gauntlet] = await Promise.all([derived('playoff-odds'), derived('schedule-strength')]);
+  // The postseason has no race and no schedule left to grade.
+  const [odds, gauntlet] = slate ? [null, null] : await Promise.all([derived('playoff-odds'), derived('schedule-strength')]);
   // The snapshot the page renders: race board, cards in stakes order. The fact
   // sheet below keeps reading `visuals` (pairing order) so its MATCHUP numbers
   // line up with `pairings`.
-  const rendered = addPreviewExtras(visuals, { weeklyResultsRaw: data['weekly-results-raw'], history, odds, gauntlet });
+  const extras = addPreviewExtras(slate ? { ...visuals, gameOfWeek: null } : visuals, { weeklyResultsRaw: data['weekly-results-raw'], history, odds, gauntlet });
+  const rendered = slate ? playoffEdition(extras, slate, { history, year, week, feed: data.playoffBrackets, nameOf, records: standingsMap }) : extras;
   const stakesByPair = new Map(rendered.matchups.map((m) => [[m.a.franchiseId, m.b.franchiseId].sort().join('-'), m.stakes]));
   // Owner Map hometowns (Redis): the same cities and miles the cards' mini
   // maps print, so the copy and the map beside it agree.
@@ -230,6 +279,7 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
   const dhBriefing = doubleheaderBriefing(weekFormat);
   if (dhBriefing) { lines.push(dhBriefing); lines.push(''); }
   for (const line of weekSoFarFacts(soFar)) lines.push(line);
+  if (slate) for (const line of playoffEditionFacts(rendered, slate, nameOf)) lines.push(line);
 
   if (rendered.race) {
     const r = rendered.race;
@@ -246,12 +296,23 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
   const pairKeys = pairings.map(({ franchise1Id, franchise2Id }) => pairKey(franchise1Id, franchise2Id));
   const first = rendered.matchups[0];
   const featuredNumber = first ? pairKeys.indexOf(pairKey(first.a.franchiseId, first.b.franchiseId)) + 1 : 0;
-  if (featuredNumber > 0) {
+  if (slate) {
+    // Every game on the road to the title gets the long write-up; a week
+    // with none (the NIT finals) features the NIT Championship.
+    const featured = rendered.matchups
+      .filter((m) => m.playoff?.section === SECTION.title || (!rendered.matchups.some((x) => x.playoff?.section === SECTION.title) && m.playoff?.round === 'NIT Championship'))
+      .map((m) => pairKeys.indexOf(pairKey(m.a.franchiseId, m.b.franchiseId)) + 1)
+      .filter((n) => n > 0);
+    if (featured.length) {
+      lines.push(`FEATURED GAMES: MATCHUP ${featured.join(', ')} — ${featured.length === 1 ? 'it gets' : 'each gets'} the long write-up.`);
+      lines.push('');
+    }
+  } else if (featuredNumber > 0) {
     lines.push(`FEATURED GAME: MATCHUP ${featuredNumber} — the first card on the page. It gets the long write-up.`);
     lines.push('');
   }
 
-  if (visuals.gameOfWeek != null) {
+  if (visuals.gameOfWeek != null && !slate) {
     const g = visuals.matchups[visuals.gameOfWeek];
     lines.push(`GAME OF THE WEEK: ${nameOf(g.a.franchiseId)} vs ${nameOf(g.b.franchiseId)} (MATCHUP ${visuals.gameOfWeek + 1}) — the rivalry panel at the top of the article features it.`);
     for (const fact of seriesFacts(g, nameOf, { full: true })) lines.push(`  ${fact}`);
@@ -272,7 +333,10 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
     const s2 = standingsMap[franchise2Id] || { wins: 0, losses: 0 };
 
     lines.push(`=== MATCHUP ${idx + 1}: ${t1?.name ?? franchise1Id} (${s1.wins}-${s1.losses}) vs ${t2?.name ?? franchise2Id} (${s2.wins}-${s2.losses}) ===`);
-    for (const fact of [...formFacts(visuals.matchups[idx], nameOf), ...seriesFacts(visuals.matchups[idx], nameOf)]) {
+    const poCard = slate ? rendered.matchups.find((m) => pairKey(m.a.franchiseId, m.b.franchiseId) === pairKey(franchise1Id, franchise2Id)) : null;
+    const po = poCard?.playoff ?? null;
+    if (po) for (const fact of playoffMatchupFacts(poCard, nameOf)) lines.push(`  ${fact}`);
+    for (const fact of [...formFacts(visuals.matchups[idx], nameOf), ...(po?.section === SECTION.title || po?.section === SECTION.pride ? [] : seriesFacts(visuals.matchups[idx], nameOf))]) {
       lines.push(`  ${fact}`);
     }
     const stakes = stakesByPair.get([franchise1Id, franchise2Id].sort().join('-'));
@@ -491,6 +555,141 @@ export function attachGameStories(visuals, games, pairKeys, { closing } = {}) {
   return { ...visuals, matchups, ...(closingText.length ? { closing: closingText } : {}) };
 }
 
+/**
+ * The playoff edition's snapshot (Brandon, 2026-12-05): the cards in the
+ * slate's order (title games, then the AFL placement games, then every NIT
+ * game), each carrying its round, seeds and stakes line; the title-path cards
+ * also carry both teams' playoff history and Buck's note. The masthead's
+ * bracket and the NIT's rules ride on `playoffEdition`.
+ */
+export function playoffEdition(extras, slate, { history, year, week, feed, nameOf, records = {} }) {
+  // The record by a team's name is its REGULAR-SEASON record, the one it was
+  // seeded on; the season-games tally would fold the playoff games in.
+  const regular = (side) => (records[side.franchiseId] ? { ...side, ...records[side.franchiseId], ties: records[side.franchiseId].ties ?? 0 } : side);
+  const byPair = new Map(extras.matchups.map((m) => [pairKey(m.a.franchiseId, m.b.franchiseId), m]));
+  const matchups = [];
+  for (const g of slate.games) {
+    const m = byPair.get(pairKey(g.a.franchiseId, g.b.franchiseId));
+    if (!m) continue;
+    // The card's A side is the slate's A side (the better seed).
+    const card = m.a.franchiseId === g.a.franchiseId ? { ...m } : flipCard(m);
+    card.a = regular(card.a);
+    card.b = regular(card.b);
+    const withHistory = g.section !== SECTION.nit;
+    const meetings = withHistory ? playoffMeetings(history, g.a.franchiseId, g.b.franchiseId) : [];
+    const resumeA = withHistory ? playoffResume(history, g.a.franchiseId) : null;
+    const resumeB = withHistory ? playoffResume(history, g.b.franchiseId) : null;
+    card.stakes = null;
+    card.gauntlet = { a: null, b: null };
+    card.playoff = {
+      section: g.section,
+      round: g.round,
+      stakes: g.stakes,
+      seedA: g.a.seed,
+      seedB: g.b.seed,
+      poolA: g.a.pool,
+      poolB: g.b.pool,
+      ...(withHistory
+        ? {
+          meetings,
+          resumeA,
+          resumeB,
+          buck: buckNote({ a: g.a.franchiseId, b: g.b.franchiseId, meetings, resumeA, resumeB, year }, nameOf),
+        }
+        : {}),
+    };
+    matchups.push(card);
+  }
+  const nit = slate.cfg?.nit;
+  return {
+    ...extras,
+    gameOfWeek: null,
+    matchups,
+    moreGames: 0,
+    race: null,
+    raceGroups: undefined,
+    playoffEdition: {
+      label: editionLabel(slate),
+      week,
+      bracket: bracketStrip(feed, week),
+      nitNote: nit ? nitDraftNote({ ...nit, prize: slate.prizes?.nit }) : null,
+    },
+  };
+}
+
+/** A card seen from the other side: every A/B field swapped. */
+function flipCard(m) {
+  const swapSeries = (s) => {
+    if (!s || s.disputed) return s;
+    return {
+      ...s,
+      aWins: s.bWins,
+      bWins: s.aWins,
+      playoffWins: s.playoffLosses,
+      playoffLosses: s.playoffWins,
+      meetings: s.meetings?.map((x) => ({ ...x, score: x.opp, opp: x.score })),
+    };
+  };
+  return {
+    ...m,
+    a: m.b,
+    b: m.a,
+    series: swapSeries(m.series),
+    recent: m.recent?.map((x) => ({ ...x, score: x.opp, opp: x.score })),
+    lastFive: m.lastFive ? { a: m.lastFive.b, b: m.lastFive.a } : m.lastFive,
+    gauntlet: m.gauntlet ? { a: m.gauntlet.b, b: m.gauntlet.a } : m.gauntlet,
+    live: m.live ? { ...m.live, a: m.live.b, b: m.live.a } : m.live,
+  };
+}
+
+/** The playoff edition's header block: what week this is and the NIT's exact stakes. */
+export function playoffEditionFacts(rendered, slate, nameOf) {
+  const ed = rendered.playoffEdition;
+  const out = [];
+  out.push(`PLAYOFF EDITION — ${ed.label} (Week ${ed.week}). This is the postseason: there is no playoff race and there are no playoff odds this week. The page opens with a playoff masthead and the bracket.`);
+  const sections = [
+    [SECTION.title, 'SECTION 1, THE ROAD TO THE TITLE (the AL and NL brackets and the AFL Championship)'],
+    [SECTION.pride, 'SECTION 2, PLAYING FOR PRIDE (AFL placement games between playoff teams)'],
+    [SECTION.nit, 'SECTION 3, THE NIT (every non-playoff team, every game)'],
+  ];
+  for (const [key, label] of sections) {
+    const n = rendered.matchups.filter((m) => m.playoff?.section === key).length;
+    if (n) out.push(`${label}: ${n} game${n === 1 ? '' : 's'}.`);
+  }
+  out.push('PLAYOFF GAMES AND THE DRAFT: winning or losing an AFL playoff game does nothing to a team\'s draft pick. Never connect a playoff, title or placement game to the draft.');
+  if (ed.nitNote) {
+    out.push(`THE NIT'S STAKES, EXACTLY (from the Constitution; never overstate them): ${ed.nitNote} The NIT is not a battle for draft picks: never say a team is playing for a pick, a higher pick, a top pick or "better draft position". At most a top-5 NIT finish MIGHT move a team up one spot in round 1.`);
+  }
+  out.push('');
+  return out;
+}
+
+/** One playoff game's round, seeds, stakes and playoff history, as fact-sheet lines. */
+export function playoffMatchupFacts(card, nameOf) {
+  const po = card.playoff;
+  const out = [];
+  const seed = (n, pool) => (n == null ? '' : `${pool && pool !== 'NIT' ? `${pool} ` : ''}${pool === 'NIT' ? 'NIT ' : ''}seed ${n}`);
+  out.push(`ROUND: ${po.round}${po.seedA != null && po.seedB != null ? ` (${seed(po.seedA, po.poolA)} vs ${seed(po.seedB, po.poolB)})` : ''}.`);
+  if (po.stakes) out.push(`STAKES: ${po.stakes}`);
+  if (po.resumeA || po.resumeB) {
+    for (const r of [po.resumeA, po.resumeB]) {
+      if (!r) continue;
+      const titles = r.titles.length ? `AFL titles ${r.titles.join(', ')}` : 'no AFL titles';
+      out.push(`PLAYOFF HISTORY, ${nameOf(r.franchiseId)} (current owner, since ${r.since}): ${r.trips} playoff trip${r.trips === 1 ? '' : 's'} in ${r.seasons} finished season${r.seasons === 1 ? '' : 's'}${r.lastTrip ? `, most recent ${r.lastTrip}` : ''}; ${r.wins}-${r.losses} in playoff games; ${r.finals} AFL title game${r.finals === 1 ? '' : 's'}; ${titles}.`);
+    }
+    if (po.meetings?.length) {
+      const list = po.meetings
+        .map((m) => `${m.year}, ${nameOf(m.score > m.opp ? card.a.franchiseId : card.b.franchiseId)} won ${Math.max(m.score, m.opp)}-${Math.min(m.score, m.opp)}`)
+        .join('; ');
+      out.push(`PLAYOFF MEETINGS: ${po.meetings.length} — ${list}.`);
+    } else {
+      out.push('PLAYOFF MEETINGS: none. This is their first playoff meeting under the current owners.');
+    }
+    if (po.buck) out.push(`BUCK'S NOTE (printed on the card from Buck Archives, the league historian; do not repeat it word for word): ${po.buck}`);
+  }
+  return out;
+}
+
 /** What a game is worth, as fact-sheet lines: each side's odds now, with a win, with a loss. */
 function stakesFacts(stakes, nameOf) {
   if (!stakes || stakes.swing < 0.02) return [];
@@ -615,6 +814,9 @@ export function relatedLinks(_enrichment, { league = 'theleague' } = {}) {
     featureLink(league, 'sunday-ticket', { label: 'the Sunday Ticket board' }),
     featureLink(league, 'rivalries'),
     featureLink(league, 'standings'),
+    // The playoff edition's bracket lives on the Playoffs page; offered every
+    // week, it is a plug the model uses only when the copy is about brackets.
+    ...(LEAGUES[league]?.playoffPreview ? [featureLink(league, 'playoffs', { label: 'the playoff bracket' })] : []),
     featureLink(league, 'notifications'),
   );
 }
@@ -665,6 +867,7 @@ export function buildGroupMePromo(post, enrichment, { league = DEFAULT_LEAGUE_SL
   if (!visuals?.matchups?.length) return null;
   const url = leagueUrl(LEAGUES[league], post.link);
   const nameOf = (id) => teamNames?.get?.(id) ?? enrichment?.names?.[id] ?? id;
+  if (visuals.playoffEdition) return playoffPromo(visuals, nameOf, url);
   const top = [...visuals.matchups].filter((m) => m.stakes).sort((x, y) => y.stakes.swing - x.stakes.swing)[0];
   if (top && top.stakes.swing >= 0.05) {
     const key = top.stakes.kind === 'bye' ? 'bye' : 'playoff';
@@ -680,4 +883,26 @@ export function buildGroupMePromo(post, enrichment, { league = DEFAULT_LEAGUE_SL
     return `🔭 Week ${visuals.week} Matchup Preview: ${nameOf(gotw.a.franchiseId)} vs ${nameOf(gotw.b.franchiseId)} headlines the slate. Odds, rivalries and every game ▸ ${url}`;
   }
   return `🔭 Week ${visuals.week} Matchup Preview: playoff odds, rivalries and every game ▸ ${url}`;
+}
+
+/**
+ * The playoff edition's chat line: the edition's round, the title games by
+ * name when there are two or fewer, and the NIT. Same shape as the regular
+ * promo: one line, the URL last with nothing glued to it.
+ */
+export function playoffPromo(visuals, nameOf, url) {
+  const ed = visuals.playoffEdition;
+  const title = visuals.matchups.filter((m) => m.playoff?.section === SECTION.title);
+  const nit = visuals.matchups.filter((m) => m.playoff?.section === SECTION.nit);
+  const vs = (m) => `${nameOf(m.a.franchiseId)} vs ${nameOf(m.b.franchiseId)}`;
+  let lead;
+  if (title.length === 1) lead = `${vs(title[0])} for the AFL title`;
+  else if (title.length === 2) lead = title.map((m) => `${vs(m)} for the ${m.playoff.round.replace(/ Championship$/, '')} title`).join(', ');
+  else if (title.length) lead = `${title.length} games with a shot at the AL and NL titles on the line`;
+  else {
+    const final = nit.find((m) => m.playoff.round === 'NIT Championship');
+    lead = final ? `${vs(final)} for the NIT title` : 'every NIT game';
+  }
+  const tail = title.length && nit.length ? ', plus every NIT game' : '';
+  return `🏆 Week ${visuals.week} Playoff Edition, ${ed.label}: ${lead}${tail} ▸ ${url}`;
 }
