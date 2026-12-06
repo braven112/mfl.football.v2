@@ -459,15 +459,25 @@ none in the AFL. Match a player's club to the map with `oddsForTeam` (it
 settles MFL's WAS / JAC against the map's own spelling), not a bare index.
 Guard: `tests/nfl-odds-weather-guard.test.ts`.
 
-## A quiet ESPN line is not "MFL caught up" — it may be ESPN that is behind
+## ESPN and MFL points are never added together — one source, whole
 
-The ESPN-first overlay (`src/utils/live/espn-overlay.ts`) keeps a per-player
-gap `u = mfl − itemized` for points the box score cannot see, retaken when
-ESPN's line has sat still for `SETTLE_MS`. Our ESPN feed can lag MFL by more
-than that, so a gap with MFL AHEAD is ambiguous: a bonus, or ESPN still
-missing a play. Banking it as a bonus counts the play twice once ESPN catches
-up — Zay Flowers read 17.90 against MFL's 10.90 (Nov 2026), with the extra 7
-on the stat sheet's "Not itemized" line. Such a gap stays `pending` (shown as
-`max(mfl, espn)`, never their sum) and is confirmed only at a later settle
-after ESPN's line has MOVED and the gap survived. Guard:
-`tests/live-espn-overlay.test.ts`.
+Owner's rule (Brandon, 2026-12-06): when ESPN and MFL disagree about a
+player's points, the board shows ONE of the two numbers, never arithmetic on
+both. The ESPN-first overlay (`src/utils/live/espn-overlay.ts`) returns
+exactly MFL's `live` or exactly ESPN's `itemized` (the box score scored by the
+league's own MFL rules): ESPN's only while it is AHEAD of MFL (a stat MFL has
+not scored yet), MFL's otherwise, and MFL's once ESPN's line has sat ahead,
+unchanged, for `STALE_MS`.
+
+It used to keep a per-player gap `u = mfl − itemized` and show `itemized + u`,
+to carry a bonus the box score cannot see. Any `u` banked while ESPN was the
+feed BEHIND was MFL's lead, and ESPN's catch-up was then added on top. Three
+patches narrowed the window and it shipped three times: a board opened
+mid-game read 170-odd against MFL's 132.8, Zay Flowers read 17.90 against
+10.90 (Nov 2026), and Malik Nabers read 9.50 against 4.70 (Dec 6 2026, ESPN
+one catch behind MFL while each feed added a catch, which looked like a
+confirmed bonus). The cost of the rule: a player with a bonus MFL scores
+beyond the box score waits for MFL on his next stat instead of moving early.
+Do not reintroduce a baseline, offset or blend. Guard:
+`tests/live-espn-overlay.test.ts` (a seeded property test drives random feeds
+and fails on any shown number that is not exactly one source's).
