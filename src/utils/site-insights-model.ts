@@ -155,6 +155,7 @@ export const INSIGHT_ACTIONS = {
 	schefter_tip: 'Schefter tip sent',
 	suggestion_post: 'Idea posted to the Board',
 	watch_list: 'Watch list changed',
+	auto_sub_save: 'Auto-sub settings saved',
 } as const;
 export type InsightAction = keyof typeof INSIGHT_ACTIONS;
 

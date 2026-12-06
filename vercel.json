@@ -39,6 +39,10 @@
     {
       "path": "/api/cron/push-watch",
       "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/auto-sub",
+      "schedule": "* * * * *"
     }
   ],
   "ignoreCommand": "node scripts/vercel-ignore-build.mjs",

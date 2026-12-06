@@ -5,6 +5,7 @@ import { setTheLeaguePreference, setAFLPreference, setBestBall1Preference, getAF
 import { json } from '../../../utils/api-response';
 import { getLeagueById, getLeagueBySlug, MFL_LIVE_OPEN_SIGN_IN, mflLiveSignInLeagueIds } from '../../../config/leagues';
 import { captureCredential } from '../../../utils/autocut-storage';
+import { readSettings as readAutoSubSettings, storeCredential as storeAutoSubCredential } from '../../../utils/auto-sub-store';
 import { checkRateLimit } from '../../../utils/rate-limit';
 import { getClientIdentity } from '../../../utils/client-ip';
 import { recordInsightLogin } from '../../../utils/site-insights';
@@ -225,6 +226,22 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     if (resolvedLeagueId === THELEAGUE_ID && mflResponse.userId && mflResponse.franchiseId) {
       try {
         await captureCredential(mflResponse.franchiseId, mflResponse.userId);
+      } catch {
+        /* never block login on credential capture */
+      }
+    }
+
+    // Auto-sub keeps the owner's login so it can swap with no one signed in.
+    // A fresh sign-in refreshes it — but only for an owner who opted in; we
+    // never hold a login nobody asked us to. Awaited (serverless freeze), and
+    // never allowed to block the login.
+    if (
+      mflResponse.userId && mflResponse.franchiseId
+      && getLeagueById(resolvedLeagueId)?.features.autoSub
+    ) {
+      try {
+        const autoSub = await readAutoSubSettings(resolvedLeagueId, mflResponse.franchiseId);
+        if (autoSub.enabled) await storeAutoSubCredential(resolvedLeagueId, mflResponse.franchiseId, mflResponse.userId);
       } catch {
         /* never block login on credential capture */
       }

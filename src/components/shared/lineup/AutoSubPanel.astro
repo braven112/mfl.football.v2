@@ -1,0 +1,399 @@
+---
+/**
+ * Auto-sub — the Set Lineup panel where an owner turns auto-sub on and picks
+ * ONE backup for each starter (Brandon, 2026-11-30: the owner chooses, we
+ * never pick). Rendered under the bench by LineupPage.astro.
+ *
+ * The server renders only the shell; the rows are built client-side from the
+ * page's live slots (`lineup:slots-changed`, fired from LineupPage's
+ * `updateSubmitBar` funnel) and the owner's saved choices (`/api/auto-sub`).
+ * Backups are keyed by STARTER and carry over week to week, so a choice made
+ * for a player who is benched this week is kept, just not shown.
+ *
+ * The picker offers only players the server would accept: on the active
+ * roster, not already starting, and a swap that keeps the lineup legal
+ * (`isLegalSwap`, the same rule the cron applies). A backup who is hurt, on
+ * bye or already playing is still listed with that note — the choice
+ * persists, and next week he may be fine.
+ *
+ * Picking a backup opens the SAME sheet Set Lineup uses to pick a starter
+ * (Brandon, 2026-12-01): this panel sends `lineup:pick-backup` with the legal
+ * candidates, LineupPage's change-player sheet shows them in its own table,
+ * and the tap comes back as `lineup:backup-chosen`.
+ */
+import type { LineupSlotLayout } from '../../../utils/lineup-slots';
+
+interface Props {
+  leagueSlug: string;
+  layout: LineupSlotLayout;
+  loginHref: string;
+  guideHref: string;
+}
+
+const { leagueSlug, layout, loginHref, guideHref } = Astro.props;
+const layoutJson = JSON.stringify(layout);
+---
+
+<section
+  class="auto-sub"
+  data-auto-sub
+  data-league={leagueSlug}
+  data-layout={layoutJson}
+  data-login={loginHref}
+  aria-labelledby="auto-sub-heading"
+>
+  <div class="ui-card auto-sub__card">
+    <label class="auto-sub__head">
+      <span class="auto-sub__mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M7 7h11l-3-3M17 17H6l3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="auto-sub__text">
+        <span class="auto-sub__title" id="auto-sub-heading">Auto-sub</span>
+        <span class="auto-sub__sub">
+          If a starter is ruled Out, IR or Suspended before his game locks, your backup goes in and you get a push.
+        </span>
+      </span>
+      <input type="checkbox" class="auto-sub__input" id="auto-sub-toggle" disabled />
+      <span class="auto-sub__switch" aria-hidden="true"></span>
+    </label>
+
+    <p class="auto-sub__status" id="auto-sub-status" role="status" aria-live="polite"></p>
+
+    <div class="auto-sub__body" id="auto-sub-body" hidden>
+      <ul class="auto-sub__list" id="auto-sub-list"></ul>
+      <a class="cta-link auto-sub__guide" href={guideHref}>How auto-sub works</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { isLegalSwap, isAutoSubTrigger } from '../../../utils/auto-sub-rules';
+  import { injuryBadgeHTML } from '../../../utils/mfl-injuries';
+  import { buildPlayerCellHTML } from '../../../utils/player-cell-html';
+  import type { LineupSlotLayout } from '../../../utils/lineup-slots';
+  import type { LineupPlayer } from '../../../types/lineups';
+
+  /**
+   * CLIENTROUTER-SAFE: everything is rebuilt per `astro:page-load`, gated on a
+   * node the router REPLACED that names its league, and the one listener that
+   * outlives a swap (`document`'s slots-changed) is torn down first.
+   */
+  let stopSlotsWatch: (() => void) | null = null;
+  let stopChosenWatch: (() => void) | null = null;
+
+  interface Slot { position: string; playerId: string | null }
+  interface Settings { enabled: boolean; backups: Record<string, string> }
+
+  const esc = (s: string) =>
+    s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+  function init() {
+    stopSlotsWatch?.();
+    stopSlotsWatch = null;
+    stopChosenWatch?.();
+    stopChosenWatch = null;
+
+    const lineupRoot = document.querySelector<HTMLElement>('.lineup-page[data-controller="lineup"]');
+    const leagueSlug = lineupRoot?.dataset.league;
+    if (!leagueSlug) return;
+    const root = document.querySelector<HTMLElement>(`[data-auto-sub][data-league="${leagueSlug}"]`);
+    if (!root) return;
+    const data = (window as any).__LINEUP_DATA__;
+    if (!data) return;
+
+    const layout: LineupSlotLayout = JSON.parse(root.dataset.layout || '{}');
+    const loginHref = root.dataset.login || '/login';
+    const api = `/api/auto-sub?league=${encodeURIComponent(leagueSlug)}`;
+    const roster = new Map<string, LineupPlayer>((data.roster as LineupPlayer[]).map((p) => [p.id, p]));
+    let slots: Slot[] = (data.slots as Slot[]).map((s) => ({ position: s.position, playerId: s.playerId }));
+    let settings: Settings = { enabled: false, backups: {} };
+    let saving = false;
+
+    const toggle = root.querySelector<HTMLInputElement>('#auto-sub-toggle')!;
+    const statusEl = root.querySelector<HTMLElement>('#auto-sub-status')!;
+    const body = root.querySelector<HTMLElement>('#auto-sub-body')!;
+    const list = root.querySelector<HTMLElement>('#auto-sub-list')!;
+
+    const setStatus = (html: string, tone: 'muted' | 'ok' | 'warn' = 'muted') => {
+      statusEl.innerHTML = html;
+      statusEl.dataset.tone = tone;
+    };
+
+    const starterIds = () => slots.map((s) => s.playerId).filter((id): id is string => Boolean(id));
+    const posOf = (id: string) => roster.get(id)?.position ?? '';
+
+    function playerNote(p: LineupPlayer): string {
+      if (p.injury && isAutoSubTrigger(p.injury.injuryStatus)) return `${p.injury.injuryStatus} this week`;
+      if (p.isBye) return 'On bye this week';
+      if (p.gameLocked) return 'Game has started';
+      return '';
+    }
+
+    function candidatesFor(starterId: string): LineupPlayer[] {
+      const starting = new Set(starterIds());
+      const positions = starterIds().map(posOf);
+      return [...roster.values()]
+        .filter((p) => p.rosterStatus === 'ROSTER' && !starting.has(p.id))
+        .filter((p) => isLegalSwap(positions, posOf(starterId), p.position, layout))
+        .sort((a, b) => (b.projection ?? -1) - (a.projection ?? -1));
+    }
+
+    /** The same player cell the lineup slots and the change-player sheet use. */
+    function playerCell(p: LineupPlayer): string {
+      return buildPlayerCellHTML({
+        name: p.name,
+        headshot: p.headshot,
+        position: p.position,
+        nflTeam: p.nflTeam,
+        mflId: p.id,
+        espnId: p.espnId,
+        size: 'compact',
+        afterName: p.injury ? injuryBadgeHTML(p.injury) : '',
+      });
+    }
+
+    function renderRows() {
+      const ids = starterIds();
+      if (!ids.length) {
+        list.innerHTML = '<li class="auto-sub__empty">Set your lineup to pick backups.</li>';
+        return;
+      }
+      list.innerHTML = ids.map((id) => {
+        const p = roster.get(id);
+        if (!p) return '';
+        const backupId = settings.backups[id];
+        const backup = backupId ? roster.get(backupId) : undefined;
+        const legal = backup ? candidatesFor(id).some((c) => c.id === backup.id) : false;
+        const note = backup ? (legal ? playerNote(backup) : 'Can’t replace him — pick again') : '';
+        return `<li class="auto-sub__row">
+          <div class="auto-sub__starter">${playerCell(p)}</div>
+          <button type="button" class="auto-sub__pick${backup ? ' auto-sub__pick--set' : ''}" data-starter="${esc(id)}"
+            aria-label="${esc(backup ? `Backup for ${p.name}: ${backup.name}. Change` : `Pick a backup for ${p.name}`)}">
+            <span class="auto-sub__pick-label">${backup ? 'Backup' : 'No backup'}</span>
+            <span class="auto-sub__pick-name">${backup ? esc(backup.name) : 'Pick one'}</span>
+            ${note ? `<span class="auto-sub__pick-note">${esc(note)}</span>` : ''}
+          </button>
+        </li>`;
+      }).join('');
+    }
+
+    function render() {
+      toggle.checked = settings.enabled;
+      body.hidden = !settings.enabled;
+      if (settings.enabled) renderRows();
+    }
+
+    async function save(next: Settings): Promise<boolean> {
+      if (saving) return false;
+      saving = true;
+      toggle.disabled = true;
+      try {
+        const res = await fetch(api, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(next),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || !out.ok) {
+          if (out.requiresReauth) {
+            setStatus(`Your MFL sign-in has expired. <a class="cta-link" href="${esc(loginHref)}">Sign in again</a> to turn on auto-sub.`, 'warn');
+          } else {
+            setStatus(esc(out.error || 'Could not save. Try again.'), 'warn');
+          }
+          return false;
+        }
+        settings = { enabled: out.enabled, backups: out.backups ?? {} };
+        setStatus(settings.enabled ? 'On. Saved.' : 'Off. We no longer keep your MFL sign-in.', settings.enabled ? 'ok' : 'muted');
+        return true;
+      } catch {
+        setStatus('Could not reach the server. Try again.', 'warn');
+        return false;
+      } finally {
+        saving = false;
+        toggle.disabled = false;
+        render();
+      }
+    }
+
+    function openPicker(starterId: string) {
+      document.dispatchEvent(new CustomEvent('lineup:pick-backup', {
+        detail: {
+          starterId,
+          current: settings.backups[starterId] ?? null,
+          candidateIds: candidatesFor(starterId).map((c) => c.id),
+        },
+      }));
+    }
+
+    async function choose(starterId: string, backupId: string | null) {
+      if ((settings.backups[starterId] ?? null) === backupId) return;
+      const backups = { ...settings.backups };
+      if (backupId) backups[starterId] = backupId;
+      else delete backups[starterId];
+      await save({ enabled: settings.enabled, backups });
+    }
+
+    toggle.addEventListener('change', () => {
+      const want = toggle.checked;
+      toggle.checked = !want; // reflect the saved state until the server agrees
+      void save({ enabled: want, backups: settings.backups });
+    });
+    list.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-starter]');
+      if (btn?.dataset.starter) openPicker(btn.dataset.starter);
+    });
+    const onChosen = (e: Event) => {
+      const d = (e as CustomEvent<{ starterId: string; backupId: string | null }>).detail;
+      if (d?.starterId) void choose(d.starterId, d.backupId);
+    };
+    document.addEventListener('lineup:backup-chosen', onChosen);
+    stopChosenWatch = () => document.removeEventListener('lineup:backup-chosen', onChosen);
+
+    const onSlots = (e: Event) => {
+      const next = (e as CustomEvent<{ slots: Slot[] }>).detail?.slots;
+      if (!Array.isArray(next)) return;
+      slots = next.map((s) => ({ position: s.position, playerId: s.playerId }));
+      if (settings.enabled) renderRows();
+    };
+    document.addEventListener('lineup:slots-changed', onSlots);
+    stopSlotsWatch = () => document.removeEventListener('lineup:slots-changed', onSlots);
+
+    setStatus('Loading…');
+    fetch(api)
+      .then((r) => r.json().then((j) => ({ ok: r.ok, j })))
+      .then(({ ok, j }) => {
+        if (!ok || !j.ok) {
+          setStatus(esc(j.error || 'Auto-sub is unavailable right now.'), 'warn');
+          return;
+        }
+        settings = { enabled: j.enabled, backups: j.backups ?? {} };
+        toggle.disabled = !j.available && !j.enabled;
+        if (!j.available && !j.enabled) setStatus('Auto-sub is coming soon.');
+        else if (j.enabled && !j.credential?.stored) setStatus(`We need a fresh MFL sign-in. <a class="cta-link" href="${esc(loginHref)}">Sign in again</a>.`, 'warn');
+        else setStatus(j.enabled ? 'On.' : 'Off.', j.enabled ? 'ok' : 'muted');
+        render();
+      })
+      .catch(() => setStatus('Auto-sub is unavailable right now.', 'warn'));
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>
+
+<style is:global>
+  .auto-sub { margin-top: var(--spacing-lg, 1.5rem); }
+
+  /* Surface (ground, outline, corner) is the kit's ui-card; only the inside is ours. */
+  .auto-sub__card { padding: 1rem; }
+
+  .auto-sub__head {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    cursor: pointer;
+    min-height: var(--touch-target-min, 44px);
+  }
+
+  .auto-sub__mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-full);
+    background: var(--content-bg-muted);
+    color: var(--color-primary);
+  }
+
+  .auto-sub__text { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; flex: 1; }
+  .auto-sub__title { font-weight: 700; font-size: var(--font-size-sm); color: var(--color-gray-900); }
+  .auto-sub__sub { font-size: var(--font-size-xs); color: var(--content-text-muted); line-height: 1.45; }
+
+  .auto-sub__input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .auto-sub__switch {
+    flex: none;
+    position: relative;
+    width: 2.6rem;
+    height: 1.5rem;
+    margin-top: 0.4rem;
+    border-radius: var(--radius-full);
+    background: var(--content-bg-muted);
+    border: 1px solid var(--content-border);
+    transition: background var(--transition-fast), border-color var(--transition-fast);
+  }
+  .auto-sub__switch::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0.15rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    background: var(--card-bg);
+    border: 1px solid var(--content-border);
+    transform: translateY(-50%);
+    transition: transform var(--transition-fast);
+  }
+  .auto-sub__input:checked + .auto-sub__switch { background: var(--color-primary); border-color: var(--color-primary); }
+  .auto-sub__input:checked + .auto-sub__switch::after { transform: translate(1.05rem, -50%); }
+  .auto-sub__input:focus-visible + .auto-sub__switch { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  .auto-sub__input:disabled + .auto-sub__switch { opacity: 0.5; }
+
+  .auto-sub__status { margin: 0.5rem 0 0 calc(40px + 0.75rem); font-size: var(--font-size-xs); color: var(--content-text-muted); }
+  .auto-sub__status:empty { display: none; }
+  .auto-sub__status[data-tone='warn'] { color: var(--badge-warning-text); }
+
+  .auto-sub__body { margin-top: 0.875rem; border-top: 1px solid var(--content-border); padding-top: 0.75rem; }
+  .auto-sub__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+
+  .auto-sub__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .auto-sub__starter { min-width: 0; }
+  .auto-sub__starter .player-cell__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .auto-sub__pick {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.05rem;
+    min-height: var(--touch-target-min, 44px);
+    padding: 0.4rem 0.625rem;
+    border: 1px dashed var(--content-border);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+    transition: border-color var(--transition-fast), background var(--transition-fast);
+  }
+  .auto-sub__pick:hover { border-color: var(--color-primary); }
+  .auto-sub__pick--set { border-style: solid; background: var(--content-bg-muted); }
+  .auto-sub__pick-label { font-size: var(--font-size-3xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--content-text-muted); }
+  .auto-sub__pick-name {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-gray-900);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .auto-sub__pick:not(.auto-sub__pick--set) .auto-sub__pick-name { color: var(--color-primary); }
+  .auto-sub__pick-note { font-size: var(--font-size-2xs); color: var(--badge-warning-text); }
+
+  .auto-sub__empty { font-size: var(--font-size-xs); color: var(--content-text-muted); padding: 0.5rem 0; }
+  .auto-sub__guide { display: inline-block; margin-top: 0.875rem; font-size: var(--font-size-xs); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .auto-sub__switch, .auto-sub__switch::after { transition: none; }
+  }
+</style>

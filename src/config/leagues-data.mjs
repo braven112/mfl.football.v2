@@ -255,6 +255,7 @@ export const LEAGUES = {
       franchisePages: true,
       leagueHistory: true,
       liveLineups: true,
+      autoSub: true,
       schefterFeed: true,
       schefterTips: true,
       tradeRumors: true,
@@ -515,6 +516,7 @@ export const LEAGUES = {
       franchisePages: true,
       leagueHistory: true,
       liveLineups: false,
+      autoSub: true,
       schefterFeed: true,
       schefterTips: true,
       tradeRumors: true,
@@ -685,6 +687,7 @@ export const LEAGUES = {
       franchisePages: false,
       leagueHistory: false,
       liveLineups: false,
+      autoSub: false,
       schefterFeed: false,
       schefterTips: false,
       tradeRumors: false,
@@ -896,6 +899,7 @@ export const LEAGUES = {
       franchisePages: true,
       leagueHistory: false,
       liveLineups: false,
+      autoSub: false,
       /** The news feed carries The Gauntlet. */
       schefterFeed: true,
       /** No tips / rumor mill: that lane is built on the GroupMe listener. */
@@ -999,6 +1003,7 @@ export const LEAGUES = {
       taxiSquad: false,
       offseasonAuction: false,
       liveLineups: false,
+      autoSub: false,
       playoffs: true,
       franchisePages: true,
       leagueHistory: false,
@@ -1056,6 +1061,7 @@ export const LEAGUES = {
       taxiSquad: false,
       offseasonAuction: false,
       liveLineups: false,
+      autoSub: false,
       playoffs: false,
       franchisePages: true,
       leagueHistory: true,
@@ -1150,6 +1156,7 @@ if (isDemoEnv()) {
       liveScoringSample: false,
       accounting: false,
       pushNotifications: false,
+      autoSub: false,
     },
     defaultRankingSources: LEAGUES['afl-fantasy'].defaultRankingSources,
   };
@@ -1169,6 +1176,7 @@ if (isDemoEnv()) {
     liveScoringSample: false,
     accounting: false,
     pushNotifications: false,
+    autoSub: false,
   };
 }
 
