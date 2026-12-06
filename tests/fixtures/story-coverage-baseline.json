@@ -7,7 +7,10 @@
     "src/components/shared/live-broadcast/BroadcastRemote.tsx": "Renders nothing until the owner's paired-TV list arrives from the server, then one link to remote mode; the remote itself is the TvRemote story.",
     "src/components/shared/brand/BrandCopy.astro": "Renders only a visually-hidden live region and the Brand Book's delegated Copy-button listener; there is nothing visible to snapshot. The buttons it serves are in the File strip story.",
     "src/components/shared/marketing/MarketingShell.astro": "A page shell, not a component: it wraps SplashLayout (the <html> document) around a slot, so a story would render a whole document inside the canvas. Its pieces are covered by the service pages that render it.",
-    "src/components/shared/MyRanksMarker.astro": "Renders nothing unless the viewer is the site owner's own session, and then only a hidden notice the client reveals when his private board fails to load; a static story snapshots a blank frame."
+    "src/components/shared/MyRanksMarker.astro": "Renders nothing unless the viewer is the site owner's own session, and then only a hidden notice the client reveals when his private board fails to load; a static story snapshots a blank frame.",
+    "src/components/shared/ContractDeclarationModal.astro": "An empty dialog shell: every step, figure and button is painted by createCdmWizard (src/utils/cdm-wizard.ts) from live roster and cap data at open time, so a story would render a blank closed dialog. Moved from theleague/ when Front Office became its second caller (2026-12-02).",
+    "src/components/shared/RosterSimTray.astro": "The saved-plan bar and Review sheet: hidden until a plan has moves, and filled entirely by renderSimSurfaces from the owner's plan, so a story would render nothing. Moved from theleague/ when Front Office became its second caller (2026-12-02).",
+    "src/components/shared/front-office-hub/FrontOfficePlan.astro": "Mount point only: a config script plus the two shells above, wired by initFrontOfficePlan to the owner's saved plan and /api/gm-plan; it has no markup of its own to show."
   },
   "backlog": [
     "src/components/shared/AccountingConsole.astro",
