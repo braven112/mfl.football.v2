@@ -177,6 +177,10 @@ describe('how a swap reaches MFL', () => {
     expect(store).toMatch(/autosub:cred:\$\{leagueId\}:\$\{fid\(franchiseId\)\}/);
     expect(store).toMatch(/setAAD\(aad\(leagueId, franchiseId\)\)/);
   });
+  it('is admin-only for now: the API and the Set Lineup panel both gate on isCommissionerOrAdmin', () => {
+    expect(read('src/pages/api/auto-sub.ts')).toMatch(/if \(!isCommissionerOrAdmin\(user\)\)/);
+    expect(read('src/components/shared/lineup/LineupPage.astro')).toMatch(/autoSubEnabled = [^\n]*isCommissionerOrAdmin\(user\)/);
+  });
   it('the settings API never returns the stored login', () => {
     const api = read('src/pages/api/auto-sub.ts');
     expect(api).not.toMatch(/readCredential/);

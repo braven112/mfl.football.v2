@@ -15,7 +15,7 @@
  */
 
 import type { APIRoute } from 'astro';
-import { getAuthUser } from '../../utils/auth';
+import { getAuthUser, isCommissionerOrAdmin } from '../../utils/auth';
 import { getLeagueById, leagueHasFeature } from '../../config/leagues';
 import { getLeagueYearForSlug } from '../../utils/league-year';
 import { json, unauthorized } from '../../utils/api-response';
@@ -44,6 +44,11 @@ function resolveContext(request: Request) {
   }
   if (!leagueHasFeature(league.slug, 'autoSub')) {
     return json({ ok: false, error: 'Auto-sub is not available in this league.' }, 404);
+  }
+  // Admin-only for now (Brandon, 2026-12-06), while the first real swaps are
+  // tested on his own teams.
+  if (!isCommissionerOrAdmin(user)) {
+    return json({ ok: false, error: 'Auto-sub is not available yet.' }, 404);
   }
   return { user, league, franchiseId: user.franchiseId };
 }

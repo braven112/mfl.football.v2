@@ -32,6 +32,7 @@ import type { LeagueDefinition } from '../../../config/leagues';
 import type { AuthUser } from '../../../utils/auth';
 import { findWeekMatchups, preloadLineupFeeds, resolveRostersPayload, resolveLineupFillState, resolveWeekLineup, resolvePlayerName } from '../../../utils/lineup-sources';
 import LineupGameStrip from '../LineupGameStrip.astro';
+import { isCommissionerOrAdmin } from '../../../utils/auth';
 import AutoSubPanel from './AutoSubPanel.astro';
 import { loginUrlFor } from '../../../utils/login-redirect';
 import { leagueHasFeature } from '../../../config/leagues';
@@ -679,7 +680,8 @@ const rosterPlayerPath = resolveLeaguePath(
 );
 // Auto-sub (AutoSubPanel.astro): only where the registry turns it on, and
 // only for a week that can still take a lineup.
-const autoSubEnabled = leagueHasFeature(league.slug, 'autoSub') && !weekIsPast;
+// Admin-only for now (Brandon, 2026-12-06), until a real swap is tested.
+const autoSubEnabled = leagueHasFeature(league.slug, 'autoSub') && !weekIsPast && isCommissionerOrAdmin(user);
 const hidePrefix = Astro.locals.hideLeaguePrefix ?? false;
 const autoSubLoginHref = loginUrlFor({
   league,
