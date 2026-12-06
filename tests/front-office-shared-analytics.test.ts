@@ -312,10 +312,13 @@ describe('Phase D — the hub can act, but only where the server will let it', (
   it('both render paths of each card carry the button, not just the SSR one', () => {
     // These cards re-render themselves in JS on every team switch. A button
     // added only to the Astro pass disappears the first time you switch.
-    for (const f of [
-      'src/components/shared/VeteranExtensionCandidates.astro',
-      'src/components/shared/FranchiseOptions.astro',
-    ]) {
+    // FranchiseOptions has no button since 2026-12-02 (the row opens the
+    // sheet), so its two passes must both mark the row instead.
+    const tags = readFileSync('src/components/shared/FranchiseOptions.astro', 'utf-8');
+    expect(tags).toMatch(/data-fo-tag=\{showActions/); // Astro pass
+    expect(tags).toMatch(/\$\{showActions \? ` data-fo-tag/); // client re-render
+    expect(tags).toMatch(/dataset\.showActions === 'true'/);
+    for (const f of ['src/components/shared/VeteranExtensionCandidates.astro']) {
       const src = readFileSync(f, 'utf-8');
       expect(src).toMatch(/\{showActions && \(/); // Astro pass
       expect(src).toMatch(/\$\{showActions \? `<td/); // client re-render
@@ -340,7 +343,9 @@ describe('Phase D — the hub can act, but only where the server will let it', (
   it('a cut names the dead money it leaves behind', () => {
     // Unlike a declaration, a cut writes to MFL immediately with no
     // approval step. The confirm has to state the cost, not just ask.
-    expect(ACTIONS).toMatch(/Cut · \$\{formatSalaryCompact\(dead\)\} dead|Cut · \$\{formatSalaryCompact/);
+    // The cut is filed from the player sheet now (front-office-sheet.ts).
+    const SHEET = readFileSync('src/utils/front-office-sheet.ts', 'utf-8');
+    expect(SHEET).toMatch(/Confirm cut · \$\{formatSalaryCompact\(cut\.dead\)\} dead/);
     expect(CUTS).toMatch(/cannot be undone/i);
   });
 
@@ -373,7 +378,7 @@ describe('Phase D — the hub can act, but only where the server will let it', (
 
   it('treats a 409 cut as done, not as a failure to retry', () => {
     // 409 = already off the roster on MFL. The desired end state is true.
-    expect(ACTIONS).toMatch(/res\.status !== 409/);
+    expect(readFileSync('src/utils/front-office-sheet.ts', 'utf-8')).toMatch(/res\.status !== 409/);
   });
 });
 

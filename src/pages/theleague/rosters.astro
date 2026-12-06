@@ -25,7 +25,7 @@ import PlayerDetailsModal from '../../components/shared/PlayerDetailsModal.astro
 import SignInModal from '../../components/shared/SignInModal.astro';
 import PlayerCell from '../../components/shared/PlayerCell.astro';
 import PlayerInjuryModal from '../../components/shared/PlayerInjuryModal.astro';
-import ContractDeclarationModal from '../../components/theleague/ContractDeclarationModal.astro';
+import ContractDeclarationModal from '../../components/shared/ContractDeclarationModal.astro';
 import DraftPicksCard from '../../components/theleague/DraftPicksCard.astro';
 import DraftTeamAssetsView from '../../components/theleague/DraftTeamAssetsView.astro';
 import FreeAgentNeedsCard from '../../components/shared/FreeAgentNeedsCard.astro';
@@ -120,9 +120,10 @@ import '../../styles/injury-indicator.css';
 // the frontmatter, so it ships unscoped: the rows are innerHTML.
 import '../../styles/sort-chips.css';
 import '../../styles/rosters-mobile.css';
+import '../../styles/plan-tray.css';
 import '../../styles/roster-position-groups.css';
 import RosterCapStrip from '../../components/theleague/RosterCapStrip.astro';
-import RosterSimTray from '../../components/theleague/RosterSimTray.astro';
+import RosterSimTray from '../../components/shared/RosterSimTray.astro';
 import { buildPhoneLineSpans, phonePosKey } from '../../utils/rosters/phone-row';
 import { rosterGroupKey, countGroups, groupHeaderRowHtml } from '../../utils/rosters/position-groups';
 // Canonical row shaping, shared with the inline client script below.

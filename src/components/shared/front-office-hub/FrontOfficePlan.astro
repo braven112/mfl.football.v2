@@ -1,0 +1,34 @@
+---
+/**
+ * The GM office plan on the Front Office hub: TheLeague, the owner's own team.
+ *
+ * Brandon (2026-12-02): the Front Office's veteran extension and franchise
+ * tag follow /guides/veteran-extensions screen for screen. So this mounts the
+ * same Contract Declaration Modal Rosters opens for those steps, and the same
+ * plan bar and Review & submit sheet (RosterSimTray), over the same saved
+ * plan (/api/gm-plan). The wiring is src/utils/front-office-plan.ts; a player
+ * sheet's "Veteran extension" / "Franchise tag" opens it
+ * (front-office-sheet.ts).
+ */
+import ContractDeclarationModal from '../ContractDeclarationModal.astro';
+import RosterSimTray from '../RosterSimTray.astro';
+import type { FrontOfficePlanConfig } from '../../../utils/front-office-plan';
+import '../../../styles/plan-tray.css';
+
+type Props = FrontOfficePlanConfig;
+
+const config: FrontOfficePlanConfig = Astro.props;
+---
+
+<div class="fo-plan" data-fo-plan data-plan-host>
+  <script type="application/json" data-fo-plan-config set:html={JSON.stringify(config)}></script>
+  <ContractDeclarationModal />
+  <RosterSimTray years={config.salaryYears} />
+</div>
+
+<script>
+  import { initFrontOfficePlan } from '../../../utils/front-office-plan';
+
+  initFrontOfficePlan();
+  document.addEventListener('astro:page-load', initFrontOfficePlan);
+</script>

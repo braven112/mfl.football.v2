@@ -87,7 +87,10 @@ const config = { leagueId, franchiseId, franchiseName };
           <li
             class:list={['vxc__row', { 'vxc__row--likely': likely }]}
             data-vxc-row
+            data-sheet-row
             data-player-id={player.id}
+            data-vxc-terms={options.map((o) => o.addedYears).join(',')}
+            data-vxc-can-file={canFile ? 'true' : 'false'}
             data-vxc-extra={isOpen(row) ? undefined : ''}
             hidden={!isOpen(row)}
           >
@@ -105,20 +108,9 @@ const config = { leagueId, franchiseId, franchiseName };
               </span>
             </div>
 
-            <div class="vxc__choice" role="radiogroup" aria-label={`Years to add for ${player.name}`}>
-              {options.map((o) => (
-                <button
-                  type="button"
-                  role="radio"
-                  class="vxc__term"
-                  aria-checked={o === longest ? 'true' : 'false'}
-                  data-vxc-term={o.addedYears}
-                >+{o.addedYears} {o.addedYears === 1 ? 'yr' : 'yrs'}</button>
-              ))}
-            </div>
-
             {options.map((o) => (
               <div class="vxc__price" data-vxc-price={o.addedYears} hidden={o !== longest}>
+                <span class="vxc__term-label">+{o.addedYears} {o.addedYears === 1 ? 'yr' : 'yrs'}</span>
                 <span class="vxc__new">
                   {money(o.newSalary)} × {o.newYears}
                   <span class="vxc__delta">+{money(o.newSalary - player.salary)} this season</span>
@@ -130,18 +122,11 @@ const config = { leagueId, franchiseId, franchiseName };
             ))}
 
             <div class="vxc__action">
-              {canFile ? (
-                <button
-                  type="button"
-                  class="cta cta--primary vxc__extend"
-                  data-vxc-extend
-                  data-player-id={player.id}
-                  data-player-name={player.name}
-                  data-current-years={player.contractYears}
-                  data-current-salary={player.salary}
-                  data-contract-info={player.contractInfo}
-                >{pendingPlayerId === player.id ? 'Update' : 'Extend'}</button>
-              ) : (
+              {/* No Extend button (Brandon, 2026-12-02): tap the row for the
+                  player sheet, where Veteran extension runs the guide's steps
+                  into the plan (front-office-plan.ts). */}
+              <span class="vxc__planned" data-plan-move={player.id} hidden></span>
+              {!canFile && (
                 <span class="vxc__locked">{slot.state === 'pending' ? 'Withdraw to switch' : 'Slot used'}</span>
               )}
             </div>
@@ -161,7 +146,7 @@ const config = { leagueId, franchiseId, franchiseName };
 </section>
 
 <script>
-  import { formatSalaryCompact, submitDeclaration } from '../../../utils/contract-actions-client';
+  import { submitDeclaration } from '../../../utils/contract-actions-client';
 
   let handler: ((e: Event) => void) | null = null;
 
@@ -198,21 +183,6 @@ const config = { leagueId, franchiseId, franchiseName };
       const target = event.target as HTMLElement | null;
       if (!target || !root.contains(target)) return;
 
-      // Term toggle: show that term's price, remember it on the row.
-      const term = target.closest<HTMLButtonElement>('[data-vxc-term]');
-      if (term) {
-        const row = term.closest<HTMLElement>('[data-vxc-row]');
-        if (!row) return;
-        const add = term.dataset.vxcTerm;
-        row.querySelectorAll<HTMLElement>('[data-vxc-term]').forEach((b) =>
-          b.setAttribute('aria-checked', b === term ? 'true' : 'false'),
-        );
-        row.querySelectorAll<HTMLElement>('[data-vxc-price]').forEach((p) => {
-          p.hidden = p.dataset.vxcPrice !== add;
-        });
-        return;
-      }
-
       const more = target.closest<HTMLButtonElement>('[data-vxc-more]');
       if (more) {
         const open = more.getAttribute('aria-expanded') === 'true';
@@ -221,52 +191,6 @@ const config = { leagueId, franchiseId, franchiseName };
         });
         more.setAttribute('aria-expanded', open ? 'false' : 'true');
         more.textContent = open ? `Show all (${more.dataset.count} more)` : 'Show fewer';
-        return;
-      }
-
-      const extend = target.closest<HTMLButtonElement>('[data-vxc-extend]');
-      if (extend) {
-        const row = extend.closest<HTMLElement>('[data-vxc-row]');
-        const chosen = row?.querySelector<HTMLElement>('[data-vxc-term][aria-checked="true"]');
-        const addedYears = Number(chosen?.dataset.vxcTerm) || 0;
-        const priceEl = row?.querySelector<HTMLElement>(`[data-vxc-price="${addedYears}"] .vxc__new`);
-        const quoted = priceEl?.firstChild?.textContent?.trim() ?? '';
-        if (extend.dataset.confirming !== 'true') {
-          // Confirm in place: the second tap files. A native confirm() cannot
-          // show the price, and blocks the page.
-          extend.dataset.confirming = 'true';
-          extend.dataset.label = extend.textContent ?? 'Extend';
-          extend.textContent = `Confirm · ${quoted}`;
-          return;
-        }
-        extend.disabled = true;
-        extend.textContent = 'Filing…';
-        const cfg = readConfig();
-        const currentYears = Number(extend.dataset.currentYears) || 0;
-        try {
-          const data = await post({
-            type: 'veteran-extension',
-            leagueId: cfg.leagueId,
-            franchiseId: cfg.franchiseId,
-            franchiseName: cfg.franchiseName,
-            playerId: extend.dataset.playerId,
-            playerName: extend.dataset.playerName,
-            currentYears,
-            currentSalary: Number(extend.dataset.currentSalary) || 0,
-            currentContractInfo: extend.dataset.contractInfo ?? '',
-            addedYears,
-            requestedYears: currentYears + addedYears,
-          });
-          say(
-            `${extend.dataset.playerName}: ${formatSalaryCompact(data.newSalary)} × ${data.newYears}. ${data.message ?? ''}`,
-          );
-          window.setTimeout(() => window.location.reload(), 1200);
-        } catch (err) {
-          extend.disabled = false;
-          extend.dataset.confirming = 'false';
-          extend.textContent = extend.dataset.label ?? 'Extend';
-          say(err instanceof Error ? err.message : 'Could not file. Try again.', true);
-        }
         return;
       }
 
@@ -364,14 +288,20 @@ const config = { leagueId, franchiseId, franchiseName };
 
   .vxc__row {
     display: grid;
-    /* Every track can shrink: a fixed minimum here pushed the +2 toggle and
-       the Extend button off the card's right edge on a narrow panel. */
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.4fr) auto;
+    /* Every track can shrink: a fixed minimum here once pushed the row's
+       controls off the card's right edge on a narrow panel. The row itself
+       opens the player sheet (Brandon, 2026-12-02). */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
     align-items: center;
     gap: 0.5rem 1rem;
     padding: 0.625rem 0.75rem;
     border: 1px solid var(--content-border, #e5e7eb);
     border-radius: var(--radius-md, 0.5rem);
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    .vxc__row:hover { border-color: var(--cta-fill, #1c497c); }
   }
 
   .vxc__row[hidden] {
@@ -412,34 +342,6 @@ const config = { leagueId, franchiseId, franchiseName };
     color: var(--content-text-muted, #4b5563);
   }
 
-  .vxc__choice {
-    display: inline-flex;
-    border: 1px solid var(--content-border, #e5e7eb);
-    border-radius: 999px;
-    overflow: hidden;
-  }
-
-  .vxc__term {
-    padding: 0.3rem 0.7rem;
-    border: 0;
-    background: transparent;
-    color: var(--page-text, #1a1a1a);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-
-  .vxc__term[aria-checked='true'] {
-    background: var(--cta-fill, #1c497c);
-    color: var(--on-cta-fill, #fff);
-  }
-
-  .vxc__term:focus-visible {
-    outline: 2px solid var(--btn-primary-border-hover, #1c497c);
-    outline-offset: -2px;
-  }
-
   .vxc__price {
     display: flex;
     flex-direction: column;
@@ -449,6 +351,14 @@ const config = { leagueId, franchiseId, franchiseName };
 
   .vxc__price[hidden] {
     display: none;
+  }
+
+  .vxc__term-label {
+    font-size: var(--font-size-2xs);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--content-text-muted, #4b5563);
   }
 
   .vxc__new {
@@ -469,11 +379,17 @@ const config = { leagueId, franchiseId, franchiseName };
     font-variant-numeric: tabular-nums;
   }
 
-  .vxc__extend {
-    padding: 0.4rem 0.9rem;
-    font-size: var(--font-size-sm);
+  .vxc__planned {
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-size: var(--font-size-xs);
+    font-weight: 700;
     white-space: nowrap;
+    color: var(--badge-success-text, #166534);
+    background: var(--badge-success-bg, #dcfce7);
   }
+
+  .vxc__planned[hidden] { display: none; }
 
   .vxc__locked {
     font-size: var(--font-size-xs);
@@ -508,12 +424,10 @@ const config = { leagueId, franchiseId, franchiseName };
     .vxc__row {
       grid-template-columns: 1fr auto;
       grid-template-areas:
-        'player player'
-        'choice action'
+        'player action'
         'price price';
     }
     .vxc__player { grid-area: player; }
-    .vxc__choice { grid-area: choice; justify-self: start; }
     .vxc__action { grid-area: action; }
     .vxc__price { grid-area: price; }
   }

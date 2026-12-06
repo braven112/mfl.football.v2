@@ -213,6 +213,9 @@ const waiverWindow = resolveWaiverWindow(calendarEvents, new Date(), leagueClock
 // window, or MFL unreachable) just means no lock icons, and the claim route
 // re-checks anyway.
 const lockedPlayers = await fetchDropLocks(league.id, snapshot.generatedForYear, waiverWindow.mode);
+// The player sheet's This week (opponent, spread, weather), per NFL club — the
+// roster sheet's section, which Free Agents has no Coach columns to lift from.
+const faWeekContext = await loadFreeAgentWeekContext(getTestDateFromSearchParams(Astro.url.searchParams));
 // `lockedConfs` lists the conferences in which MFL has this player locked. It
 // is per conference because availability is: locked in the AL can mean held
 // in the NL. Only set when non-empty, so ~800 unlocked rows ship nothing extra.
@@ -584,6 +587,7 @@ const primetimeJson = JSON.stringify(
 const hideLeaguePrefix = Astro.locals.hideLeaguePrefix ?? false;
 const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
 import { spriteUrlFor } from '../../../utils/sprite-url';
+import { loadFreeAgentWeekContext } from '../../../utils/free-agents-week-server';
 const spriteUrl = spriteUrlFor(Astro.url);
 ---
 
@@ -962,6 +966,11 @@ const spriteUrl = spriteUrlFor(Astro.url);
   </div>
   <PlayerDetailsModal hideContract={true} />
 
+  <script
+    type="application/json"
+    id="fa-week-context"
+    set:html={JSON.stringify(faWeekContext)}
+  ></script>
   <script
     type="application/json"
     id="weekly-player-results"
@@ -2096,11 +2105,16 @@ const spriteUrl = spriteUrlFor(Astro.url);
 <script>
   import { initPlayerModalTrigger } from '../../../utils/player-modal-trigger';
   import { openSearchedPlayer } from '../../../utils/player-search-deeplink';
+  import { buildFreeAgentSheetFields, readFreeAgentWeekContext } from '../../../utils/free-agents-sheet';
   function initModalTrigger() {
     const tbody = document.getElementById('player-table-body');
     if (tbody && !tbody.dataset.modalInit) {
       tbody.dataset.modalInit = 'true';
-      initPlayerModalTrigger(tbody, { rowTapMedia: '(max-width: 767px)' });
+      initPlayerModalTrigger(tbody, {
+        rowTapMedia: '(max-width: 767px)',
+        // The Roster sheet: Summary + Game log tabs, My Rank, This week, compact hero row.
+        enrich: (data, { row }) => ({ ...data, ...buildFreeAgentSheetFields(row, data, readFreeAgentWeekContext()) }),
+      });
       // `?player=&q=` from the header's inline search opens that player's sheet.
       openSearchedPlayer();
     }

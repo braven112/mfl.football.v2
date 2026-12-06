@@ -33,6 +33,14 @@ export interface Props {
    * showing the "Free Agent" fallback is misleading there.
    */
   hideContract?: boolean;
+  /**
+   * Open every player in the Roster sheet's shape (Summary and Game log tabs,
+   * the compact Watch row up top) unless the opener says `tabbed: false`.
+   * A page-level default, so every opener on the page gets it without each
+   * card passing `tabbed: true` (Brandon, 2026-12-01: the Roster sheet
+   * everywhere).
+   */
+  tabbed?: boolean;
   /** Stories/previews only — see PlayerDetailsPreview. */
   preview?: PlayerDetailsPreview;
   /** Stories/previews only: render already-open instead of `display: none`. */
@@ -93,7 +101,7 @@ export interface PlayerDetailsPreview {
   sheet?: Pick<PlayerModalData, 'tabbed' | 'salarySheet' | 'sheetTab' | 'thisWeek' | 'quickActions' | 'moreActions' | 'myRank'>;
 }
 
-const { class: className, hideContract = false, preview, previewOpen = false } = Astro.props;
+const { class: className, hideContract = false, tabbed = false, preview, previewOpen = false } = Astro.props;
 
 /** Falls back to the em dash this skeleton has always shipped. */
 const t = (value?: string) => value ?? '\u2014';
@@ -127,7 +135,7 @@ import { spriteUrlFor } from '../../utils/sprite-url';
 const spriteUrl = spriteUrlFor(Astro.url);
 ---
 
-<div class:list={['player-details-modal', previewOpen && 'active', className]}>
+<div class:list={['player-details-modal', previewOpen && 'active', className]} data-tabbed-default={tabbed ? 'true' : undefined}>
   <div class="ui-scrim player-details-modal__overlay"></div>
   <!-- A modal dialog, named by the player's name: focus moves in on open,
        Tab stays inside while it is open, and focus goes back to whatever
@@ -805,6 +813,15 @@ const spriteUrl = spriteUrlFor(Astro.url);
     text-align: left;
     cursor: pointer;
     transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    /* Claim is a <button>, while Trade and the signed-out "Sign in to claim"
+       are <a>. A button resets its font and line-height and an <a> inherits the
+       body's (16px / 24px) and the content-box sizing, so the hero row's
+       44px min-height grew by its padding and border on the links: "Sign in
+       to claim" came out 10px taller than "Claim player". Pin all three so the
+       card is the same size in every state (Brandon, 2026-12-01). */
+    box-sizing: border-box;
+    font-size: var(--font-size-sm);
+    line-height: normal;
   }
   .pdm-claim[hidden] { display: none; }
   .pdm-claim:hover {
@@ -1150,6 +1167,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
     gap: 0;
   }
 
+  .pdm-detail[hidden] { display: none; }
   .pdm-detail {
     display: flex;
     align-items: baseline;
@@ -1276,6 +1294,15 @@ const spriteUrl = spriteUrlFor(Astro.url);
     border-color: var(--league-accent, var(--color-primary, #1c497c));
   }
   .pdm-quick :global(.pdm-quick__btn:disabled) { opacity: 0.6; cursor: progress; }
+  /* A destructive primary (Front Office's Cut, its Confirm cut) must not read
+     like Watch or Simulate: red label and icon, red-tinted pill. */
+  .pdm-quick :global(.pdm-quick__btn--danger) {
+    color: var(--color-error, #dc2626);
+    background: color-mix(in srgb, var(--color-error, #dc2626) 10%, transparent);
+    border-color: color-mix(in srgb, var(--color-error, #dc2626) 45%, transparent);
+  }
+  .pdm-quick :global(.pdm-quick__btn--danger:hover) { border-color: var(--color-error, #dc2626); }
+  .pdm-quick :global(.pdm-quick__btn--danger .pdm-quick__icon) { color: var(--color-error, #dc2626); }
   .pdm-quick :global(.pdm-quick__icon) {
     width: 32px;
     height: 32px;
@@ -2426,7 +2453,9 @@ const spriteUrl = spriteUrlFor(Astro.url);
       sheetData = data;
       // An action with nothing to call would be a dead button — drop them.
       const actionable = typeof data.onAction === 'function';
-      sheetTabs = resolveSheetTabs(data);
+      // The page's default (the `tabbed` prop) applies unless the opener chose.
+      const pageTabbed = document.querySelector<HTMLElement>('.player-details-modal')?.dataset.tabbedDefault === 'true';
+      sheetTabs = resolveSheetTabs({ ...data, tabbed: data.tabbed ?? pageTabbed });
       if (tabList) tabList.hidden = sheetTabs.length === 0;
       for (const btn of tabButtons) btn.hidden = !sheetTabs.includes(btn.dataset.tab as SheetTabId);
       selectTab(resolveInitialTab(sheetTabs, data.sheetTab, keepTab ? activeTab : null));
@@ -2437,7 +2466,10 @@ const spriteUrl = spriteUrlFor(Astro.url);
         quickRow.innerHTML = quickHtml;
         quickRow.hidden = !quickHtml;
       }
-      if (actionsRow) actionsRow.classList.toggle('pdm-actions--hero', !!quickHtml);
+      // A tabbed sheet is the Rosters pattern, so its Watch / Claim row is
+      // the compact hero row even when the opener sends no quick actions of
+      // its own (Free Agents, or a signed-out viewer on an AFL roster).
+      if (actionsRow) actionsRow.classList.toggle('pdm-actions--hero', !!quickHtml || sheetTabs.length > 0);
 
       const weekHtml = renderThisWeek(data.thisWeek);
       if (weekBody) weekBody.innerHTML = weekHtml;
@@ -2458,7 +2490,8 @@ const spriteUrl = spriteUrlFor(Astro.url);
     const paintGamelogEmpty = () => {
       if (!gamelogEmpty) return;
       const weekly = document.getElementById('section-weekly-results');
-      gamelogEmpty.hidden = !(sheetTabs.includes('gamelog') && (!weekly || weekly.style.display === 'none'));
+      gamelogEmpty.hidden = !(sheetTabs.includes('gamelog') && (!weekly || weekly.style.display === 'none'))
+        || weekly?.dataset.loading === '1';
     };
 
     const sheetApi: SheetActionApi = {
@@ -2801,6 +2834,13 @@ const spriteUrl = spriteUrlFor(Astro.url);
       // ── Metrics: Contract ──
 
       var contractCard = document.getElementById('metric-card-contract');
+      // Free Agents drops both for an unsigned player (hideFreeAgentContract);
+      // reset on every open, since one modal serves every row.
+      var hideFaContract = playerData.hideFreeAgentContract === true
+        && playerData.salary == null && !ownerBrand;
+      if (contractCard) contractCard.hidden = hideFaContract;
+      var contractRow = document.getElementById('detail-row-contract');
+      if (contractRow) contractRow.hidden = hideFaContract;
       if (playerData.salary != null) {
         setText('metric-contract-value', formatSalaryCompact(playerData.salary) || '\u2014');
         var yrsLabel = playerData.contractYears
@@ -2958,6 +2998,8 @@ const spriteUrl = spriteUrlFor(Astro.url);
 
         var playerWeeks = weeklyPlayerData[playerData.id];
 
+        var paintWeeks = function (playerWeeks: any) {
+        if (!weeklySection || !weeklyBody) return;
         if (playerWeeks && playerWeeks.length > 0) {
           weeklySection.style.display = '';
 
@@ -3098,6 +3140,28 @@ const spriteUrl = spriteUrlFor(Astro.url);
           if (weeklyFoot) weeklyFoot.style.display = 'none';
           var posRankCardNone = document.getElementById('metric-card-posrank');
           if (posRankCardNone) posRankCardNone.hidden = true;
+        }
+        };
+        paintWeeks(playerWeeks);
+
+        // A page that ships no island (Top Players, Front Office, the
+        // homepage) asks the server for this one player's weeks instead —
+        // the island is ~1.2 MB, too heavy for a page not built around it.
+        // Painted only if the sheet still shows the same player when it lands.
+        weeklySection.dataset.forPlayer = playerData.id || '';
+        delete weeklySection.dataset.loading;
+        if (!weeklyDataEl && playerData.id) {
+          var forId = String(playerData.id);
+          weeklySection.dataset.loading = '1';
+          fetch('/api/player-season-results?league=' + encodeURIComponent(activeRankingsScope()) + '&id=' + encodeURIComponent(forId))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .catch(function () { return null; })
+            .then(function (res) {
+              if (!weeklySection || weeklySection.dataset.forPlayer !== forId) return;
+              delete weeklySection.dataset.loading;
+              if (res && Array.isArray(res.weeks) && res.weeks.length) paintWeeks(res.weeks);
+              paintGamelogEmpty();
+            });
         }
       }
 

@@ -250,7 +250,7 @@ describe('the AFL Front Office panel turns on the player modal and a manage/watc
     // did nothing.
     // One shared panel now, so `hideContract` is an expression rather than a
     // bare attribute — a league with no contracts hides those modal rows.
-    expect(PANEL_SRC).toMatch(/<PlayerDetailsModal hideContract=\{!contracts\} \/>/);
+    expect(PANEL_SRC).toMatch(/<PlayerDetailsModal hideContract=\{!contracts\} tabbed \/>/);
     // AFLActionModal, NOT the generic WatchListBridge sheet, and only where
     // the keeper board is: it carries real roster writes (IR / Cut / Trade
     // block), so mounting it while browsing another owner's team would offer
@@ -266,7 +266,7 @@ describe('the AFL Front Office panel turns on the player modal and a manage/watc
     // it. The listener moved into the stacks component with the markup and
     // self-wires on its own .fo-stacks root.
     expect(STACKS_SRC).toMatch(/from '\.\.\/\.\.\/\.\.\/utils\/player-modal-trigger'/);
-    expect(STACKS_SRC).toMatch(/initPlayerModalTrigger\(el\)/);
+    expect(STACKS_SRC).toMatch(/initPlayerModalTrigger\(el, \{/);
     expect(STACKS_SRC).toMatch(/document\.querySelectorAll<HTMLElement>\('\.fo-stacks'\)/);
     // Idempotence must be an ELEMENT flag, not a module variable: under the
     // ClientRouter the module survives a navigation and the element does not.
@@ -275,22 +275,24 @@ describe('the AFL Front Office panel turns on the player modal and a manage/watc
   });
 });
 
-describe('KeeperPlanner showActions (kebab + modal trigger), opt-in only', () => {
+describe('KeeperPlanner showActions (sheet actions + modal trigger), opt-in only', () => {
   it('defaults to off so rosters.astro (which wires the modal at the page level itself) is unaffected', () => {
     expect(SRC).toMatch(/showActions\s*=\s*false/);
     expect(SRC).toMatch(/data-show-actions=\{showActions \? 'true' : 'false'\}/);
   });
 
-  it('renders a .pa-kebab on cut-pool cards only when showActions, carrying the AFL sheet payload', () => {
-    expect(SRC).toMatch(/\{showActions && \(/);
-    expect(SRC).toMatch(/class="pa-kebab"/);
-    // Trade-block state has to ride along or the sheet offers "Add" to a
-    // player already on the block (isOnTradeBait undefined reads as false).
-    expect(SRC).toMatch(/data-kp-bait=\{player\.isOnTradeBait \? 'true' : 'false'\}/);
-    expect(SRC).toMatch(/data-kp-status=\{player\.status\}/);
+  it('puts the roster moves in the player sheet, not a ⋮ on each card (Brandon, 2026-12-01)', () => {
+    expect(SRC).not.toMatch(/class="pa-kebab"/);
+    expect(SRC).not.toMatch(/kebab\.className = 'pa-kebab'/);
+    expect(SRC).toMatch(/buildAflSheetFields\(card, \{/);
+    // Trade-block and IR state ride along from the card, or the sheet offers
+    // "Add" to a player already on the block.
+    expect(SRC).toMatch(/status: card\.dataset\.status/);
+    expect(SRC).toMatch(/onTradeBait: card\.dataset\.bait === 'true'/);
+    expect(SRC).toMatch(/createAflSheetActionHandler/);
   });
 
-  it('opens AFLActionModal from the kebab, and stays inert when no host mounted it', () => {
+  it('opens AFLActionModal from the sheet, and stays inert when no host mounted it', () => {
     expect(SRC).toMatch(/openAFLActionModal/);
     // A missing opener must not throw — a host can render the kebab without
     // the sheet and get an inert button, not a broken page.
@@ -299,15 +301,7 @@ describe('KeeperPlanner showActions (kebab + modal trigger), opt-in only', () =>
 
   it('calls initPlayerModalTrigger on its own root only when showActions, never unconditionally', () => {
     expect(SRC).toMatch(/from '(?:\.\.\/)+utils\/player-modal-trigger'/);
-    expect(SRC).toMatch(/if \(showActions\) initPlayerModalTrigger\(root\);/);
-  });
-
-  it('renderSlots() builds the same kebab for a kept player, reading state off the source card', () => {
-    const renderSlots = SRC.match(/function renderSlots\(\)[\s\S]*?\n {4}\}/)?.[0] ?? '';
-    expect(renderSlots).toMatch(/if \(showActions\) \{/);
-    expect(renderSlots).toMatch(/kebab\.className = 'pa-kebab';/);
-    expect(renderSlots).toMatch(/card\?\.dataset\.bait/);
-    expect(renderSlots).toMatch(/card\?\.dataset\.status/);
+    expect(SRC).toMatch(/if \(showActions\) \{\n\s+initPlayerModalTrigger\(root, \{/);
   });
 
   it('reconciles the board on afl-action:done, via a handle that survives navigation', () => {

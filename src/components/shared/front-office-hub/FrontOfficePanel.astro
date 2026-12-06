@@ -39,6 +39,7 @@ import CapProjectionTable from './CapProjectionTable.astro';
 import ScenarioBar from './ScenarioBar.astro';
 import CutCandidatesCard from './CutCandidatesCard.astro';
 import FrontOfficeActions from './FrontOfficeActions.astro';
+import FrontOfficePlan from './FrontOfficePlan.astro';
 import VeteranExtensionCard from './VeteranExtensionCard.astro';
 import { WRITE_VETERAN_EXTENSIONS_TO_MFL } from '../../../utils/veteran-extension-filing';
 import DraftAssetChips from './DraftAssetChips.astro';
@@ -98,7 +99,7 @@ const clientConfig = {
 ---
 
 {/* The player modal hides contract rows for a league that has none. */}
-<PlayerDetailsModal hideContract={!contracts} />
+<PlayerDetailsModal hideContract={!contracts} tabbed />
 
 {/* Action sheets are mounted only where something on the page triggers one,
     and they are NOT interchangeable. AFLActionModal carries real roster
@@ -120,6 +121,34 @@ const clientConfig = {
       year={leagueYear}
       salaryAverages={contracts.salaryAveragesBySeason[contracts.extensionSeason] ?? {}}
       extensionSeason={contracts.extensionSeason}
+    />
+  )}
+
+  {/* The guide's extension and tag steps, the saved plan and Review &
+      submit (Brandon, 2026-12-02) — the owner's own team only. */}
+  {contracts && canAct && (
+    <FrontOfficePlan
+      leagueId={league.id}
+      franchiseId={selectedTeamId}
+      franchiseName={teamsList.find((t) => t.id === selectedTeamId)?.name ?? selectedTeamId}
+      capLimit={contracts.capLimit}
+      salaryYears={[0, 1, 2, 3, 4].map((i) => leagueYear + i)}
+      extensionSeason={contracts.extensionSeason}
+      salaryAverages={{ [contracts.extensionSeason]: contracts.salaryAveragesBySeason[contracts.extensionSeason] ?? {} }}
+      deadMoneyByYear={contracts.deadMoneyByYearForTeam}
+      roster={contracts.cutCandidates.map((p) => ({
+        id: String(p.id),
+        name: p.name,
+        position: p.position,
+        salary: Number(p.salary) || 0,
+        contractYears: Number(p.contractYears) || 0,
+        contractInfo: p.contractInfo,
+        status: p.status ?? 'ACTIVE',
+        headshot: p.headshot,
+        nflTeam: p.nflTeam,
+        nflLogo: p.nflLogo,
+        birthdate: p.birthdate,
+      }))}
     />
   )}
 
@@ -225,7 +254,7 @@ const clientConfig = {
             data-fa-needs-team-id={team.id}
             style={`display: ${team.id === selectedTeamId ? 'block' : 'none'}`}
           >
-            <FreeAgentNeedsCard needs={contracts.freeAgentNeedsByTeam[team.id] ?? []} franchiseId={team.id} showActions />
+            <FreeAgentNeedsCard needs={contracts.freeAgentNeedsByTeam[team.id] ?? []} franchiseId={team.id} />
           </div>
         ))}
       </div>
@@ -308,6 +337,37 @@ const clientConfig = {
     </p>
   </div>
 </div>
+
+<script>
+  // The extension and cut cards draw PlayerCell names styled as clickable, but
+  // nothing opened them: wire both to this page's player sheet. Same idempotent
+  // element-flag pattern as NflCollegeStacks (the element is replaced on a
+  // ClientRouter swap, so the flag re-arms on the new DOM).
+  import { initPlayerModalTrigger } from '../../../utils/player-modal-trigger';
+  import { buildFrontOfficeSheetFields } from '../../../utils/front-office-sheet';
+
+  function initFrontOfficeCardSheets() {
+    document.querySelectorAll<HTMLElement>('.vxc, .fo-cuts').forEach((el) => {
+      if (el.dataset.modalInit === '1') return;
+      el.dataset.modalInit = '1';
+      // Neither card has buttons of its own (Brandon, 2026-12-02): a tap
+      // anywhere on the row opens the sheet, whose main button is that card's
+      // move. Cut confirms in the sheet; Veteran extension opens the guide's
+      // steps into the saved plan (front-office-plan.ts).
+      const primary = el.classList.contains('fo-cuts') ? 'cut' : 'extension';
+      initPlayerModalTrigger(el, {
+        rowTapMedia: 'all',
+        enrich: (data) => ({
+          ...data,
+          ...buildFrontOfficeSheetFields(document, data, { primary }),
+        }),
+      });
+    });
+  }
+
+  initFrontOfficeCardSheets();
+  document.addEventListener('astro:page-load', initFrontOfficeCardSheets);
+</script>
 
 <script id="front-office-panel-config" type="application/json" set:html={JSON.stringify(clientConfig)}></script>
 

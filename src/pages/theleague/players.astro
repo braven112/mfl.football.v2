@@ -89,6 +89,9 @@ const currentYear = getCurrentLeagueYear();
 // auction window below and the snap-count season above it — so `?testDate=`
 // moves them together instead of leaving the page half in another year.
 const nowRef = getTestDateFromSearchParams(Astro.url.searchParams) ?? new Date();
+// The player sheet's This week (opponent, spread, weather), per NFL club — the
+// roster sheet's section, which Free Agents has no Coach columns to lift from.
+const faWeekContext = await loadFreeAgentWeekContext(getTestDateFromSearchParams(Astro.url.searchParams));
 
 // MFL host/id from the league registry — never hardcode these (CLAUDE.md).
 // Used to build the per-player "Bid" and generic "Add" deep-links on each row.
@@ -807,6 +810,7 @@ const claimsPanelConfig = {
 const hideLeaguePrefix = Astro.locals.hideLeaguePrefix ?? false;
 const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
 import { spriteUrlFor } from '../../utils/sprite-url';
+import { loadFreeAgentWeekContext } from '../../utils/free-agents-week-server';
 const spriteUrl = spriteUrlFor(Astro.url);
 ---
 
@@ -1222,6 +1226,11 @@ const spriteUrl = spriteUrlFor(Astro.url);
   </div>
   <PlayerDetailsModal />
 
+  <script
+    type="application/json"
+    id="fa-week-context"
+    set:html={JSON.stringify(faWeekContext)}
+  ></script>
   <script
     type="application/json"
     id="weekly-player-results"
@@ -3084,12 +3093,17 @@ const spriteUrl = spriteUrlFor(Astro.url);
 <script>
   import { initPlayerModalTrigger } from '../../utils/player-modal-trigger';
   import { openSearchedPlayer } from '../../utils/player-search-deeplink';
+  import { buildFreeAgentSheetFields, readFreeAgentWeekContext } from '../../utils/free-agents-sheet';
 
   function initModalTrigger() {
     const tbody = document.getElementById('player-table-body');
     if (tbody && !tbody.dataset.modalInit) {
       tbody.dataset.modalInit = 'true';
-      initPlayerModalTrigger(tbody, { rowTapMedia: '(max-width: 767px)' });
+      initPlayerModalTrigger(tbody, {
+        rowTapMedia: '(max-width: 767px)',
+        // The Roster sheet: Summary + Game log tabs, My Rank, This week, compact hero row.
+        enrich: (data, { row }) => ({ ...data, ...buildFreeAgentSheetFields(row, data, readFreeAgentWeekContext()) }),
+      });
       // `?player=&q=` from the header's inline search opens that player's sheet.
       openSearchedPlayer();
     }

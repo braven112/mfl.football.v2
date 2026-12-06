@@ -44,10 +44,13 @@ describe('a what-if never reaches the network', () => {
   it('only the action component writes, and only to the two real endpoints', () => {
     const code = stripComments(ACTIONS);
     const urls = [...code.matchAll(/fetch\(\s*['"`]([^'"`]+)/g)].map((m) => m[1]);
-    // The declare POST goes through submitDeclaration, so the only literal
-    // URL here should be the cut endpoint.
-    expect(urls).toEqual(['/api/cut-player']);
+    // The declare POST goes through submitDeclaration, so no literal URL
+    // here. Cut moved into the player sheet (Brandon, 2026-12-02), which
+    // writes only from its own second tap, "Confirm cut".
+    expect(urls).toEqual([]);
     expect(code).toMatch(/submitDeclaration\(/);
+    const sheet = stripComments(readFileSync('src/utils/front-office-sheet.ts', 'utf-8'));
+    expect([...sheet.matchAll(/fetch\(\s*['"`]([^'"`]+)/g)].map((m) => m[1])).toEqual(['/api/cut-player']);
   });
 
   it('filing an action clears it from the scenario', () => {

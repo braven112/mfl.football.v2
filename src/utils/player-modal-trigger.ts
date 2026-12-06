@@ -125,6 +125,14 @@ export interface PlayerModalData {
    */
   hideOwnerStrip?: boolean;
   /**
+   * Drop the Contract tile and Details › Contract row for an UNSIGNED player
+   * (no salary, no owner), where they could only say "FA / Free Agent". Sent
+   * by Free Agents, where every such row is a free agent by definition and the
+   * tile crowded the metric row to five (Brandon, 2026-12-01). A rostered
+   * player opened from the same page keeps both.
+   */
+  hideFreeAgentContract?: boolean;
+  /**
    * Called with a SheetAction id (or a Salary-tab option / year-pill id) when
    * the viewer picks one. Travels IN THE PAYLOAD — never a window global, which
    * outlives a ClientRouter swap (the Sept 2026 lineup outage). JSON cannot
@@ -274,7 +282,8 @@ export function initPlayerModalTrigger(
     if (!modalTrigger && options.rowTapMedia && window.matchMedia(options.rowTapMedia).matches) {
       // A control elsewhere in the row keeps its own click.
       if (clicked.closest('a, button, input, select, textarea, label')) return;
-      const row = clicked.closest('tr');
+      // A list card opts its `<li>` rows in with `data-sheet-row`.
+      const row = clicked.closest<HTMLElement>('tr, [data-sheet-row]');
       if (row && container.contains(row)) {
         modalTrigger = row.querySelector<HTMLElement>('[data-player-modal]');
       }
@@ -299,6 +308,15 @@ export function initPlayerModalTrigger(
         playerData.acqUrl = acq.dataset.paAcqUrl || null;
         playerData.acqLabel = acq.dataset.paAcqLabel || null;
       }
+      // The sheet's hero photo needs an ESPN id. Cards that send only a
+      // headshot URL to the cell (Front Office, its Free Agent Needs) would
+      // otherwise open a sheet with no player in it: lift the id from the
+      // cell's own ESPN headshot.
+      if (!playerData.espnId) {
+        const img = modalTrigger.closest('.player-cell, tr')?.querySelector<HTMLImageElement>('img');
+        const espnId = espnIdFromHeadshot(img?.getAttribute('src'));
+        if (espnId) playerData.espnId = espnId;
+      }
       const verdict = row?.querySelector<HTMLElement>('[data-pa-claimable]');
       if (verdict && playerData.claimable === undefined) {
         playerData.claimable = verdict.dataset.paClaimable === 'true';
@@ -311,6 +329,12 @@ export function initPlayerModalTrigger(
       // Silently ignore malformed JSON
     }
   });
+}
+
+/** ESPN's NFL headshot URL → its athlete id; anything else → null. */
+export function espnIdFromHeadshot(src: string | null | undefined): string | null {
+  const m = /espncdn\.com\/(?:combiner\/i\?img=\/)?i\/headshots\/nfl\/players\/full\/(\d+)\.png/.exec(String(src ?? ''));
+  return m ? m[1] : null;
 }
 
 /**
