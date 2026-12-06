@@ -493,6 +493,17 @@ export const LEAGUES = {
     tradeDeadline: { kind: 'computed', rule: 'wednesday-between-week-10-and-11' },
     /** Playoff odds format (see TheLeague's entry). Each conference: 2 division winners + 2 wild cards. */
     playoffOdds: { groupBy: 'conference', divisionPlaces: 1, wildCards: 2, byes: 0 },
+    /**
+     * The Saturday Matchup Preview's PLAYOFF EDITION (Brandon, 2026-12-05;
+     * src/utils/playoff-preview.mjs): past the regular season the column
+     * becomes a playoff masthead and bracket, the title games with playoff
+     * history, then every NIT game with the NIT's own stakes. AFL only.
+     *
+     * The NIT's draft bonus, straight from the Constitution (DRAFT): the top
+     * five NIT finishers league-wide add 1.5 points to their ROUND 1 draft
+     * score, which can move a team up one spot at most. Never overstate it.
+     */
+    playoffPreview: { nit: { topFinishers: 5, draftBonusPoints: 1.5 } },
     features: {
       contracts: false,
       salaryCap: false,

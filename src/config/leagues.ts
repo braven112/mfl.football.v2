@@ -383,6 +383,14 @@ export interface LeagueDefinition {
     vpBuckets?: number[];
   };
   /**
+   * The Saturday Matchup Preview's playoff edition (src/utils/playoff-preview.mjs).
+   * Absent → the regular preview runs through the playoffs.
+   */
+  playoffPreview?: {
+    /** The NIT's round-1 draft bonus, as the Constitution states it. */
+    nit: { topFinishers: number; draftBonusPoints: number };
+  };
+  /**
    * The zone this league keeps its own time in — see `officialClock` in
    * leagues-data.mjs. Always present; read it with `leagueClock(slug)` rather
    * than reaching into the entry, and never fall back to a hardcoded Pacific

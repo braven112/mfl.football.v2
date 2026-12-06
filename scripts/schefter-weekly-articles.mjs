@@ -27,7 +27,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadJSON, resolveDataDir, getFeedPath, loadTeams, fetchLiveTransactions, fetchLiveScoring, fetchLiveProjections } from './article-utils/data-loaders.mjs';
+import { loadJSON, tryLoadJSON, resolveDataDir, getFeedPath, loadTeams, fetchLiveTransactions, fetchLiveScoring, fetchLiveProjections, fetchLivePlayoffBrackets } from './article-utils/data-loaders.mjs';
 import { getSeasonYear, getCurrentNFLWeek, getCompletedWeek } from './article-utils/week-resolver.mjs';
 import { callAnthropic } from './article-utils/ai-client.mjs';
 import { isDuplicate, appendToFeed, replaceInFeed } from './article-utils/feed-writer.mjs';
@@ -231,7 +231,7 @@ async function main() {
   }
   const guardResult = opts.week != null && idVariesByWeek
     ? true
-    : mod.guardSeason(week, year, new Date(), { completedWeek, currentWeek });
+    : mod.guardSeason(week, year, new Date(), { completedWeek, currentWeek, league });
   if (guardResult === false) {
     console.log('  [skip] Outside valid window for this article type. Exiting cleanly.');
     return;
@@ -294,6 +294,18 @@ async function main() {
       } catch (err) {
         console.warn(`  [warn] week ${week} projections unavailable (${err.message}); the committed copy is week ${data.projectedScores.projectedScores?.week}.`);
       }
+    }
+  }
+
+  // The playoff brackets, from MFL LIVE (Dec 2026): a playoff round fills in
+  // only once the one before it is final, after the roster sync may have run.
+  // Only a league with a playoff edition asks; the committed copy is the fallback.
+  if (mod.config.playoffBrackets && LEAGUES[league]?.playoffPreview) {
+    try {
+      data.playoffBrackets = await fetchLivePlayoffBrackets(league, year);
+    } catch (err) {
+      console.warn(`  [warn] live MFL playoff brackets unavailable (${err.message}); using the committed copy.`);
+      data.playoffBrackets = await tryLoadJSON(path.join(dataDir, 'playoff-brackets.json'));
     }
   }
 

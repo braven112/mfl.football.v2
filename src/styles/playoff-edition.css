@@ -1,0 +1,390 @@
+/**
+ * The Matchup Preview's playoff edition (AFL, Dec 2026): the masthead and
+ * bracket (PlayoffEditionMasthead.astro) and the playoff touches on each game
+ * card (StakesGameCard.astro: seed badges, the stakes line, the playoff tale
+ * of the tape and Buck's note).
+ *
+ * The banner is a broadcast-style title card, dark in BOTH themes, so its
+ * ink is literal. Everything else rides the card's own tokens (--prb-*,
+ * --sf-*), with one gold accent per theme that clears AA as text on its card.
+ */
+.mpv-theme,
+.sgc {
+  --pem-gold: #8a6d12;
+  --pem-gold-soft: rgba(201, 162, 39, 0.1);
+  --pem-gold-line: rgba(201, 162, 39, 0.45);
+}
+
+html.dark .mpv-theme,
+html.dark .sgc {
+  --pem-gold: #e5c158;
+  --pem-gold-soft: rgba(229, 193, 88, 0.08);
+  --pem-gold-line: rgba(229, 193, 88, 0.4);
+}
+
+/* ── Masthead ── */
+.pem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 1rem 1.25rem 0.25rem;
+}
+
+.pem-banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 1.25rem 1rem 1.1rem;
+  border-radius: var(--radius-lg, 0.75rem);
+  text-align: center;
+  color: #f8fafc;
+  background:
+    radial-gradient(120% 140% at 50% 0%, rgba(229, 193, 88, 0.18) 0%, rgba(229, 193, 88, 0) 60%),
+    linear-gradient(180deg, #111827 0%, #0b1120 100%);
+  border: 1px solid rgba(229, 193, 88, 0.35);
+  overflow: hidden;
+}
+
+.pem-banner::after {
+  content: '';
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(229, 193, 88, 0), #e5c158, rgba(229, 193, 88, 0));
+}
+
+.pem-eyebrow {
+  font-size: var(--font-size-2xs, 0.6875rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #e5c158;
+}
+
+.pem-title {
+  margin: 0;
+  font-size: clamp(1.5rem, 6.5vw, 2rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: #ffffff;
+  font-family: var(--style-section-font, inherit);
+}
+
+.pem-round {
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+/* ── Bracket ── */
+.pem-bracket {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 0.75rem;
+}
+
+.pem-conf,
+.pem-final {
+  border: var(--style-card-border, 1px solid var(--sf-border, #e5e7eb));
+  border-radius: var(--radius-lg, 0.75rem);
+  background: var(--sf-bg, #fff);
+  padding: 0.625rem 0.75rem 0.75rem;
+}
+
+.pem-conf-label {
+  margin: 0 0 0.4rem;
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--pem-gold);
+}
+
+.pem-rounds {
+  display: grid;
+  grid-template-columns: repeat(var(--pem-cols, 2), minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.pem-round-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.pem-round-name {
+  font-size: var(--font-size-2xs, 0.6875rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sf-text-secondary, #4b5563);
+  white-space: nowrap;
+}
+
+.pem-games {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 0.4rem;
+  flex: 1;
+}
+
+.pem-game {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--sf-border, #e5e7eb);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+/* This week's games: a soft gold frame, never a heavy stripe. */
+.pem-game--now {
+  border-color: var(--pem-gold-line);
+  background: var(--pem-gold-soft);
+}
+
+.pem-side {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.3rem 0.4rem;
+  font-size: var(--font-size-xs, 0.8125rem);
+  color: var(--sf-text-primary, #0f1419);
+}
+
+.pem-side + .pem-side {
+  border-top: 1px solid var(--sf-border, #e5e7eb);
+}
+
+.pem-side img {
+  width: 1.25rem;
+  height: 1.25rem;
+  object-fit: contain;
+  flex: none;
+}
+
+.pem-seed {
+  min-width: 0.9rem;
+  font-size: var(--font-size-2xs, 0.6875rem);
+  font-weight: 700;
+  color: var(--sf-text-secondary, #4b5563);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.pem-name {
+  font-weight: 700;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.pem-pts {
+  margin-left: auto;
+  padding-left: 0.25rem;
+  font-size: var(--font-size-2xs, 0.6875rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--sf-text-secondary, #4b5563);
+}
+
+.pem-side--won .pem-name,
+.pem-side--won .pem-pts {
+  color: var(--sf-text-primary, #0f1419);
+  font-weight: 800;
+}
+
+.pem-side--out {
+  opacity: 0.5;
+}
+
+.pem-side--tbd .pem-name {
+  font-weight: 600;
+  color: var(--sf-text-secondary, #4b5563);
+}
+
+.pem-final {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  grid-column: 1 / -1;
+}
+
+.pem-final.pem-game--now {
+  border-color: var(--pem-gold-line);
+}
+
+.pem-final-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+
+.pem-final-row .pem-side {
+  padding: 0;
+  font-size: var(--font-size-base, 1rem);
+}
+
+.pem-final-row .pem-side img {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.pem-final-vs {
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--sf-text-secondary, #4b5563);
+}
+
+.pem-link {
+  justify-self: start;
+}
+
+/* ── Sections under the copy ── */
+.pem-section + .pem-section {
+  padding-top: 0.5rem;
+}
+
+.pem-note {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--mpv-inset, #f8fafc);
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: 1.5;
+  color: var(--sf-text-secondary, #4b5563);
+}
+
+/* ── Game card touches ── */
+.sgc--po-title {
+  border-color: var(--pem-gold-line);
+}
+
+.sgc--po .sgc-kicker {
+  color: var(--pem-gold);
+}
+
+.sgc-seed {
+  display: inline-block;
+  margin-right: 0.35rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  font-size: var(--font-size-2xs, 0.6875rem);
+  font-weight: 800;
+  color: var(--pem-gold);
+  background: var(--pem-gold-soft);
+  border: 1px solid var(--pem-gold-line);
+  white-space: nowrap;
+}
+
+.sgc-stakes {
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  border-radius: 0.5rem;
+  text-align: center;
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--prb-ink, #0f1419);
+  background: var(--pem-gold-soft);
+}
+
+/* Playoff tale of the tape: A's value, the label, B's value. */
+.sgc-tape {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.6rem;
+}
+
+.sgc-tape-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--prb-line);
+  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--prb-ink);
+}
+
+.sgc-tape-head {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.sgc-tape-row > :first-child {
+  text-align: left;
+}
+
+.sgc-tape-row > :last-child {
+  text-align: right;
+}
+
+.sgc-tape-label {
+  text-align: center;
+  font-size: var(--font-size-2xs, 0.6875rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--prb-muted);
+  white-space: nowrap;
+}
+
+.sgc-tape-best {
+  font-weight: 800;
+}
+
+.sgc-tape-note {
+  margin: 0.3rem 0 0;
+  font-size: var(--font-size-2xs, 0.6875rem);
+  color: var(--prb-muted);
+}
+
+/* Buck's note: the historian's avatar and one line. */
+.sgc-buck {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.7rem;
+  border-radius: 0.5rem;
+  background: var(--mpv-inset, #f8fafc);
+  border: 1px solid var(--prb-line);
+}
+
+.sgc-buck img {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.sgc-buck figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.sgc-buck-name {
+  font-size: var(--font-size-2xs, 0.6875rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--prb-muted);
+}
+
+.sgc-buck-note {
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: 1.45;
+  font-style: italic;
+  color: var(--prb-ink);
+}
