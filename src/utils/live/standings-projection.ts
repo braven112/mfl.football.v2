@@ -106,6 +106,19 @@ export function hasStarted(matchup: LiveMatchup): boolean {
   );
 }
 
+/**
+ * This side has a lineup to project: at least one starter on the card.
+ *
+ * MFL lists a franchise in a week's `liveScoring` whether or not it has set a
+ * lineup, and one with no starters reads as live 0, projected 0. That is "no
+ * forecast", not "we forecast 0": counted, every team yet to set a lineup tied
+ * every other one, and the one owner who had set his early beat all of them —
+ * the AFL's Projected all-play showed 23 of 24 teams with 22 ties (2026-12-06).
+ */
+export function hasLineup(side: LiveMatchup['sides'][number]): boolean {
+  return side.players.length > 0;
+}
+
 function winPct(row: { wins: number; losses: number; ties: number }): number {
   const games = row.wins + row.losses + row.ties;
   return games === 0 ? 0 : (row.wins + row.ties / 2) / games;
@@ -138,6 +151,10 @@ export function projectStandings(
     // A live result needs a game that has started; a projected one does not —
     // "if every game ends as projected" covers the ones not yet kicked off.
     if (asLive && !hasStarted(matchup)) continue;
+    // A projected result needs a forecast on BOTH sides. A side with no
+    // lineup projects to 0, and "ends as projected" would hand its opponent a
+    // win (or both a 0-0 tie) nobody forecast.
+    if (!asLive && !matchup.sides.every(hasLineup)) continue;
     const score = (i: 0 | 1) =>
       asLive ? matchup.sides[i].live : matchup.sides[i].projectedFinal;
     ([0, 1] as const).forEach((i) => {

@@ -75,6 +75,14 @@
       "lede": "Front Office now walks a veteran extension or franchise tag through the same steps as Rosters: pick the years, see the terms with the formula and every season's salary, then add it to your saved plan. The plan bar keeps your cap space in view, and Review & submit files it when you're ready.",
       "image": "front-office-guide-flow.webp",
       "imageAlt": "The veteran extension terms step on Front Office: current and new salary, the term, the formula breakdown and the salary projection by season"
+    },
+    {
+      "date": "2026-12-06",
+      "league": "both",
+      "type": "bug-fix",
+      "area": "live-scoring",
+      "summary": "Projected standings on Live Scoring no longer count a team that hasn't set a lineup as scoring 0, which showed nearly every AFL team with 22 ties.",
+      "impact": "user"
     }
   ]
 }
