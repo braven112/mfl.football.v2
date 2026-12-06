@@ -14,6 +14,17 @@ Their reasoning is still why the current code looks the way it does — the CSS
 rules in particular were harvested into the rewrite — but the file and symbol
 names in them no longer exist. Read them as history, not as a map.
 
+## 2026-12-06 - The ESPN overlay picks ONE source; the baseline is gone
+
+Malik Nabers read 9.50 on the board against MFL's 4.70 (2 rec, 27 yds). ESPN's
+box line was one catch behind MFL, then each feed added a catch, so MFL's lead
+survived an ESPN move and was confirmed as a "bonus" (`u`); ESPN's catch-up
+then showed as `itemized + u`. Third time the baseline summed the feeds.
+Brandon's rule: ESPN and MFL points are never added together. The overlay now
+returns exactly MFL's number or exactly ESPN's (ESPN only while ahead and not
+stale). A seeded property test in `tests/live-espn-overlay.test.ts` fails on any
+other number, and the old code fails it within 15 trials.
+
 ## 2026-11-08 - A first-sighting gap is not a bonus until it settles (ESPN overlay)
 
 Owner report: opening the board mid-game showed 170-odd where MFL had 132.8,

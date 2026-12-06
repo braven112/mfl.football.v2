@@ -1,12 +1,17 @@
 /**
  * ESPN-first live scores (src/utils/live/espn-overlay.ts): a player moves the
- * moment ESPN's box score has a stat MFL has not counted, MFL takes back over
- * once it catches up, and the stat sheet never shows a "Not itemized" line
- * below zero while ESPN is ahead.
+ * moment ESPN's box score has a stat MFL has not counted, and MFL's number
+ * shows the rest of the time.
+ *
+ * THE RULE (Brandon, 2026-12-06): points from ESPN and MFL are never added
+ * together. When they disagree, the score shown is one source's number,
+ * whole. A "baseline" overlay that showed `itemized + (mfl − itemized)` taken
+ * at an earlier moment broke this three times — Malik Nabers read 9.50 against
+ * 4.70 on Dec 6 2026 — so the property test below drives random feeds through
+ * the overlay and fails on any number that is not exactly one of the two.
  */
 import { describe, expect, it } from 'vitest';
 import {
-  SETTLE_MS,
   STALE_MS,
   overlayPanel,
   overlayPlayerLive,
@@ -23,6 +28,61 @@ function run(steps: Array<[number, number, number | null]>): number[] {
   return steps.map(([now, mfl, itemized]) => overlayPlayerLive({ key: 'L:1', mfl, itemized, now, memory }));
 }
 
+/** Deterministic PRNG so a failure reproduces. */
+function mulberry32(seed: number) {
+  return () => {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+describe('ESPN and MFL points are never added together', () => {
+  it('Malik Nabers, Dec 6 2026: ESPN one catch behind MFL, both add a catch — never the sum', () => {
+    // ESPN's box line trails MFL by one catch, then each feed adds a catch, so
+    // MFL's lead looks unchanged after ESPN moved. The old overlay confirmed
+    // that lead as a "bonus" and, when ESPN caught up, showed ESPN + the lead
+    // (it read 9.50 for a 2-catch, 27-yard line MFL scored 4.70).
+    const shown = run([
+      [0, 2.4, 0], // MFL has catch 1, ESPN has nothing yet
+      [4 * MIN, 4.7, 2.3], // both add a catch; ESPN still one behind
+      [8 * MIN, 4.7, 2.3],
+      [9 * MIN, 4.7, 4.7], // ESPN catches up
+      [10 * MIN, 4.7, 4.7],
+    ]);
+    expect(shown).toEqual([2.4, 4.7, 4.7, 4.7, 4.7]);
+  });
+
+  it('every shown score is exactly MFL\'s or exactly ESPN\'s, across random feeds', () => {
+    const rand = mulberry32(20261206);
+    const values = [0, 2.3, 2.4, 4.7, 4.8, 7.2, 10.9, 12.5, 17.9];
+    const pick = () => values[Math.floor(rand() * values.length)];
+    const gaps = [10_000, 30_000, MIN, 4 * MIN, 16 * MIN];
+    for (let trial = 0; trial < 20_000; trial++) {
+      const memory: OverlayMemory = new Map();
+      let now = 0;
+      for (let step = 0; step < 16; step++) {
+        now += gaps[Math.floor(rand() * gaps.length)];
+        const mfl = pick();
+        const itemized = rand() < 0.1 ? null : pick();
+        const shown = overlayPlayerLive({ key: 'L:1', mfl, itemized, now, memory });
+        const fromOneSource = shown === mfl || (itemized !== null && shown === itemized);
+        if (!fromOneSource) {
+          throw new Error(`trial ${trial} step ${step}: mfl=${mfl} espn=${itemized} shown=${shown}`);
+        }
+      }
+    }
+  });
+
+  it('a bonus MFL scores beyond the box score is never stacked on ESPN\'s next stat', () => {
+    // MFL counts 2 points ESPN's line cannot see. ESPN's next catch shows only
+    // once ESPN alone is ahead of MFL; it is never ESPN + the 2.
+    expect(run([[0, 12, 10], [MIN, 12, 11], [2 * MIN, 12, 16], [3 * MIN, 18, 16]])).toEqual([12, 12, 16, 18]);
+  });
+});
+
 describe('overlayPlayerLive', () => {
   it('agrees with MFL when both feeds say the same thing', () => {
     expect(run([[0, 12.3, 12.3], [MIN, 12.3, 12.3]])).toEqual([12.3, 12.3]);
@@ -34,97 +94,41 @@ describe('overlayPlayerLive', () => {
   });
 
   it('hands back to MFL once it catches up, including a bonus the box score cannot see', () => {
-    expect(
-      run([
-        [0, 10, 10],
-        [MIN, 10, 18], // ESPN ahead
-        [2 * MIN, 21, 18], // MFL catches up with a +3 long-TD bonus
-      ]),
-    ).toEqual([10, 18, 21]);
+    expect(run([[0, 10, 10], [MIN, 10, 18], [2 * MIN, 21, 18]])).toEqual([10, 18, 21]);
   });
 
-  it('never drops below MFL once MFL has moved', () => {
+  it('never drops below MFL', () => {
     expect(run([[0, 10, 10], [MIN, 10, 18], [2 * MIN, 19, 18]])).toEqual([10, 18, 19]);
+    expect(run([[0, 20, 5], [30_000, 20, 12], [60_000, 20, 20]])).toEqual([20, 20, 20]);
   });
 
-  it('keeps an unitemized gap MFL scores beyond the box score, once ESPN has moved and it survived', () => {
-    // MFL counts 2 points ESPN's line cannot see (a 2-pt conversion, say). A
-    // quiet line cannot tell that from ESPN lagging, so ESPN's own number shows
-    // (never below MFL) until ESPN has MOVED, settled, and the gap is still 2.
-    expect(run([[0, 12, 10], [MIN, 12, 16]])).toEqual([12, 16]);
-    expect(run([[0, 12, 10], [SETTLE_MS, 12, 10], [SETTLE_MS + MIN, 12, 16]])).toEqual([12, 12, 16]);
-    const t = SETTLE_MS + MIN;
-    expect(
-      run([
-        [0, 12, 10],
-        [SETTLE_MS, 12, 10],
-        [t, 12, 16], // ESPN moves: pending gap not added
-        [t + SETTLE_MS, 18, 16], // MFL caught up, still 2 ahead: confirmed
-        [t + SETTLE_MS + MIN, 18, 20], // now the bonus rides on top
-      ]),
-    ).toEqual([12, 12, 16, 18, 22]);
-  });
-
-  it('never banks ESPN lagging MFL as a bonus when the baseline is retaken (Zay Flowers, Nov 2026)', () => {
-    // AFL WR: 1 pt/rec + 0.1/yd. MFL scores three catches (3 rec, 40 yds = 7)
-    // while ESPN's box line sits on the older 3.9 past SETTLE_MS. When ESPN
-    // catches up the score is MFL's 10.90, not 17.90 with 7 "Not itemized".
-    const t = MIN + SETTLE_MS;
+  it('never banks ESPN lagging MFL (Zay Flowers, Nov 2026)', () => {
     expect(
       run([
         [0, 3.9, 3.9],
         [MIN, 10.9, 3.9],
-        [t, 10.9, 3.9], // quiet line, MFL ahead: pending, not a bonus
-        [t + MIN, 10.9, 10.9], // ESPN catches up
-        [t + MIN + SETTLE_MS, 10.9, 10.9],
-        [t + 2 * MIN + SETTLE_MS, 10.9, 12.5], // a new catch ESPN has first
+        [5 * MIN, 10.9, 3.9],
+        [6 * MIN, 10.9, 10.9],
+        [10 * MIN, 10.9, 10.9],
+        [11 * MIN, 10.9, 12.5], // a new catch ESPN has first
       ]),
     ).toEqual([3.9, 10.9, 10.9, 10.9, 10.9, 12.5]);
-  });
-
-  it('a board opened while ESPN lags MFL never counts the catch-up twice', () => {
-    // Opened mid-game: MFL already has a 15-point TD, ESPN's box score does
-    // not yet. When ESPN catches up the score is still MFL's 20, not 35.
-    expect(run([[0, 20, 5], [30_000, 20, 20], [60_000, 20, 20]])).toEqual([20, 20, 20]);
-    // Part-way caught up: never below MFL.
-    expect(run([[0, 20, 5], [30_000, 20, 12]])).toEqual([20, 20]);
-    // ESPN then genuinely moves ahead: its newer number shows.
-    expect(run([[0, 20, 5], [30_000, 20, 20], [60_000, 20, 26]])).toEqual([20, 20, 26]);
   });
 
   it('a board opened with ESPN already ahead shows the newer number at once', () => {
     expect(run([[0, 10, 18]])).toEqual([18]);
   });
 
-  it('retakes the baseline once ESPN has sat still long enough for MFL to score it', () => {
-    // ESPN ahead; MFL catches up to 18 after SETTLE_MS, then ESPN moves again.
+  it('follows a stat correction once MFL makes it', () => {
+    expect(run([[0, 16, 16], [MIN, 16, 12], [5 * MIN, 12, 12]])).toEqual([16, 16, 12]);
+  });
+
+  it('keeps ESPN while MFL lags, then accepts MFL once ESPN\'s line has sat ahead for STALE_MS', () => {
     expect(
       run([
         [0, 10, 10],
         [MIN, 10, 18],
-        [MIN + SETTLE_MS, 18, 18],
-        [MIN + SETTLE_MS + MIN, 18, 24],
-      ]),
-    ).toEqual([10, 18, 18, 24]);
-  });
-
-  it('follows a stat correction downward once it settles', () => {
-    // ESPN takes back a catch; after it settles MFL agrees and the baseline resets.
-    expect(
-      run([
-        [0, 16, 16],
-        [MIN, 16, 12],
-        [MIN + SETTLE_MS, 12, 12],
-      ]),
-    ).toEqual([16, 12, 12]);
-  });
-
-  it('keeps ESPN while MFL lags past the settle window, then accepts MFL long after', () => {
-    expect(
-      run([
-        [0, 10, 10],
-        [MIN, 10, 18],
-        [MIN + SETTLE_MS, 10, 18], // MFL still behind: hold ESPN
+        [5 * MIN, 10, 18], // MFL still behind: hold ESPN
         [MIN + STALE_MS, 16, 18], // MFL settled lower for good: take its answer
       ]),
     ).toEqual([10, 18, 18, 16]);
