@@ -557,7 +557,8 @@
         "heading": "Step 5: Review and submit",
         "items": [
           "<strong>Tap Review &amp; submit.</strong> You'll see each move, what it does to this season's cap, and a <strong>Cap by year</strong> table: your payroll, his salary, and your cap space every season, next to what it was before.",
-          "<strong>Look for a negative cap number.</strong> If any season shows negative cap space, the extension would put you over the $45 million cap. Clear room first (or add 1 year instead of 2) before you submit.", "<strong>In this example, don't submit yet.</strong> Loveland's extension puts the team $620,782 over the cap this season, so the owner has to free up at least that much, with a cut or a trade, before he can submit it.",
+          "<strong>Look for a negative cap number.</strong> If any season shows negative cap space, the extension would put you over the $45 million cap. Clear room first (or add 1 year instead of 2) before you submit.",
+          "<strong>In this example, don't submit yet.</strong> Loveland's extension puts the team $620,782 over the cap this season, so the owner has to free up at least that much, with a cut or a trade, before he can submit it.",
           "<strong>Undo</strong> drops one move and <strong>Clear all</strong> drops them all. Your plan is saved to your account, so you can leave and come back to it.",
           "<strong>Tap Submit.</strong> The new contract is written to MFL right away. There's no commissioner approval step."
         ]
@@ -574,6 +575,58 @@
         "items": [
           "<strong>Submitting is final.</strong> Once it's on MFL, it's your veteran extension for the league year, and contracts can't be renegotiated.",
           "<strong>Not sure who to pick?</strong> The <em>Your veteran extension</em> card in <a href=\"/front-office\">Front Office</a> says whether you've used yours this league year and lists your likely candidates first: players under $3 million who have finished in the top 10 at their position."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "auto-sub",
+    "title": "Auto-sub",
+    "summary": "Pick a backup for each starter. If a starter is ruled out before his game, your backup goes in on MFL by itself and you get a push.",
+    "featurePath": "/lineup",
+    "featureLabel": "Open Set Lineup",
+    "icon": "exchange",
+    "updated": "2026-12-01",
+    "leagues": [
+      "theleague",
+      "afl"
+    ],
+    "visibility": "admin",
+    "body": [
+      "Injury news comes late. A player can be ruled out Friday, or listed inactive 90 minutes before kickoff while you are at work or asleep. Auto-sub covers you: you pick one backup for each starter on <a href=\"/lineup\">Set Lineup</a>, and if that starter is ruled out before his game locks, your backup takes his place in your MFL lineup. You choose every backup. The site never picks one for you.",
+      {
+        "type": "list",
+        "heading": "Turn it on",
+        "items": [
+          "<strong>Open <a href=\"/lineup\">Set Lineup</a></strong> and scroll below your bench to the <strong>Auto-sub</strong> card.",
+          "<strong>Flip the switch on.</strong> We check that your MFL sign-in works, then keep it encrypted so the swap can run while you're away. If it has expired, you'll be asked to sign in again first.",
+          "<strong>Tap a starter's backup button</strong> and pick who replaces him. You only see players who can legally take his spot. Tap <strong>No backup</strong> to clear one."
+        ]
+      },
+      {
+        "type": "list",
+        "heading": "When a swap happens",
+        "items": [
+          "<strong>Only for Out, IR or Suspended.</strong> Game-day inactives count, because MFL lists them as Out. Questionable and Doubtful never trigger a swap.",
+          "<strong>Only before his game locks.</strong> We check 75 minutes before each kickoff and several more times until 4 minutes before, so Thursday, Sunday, Monday and holiday games are all covered.",
+          "<strong>Only into a player who can play.</strong> If your backup is also ruled out, on bye, or his game has already started, nothing is swapped. A locked player is never moved.",
+          "<strong>Your choices carry over.</strong> A backup stays picked week to week until you change it, even when that starter sits on your bench for a week."
+        ]
+      },
+      {
+        "type": "list",
+        "heading": "What you'll hear",
+        "items": [
+          "<strong>A push for every swap</strong>, naming who went out and who went in.",
+          "<strong>A push when no swap was possible</strong>, saying why, so you can still fix your lineup before kickoff.",
+          "<strong>A push if your MFL sign-in has expired.</strong> Sign in again and auto-sub picks up where it left off. You can turn these alerts off on <a href=\"/notifications\">Notifications</a>, but we recommend keeping them on."
+        ]
+      },
+      {
+        "type": "list",
+        "heading": "Turning it off",
+        "items": [
+          "<strong>Flip the switch off</strong> on Set Lineup. We delete your saved MFL sign-in right away. Your backup picks are kept in case you turn it back on."
         ]
       }
     ]

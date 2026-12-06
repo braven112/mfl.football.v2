@@ -141,6 +141,17 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
     live: true,
   },
   {
+    id: 'auto-sub',
+    group: 'your-team',
+    label: 'Auto-sub swaps',
+    description: 'Auto-sub swapped a ruled-out starter for your backup, or could not.',
+    cadence: 'Only when one of your starters is ruled out',
+    defaultOn: true,
+    appDefaultOn: true,
+    requiresFeature: 'autoSub',
+    live: true,
+  },
+  {
     id: 'trade-accepted',
     group: 'your-team',
     label: 'Trades accepted',

@@ -7,7 +7,8 @@
     "src/components/shared/live-broadcast/BroadcastRemote.tsx": "Renders nothing until the owner's paired-TV list arrives from the server, then one link to remote mode; the remote itself is the TvRemote story.",
     "src/components/shared/brand/BrandCopy.astro": "Renders only a visually-hidden live region and the Brand Book's delegated Copy-button listener; there is nothing visible to snapshot. The buttons it serves are in the File strip story.",
     "src/components/shared/marketing/MarketingShell.astro": "A page shell, not a component: it wraps SplashLayout (the <html> document) around a slot, so a story would render a whole document inside the canvas. Its pieces are covered by the service pages that render it.",
-    "src/components/shared/MyRanksMarker.astro": "Renders nothing unless the viewer is the site owner's own session, and then only a hidden notice the client reveals when his private board fails to load; a static story snapshots a blank frame."
+    "src/components/shared/MyRanksMarker.astro": "Renders nothing unless the viewer is the site owner's own session, and then only a hidden notice the client reveals when his private board fails to load; a static story snapshots a blank frame.",
+    "src/components/shared/lineup/AutoSubPanel.astro": "Renders an empty shell; its rows come from the owner's saved backups (/api/auto-sub) and the Set Lineup page's live payload (window.__LINEUP_DATA__), so a static story snapshots a card with no rows. Covered by the Set Lineup page."
   },
   "backlog": [
     "src/components/shared/AccountingConsole.astro",

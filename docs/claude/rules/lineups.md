@@ -314,3 +314,40 @@ lineup isn't working").
   order yet; it still shows the default layout.
 
 `tests/lineup-slot-order.test.ts` pins the fallback rules and the wiring.
+
+## Auto-sub (Dec 2026) — the owner's backup, the owner's login
+
+An opted-in owner picks ONE backup per starter on Set Lineup
+(`AutoSubPanel.astro`); if the starter is ruled Out / IR / Suspended before his
+game locks, `api/cron/auto-sub.ts` swaps the backup in on MFL and pushes the
+outcome (`auto-sub` category). Brandon's rules, 2026-11-30:
+
+- **The owner chooses, never us.** No backup, or a backup who is hurt, on bye,
+  already playing, already starting or illegal for the slot → nothing is
+  swapped and the owner gets a push saying why. A locked player is never moved.
+  Questionable and Doubtful never trigger. `planAutoSubs`
+  (`src/utils/auto-sub-rules.ts`) owns all of it and the picker imports the
+  same `isLegalSwap`, so the UI never offers a backup the cron would refuse.
+- **A backup is picked in the starter sheet, not a second picker** (Brandon,
+  2026-12-01). `AutoSubPanel` sends `lineup:pick-backup` with the legal
+  candidate ids; LineupPage's change-player sheet opens in backup mode (same
+  current card, same table, plus a "No backup" row) and answers with
+  `lineup:backup-chosen`. Never grow a separate backup sheet again.
+- **It writes with the OWNER's stored login, never commissioner access.**
+  Both leagues keep MFL lockout on, which refuses every impersonating write
+  ("Can not impersonate another franchise when LOCKOUT is on"). Turning
+  auto-sub on proves the session cookie live and stores it encrypted
+  (key derived from the push-credential root, `PUSH_CREDENTIAL_KEY` else
+  `JWT_SECRET`, under its own HKDF label); turning it off deletes it; a sign-in refreshes it only
+  for an owner who opted in. Keys carry the MFL league id — both leagues have
+  a 0001.
+- **Timing is checkpoints, not a band.** The cron ticks every minute and runs
+  only when a kickoff is exactly 75/50/35/25/15/8/4 minutes away
+  (`AUTO_SUB_CHECKPOINT_MINUTES`), in-process rather than a GitHub bridge,
+  because a swap that lands after the lock is no swap. Each outcome is pushed
+  once per week (`claimOutcome`).
+- **Live reads only.** Rosters, injuries, the week's lineups and kickoffs are
+  read from MFL on the tick; any one missing skips the league until the next
+  checkpoint. Never decide a swap on the committed feeds.
+
+Guard: `tests/auto-sub-rules.test.ts`.
