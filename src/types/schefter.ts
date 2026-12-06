@@ -572,6 +572,14 @@ export interface MatchupVisuals {
   raceGroups?: Array<{ label: string; race: PlayoffRace }>;
   /** Games left off the cards (a large league shows only the biggest). */
   moreGames?: number;
+  /** The playoff edition's masthead (AFL, Dec 2026). Absent on every regular-season preview. */
+  playoffEdition?: {
+    label: string;
+    week: number;
+    bracket: PlayoffBracketStrip | null;
+    /** The NIT's prize and draft bonus, worded once (playoff-preview.mjs#nitDraftNote). */
+    nitNote: string | null;
+  };
 }
 
 export interface MatchupKeyNflGame {
@@ -624,6 +632,48 @@ export interface MatchupVisualsMatchup {
   lastFive?: { a: LastFiveWeek[]; b: LastFiveWeek[] };
   stakes?: MatchupStakes | null;
   gauntlet?: { a: GauntletStrip | null; b: GauntletStrip | null };
+  /** The playoff edition (AFL, Dec 2026; src/utils/playoff-preview.mjs). */
+  playoff?: MatchupPlayoffInfo;
+}
+
+/** One playoff-week game: its tournament, round, seeds, stakes and (title path) playoff history. */
+export interface MatchupPlayoffInfo {
+  section: 'title' | 'pride' | 'nit';
+  round: string;
+  stakes: string;
+  seedA: number | null;
+  seedB: number | null;
+  /** 'AL' | 'NL' | 'NIT': the bracket a seed was given in. */
+  poolA: string | null;
+  poolB: string | null;
+  /** Title-path cards only: their playoff meetings (A's score first, oldest first). */
+  meetings?: Array<{ year: number; week: number; score: number; opp: number }>;
+  resumeA?: PlayoffResume | null;
+  resumeB?: PlayoffResume | null;
+  /** Buck Archives' one-line playoff note, code-written from the history. */
+  buck?: string;
+}
+
+/** A team's playoff record under its current owner (src/utils/playoff-preview.mjs#playoffResume). */
+export interface PlayoffResume {
+  franchiseId: string;
+  since: number | null;
+  seasons: number;
+  trips: number;
+  lastTrip: number | null;
+  wins: number;
+  losses: number;
+  /** Trips to the AFL title game. */
+  finals: number;
+  titles: number[];
+}
+
+/** The bracket the playoff masthead draws. A side not decided yet has a null franchise. */
+export interface PlayoffBracketSide { franchiseId: string | null; seed: number | null; points: number | null; /** AFL Championship sides: the bracket ('al' | 'nl') each comes from. */ from?: string | null }
+export interface PlayoffBracketGame { week: number; current: boolean; a: PlayoffBracketSide; b: PlayoffBracketSide; winner: string | null }
+export interface PlayoffBracketStrip {
+  conferences: Array<{ label: string; rounds: Array<{ week: number; games: PlayoffBracketGame[] }> }>;
+  final: PlayoffBracketGame | null;
 }
 
 export interface LastFiveWeek { week: number; score: number; result: 'W' | 'L' | 'T' | 'S' }

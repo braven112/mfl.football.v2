@@ -7,7 +7,7 @@
  *
  * Owner's rule: the last-five-meetings scores stay on ONE line on a phone.
  */
-import type { MatchupVisualsMatchup, MatchupStakesSide, GauntletStrip, LastFiveWeek } from '../../../types/schefter';
+import type { MatchupVisualsMatchup, MatchupStakesSide, GauntletStrip, LastFiveWeek, PlayoffResume } from '../../../types/schefter';
 import { teamAccentVar } from '../../../utils/team-accent-css';
 import type { MatchupTeam } from './MatchupPreviewSection.astro';
 import { shortenParagraphs } from '../../../utils/article-paragraphs.mjs';
@@ -15,6 +15,7 @@ import { normalizeTeamCode } from '../../../utils/nfl-logo';
 import MatchupMiniMap from './MatchupMiniMap.astro';
 import type { StoredHometown } from '../../../utils/owner-hometowns';
 import '../../../styles/playoff-race.css';
+import '../../../styles/playoff-edition.css';
 
 export interface Props {
   m: MatchupVisualsMatchup;
@@ -74,6 +75,38 @@ const oddsRows = stakes
 const ga: GauntletStrip | null = m.gauntlet?.a ?? null;
 const gb: GauntletStrip | null = m.gauntlet?.b ?? null;
 const gWeeks = (ga?.cells.length ?? 0) >= (gb?.cells.length ?? 0) ? ga?.cells ?? [] : gb?.cells ?? [];
+// The playoff edition (AFL, Dec 2026): seeds by the names, the stakes line
+// under them, and on a title-path card the playoff history in place of the
+// regular-season rivalry (Brandon: "tailored towards playoff history").
+const po = m.playoff ?? null;
+const seedLabel = (seed: number | null | undefined, pool: string | null | undefined) =>
+  seed == null ? null : `${pool ?? ''} #${seed}`.trim();
+const seedA = po ? seedLabel(po.seedA, po.poolA) : null;
+const seedB = po ? seedLabel(po.seedB, po.poolB) : null;
+const playoffHistory = Boolean(po && (po.resumeA || po.resumeB));
+const meetings = po?.meetings ?? [];
+const meetA = meetings.filter((g) => g.score > g.opp).length;
+const meetB = meetings.filter((g) => g.score < g.opp).length;
+type ResumeRow = { label: string; a: string; b: string; better: 'a' | 'b' | null };
+const resumeRows: ResumeRow[] = (() => {
+  if (!playoffHistory) return [];
+  const ra: PlayoffResume | null = po!.resumeA ?? null;
+  const rb: PlayoffResume | null = po!.resumeB ?? null;
+  const cmp = (x: number | null | undefined, y: number | null | undefined): 'a' | 'b' | null =>
+    x == null || y == null || x === y ? null : x > y ? 'a' : 'b';
+  const pctOf = (r: PlayoffResume | null) => (r && r.wins + r.losses > 0 ? r.wins / (r.wins + r.losses) : null);
+  return [
+    { label: 'Playoff trips', a: ra ? String(ra.trips) : '–', b: rb ? String(rb.trips) : '–', better: cmp(ra?.trips, rb?.trips) },
+    { label: 'Playoff record', a: ra ? `${ra.wins}-${ra.losses}` : '–', b: rb ? `${rb.wins}-${rb.losses}` : '–', better: cmp(pctOf(ra), pctOf(rb)) },
+    { label: 'Title games', a: ra ? String(ra.finals) : '–', b: rb ? String(rb.finals) : '–', better: cmp(ra?.finals, rb?.finals) },
+    { label: 'AFL titles', a: ra ? (ra.titles.length ? ra.titles.join(', ') : '0') : '–', b: rb ? (rb.titles.length ? rb.titles.join(', ') : '0') : '–', better: cmp(ra?.titles.length, rb?.titles.length) },
+    { label: 'Last trip', a: ra?.lastTrip ? String(ra.lastTrip) : 'First', b: rb?.lastTrip ? String(rb.lastTrip) : 'First', better: null },
+  ];
+})();
+const sinceNote = (() => {
+  const ys = [po?.resumeA?.since, po?.resumeB?.since].filter((y): y is number => y != null);
+  return ys.length ? 'Under the current owners.' : '';
+})();
 const ordinal = (n: number) => {
   const s = ['th', 'st', 'nd', 'rd'];
   const v = n % 100;
@@ -81,14 +114,14 @@ const ordinal = (n: number) => {
 };
 ---
 
-<article class="sgc" style={`--sgc-a: ${teamAccentVar(a)}; --sgc-b: ${teamAccentVar(b)}; --mpv-a: var(--sgc-a); --mpv-b: var(--sgc-b)`}>
+<article class={`sgc${po ? ` sgc--po sgc--po-${po.section}` : ''}`} style={`--sgc-a: ${teamAccentVar(a)}; --sgc-b: ${teamAccentVar(b)}; --mpv-a: var(--sgc-a); --mpv-b: var(--sgc-b)`}>
   <span class="sgc-kicker">{kicker}</span>
   <div class="sgc-head">
     <div class="sgc-team">
       {teamA.icon && <img src={teamA.icon} alt="" width="32" height="32" loading="lazy" />}
       <span class="sgc-id">
         <span class="sgc-name" style="color: var(--sgc-a)" data-names={JSON.stringify(names(teamA))}>{names(teamA)[0]}</span>
-        <span class="sgc-rec sgc-num">{record(m.a)}</span>
+        <span class="sgc-rec sgc-num">{seedA && <b class="sgc-seed">{seedA}</b>}{record(m.a)}</span>
       </span>
     </div>
     <span class="sgc-vs">vs</span>
@@ -96,10 +129,12 @@ const ordinal = (n: number) => {
       {teamB.icon && <img src={teamB.icon} alt="" width="32" height="32" loading="lazy" />}
       <span class="sgc-id">
         <span class="sgc-name" style="color: var(--sgc-b)" data-names={JSON.stringify(names(teamB))}>{names(teamB)[0]}</span>
-        <span class="sgc-rec sgc-num">{record(m.b)}</span>
+        <span class="sgc-rec sgc-num">{seedB && <b class="sgc-seed">{seedB}</b>}{record(m.b)}</span>
       </span>
     </div>
   </div>
+
+  {po?.stakes && <p class="sgc-stakes">{po.stakes}</p>}
 
   {/* The two hometowns and the miles between them, under the names (owner's
       call, 2026-11-16: the map is back on every game card). */}
@@ -156,7 +191,58 @@ const ordinal = (n: number) => {
     </div>
   )}
 
-  <div class="sgc-sec">
+  {playoffHistory && (
+    <div class="sgc-sec sgc-po">
+      <h4>Playoff history</h4>
+      {meetings.length > 0 ? (
+        <Fragment>
+          <p class="sgc-swing">
+            {meetings.length === 1 ? 'One playoff meeting' : `${meetings.length} playoff meetings`}:{' '}
+            {meetA === meetB
+              ? <b>{`even at ${meetA}-${meetB}`}</b>
+              : <Fragment><b>{meetA > meetB ? teamA.short : teamB.short}</b>{` lead ${Math.max(meetA, meetB)}-${Math.min(meetA, meetB)}.`}</Fragment>}
+          </p>
+          <div class="sgc-meet" style={`grid-template-columns: repeat(${Math.min(meetings.length, 5)}, minmax(0, 1fr))`}>
+            {meetings.slice(-5).map((g) => (
+              <div>
+                <i style={`background: ${g.score >= g.opp ? 'var(--sgc-a)' : 'var(--sgc-b)'}`}></i>
+                <b class="sgc-num">{fmt(g.score)}-{fmt(g.opp)}</b>
+                <span>{g.year}</span>
+              </div>
+            ))}
+          </div>
+        </Fragment>
+      ) : (
+        <p class="sgc-swing">First playoff meeting between these two.</p>
+      )}
+      <div class="sgc-tape" role="table" aria-label="Playoff tale of the tape">
+        <div class="sgc-tape-row sgc-tape-head" role="row">
+          <span class="sgc-lbl" role="columnheader" style="color: var(--sgc-a)">{tag(teamA)}</span>
+          <span role="columnheader"></span>
+          <span class="sgc-lbl" role="columnheader" style="color: var(--sgc-b)">{tag(teamB)}</span>
+        </div>
+        {resumeRows.map((r) => (
+          <div class="sgc-tape-row" role="row">
+            <span class={`sgc-num${r.better === 'a' ? ' sgc-tape-best' : ''}`} role="cell">{r.a}</span>
+            <span class="sgc-tape-label" role="rowheader">{r.label}</span>
+            <span class={`sgc-num${r.better === 'b' ? ' sgc-tape-best' : ''}`} role="cell">{r.b}</span>
+          </div>
+        ))}
+      </div>
+      {sinceNote && <p class="sgc-tape-note">{sinceNote}</p>}
+      {po?.buck && (
+        <figure class="sgc-buck">
+          <img src="/assets/buck-archives-avatar.webp" alt="" width="36" height="36" loading="lazy" />
+          <figcaption>
+            <span class="sgc-buck-name">Buck Archives, league historian</span>
+            <span class="sgc-buck-note">{po.buck}</span>
+          </figcaption>
+        </figure>
+      )}
+    </div>
+  )}
+
+  {!playoffHistory && <div class="sgc-sec">
     <h4>The rivalry</h4>
     {series && seriesTotal > 0 ? (
       <div class="sgc-series sgc-num" role="img" aria-label={`All-time series: ${teamA.short} ${series.aWins}, ${teamB.short} ${series.bWins}${series.ties ? `, ${series.ties} ties` : ''}`}>
@@ -178,7 +264,7 @@ const ordinal = (n: number) => {
       </div>
     )}
     {rivalryHref && series && <a class="sgc-link" href={rivalryHref}>The full rivalry</a>}
-  </div>
+  </div>}
 
   {(fa.length > 0 || fb.length > 0) && (
     <div class="sgc-sec">
