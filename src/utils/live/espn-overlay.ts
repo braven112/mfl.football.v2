@@ -86,6 +86,31 @@ export function overlayPlayerLive({ key, mfl, itemized, now, memory }: OverlayPl
   return itemized;
 }
 
+/**
+ * How old the MFL board under the overlay may be before ESPN stops being laid
+ * on top of it.
+ *
+ * The overlay moves a row to ESPN's number and moves the TEAM by the same
+ * delta, but leaves everything else on the team as MFL said it: who is yet to
+ * play, the projection still to come. That is only coherent while the two
+ * feeds describe the same afternoon. A phone tab left in the background
+ * freezes its poll timers, so on return it can hold an MFL board from hours
+ * earlier while the ESPN detail feed is already current — and the overlay then
+ * paired tonight's points with this afternoon's "4 to play", which put each
+ * team's full remaining projection on top of points already scored (Dec 6
+ * 2026: 89.97 live, "Proj 181.75" against a real 89.97; a defense ESPN cannot
+ * itemize stuck at the afternoon's 0, so its side read 57.46 not 65.26). A
+ * board this stale shows MFL's own numbers, consistent with each other, until
+ * the refetch on return lands. Three idle polls of slack, so a normal board
+ * between polls never loses the overlay.
+ */
+export const OVERLAY_MAX_BOARD_AGE_MS = 5 * 60_000;
+
+/** True while the MFL board is recent enough for ESPN to be laid over it. */
+export function boardFreshForOverlay(boardReceivedAt: number, now: number): boolean {
+  return Number.isFinite(boardReceivedAt) && now - boardReceivedAt <= OVERLAY_MAX_BOARD_AGE_MS;
+}
+
 export interface OverlayContext {
   boxScore: Record<string, PlayerBoxScore>;
   /** This panel's league rules; null/undefined leaves the panel on MFL's numbers. */

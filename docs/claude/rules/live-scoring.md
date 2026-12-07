@@ -481,3 +481,14 @@ beyond the box score waits for MFL on his next stat instead of moving early.
 Do not reintroduce a baseline, offset or blend. Guard:
 `tests/live-espn-overlay.test.ts` (a seeded property test drives random feeds
 and fails on any shown number that is not exactly one source's).
+
+The overlay also needs both feeds to describe the SAME moment. It moves a row
+and its team's live total to ESPN's number but leaves MFL's "yet to play" and
+remaining projection alone, so it is only coherent while the MFL board is
+fresh. A phone tab restored from the background held an afternoon MFL board
+while the ESPN feed was current (Dec 6 2026: 89.97 live with "Proj 181.75" and
+"4 to play" on final games; a defense ESPN cannot itemize stuck at 0). Two
+rules: `LiveBoard` refetches the moment the page is visible again
+(`visibilitychange`, and `pageshow` from the back/forward cache), and the
+overlay is OFF for a board older than `OVERLAY_MAX_BOARD_AGE_MS`
+(`boardFreshForOverlay`). Guard: `tests/live-espn-overlay.test.ts`.

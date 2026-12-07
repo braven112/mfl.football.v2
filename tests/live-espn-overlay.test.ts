@@ -10,9 +10,12 @@
  * 4.70 on Dec 6 2026 — so the property test below drives random feeds through
  * the overlay and fails on any number that is not exactly one of the two.
  */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  OVERLAY_MAX_BOARD_AGE_MS,
   STALE_MS,
+  boardFreshForOverlay,
   overlayPanel,
   overlayPlayerLive,
   type OverlayMemory,
@@ -213,5 +216,29 @@ describe('overlayPanel', () => {
     expect(overlayPanel(s, { rules, meta, memory: new Map(), boxScore: box(200, 1), now: 0 })).toBe(s);
     const p = panel();
     expect(overlayPanel(p, { rules: null, meta, memory: new Map(), boxScore: box(200, 1), now: 0 })).toBe(p);
+  });
+});
+
+describe('ESPN is never laid over an MFL board from hours ago', () => {
+  // Dec 6 2026: a phone tab restored from the background held an afternoon MFL
+  // board ("4 to play", a defense at 0) while ESPN's feed was current. The
+  // overlay moved the rows to tonight's points and left the afternoon's
+  // remaining projection on top: 89.97 live read "Proj 181.75".
+  it('turns off once the board is older than OVERLAY_MAX_BOARD_AGE_MS', () => {
+    const t = 1_000_000_000;
+    expect(boardFreshForOverlay(t, t)).toBe(true);
+    expect(boardFreshForOverlay(t, t + 90_000)).toBe(true); // one idle poll
+    expect(boardFreshForOverlay(t, t + OVERLAY_MAX_BOARD_AGE_MS + 1)).toBe(false);
+    expect(boardFreshForOverlay(t, t + 4 * 60 * MIN)).toBe(false);
+    expect(boardFreshForOverlay(Number.NaN, t)).toBe(false);
+  });
+
+  it('the board refetches on return to the tab and gates the overlay on board age', () => {
+    const src = readFileSync('src/components/shared/live/LiveBoard.tsx', 'utf8');
+    expect(src).toMatch(/addEventListener\('visibilitychange'/);
+    expect(src).toMatch(/addEventListener\('pageshow'/);
+    expect(src).toMatch(/removeEventListener\('visibilitychange'/);
+    expect(src).toMatch(/overlayOn\s*=\s*overlayEnabled\s*&&\s*boardFreshForOverlay\(/);
+    expect(src).toMatch(/boardReceivedAt\.current\s*=\s*Date\.now\(\)/);
   });
 });
