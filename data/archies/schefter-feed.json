@@ -2,6 +2,139 @@
   "$comment": "Archie's Fantasy Football League news feed. Starts empty; the weekly Gauntlet column is the first thing written here.",
   "posts": [
     {
+      "id": "sf_notebook_archies_20261206",
+      "timestamp": "2026-12-06T20:49:58.000Z",
+      "type": "transaction",
+      "transactionSubType": "NOTEBOOK",
+      "format": "notebook",
+      "tier": "minor",
+      "headline": "Around the league: Dec 6 notebook",
+      "body": "Notes from around the league today:\n- Nomads grab RB, Emanuel Wilson\n- Chargers sign WR, Chris Godwin\n- Moose place TreVeyon Henderson on IR\n- Apache place A.J. Brown on IR\n- Apache sign WR, Caleb Douglas\n- Apache sign WR, Simi Fehoko\n- Tikis claim the Philadelphia Eagles defense\n- Tikis grab WR, Makai Lemon\n- Mafia pick up WR, Caleb Douglas",
+      "franchiseIds": [
+        "0073",
+        "0035",
+        "0095",
+        "0093",
+        "0066",
+        "0008"
+      ],
+      "playerIds": [
+        "16432",
+        "13163",
+        "17043",
+        "17068",
+        "14104",
+        "17599",
+        "15303",
+        "0518",
+        "17499"
+      ],
+      "sourceTimestamp": "1796590198",
+      "items": [
+        {
+          "sourceTimestamp": "1796561627",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Nomads grab RB, Emanuel Wilson",
+          "franchiseIds": [
+            "0073"
+          ],
+          "playerIds": [
+            "16432"
+          ]
+        },
+        {
+          "sourceTimestamp": "1796568076",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Chargers sign WR, Chris Godwin",
+          "franchiseIds": [
+            "0035"
+          ],
+          "playerIds": [
+            "13163"
+          ]
+        },
+        {
+          "sourceTimestamp": "1796579545",
+          "transactionSubType": "IR",
+          "line": "Moose place TreVeyon Henderson on IR",
+          "franchiseIds": [
+            "0095"
+          ],
+          "playerIds": [
+            "17043",
+            "17068"
+          ]
+        },
+        {
+          "sourceTimestamp": "1796580054",
+          "transactionSubType": "IR",
+          "line": "Apache place A.J. Brown on IR",
+          "franchiseIds": [
+            "0093"
+          ],
+          "playerIds": [
+            "14104"
+          ]
+        },
+        {
+          "sourceTimestamp": "1796580251",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Apache sign WR, Caleb Douglas",
+          "franchiseIds": [
+            "0093"
+          ],
+          "playerIds": [
+            "17599"
+          ]
+        },
+        {
+          "sourceTimestamp": "1796580300",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Apache sign WR, Simi Fehoko",
+          "franchiseIds": [
+            "0093"
+          ],
+          "playerIds": [
+            "15303"
+          ]
+        },
+        {
+          "sourceTimestamp": "1796585681",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Tikis claim the Philadelphia Eagles defense",
+          "franchiseIds": [
+            "0066"
+          ],
+          "playerIds": [
+            "0518"
+          ]
+        },
+        {
+          "sourceTimestamp": "1796585955",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Tikis grab WR, Makai Lemon",
+          "franchiseIds": [
+            "0066"
+          ],
+          "playerIds": [
+            "17499"
+          ]
+        },
+        {
+          "sourceTimestamp": "1796590198",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Mafia pick up WR, Caleb Douglas",
+          "franchiseIds": [
+            "0008"
+          ],
+          "playerIds": [
+            "17599"
+          ]
+        }
+      ],
+      "league": "archies"
+    },
+    {
       "id": "sf_notebook_archies_20261205",
       "timestamp": "2026-12-06T06:22:49.000Z",
       "type": "transaction",
@@ -23925,6 +24058,6 @@
       }
     }
   ],
-  "lastScanTimestamp": "2026-12-06T07:04:11.708Z",
-  "lastProcessedMflTimestamp": "1796538169"
+  "lastScanTimestamp": "2026-12-06T20:53:05.919Z",
+  "lastProcessedMflTimestamp": "1796590198"
 }
