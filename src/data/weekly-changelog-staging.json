@@ -75,6 +75,14 @@
       "lede": "Front Office now walks a veteran extension or franchise tag through the same steps as Rosters: pick the years, see the terms with the formula and every season's salary, then add it to your saved plan. The plan bar keeps your cap space in view, and Review & submit files it when you're ready.",
       "image": "front-office-guide-flow.webp",
       "imageAlt": "The veteran extension terms step on Front Office: current and new salary, the term, the formula breakdown and the salary projection by season"
+    },
+    {
+      "date": "2026-12-06",
+      "type": "bug-fix",
+      "summary": "Live scores no longer add ESPN's and MFL's points together when the two disagree; a player shows one source's number, never both added up.",
+      "impact": "user",
+      "area": "live-scoring",
+      "league": "both"
     }
   ]
 }
