@@ -66,7 +66,7 @@ import LvWeekStats from './LvWeekStats';
 import LvHauntedScene from './LvHauntedScene';
 import LvCabinScene from './LvCabinScene';
 import { weekStats } from '../../../utils/live/week-stats';
-import { overlayPanel, type OverlayMemory } from '../../../utils/live/espn-overlay';
+import { boardFreshForOverlay, overlayPanel, type OverlayMemory } from '../../../utils/live/espn-overlay';
 import { useLeagueRules } from './rules-cache';
 
 /** Matches the cadence the board this replaces used. */
@@ -278,6 +278,13 @@ export default function LiveBoard({
 }: LiveBoardProps): JSX.Element {
   const [board, setBoard] = useState<Board>(initialBoard);
   /**
+   * When THIS page last received the board, on the client's own clock: the
+   * server's stamp for the first paint, then the moment each poll landed. A
+   * tab restored from the background holds an old value here, which is what
+   * keeps the ESPN overlay off a board from hours ago (`boardFreshForOverlay`).
+   */
+  const boardReceivedAt = useRef<number>(Date.parse(initialBoard.fetchedAt) || Date.now());
+  /**
    * The open NFL GAME — chosen on the rail, which is a separate island, so it
    * arrives through a shared module store rather than a prop
    * (`nfl-game-select.ts`). Registering is what turns the rail's cards into
@@ -414,6 +421,7 @@ export default function LiveBoard({
         // rather than wiping a live screen, so "the feed says nothing" and "we
         // could not reach the feed" stay separate all the way to the screen.
         if (data && data.ok !== false) {
+          boardReceivedAt.current = Date.now();
           setBoard(pollShape === 'mfl-live' ? fromMflLiveBoard(data as MflLiveBoard) : (data as Board));
           setFeed({ status: 'ok', fetchedAt: Date.now() });
         } else {
@@ -436,9 +444,31 @@ export default function LiveBoard({
     // Polling is UNCONDITIONAL. A flag that can be wrong must never be able to
     // stop the board asking for a score; it only sets how often.
     timer = setTimeout(tick, shouldPollLive(slateRef.current, isLive) ? POLL_LIVE_MS : POLL_IDLE_MS);
+
+    /**
+     * BACK FROM THE BACKGROUND: ask now, not when the frozen timer gets round
+     * to it. A phone freezes a background tab's timers and restores the page
+     * as it was (also from the back/forward cache, `pageshow` persisted), so
+     * the board on screen can be hours old while the ESPN feeds beside it are
+     * already current. Waiting out the old timer showed that mix (Dec 6 2026);
+     * a refresh "fixed" it only because a refresh is a fresh read.
+     */
+    const resume = () => {
+      if (cancelled || document.visibilityState !== 'visible') return;
+      if (Date.now() - boardReceivedAt.current < POLL_LIVE_MS) return;
+      clearTimeout(timer);
+      void tick();
+    };
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) resume();
+    };
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('pageshow', onPageShow);
     return () => {
       cancelled = true;
       clearTimeout(timer);
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('pageshow', onPageShow);
     };
   }, [pollUrl, pollShape, board.week, isLive]);
 
@@ -541,14 +571,17 @@ export default function LiveBoard({
    * back over once it catches up (`espn-overlay.ts`). Totals and win odds move
    * with the rows. Off wherever the detail feed is off (sample, static render).
    */
-  const overlayOn = !demoLabel && !!pollUrl;
+  const overlayEnabled = !demoLabel && !!pollUrl;
   const leagueRules = useLeagueRules(
     board.panels.filter((p) => p.provider !== 'sleeper').map((p) => p.leagueId),
     board.year,
-    overlayOn,
+    overlayEnabled,
   );
   const overlayMemory = useRef<OverlayMemory>(new Map());
   const overlayNow = Date.now();
+  // Never lay current ESPN points over an MFL board from hours ago: the rows
+  // would move and the team's "yet to play" and projection would not.
+  const overlayOn = overlayEnabled && boardFreshForOverlay(boardReceivedAt.current, overlayNow);
   const panelViews = resolvePanelViews({
     panels: board.panels,
     week: board.week,
