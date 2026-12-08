@@ -91,6 +91,14 @@
       "area": "rules",
       "summary": "The Constitution reads cleanly on phones: the section list no longer covers the rules, and a Menu button jumps to any section.",
       "impact": "user"
+    },
+    {
+      "date": "2026-12-08",
+      "league": "afl",
+      "type": "bug-fix",
+      "area": "standings",
+      "summary": "Playoff seeds now break ties between teams from different divisions the Constitution's way: conference record first, not head-to-head.",
+      "impact": "user"
     }
   ]
 }

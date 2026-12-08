@@ -378,8 +378,12 @@ describe('preserveFeedOrder (MFL order is the source of truth)', () => {
 
   it('builds conference seeds from feed order', () => {
     const al = getConferenceStandings(feed, config, '00', { preserveFeedOrder: true });
-    expect(al.divisionWinners.map((t) => t.id)).toEqual(['0002', '0003']);
-    // Wild cards are the remaining conference teams in feed position order.
+    // Each division's winner is its first feed row (0002 over 0001 in the
+    // North). The winners are then seeded against each other by record, with
+    // the Wild Card chain breaking a cross-division tie
+    // (tests/afl-cross-division-seeding.test.ts): 0003 (11 wins) over 0002 (8).
+    expect(al.divisionWinners.map((t) => t.id)).toEqual(['0003', '0002']);
+    // Wild cards: each division's remaining teams in feed order, best head first.
     expect(al.wildCards.map((t) => t.id)).toEqual(['0001', '0004']);
   });
 
