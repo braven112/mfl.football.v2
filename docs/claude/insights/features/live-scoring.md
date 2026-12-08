@@ -14,6 +14,19 @@ Their reasoning is still why the current code looks the way it does — the CSS
 rules in particular were harvested into the rewrite — but the file and symbol
 names in them no longer exist. Read them as history, not as a map.
 
+## 2026-12-06 - Projected standings: no lineup is no forecast, not a 0 (PR #1851)
+
+The AFL's Standings tab, Projected, on the Week 14 board: 23 of 24 teams
+showed 22 all-play ties and Ninjas went +23. MFL lists every franchise in a
+future week's `liveScoring`, but only Ninjas had set a lineup; the rest have
+no starters, so live 0 / projected 0, and all-play counted those zeros as
+scores. Live had the guard already (a side must have STARTED, PR #1677);
+Projected had none. `hasLineup(side)` (`standings-projection.ts`) is that
+guard for Projected: all-play counts only teams with starters, and
+head-to-head and Victory Points skip a matchup unless both sides have one.
+Check of a reported record: MFL `all_play_wlt` (12 weeks = 276 games) plus
+the projected week must reproduce the screenshot exactly (211-65 → 211-66-22).
+
 ## 2026-12-06 - The ESPN overlay picks ONE source; the baseline is gone
 
 Malik Nabers read 9.50 on the board against MFL's 4.70 (2 rec, 27 yds). ESPN's

@@ -149,6 +149,20 @@ describe('all-play sections', () => {
     expect(weekScores(board, 'projected')!.size).toBe(4);
   });
 
+  it('Projected gives a team with no lineup no all-play result, never a 0-0 tie', () => {
+    // The AFL, 2026-12-06: next week's board, one owner (B) had set a lineup
+    // early. Everyone else's empty lineup projected 0, so they all tied each
+    // other and B beat them all — 22 ties on 23 of 24 teams.
+    const noLineup = (id: string): LiveTeam => ({ ...side(id, 0, 0), players: [] });
+    const board = [matchup(noLineup('A'), noLineup('C')), matchup(side('B', 0, 110, 3600), noLineup('D'), 1)];
+    expect([...weekScores(board, 'projected')!]).toEqual([['B', 110]]);
+    const out = projectAllPlaySection(rowsById, tier, base, board, 'projected');
+    expect(out.rows.map((r) => [r.franchiseId, r.wins, r.losses, r.ties])).toEqual([
+      ['A', 6, 0, 0],
+      ['B', 5, 1, 0],
+    ]);
+  });
+
   it('a doubleheader is one weekly score, not two', () => {
     const dh = [matchup(side('A', 80), side('C', 50)), matchup(side('A', 80), side('D', 40), 1)];
     expect([...weekScores(dh, 'live')!]).toEqual([

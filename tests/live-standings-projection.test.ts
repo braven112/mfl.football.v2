@@ -81,6 +81,14 @@ describe('views', () => {
     expect(DEFAULT_STANDINGS_MODE).toBe('live');
   });
 
+  it('Projected skips a matchup where a side has no lineup — no forecast is not a 0', () => {
+    const noLineup = (id: string): LiveTeam => ({ ...side(id, 0, 0), players: [] });
+    const board = [matchup(noLineup('A'), noLineup('B')), matchup(side('C', 0, 100, 3600), noLineup('D'), 1)];
+    const out = projectStandings(rows, board, 'projected');
+    expect(out.every((r) => !r.includesWeek)).toBe(true);
+    expect(out.map((r) => [r.franchiseId, r.ties])).toEqual(rows.map((r) => [r.franchiseId, r.ties]));
+  });
+
   it('Final is MFL’s rows, untouched and unmoved', () => {
     const out = projectStandings(rows, week, 'final');
     expect(out.map((r) => r.franchiseId)).toEqual(['A', 'B', 'C', 'D']);

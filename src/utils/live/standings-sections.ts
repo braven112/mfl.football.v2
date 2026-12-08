@@ -35,6 +35,7 @@ import { NFL_GAME_SECONDS } from '../live-win-probability';
 import {
   hasStarted,
   isMatchupFinal,
+  hasLineup,
   projectStandings,
   type ProjectedStandingsRow,
   type StandingsMode,
@@ -81,7 +82,10 @@ function sideHasStarted(side: LiveMatchup['sides'][number]): boolean {
  * board as eleven AFL teams tied 0-0 with each other and losing to the few
  * who had played, so a 168-28 all-play record showed as 168-28-11. A team
  * yet to play has no result this week, exactly as an unstarted head-to-head
- * matchup has none. Projected counts everyone: it is the week as projected.
+ * matchup has none. Projected counts every team with a lineup: it is the week
+ * as projected. A team with no lineup has no projection at all — counting its
+ * 0 tied it with every other such team, so a week a single owner had set early
+ * showed 22 projected all-play ties on everyone else (AFL, 2026-12-06).
  */
 export function weekScores(
   matchups: readonly LiveMatchup[],
@@ -95,6 +99,8 @@ export function weekScores(
     for (const side of matchup.sides) {
       if (scores.has(side.franchiseId)) continue;
       if (asLive && !sideHasStarted(side)) continue;
+      // Projected: no lineup is no forecast, not a score of 0 (`hasLineup`).
+      if (!asLive && !hasLineup(side)) continue;
       scores.set(side.franchiseId, asLive ? side.live : side.projectedFinal);
     }
   }
@@ -204,6 +210,7 @@ export function weekVictoryPoints(
   for (const matchup of matchups) {
     const asLive = mode === 'live' || matchup.noProjections === true;
     if (asLive && !hasStarted(matchup)) continue;
+    if (!asLive && !matchup.sides.every(hasLineup)) continue;
     const final = isMatchupFinal(matchup);
     const score = (i: 0 | 1) => (asLive ? matchup.sides[i].live : matchup.sides[i].projectedFinal);
     ([0, 1] as const).forEach((i) => {
