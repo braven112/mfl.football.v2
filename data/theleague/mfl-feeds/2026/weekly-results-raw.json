@@ -35072,199 +35072,275 @@
   },
   {
     "encoding": "utf-8",
-    "version": "1.0",
     "weeklyResults": {
       "week": "13",
       "matchup": [
         {
           "franchise": [
             {
-              "spread": "-14.6",
-              "starters": "16583,15261,14085,14832,17099,15794,17607,14717,0532,",
-              "id": "0002",
-              "result": "T",
+              "nonstarters": "15708,0526,16152,16596,11150,14835,12140,16190,16629,17736,15779,",
+              "opt_pts": "97.85",
+              "isHome": "0",
+              "score": "87.95",
               "player": [
                 {
                   "status": "starter",
+                  "shouldStart": "0",
+                  "score": "0.00",
                   "id": "16583"
                 },
                 {
+                  "id": "15261",
+                  "score": "10.20",
+                  "shouldStart": "1",
+                  "status": "starter"
+                },
+                {
+                  "shouldStart": "1",
                   "status": "starter",
-                  "id": "15261"
+                  "id": "14085",
+                  "score": "10.95"
                 },
                 {
                   "status": "starter",
-                  "id": "14085"
+                  "shouldStart": "1",
+                  "id": "14832",
+                  "score": "18.40"
                 },
                 {
-                  "status": "starter",
-                  "id": "14832"
-                },
-                {
-                  "status": "starter",
-                  "id": "17099"
+                  "score": "0.00",
+                  "id": "17099",
+                  "shouldStart": "0",
+                  "status": "starter"
                 },
                 {
                   "id": "15794",
-                  "status": "starter"
+                  "score": "13.40",
+                  "status": "starter",
+                  "shouldStart": "1"
                 },
                 {
                   "id": "17607",
+                  "score": "14.10",
+                  "shouldStart": "1",
                   "status": "starter"
                 },
                 {
+                  "score": "11.70",
                   "id": "14717",
-                  "status": "starter"
+                  "status": "starter",
+                  "shouldStart": "1"
                 },
                 {
                   "id": "0532",
+                  "score": "9.20",
+                  "shouldStart": "1",
                   "status": "starter"
                 },
                 {
-                  "status": "nonstarter",
-                  "id": "15708"
+                  "id": "15708",
+                  "shouldStart": "0",
+                  "status": "nonstarter"
                 },
                 {
-                  "status": "nonstarter",
-                  "id": "0526"
+                  "score": "7.00",
+                  "id": "0526",
+                  "shouldStart": "0",
+                  "status": "nonstarter"
                 },
                 {
+                  "shouldStart": "0",
                   "status": "nonstarter",
                   "id": "16152"
                 },
                 {
-                  "id": "16596",
-                  "status": "nonstarter"
+                  "shouldStart": "0",
+                  "status": "nonstarter",
+                  "id": "16596"
                 },
                 {
+                  "id": "11150",
                   "status": "nonstarter",
-                  "id": "11150"
+                  "shouldStart": "0"
                 },
                 {
                   "id": "14835",
-                  "status": "nonstarter"
+                  "status": "nonstarter",
+                  "shouldStart": "0"
                 },
                 {
                   "id": "12140",
-                  "status": "nonstarter"
+                  "score": "6.30",
+                  "status": "nonstarter",
+                  "shouldStart": "1"
                 },
                 {
                   "status": "nonstarter",
+                  "shouldStart": "0",
                   "id": "16190"
                 },
                 {
                   "id": "16629",
-                  "status": "nonstarter"
+                  "score": "3.60",
+                  "status": "nonstarter",
+                  "shouldStart": "1"
                 },
                 {
                   "status": "nonstarter",
+                  "shouldStart": "0",
+                  "score": "5.10",
                   "id": "17736"
                 },
                 {
+                  "shouldStart": "0",
+                  "status": "nonstarter",
                   "id": "15779",
-                  "status": "nonstarter"
+                  "score": "3.40"
                 }
               ],
-              "isHome": "0",
-              "nonstarters": "15708,0526,16152,16596,11150,14835,12140,16190,16629,17736,15779,"
+              "result": "W",
+              "id": "0002",
+              "starters": "16583,15261,14085,14832,17099,15794,17607,14717,0532,",
+              "optimal": "14832,17607,14717,14085,0532,12140,15794,15261,16629,"
             },
             {
+              "score": "81.36",
+              "opt_pts": "102.36",
               "isHome": "1",
               "nonstarters": "0521,13354,16188,13132,16186,16635,17074,16757,15241,14143,17543,16216,17096,",
+              "id": "0004",
+              "result": "L",
+              "starters": "16579,13133,14080,15259,13289,16788,13672,11947,0506,",
+              "optimal": "16579,0521,15259,16788,16216,11947,14080,13289,13133,",
               "player": [
                 {
+                  "status": "starter",
+                  "shouldStart": "1",
                   "id": "16579",
-                  "status": "starter"
+                  "score": "27.16"
                 },
                 {
                   "status": "starter",
-                  "id": "13133"
+                  "shouldStart": "1",
+                  "id": "13133",
+                  "score": "5.70"
                 },
                 {
+                  "shouldStart": "1",
                   "status": "starter",
-                  "id": "14080"
+                  "id": "14080",
+                  "score": "9.70"
                 },
                 {
                   "id": "15259",
+                  "score": "12.60",
+                  "status": "starter",
+                  "shouldStart": "1"
+                },
+                {
+                  "score": "6.70",
+                  "id": "13289",
+                  "shouldStart": "1",
                   "status": "starter"
                 },
                 {
+                  "id": "16788",
+                  "score": "10.50",
                   "status": "starter",
-                  "id": "13289"
+                  "shouldStart": "1"
                 },
                 {
                   "status": "starter",
-                  "id": "16788"
-                },
-                {
+                  "shouldStart": "0",
                   "id": "13672",
+                  "score": "2.20"
+                },
+                {
+                  "id": "11947",
+                  "score": "4.00",
+                  "status": "starter",
+                  "shouldStart": "1"
+                },
+                {
+                  "id": "0506",
+                  "score": "2.80",
+                  "shouldStart": "0",
                   "status": "starter"
                 },
                 {
-                  "status": "starter",
-                  "id": "11947"
-                },
-                {
-                  "status": "starter",
-                  "id": "0506"
-                },
-                {
                   "status": "nonstarter",
-                  "id": "0521"
+                  "shouldStart": "1",
+                  "id": "0521",
+                  "score": "19.60"
                 },
                 {
-                  "id": "13354",
-                  "status": "nonstarter"
-                },
-                {
+                  "shouldStart": "0",
                   "status": "nonstarter",
-                  "id": "16188"
+                  "id": "13354"
                 },
                 {
-                  "id": "13132",
-                  "status": "nonstarter"
+                  "score": "2.90",
+                  "id": "16188",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
+                },
+                {
+                  "shouldStart": "0",
+                  "status": "nonstarter",
+                  "score": "0.75",
+                  "id": "13132"
                 },
                 {
                   "id": "16186",
+                  "score": "4.10",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
+                  "id": "16635",
                   "status": "nonstarter",
-                  "id": "16635"
+                  "shouldStart": "0"
                 },
                 {
+                  "score": "0.00",
                   "id": "17074",
-                  "status": "nonstarter"
+                  "status": "nonstarter",
+                  "shouldStart": "0"
                 },
                 {
                   "status": "nonstarter",
+                  "shouldStart": "0",
                   "id": "16757"
                 },
                 {
                   "status": "nonstarter",
+                  "shouldStart": "0",
                   "id": "15241"
                 },
                 {
+                  "score": "3.00",
                   "id": "14143",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
+                },
+                {
+                  "id": "17543",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "17543"
-                },
-                {
-                  "status": "nonstarter",
+                  "shouldStart": "1",
+                  "score": "6.40",
                   "id": "16216"
                 },
                 {
+                  "status": "nonstarter",
+                  "shouldStart": "0",
                   "id": "17096",
-                  "status": "nonstarter"
+                  "score": "2.60"
                 }
-              ],
-              "result": "T",
-              "id": "0004",
-              "starters": "16579,13133,14080,15259,13289,16788,13672,11947,0506,",
-              "spread": "14.6"
+              ]
             }
           ],
           "regularSeason": "1"
@@ -35272,385 +35348,270 @@
         {
           "franchise": [
             {
-              "id": "0001",
-              "spread": "11.5",
-              "starters": "12611,15742,13635,15287,14138,15889,17549,11936,0507,",
+              "nonstarters": "17104,16432,14800,0516,0513,16192,13592,16292,17274,14086,16586,16166,15303,",
+              "isHome": "0",
+              "opt_pts": "101.42",
+              "score": "80.57",
               "player": [
                 {
+                  "shouldStart": "1",
                   "status": "starter",
-                  "id": "12611"
+                  "id": "12611",
+                  "score": "17.32"
                 },
                 {
                   "id": "15742",
-                  "status": "starter"
-                },
-                {
+                  "score": "9.45",
                   "status": "starter",
-                  "id": "13635"
+                  "shouldStart": "1"
                 },
                 {
+                  "shouldStart": "1",
                   "status": "starter",
-                  "id": "15287"
+                  "id": "13635",
+                  "score": "5.50"
                 },
                 {
+                  "id": "15287",
+                  "score": "9.10",
+                  "status": "starter",
+                  "shouldStart": "1"
+                },
+                {
+                  "score": "10.80",
                   "id": "14138",
+                  "shouldStart": "1",
                   "status": "starter"
                 },
                 {
                   "status": "starter",
+                  "shouldStart": "1",
+                  "score": "3.20",
                   "id": "15889"
                 },
                 {
                   "id": "17549",
-                  "status": "starter"
-                },
-                {
+                  "score": "0.00",
                   "status": "starter",
-                  "id": "11936"
+                  "shouldStart": "0"
                 },
                 {
-                  "id": "0507",
+                  "id": "11936",
+                  "score": "7.20",
+                  "shouldStart": "0",
                   "status": "starter"
+                },
+                {
+                  "score": "18.00",
+                  "id": "0507",
+                  "status": "starter",
+                  "shouldStart": "1"
                 },
                 {
                   "id": "17104",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
+                  "id": "16432",
+                  "score": "10.45",
+                  "shouldStart": "1",
+                  "status": "nonstarter"
+                },
+                {
+                  "id": "14800",
                   "status": "nonstarter",
-                  "id": "16432"
+                  "shouldStart": "0"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "14800"
-                },
-                {
+                  "shouldStart": "0",
                   "id": "0516",
-                  "status": "nonstarter"
+                  "score": "-5.36"
+                },
+                {
+                  "id": "0513",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
+                },
+                {
+                  "id": "16192",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "0513"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "16192"
-                },
-                {
+                  "shouldStart": "0",
                   "id": "13592",
-                  "status": "nonstarter"
+                  "score": "6.28"
                 },
                 {
+                  "status": "nonstarter",
+                  "shouldStart": "1",
                   "id": "16292",
-                  "status": "nonstarter"
+                  "score": "17.60"
+                },
+                {
+                  "id": "17274",
+                  "score": "2.35",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
+                },
+                {
+                  "id": "14086",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "17274"
+                  "shouldStart": "0",
+                  "score": "17.06",
+                  "id": "16586"
                 },
                 {
+                  "shouldStart": "0",
                   "status": "nonstarter",
-                  "id": "14086"
-                },
-                {
-                  "id": "16586",
-                  "status": "nonstarter"
-                },
-                {
-                  "status": "nonstarter",
+                  "score": "2.64",
                   "id": "16166"
                 },
                 {
-                  "status": "nonstarter",
-                  "id": "15303"
+                  "id": "15303",
+                  "score": "1.10",
+                  "shouldStart": "0",
+                  "status": "nonstarter"
                 }
               ],
-              "isHome": "0",
-              "nonstarters": "17104,16432,14800,0516,0513,16192,13592,16292,17274,14086,16586,16166,15303,",
-              "result": "T"
+              "optimal": "0507,16292,12611,14138,16432,15287,15742,13635,15889,",
+              "starters": "12611,15742,13635,15287,14138,15889,17549,11936,0507,",
+              "result": "L",
+              "id": "0001"
             },
             {
-              "starters": "14782,14797,15711,15281,17501,15789,11244,12860,0518,",
-              "spread": "-11.5",
-              "id": "0013",
-              "result": "T",
-              "isHome": "1",
-              "nonstarters": "15802,16167,16287,17171,17080,17098,15755,12956,15752,13630,16441,",
               "player": [
                 {
+                  "id": "14782",
+                  "score": "29.76",
                   "status": "starter",
-                  "id": "14782"
+                  "shouldStart": "1"
                 },
                 {
-                  "id": "14797",
-                  "status": "starter"
-                },
-                {
-                  "id": "15711",
-                  "status": "starter"
-                },
-                {
+                  "shouldStart": "0",
                   "status": "starter",
+                  "score": "3.50",
+                  "id": "14797"
+                },
+                {
+                  "shouldStart": "1",
+                  "status": "starter",
+                  "score": "16.75",
+                  "id": "15711"
+                },
+                {
+                  "shouldStart": "1",
+                  "status": "starter",
+                  "score": "23.20",
                   "id": "15281"
                 },
                 {
+                  "score": "15.90",
+                  "id": "17501",
+                  "shouldStart": "1",
+                  "status": "starter"
+                },
+                {
+                  "shouldStart": "1",
                   "status": "starter",
-                  "id": "17501"
-                },
-                {
                   "id": "15789",
-                  "status": "starter"
+                  "score": "18.30"
                 },
                 {
+                  "score": "6.40",
                   "id": "11244",
+                  "shouldStart": "0",
                   "status": "starter"
                 },
                 {
-                  "id": "12860",
-                  "status": "starter"
+                  "status": "starter",
+                  "shouldStart": "0",
+                  "score": "4.70",
+                  "id": "12860"
                 },
                 {
+                  "status": "starter",
+                  "shouldStart": "1",
                   "id": "0518",
-                  "status": "starter"
+                  "score": "9.61"
                 },
                 {
-                  "status": "nonstarter",
-                  "id": "15802"
+                  "id": "15802",
+                  "score": "9.80",
+                  "shouldStart": "1",
+                  "status": "nonstarter"
                 },
                 {
-                  "status": "nonstarter",
-                  "id": "16167"
+                  "id": "16167",
+                  "shouldStart": "0",
+                  "status": "nonstarter"
                 },
                 {
                   "id": "16287",
-                  "status": "nonstarter"
-                },
-                {
-                  "id": "17171",
-                  "status": "nonstarter"
-                },
-                {
-                  "id": "17080",
-                  "status": "nonstarter"
+                  "status": "nonstarter",
+                  "shouldStart": "0"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "17098"
+                  "shouldStart": "0",
+                  "id": "17171"
+                },
+                {
+                  "status": "nonstarter",
+                  "shouldStart": "0",
+                  "id": "17080"
+                },
+                {
+                  "score": "0.00",
+                  "id": "17098",
+                  "shouldStart": "0",
+                  "status": "nonstarter"
                 },
                 {
                   "id": "15755",
-                  "status": "nonstarter"
+                  "status": "nonstarter",
+                  "shouldStart": "0"
                 },
                 {
                   "id": "12956",
+                  "score": "14.90",
+                  "shouldStart": "1",
                   "status": "nonstarter"
                 },
                 {
+                  "shouldStart": "1",
                   "status": "nonstarter",
-                  "id": "15752"
+                  "id": "15752",
+                  "score": "8.60"
                 },
                 {
-                  "status": "nonstarter",
-                  "id": "13630"
+                  "score": "0.00",
+                  "id": "13630",
+                  "shouldStart": "0",
+                  "status": "nonstarter"
                 },
                 {
+                  "score": "25.70",
                   "id": "16441",
-                  "status": "nonstarter"
-                }
-              ]
-            }
-          ],
-          "regularSeason": "1"
-        },
-        {
-          "franchise": [
-            {
-              "id": "0012",
-              "starters": "13589,15256,15710,12186,15754,15762,13299,14983,0515,",
-              "spread": "-33.6",
-              "nonstarters": "15712,0527,16584,16603,17075,13772,7836,9431,12263,17502,16419,",
-              "isHome": "0",
-              "player": [
-                {
-                  "status": "starter",
-                  "id": "13589"
-                },
-                {
-                  "id": "15256",
-                  "status": "starter"
-                },
-                {
-                  "status": "starter",
-                  "id": "15710"
-                },
-                {
-                  "status": "starter",
-                  "id": "12186"
-                },
-                {
-                  "id": "15754",
-                  "status": "starter"
-                },
-                {
-                  "status": "starter",
-                  "id": "15762"
-                },
-                {
-                  "id": "13299",
-                  "status": "starter"
-                },
-                {
-                  "id": "14983",
-                  "status": "starter"
-                },
-                {
-                  "status": "starter",
-                  "id": "0515"
-                },
-                {
                   "status": "nonstarter",
-                  "id": "15712"
-                },
-                {
-                  "id": "0527",
-                  "status": "nonstarter"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "16584"
-                },
-                {
-                  "id": "16603",
-                  "status": "nonstarter"
-                },
-                {
-                  "id": "17075",
-                  "status": "nonstarter"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "13772"
-                },
-                {
-                  "id": "7836",
-                  "status": "nonstarter"
-                },
-                {
-                  "id": "9431",
-                  "status": "nonstarter"
-                },
-                {
-                  "id": "12263",
-                  "status": "nonstarter"
-                },
-                {
-                  "id": "17502",
-                  "status": "nonstarter"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "16419"
+                  "shouldStart": "0"
                 }
               ],
-              "result": "T"
-            },
-            {
-              "starters": "16585,13319,15972,17527,15282,15798,15329,17726,0514,",
-              "spread": "33.6",
-              "id": "0006",
-              "result": "T",
-              "nonstarters": "0508,15981,14105,17077,13629,12616,13832,14056,17333,17473,12610,16595,16207,",
+              "starters": "14782,14797,15711,15281,17501,15789,11244,12860,0518,",
+              "optimal": "14782,15281,15711,12956,15802,0518,15789,17501,15752,",
+              "result": "W",
+              "id": "0013",
+              "nonstarters": "15802,16167,16287,17171,17080,17098,15755,12956,15752,13630,16441,",
+              "opt_pts": "146.82",
               "isHome": "1",
-              "player": [
-                {
-                  "id": "16585",
-                  "status": "starter"
-                },
-                {
-                  "status": "starter",
-                  "id": "13319"
-                },
-                {
-                  "status": "starter",
-                  "id": "15972"
-                },
-                {
-                  "status": "starter",
-                  "id": "17527"
-                },
-                {
-                  "status": "starter",
-                  "id": "15282"
-                },
-                {
-                  "id": "15798",
-                  "status": "starter"
-                },
-                {
-                  "id": "15329",
-                  "status": "starter"
-                },
-                {
-                  "status": "starter",
-                  "id": "17726"
-                },
-                {
-                  "status": "starter",
-                  "id": "0514"
-                },
-                {
-                  "id": "0508",
-                  "status": "nonstarter"
-                },
-                {
-                  "id": "15981",
-                  "status": "nonstarter"
-                },
-                {
-                  "id": "14105",
-                  "status": "nonstarter"
-                },
-                {
-                  "id": "17077",
-                  "status": "nonstarter"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "13629"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "12616"
-                },
-                {
-                  "id": "13832",
-                  "status": "nonstarter"
-                },
-                {
-                  "id": "14056",
-                  "status": "nonstarter"
-                },
-                {
-                  "id": "17333",
-                  "status": "nonstarter"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "17473"
-                },
-                {
-                  "id": "12610",
-                  "status": "nonstarter"
-                },
-                {
-                  "id": "16595",
-                  "status": "nonstarter"
-                },
-                {
-                  "id": "16207",
-                  "status": "nonstarter"
-                }
-              ]
+              "score": "128.12"
             }
           ],
           "regularSeason": "1"
@@ -35659,585 +35620,1092 @@
           "regularSeason": "1",
           "franchise": [
             {
-              "result": "T",
+              "nonstarters": "15712,0527,16584,16603,17075,13772,7836,9431,12263,17502,16419,",
+              "opt_pts": "132.18",
+              "isHome": "0",
+              "score": "82.18",
               "player": [
                 {
+                  "id": "13589",
+                  "score": "25.68",
+                  "shouldStart": "1",
+                  "status": "starter"
+                },
+                {
+                  "shouldStart": "1",
                   "status": "starter",
-                  "id": "16150"
+                  "score": "5.35",
+                  "id": "15256"
+                },
+                {
+                  "id": "15710",
+                  "score": "1.75",
+                  "shouldStart": "0",
+                  "status": "starter"
+                },
+                {
+                  "score": "4.50",
+                  "id": "12186",
+                  "status": "starter",
+                  "shouldStart": "1"
+                },
+                {
+                  "status": "starter",
+                  "shouldStart": "0",
+                  "score": "1.40",
+                  "id": "15754"
+                },
+                {
+                  "status": "starter",
+                  "shouldStart": "0",
+                  "score": "3.80",
+                  "id": "15762"
+                },
+                {
+                  "status": "starter",
+                  "shouldStart": "1",
+                  "score": "14.80",
+                  "id": "13299"
+                },
+                {
+                  "score": "7.90",
+                  "id": "14983",
+                  "shouldStart": "0",
+                  "status": "starter"
+                },
+                {
+                  "shouldStart": "1",
+                  "status": "starter",
+                  "score": "17.00",
+                  "id": "0515"
+                },
+                {
+                  "status": "nonstarter",
+                  "shouldStart": "1",
+                  "id": "15712",
+                  "score": "21.05"
+                },
+                {
+                  "status": "nonstarter",
+                  "shouldStart": "0",
+                  "id": "0527",
+                  "score": "1.00"
+                },
+                {
+                  "status": "nonstarter",
+                  "shouldStart": "0",
+                  "score": "18.02",
+                  "id": "16584"
+                },
+                {
+                  "status": "nonstarter",
+                  "shouldStart": "0",
+                  "id": "16603",
+                  "score": "1.44"
+                },
+                {
+                  "id": "17075",
+                  "score": "22.60",
+                  "shouldStart": "1",
+                  "status": "nonstarter"
+                },
+                {
+                  "id": "13772",
+                  "score": "1.50",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
+                },
+                {
+                  "status": "nonstarter",
+                  "shouldStart": "0",
+                  "id": "7836"
+                },
+                {
+                  "shouldStart": "0",
+                  "status": "nonstarter",
+                  "id": "9431",
+                  "score": "12.24"
+                },
+                {
+                  "status": "nonstarter",
+                  "shouldStart": "1",
+                  "id": "12263",
+                  "score": "12.10"
+                },
+                {
+                  "status": "nonstarter",
+                  "shouldStart": "0",
+                  "id": "17502"
+                },
+                {
+                  "shouldStart": "1",
+                  "status": "nonstarter",
+                  "score": "9.10",
+                  "id": "16419"
+                }
+              ],
+              "optimal": "13589,17075,15712,0515,13299,16419,12263,15256,12186,",
+              "starters": "13589,15256,15710,12186,15754,15762,13299,14983,0515,",
+              "result": "L",
+              "id": "0012"
+            },
+            {
+              "score": "101.3",
+              "isHome": "1",
+              "opt_pts": "113",
+              "nonstarters": "0508,15981,14105,17077,13629,12616,13832,14056,17333,17473,12610,16595,16207,",
+              "starters": "16585,13319,15972,17527,15282,15798,15329,17726,0514,",
+              "optimal": "15798,13319,15282,16585,17726,0508,15972,16595,17333,",
+              "id": "0006",
+              "result": "W",
+              "player": [
+                {
+                  "score": "13.80",
+                  "id": "16585",
+                  "shouldStart": "1",
+                  "status": "starter"
+                },
+                {
+                  "status": "starter",
+                  "shouldStart": "1",
+                  "id": "13319",
+                  "score": "15.30"
+                },
+                {
+                  "status": "starter",
+                  "shouldStart": "1",
+                  "score": "11.50",
+                  "id": "15972"
+                },
+                {
+                  "shouldStart": "0",
+                  "status": "starter",
+                  "id": "17527",
+                  "score": "2.50"
+                },
+                {
+                  "status": "starter",
+                  "shouldStart": "1",
+                  "id": "15282",
+                  "score": "14.00"
+                },
+                {
+                  "id": "15798",
+                  "score": "18.70",
+                  "status": "starter",
+                  "shouldStart": "1"
+                },
+                {
+                  "shouldStart": "0",
+                  "status": "starter",
+                  "score": "7.40",
+                  "id": "15329"
+                },
+                {
+                  "id": "17726",
+                  "score": "11.10",
+                  "status": "starter",
+                  "shouldStart": "1"
+                },
+                {
+                  "id": "0514",
+                  "score": "7.00",
+                  "shouldStart": "0",
+                  "status": "starter"
+                },
+                {
+                  "shouldStart": "1",
+                  "status": "nonstarter",
+                  "id": "0508",
+                  "score": "8.00"
+                },
+                {
+                  "status": "nonstarter",
+                  "shouldStart": "0",
+                  "id": "15981"
+                },
+                {
+                  "id": "14105",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
+                },
+                {
+                  "id": "17077",
+                  "score": "8.40",
+                  "shouldStart": "0",
+                  "status": "nonstarter"
+                },
+                {
+                  "id": "13629",
+                  "score": "0.00",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
+                },
+                {
+                  "id": "12616",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
+                },
+                {
+                  "shouldStart": "0",
+                  "status": "nonstarter",
+                  "id": "13832"
+                },
+                {
+                  "id": "14056",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
+                },
+                {
+                  "status": "nonstarter",
+                  "shouldStart": "1",
+                  "id": "17333",
+                  "score": "10.00"
+                },
+                {
+                  "id": "17473",
+                  "shouldStart": "0",
+                  "status": "nonstarter"
+                },
+                {
+                  "id": "12610",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
+                },
+                {
+                  "id": "16595",
+                  "score": "10.60",
+                  "status": "nonstarter",
+                  "shouldStart": "1"
+                },
+                {
+                  "status": "nonstarter",
+                  "shouldStart": "0",
+                  "id": "16207",
+                  "score": "6.00"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "franchise": [
+            {
+              "player": [
+                {
+                  "id": "16150",
+                  "score": "13.82",
+                  "shouldStart": "1",
+                  "status": "starter"
                 },
                 {
                   "id": "17477",
+                  "score": "15.55",
+                  "shouldStart": "1",
                   "status": "starter"
                 },
                 {
+                  "score": "10.70",
+                  "id": "16161",
                   "status": "starter",
-                  "id": "16161"
+                  "shouldStart": "1"
                 },
                 {
-                  "status": "starter",
-                  "id": "17071"
+                  "id": "17071",
+                  "score": "19.90",
+                  "shouldStart": "1",
+                  "status": "starter"
                 },
                 {
+                  "score": "3.70",
+                  "id": "16615",
                   "status": "starter",
-                  "id": "16615"
+                  "shouldStart": "0"
                 },
                 {
-                  "status": "starter",
-                  "id": "15756"
+                  "id": "15756",
+                  "score": "2.90",
+                  "shouldStart": "0",
+                  "status": "starter"
                 },
                 {
                   "id": "16643",
+                  "shouldStart": "1",
                   "status": "starter"
                 },
                 {
-                  "status": "starter",
-                  "id": "11945"
+                  "id": "11945",
+                  "score": "11.40",
+                  "shouldStart": "0",
+                  "status": "starter"
                 },
                 {
-                  "status": "starter",
-                  "id": "0512"
+                  "score": "12.00",
+                  "id": "0512",
+                  "shouldStart": "1",
+                  "status": "starter"
                 },
                 {
+                  "score": "1.05",
                   "id": "16178",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
-                  "id": "16212",
-                  "status": "nonstarter"
+                  "shouldStart": "0",
+                  "status": "nonstarter",
+                  "id": "16212"
                 },
                 {
                   "id": "16580",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "14127"
+                  "shouldStart": "1",
+                  "id": "14127",
+                  "score": "12.80"
+                },
+                {
+                  "id": "13163",
+                  "score": "3.40",
+                  "shouldStart": "0",
+                  "status": "nonstarter"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "13163"
+                  "shouldStart": "1",
+                  "id": "17220",
+                  "score": "18.00"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "17220"
-                },
-                {
+                  "shouldStart": "0",
                   "id": "16809",
-                  "status": "nonstarter"
+                  "score": "1.50"
                 },
                 {
+                  "id": "16269",
                   "status": "nonstarter",
-                  "id": "16269"
+                  "shouldStart": "0"
                 },
                 {
                   "id": "16613",
-                  "status": "nonstarter"
+                  "status": "nonstarter",
+                  "shouldStart": "0"
                 },
                 {
+                  "shouldStart": "0",
                   "status": "nonstarter",
                   "id": "17475"
                 },
                 {
                   "id": "17056",
+                  "score": "4.92",
+                  "shouldStart": "1",
                   "status": "nonstarter"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "14842"
+                  "shouldStart": "0",
+                  "id": "14842",
+                  "score": "3.90"
                 }
               ],
-              "isHome": "0",
-              "nonstarters": "16178,16212,16580,14127,13163,17220,16809,16269,16613,17475,17056,14842,",
-              "spread": "-0.8",
+              "id": "0010",
+              "result": "L",
               "starters": "16150,17477,16161,17071,16615,15756,16643,11945,0512,",
-              "id": "0010"
+              "optimal": "17071,17220,17477,16150,0512,16643,14127,16161,17056,",
+              "nonstarters": "16178,16212,16580,14127,13163,17220,16809,16269,16613,17475,17056,14842,",
+              "score": "89.97",
+              "opt_pts": "107.69",
+              "isHome": "0"
             },
             {
-              "result": "T",
+              "score": "90.26",
+              "opt_pts": "103.64",
+              "isHome": "1",
+              "nonstarters": "0519,0517,16649,17073,17036,14779,17506,17507,17599,17544,14823,16617,17652,",
+              "id": "0011",
+              "result": "W",
+              "optimal": "16169,13595,17103,17073,16846,0524,17506,17599,15284,",
+              "starters": "13595,16169,17044,17474,15284,17103,16222,16846,0524,",
               "player": [
                 {
                   "status": "starter",
-                  "id": "13595"
+                  "shouldStart": "1",
+                  "id": "13595",
+                  "score": "15.64"
                 },
                 {
+                  "shouldStart": "1",
+                  "status": "starter",
                   "id": "16169",
-                  "status": "starter"
+                  "score": "25.00"
                 },
                 {
                   "status": "starter",
-                  "id": "17044"
+                  "shouldStart": "0",
+                  "id": "17044",
+                  "score": "4.90"
                 },
                 {
+                  "id": "17474",
+                  "score": "5.82",
                   "status": "starter",
-                  "id": "17474"
+                  "shouldStart": "0"
                 },
                 {
+                  "score": "8.10",
                   "id": "15284",
+                  "shouldStart": "1",
                   "status": "starter"
                 },
                 {
+                  "score": "11.10",
                   "id": "17103",
+                  "shouldStart": "1",
                   "status": "starter"
                 },
                 {
-                  "id": "16222",
-                  "status": "starter"
-                },
-                {
+                  "shouldStart": "0",
                   "status": "starter",
+                  "id": "16222",
+                  "score": "3.70"
+                },
+                {
+                  "shouldStart": "1",
+                  "status": "starter",
+                  "score": "8.20",
                   "id": "16846"
                 },
                 {
-                  "status": "starter",
-                  "id": "0524"
+                  "id": "0524",
+                  "score": "7.80",
+                  "shouldStart": "1",
+                  "status": "starter"
                 },
                 {
                   "id": "0519",
+                  "score": "3.40",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
+                  "shouldStart": "0",
+                  "status": "nonstarter",
                   "id": "0517",
-                  "status": "nonstarter"
+                  "score": "0.20"
                 },
                 {
                   "status": "nonstarter",
+                  "shouldStart": "0",
                   "id": "16649"
                 },
                 {
-                  "status": "nonstarter",
-                  "id": "17073"
+                  "id": "17073",
+                  "score": "9.40",
+                  "shouldStart": "1",
+                  "status": "nonstarter"
                 },
                 {
+                  "id": "17036",
                   "status": "nonstarter",
-                  "id": "17036"
+                  "shouldStart": "0"
                 },
                 {
                   "id": "14779",
-                  "status": "nonstarter"
-                },
-                {
-                  "id": "17506",
-                  "status": "nonstarter"
-                },
-                {
+                  "score": "4.96",
                   "status": "nonstarter",
+                  "shouldStart": "0"
+                },
+                {
+                  "score": "9.40",
+                  "id": "17506",
+                  "shouldStart": "1",
+                  "status": "nonstarter"
+                },
+                {
+                  "shouldStart": "0",
+                  "status": "nonstarter",
+                  "score": "3.20",
                   "id": "17507"
                 },
                 {
-                  "status": "nonstarter",
-                  "id": "17599"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "17544"
-                },
-                {
-                  "id": "14823",
+                  "score": "9.00",
+                  "id": "17599",
+                  "shouldStart": "1",
                   "status": "nonstarter"
                 },
                 {
+                  "shouldStart": "0",
+                  "status": "nonstarter",
+                  "id": "17544",
+                  "score": "4.70"
+                },
+                {
+                  "status": "nonstarter",
+                  "shouldStart": "0",
+                  "id": "14823",
+                  "score": "-0.45"
+                },
+                {
+                  "shouldStart": "0",
                   "status": "nonstarter",
                   "id": "16617"
                 },
                 {
                   "id": "17652",
-                  "status": "nonstarter"
+                  "status": "nonstarter",
+                  "shouldStart": "0"
                 }
-              ],
-              "nonstarters": "0519,0517,16649,17073,17036,14779,17506,17507,17599,17544,14823,16617,17652,",
-              "isHome": "1",
-              "spread": "0.8",
-              "starters": "13595,16169,17044,17474,15284,17103,16222,16846,0524,",
-              "id": "0011"
+              ]
             }
-          ]
+          ],
+          "regularSeason": "1"
         },
         {
-          "regularSeason": "1",
           "franchise": [
             {
-              "starters": "16581,14095,16204,17254,16616,13189,17105,12437,0520,",
-              "spread": "26.6",
-              "id": "0015",
-              "result": "T",
               "nonstarters": "16211,0504,17106,13671,12141,12620,16896,16195,16171,17500,12626,16620,14136,",
               "isHome": "0",
+              "opt_pts": "88.97",
+              "score": "58.75",
               "player": [
                 {
+                  "score": "0.40",
                   "id": "16581",
+                  "shouldStart": "0",
                   "status": "starter"
                 },
                 {
                   "id": "14095",
+                  "score": "1.95",
+                  "shouldStart": "0",
                   "status": "starter"
                 },
                 {
+                  "shouldStart": "1",
                   "status": "starter",
+                  "score": "4.50",
                   "id": "16204"
                 },
                 {
+                  "id": "17254",
+                  "score": "4.80",
                   "status": "starter",
-                  "id": "17254"
+                  "shouldStart": "1"
                 },
                 {
+                  "score": "27.40",
                   "id": "16616",
+                  "shouldStart": "1",
+                  "status": "starter"
+                },
+                {
+                  "shouldStart": "1",
+                  "status": "starter",
+                  "score": "6.10",
+                  "id": "13189"
+                },
+                {
+                  "id": "17105",
+                  "score": "0.00",
+                  "shouldStart": "0",
                   "status": "starter"
                 },
                 {
                   "status": "starter",
-                  "id": "13189"
+                  "shouldStart": "1",
+                  "id": "12437",
+                  "score": "13.80"
                 },
                 {
                   "status": "starter",
-                  "id": "17105"
-                },
-                {
-                  "status": "starter",
-                  "id": "12437"
-                },
-                {
-                  "status": "starter",
+                  "shouldStart": "0",
+                  "score": "-0.20",
                   "id": "0520"
                 },
                 {
+                  "id": "16211",
                   "status": "nonstarter",
-                  "id": "16211"
+                  "shouldStart": "0"
                 },
                 {
+                  "shouldStart": "1",
                   "status": "nonstarter",
+                  "score": "2.60",
                   "id": "0504"
                 },
                 {
                   "id": "17106",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
                   "id": "13671",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
+                },
+                {
+                  "id": "12141",
+                  "score": "19.50",
+                  "shouldStart": "1",
+                  "status": "nonstarter"
+                },
+                {
+                  "shouldStart": "0",
+                  "status": "nonstarter",
+                  "score": "9.82",
+                  "id": "12620"
+                },
+                {
+                  "id": "16896",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
+                },
+                {
+                  "id": "16195",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "12141"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "12620"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "16896"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "16195"
-                },
-                {
-                  "status": "nonstarter",
+                  "shouldStart": "1",
+                  "score": "3.27",
                   "id": "16171"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "17500"
+                  "shouldStart": "0",
+                  "id": "17500",
+                  "score": "2.40"
                 },
                 {
                   "id": "12626",
-                  "status": "nonstarter"
+                  "status": "nonstarter",
+                  "shouldStart": "0"
                 },
                 {
                   "id": "16620",
+                  "score": "7.00",
+                  "shouldStart": "1",
                   "status": "nonstarter"
                 },
                 {
                   "status": "nonstarter",
+                  "shouldStart": "0",
                   "id": "14136"
                 }
-              ]
+              ],
+              "result": "L",
+              "id": "0015",
+              "optimal": "16616,12141,12437,13189,16171,0504,16620,17254,16204,",
+              "starters": "16581,14095,16204,17254,16616,13189,17105,12437,0520,"
             },
             {
               "isHome": "1",
+              "opt_pts": "107.47",
+              "score": "93.71",
               "nonstarters": "15799,16626,15786,0529,14063,16778,16678,10976,17069,17078,10700,16601,16628,",
+              "optimal": "16582,13604,10976,17081,16214,0529,16162,17053,16678,",
+              "starters": "16582,13604,16162,17053,17081,15797,16214,15368,0503,",
+              "result": "W",
+              "id": "0008",
               "player": [
                 {
                   "id": "16582",
+                  "score": "28.42",
+                  "shouldStart": "1",
                   "status": "starter"
                 },
                 {
+                  "score": "23.05",
                   "id": "13604",
-                  "status": "starter"
+                  "status": "starter",
+                  "shouldStart": "1"
                 },
                 {
                   "status": "starter",
+                  "shouldStart": "1",
+                  "score": "19.75",
                   "id": "16162"
                 },
                 {
-                  "status": "starter",
-                  "id": "17053"
+                  "id": "17053",
+                  "score": "6.40",
+                  "shouldStart": "1",
+                  "status": "starter"
                 },
                 {
+                  "shouldStart": "1",
+                  "status": "starter",
                   "id": "17081",
+                  "score": "8.20"
+                },
+                {
+                  "status": "starter",
+                  "shouldStart": "0",
+                  "id": "15797",
+                  "score": "4.00"
+                },
+                {
+                  "score": "5.30",
+                  "id": "16214",
+                  "shouldStart": "1",
                   "status": "starter"
                 },
                 {
                   "status": "starter",
-                  "id": "15797"
+                  "shouldStart": "0",
+                  "id": "15368",
+                  "score": "4.00"
                 },
                 {
                   "status": "starter",
-                  "id": "16214"
-                },
-                {
-                  "status": "starter",
-                  "id": "15368"
-                },
-                {
-                  "status": "starter",
-                  "id": "0503"
+                  "shouldStart": "0",
+                  "id": "0503",
+                  "score": "-5.41"
                 },
                 {
                   "id": "15799",
-                  "status": "nonstarter"
+                  "status": "nonstarter",
+                  "shouldStart": "0"
                 },
                 {
+                  "shouldStart": "0",
                   "status": "nonstarter",
                   "id": "16626"
                 },
                 {
+                  "id": "15786",
                   "status": "nonstarter",
-                  "id": "15786"
+                  "shouldStart": "0"
                 },
                 {
-                  "status": "nonstarter",
-                  "id": "0529"
+                  "id": "0529",
+                  "score": "-0.80",
+                  "shouldStart": "1",
+                  "status": "nonstarter"
                 },
                 {
-                  "id": "14063",
+                  "shouldStart": "0",
+                  "status": "nonstarter",
+                  "score": "0.36",
+                  "id": "14063"
+                },
+                {
+                  "shouldStart": "0",
+                  "status": "nonstarter",
+                  "id": "16778",
+                  "score": "5.30"
+                },
+                {
+                  "id": "16678",
+                  "score": "5.65",
+                  "status": "nonstarter",
+                  "shouldStart": "1"
+                },
+                {
+                  "score": "11.50",
+                  "id": "10976",
+                  "shouldStart": "1",
                   "status": "nonstarter"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "16778"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "16678"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "10976"
-                },
-                {
-                  "status": "nonstarter",
+                  "shouldStart": "0",
                   "id": "17069"
                 },
                 {
-                  "id": "17078",
+                  "status": "nonstarter",
+                  "shouldStart": "0",
+                  "id": "17078"
+                },
+                {
+                  "id": "10700",
+                  "score": "25.68",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "10700"
+                  "shouldStart": "0",
+                  "id": "16601",
+                  "score": "5.32"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "16601"
-                },
-                {
+                  "shouldStart": "0",
                   "id": "16628",
-                  "status": "nonstarter"
+                  "score": "0.00"
                 }
-              ],
-              "result": "T",
-              "id": "0008",
-              "starters": "16582,13604,16162,17053,17081,15797,16214,15368,0503,",
-              "spread": "-26.6"
+              ]
             }
-          ]
+          ],
+          "regularSeason": "1"
         },
         {
           "franchise": [
             {
-              "isHome": "0",
               "nonstarters": "15721,17052,16193,17157,17277,17039,17055,17072,14861,14860,15293,16080,16201,",
+              "isHome": "0",
+              "opt_pts": "98.05",
+              "score": "84.95",
               "player": [
                 {
                   "id": "16148",
+                  "score": "24.20",
+                  "shouldStart": "1",
                   "status": "starter"
                 },
                 {
                   "id": "17256",
-                  "status": "starter"
+                  "score": "11.15",
+                  "status": "starter",
+                  "shouldStart": "1"
                 },
                 {
+                  "shouldStart": "0",
                   "status": "starter",
+                  "score": "4.10",
                   "id": "17059"
                 },
                 {
-                  "status": "starter",
-                  "id": "11671"
-                },
-                {
-                  "id": "17511",
+                  "score": "7.40",
+                  "id": "11671",
+                  "shouldStart": "1",
                   "status": "starter"
                 },
                 {
+                  "score": "3.40",
+                  "id": "17511",
+                  "shouldStart": "0",
+                  "status": "starter"
+                },
+                {
+                  "score": "18.80",
+                  "id": "15751",
                   "status": "starter",
-                  "id": "15751"
+                  "shouldStart": "1"
                 },
                 {
                   "id": "15331",
+                  "score": "12.80",
+                  "shouldStart": "1",
+                  "status": "starter"
+                },
+                {
+                  "score": "3.30",
+                  "id": "16680",
+                  "shouldStart": "1",
                   "status": "starter"
                 },
                 {
                   "status": "starter",
-                  "id": "16680"
-                },
-                {
+                  "shouldStart": "1",
                   "id": "0509",
-                  "status": "starter"
+                  "score": "-0.20"
                 },
                 {
                   "id": "15721",
-                  "status": "nonstarter"
-                },
-                {
+                  "score": "0.66",
                   "status": "nonstarter",
-                  "id": "17052"
+                  "shouldStart": "0"
                 },
                 {
-                  "id": "16193",
-                  "status": "nonstarter"
+                  "id": "17052",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
                 },
                 {
+                  "shouldStart": "0",
+                  "status": "nonstarter",
+                  "id": "16193"
+                },
+                {
+                  "score": "10.30",
                   "id": "17157",
-                  "status": "nonstarter"
+                  "status": "nonstarter",
+                  "shouldStart": "1"
                 },
                 {
-                  "id": "17277",
-                  "status": "nonstarter"
+                  "shouldStart": "0",
+                  "status": "nonstarter",
+                  "score": "3.00",
+                  "id": "17277"
                 },
                 {
+                  "shouldStart": "0",
                   "status": "nonstarter",
                   "id": "17039"
                 },
                 {
+                  "id": "17055",
+                  "score": "1.77",
                   "status": "nonstarter",
-                  "id": "17055"
+                  "shouldStart": "0"
                 },
                 {
-                  "status": "nonstarter",
-                  "id": "17072"
+                  "score": "1.90",
+                  "id": "17072",
+                  "shouldStart": "0",
+                  "status": "nonstarter"
                 },
                 {
+                  "score": "1.30",
                   "id": "14861",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
+                },
+                {
+                  "status": "nonstarter",
+                  "shouldStart": "0",
+                  "id": "14860"
+                },
+                {
+                  "id": "15293",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
-                  "id": "14860",
+                  "score": "5.60",
+                  "id": "16080",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "15293"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "16080"
-                },
-                {
+                  "shouldStart": "1",
                   "id": "16201",
-                  "status": "nonstarter"
+                  "score": "10.30"
                 }
               ],
-              "result": "T",
-              "id": "0007",
+              "optimal": "16148,15751,15331,17256,16680,0509,17157,16201,11671,",
               "starters": "16148,17256,17059,11671,17511,15751,15331,16680,0509,",
-              "spread": "-22.8"
+              "result": "W",
+              "id": "0007"
             },
             {
-              "starters": "13116,15253,17082,16639,15759,16618,14871,16414,0530,",
-              "spread": "22.8",
-              "id": "0003",
-              "result": "T",
-              "isHome": "1",
               "nonstarters": "15768,14833,0502,16619,17068,17043,17051,16631,13590,12801,",
+              "opt_pts": "109.56",
+              "isHome": "1",
+              "score": "72.25",
               "player": [
                 {
                   "id": "13116",
-                  "status": "starter"
-                },
-                {
-                  "id": "15253",
-                  "status": "starter"
-                },
-                {
+                  "score": "13.20",
                   "status": "starter",
-                  "id": "17082"
+                  "shouldStart": "0"
                 },
                 {
+                  "score": "12.65",
+                  "id": "15253",
+                  "shouldStart": "1",
+                  "status": "starter"
+                },
+                {
+                  "id": "17082",
+                  "score": "27.50",
+                  "shouldStart": "1",
+                  "status": "starter"
+                },
+                {
+                  "shouldStart": "0",
                   "status": "starter",
                   "id": "16639"
                 },
                 {
-                  "id": "15759",
-                  "status": "starter"
-                },
-                {
-                  "id": "16618",
-                  "status": "starter"
+                  "status": "starter",
+                  "shouldStart": "0",
+                  "score": "1.80",
+                  "id": "15759"
                 },
                 {
                   "status": "starter",
-                  "id": "14871"
+                  "shouldStart": "0",
+                  "score": "0.00",
+                  "id": "16618"
                 },
                 {
+                  "id": "14871",
+                  "score": "6.90",
                   "status": "starter",
-                  "id": "16414"
+                  "shouldStart": "1"
                 },
                 {
-                  "id": "0530",
-                  "status": "starter"
+                  "score": "4.00",
+                  "id": "16414",
+                  "status": "starter",
+                  "shouldStart": "1"
                 },
                 {
+                  "shouldStart": "1",
+                  "status": "starter",
+                  "score": "6.20",
+                  "id": "0530"
+                },
+                {
+                  "shouldStart": "0",
                   "status": "nonstarter",
                   "id": "15768"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "14833"
+                  "shouldStart": "1",
+                  "id": "14833",
+                  "score": "8.20"
                 },
                 {
-                  "status": "nonstarter",
-                  "id": "0502"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "16619"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "17068"
-                },
-                {
-                  "id": "17043",
+                  "id": "0502",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
+                  "id": "16619",
+                  "score": "1.90",
                   "status": "nonstarter",
-                  "id": "17051"
+                  "shouldStart": "0"
+                },
+                {
+                  "score": "13.85",
+                  "id": "17068",
+                  "status": "nonstarter",
+                  "shouldStart": "1"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "16631"
+                  "shouldStart": "0",
+                  "id": "17043"
                 },
                 {
+                  "score": "8.90",
+                  "id": "17051",
+                  "status": "nonstarter",
+                  "shouldStart": "1"
+                },
+                {
+                  "id": "16631",
+                  "shouldStart": "0",
+                  "status": "nonstarter"
+                },
+                {
+                  "score": "21.36",
                   "id": "13590",
-                  "status": "nonstarter"
+                  "status": "nonstarter",
+                  "shouldStart": "1"
                 },
                 {
-                  "status": "nonstarter",
-                  "id": "12801"
+                  "id": "12801",
+                  "shouldStart": "0",
+                  "status": "nonstarter"
                 }
-              ]
+              ],
+              "result": "L",
+              "id": "0003",
+              "starters": "13116,15253,17082,16639,15759,16618,14871,16414,0530,",
+              "optimal": "17082,13590,17068,14871,0530,16414,15253,17051,14833,"
             }
           ],
           "regularSeason": "1"
@@ -36245,186 +36713,265 @@
         {
           "franchise": [
             {
-              "spread": "11.2",
-              "starters": "15237,16597,16187,14836,14102,16194,12676,16681,0525,",
-              "id": "0009",
-              "result": "T",
               "player": [
                 {
                   "status": "starter",
-                  "id": "15237"
+                  "shouldStart": "1",
+                  "id": "15237",
+                  "score": "10.56"
                 },
                 {
+                  "score": "1.30",
+                  "id": "16597",
                   "status": "starter",
-                  "id": "16597"
+                  "shouldStart": "0"
                 },
                 {
+                  "shouldStart": "1",
                   "status": "starter",
+                  "score": "13.29",
                   "id": "16187"
                 },
                 {
-                  "status": "starter",
-                  "id": "14836"
+                  "score": "34.40",
+                  "id": "14836",
+                  "shouldStart": "1",
+                  "status": "starter"
                 },
                 {
                   "id": "14102",
+                  "score": "7.90",
+                  "shouldStart": "1",
                   "status": "starter"
                 },
                 {
+                  "score": "7.20",
                   "id": "16194",
-                  "status": "starter"
+                  "status": "starter",
+                  "shouldStart": "0"
                 },
                 {
+                  "shouldStart": "1",
                   "status": "starter",
+                  "score": "11.30",
                   "id": "12676"
                 },
                 {
+                  "shouldStart": "1",
                   "status": "starter",
-                  "id": "16681"
+                  "id": "16681",
+                  "score": "14.70"
                 },
                 {
-                  "status": "starter",
-                  "id": "0525"
+                  "id": "0525",
+                  "score": "13.80",
+                  "shouldStart": "1",
+                  "status": "starter"
                 },
                 {
                   "status": "nonstarter",
+                  "shouldStart": "0",
                   "id": "14802"
                 },
                 {
+                  "score": "14.10",
                   "id": "16213",
-                  "status": "nonstarter"
-                },
-                {
-                  "id": "0528",
-                  "status": "nonstarter"
+                  "status": "nonstarter",
+                  "shouldStart": "1"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "16614"
+                  "shouldStart": "0",
+                  "id": "0528",
+                  "score": "8.80"
+                },
+                {
+                  "id": "16614",
+                  "score": "6.80",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
                 },
                 {
                   "id": "16604",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
                   "id": "16641",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
+                  "shouldStart": "1",
                   "status": "nonstarter",
-                  "id": "17058"
+                  "id": "17058",
+                  "score": "1.80"
                 },
                 {
+                  "shouldStart": "0",
                   "status": "nonstarter",
-                  "id": "17134"
+                  "id": "17134",
+                  "score": "0.00"
                 },
                 {
                   "id": "15795",
+                  "score": "1.60",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
+                },
+                {
+                  "score": "5.62",
+                  "id": "17752",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "17752"
-                },
-                {
-                  "status": "nonstarter",
+                  "shouldStart": "0",
                   "id": "15727"
                 },
                 {
                   "status": "nonstarter",
+                  "shouldStart": "0",
+                  "score": "1.20",
                   "id": "17048"
                 }
               ],
-              "isHome": "0",
-              "nonstarters": "14802,16213,0528,16614,16604,16641,17058,17134,15795,17752,15727,17048,"
+              "id": "0009",
+              "result": "W",
+              "starters": "15237,16597,16187,14836,14102,16194,12676,16681,0525,",
+              "optimal": "14836,16681,16213,0525,15237,17058,16187,12676,14102,",
+              "nonstarters": "14802,16213,0528,16614,16604,16641,17058,17134,15795,17752,15727,17048,",
+              "score": "114.45",
+              "opt_pts": "121.85",
+              "isHome": "0"
             },
             {
-              "starters": "17031,15715,14071,17070,16627,15761,12678,13303,0501,",
-              "spread": "-11.2",
-              "id": "0005",
-              "result": "T",
-              "nonstarters": "13675,17079,17066,17231,17269,0522,13674,15337,17424,17462,17360,",
+              "score": "99.96",
               "isHome": "1",
+              "opt_pts": "110.71",
+              "nonstarters": "13675,17079,17066,17231,17269,0522,13674,15337,17424,17462,17360,",
+              "optimal": "17031,15761,0522,15715,13303,12678,16627,17066,17070,",
+              "starters": "17031,15715,14071,17070,16627,15761,12678,13303,0501,",
+              "id": "0005",
+              "result": "L",
               "player": [
                 {
+                  "score": "25.86",
+                  "id": "17031",
                   "status": "starter",
-                  "id": "17031"
-                },
-                {
-                  "id": "15715",
-                  "status": "starter"
+                  "shouldStart": "1"
                 },
                 {
                   "status": "starter",
-                  "id": "14071"
+                  "shouldStart": "1",
+                  "score": "12.80",
+                  "id": "15715"
                 },
                 {
+                  "status": "starter",
+                  "shouldStart": "0",
+                  "id": "14071",
+                  "score": "4.90"
+                },
+                {
+                  "score": "6.00",
                   "id": "17070",
+                  "status": "starter",
+                  "shouldStart": "1"
+                },
+                {
+                  "id": "16627",
+                  "score": "14.20",
+                  "status": "starter",
+                  "shouldStart": "1"
+                },
+                {
+                  "score": "17.50",
+                  "id": "15761",
+                  "status": "starter",
+                  "shouldStart": "1"
+                },
+                {
+                  "score": "5.30",
+                  "id": "12678",
+                  "status": "starter",
+                  "shouldStart": "1"
+                },
+                {
+                  "shouldStart": "1",
+                  "status": "starter",
+                  "id": "13303",
+                  "score": "8.00"
+                },
+                {
+                  "score": "5.40",
+                  "id": "0501",
+                  "shouldStart": "0",
                   "status": "starter"
                 },
                 {
-                  "status": "starter",
-                  "id": "16627"
+                  "shouldStart": "0",
+                  "status": "nonstarter",
+                  "id": "13675",
+                  "score": "2.10"
                 },
                 {
-                  "status": "starter",
-                  "id": "15761"
-                },
-                {
-                  "status": "starter",
-                  "id": "12678"
-                },
-                {
-                  "status": "starter",
-                  "id": "13303"
-                },
-                {
-                  "status": "starter",
-                  "id": "0501"
+                  "score": "-0.90",
+                  "id": "17079",
+                  "shouldStart": "0",
+                  "status": "nonstarter"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "13675"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "17079"
-                },
-                {
-                  "status": "nonstarter",
+                  "shouldStart": "1",
+                  "score": "7.05",
                   "id": "17066"
                 },
                 {
-                  "status": "nonstarter",
-                  "id": "17231"
+                  "id": "17231",
+                  "score": "1.00",
+                  "shouldStart": "0",
+                  "status": "nonstarter"
                 },
                 {
-                  "status": "nonstarter",
-                  "id": "17269"
+                  "score": "0.00",
+                  "id": "17269",
+                  "shouldStart": "0",
+                  "status": "nonstarter"
                 },
                 {
+                  "shouldStart": "1",
                   "status": "nonstarter",
-                  "id": "0522"
+                  "id": "0522",
+                  "score": "14.00"
                 },
                 {
                   "id": "13674",
+                  "shouldStart": "0",
+                  "status": "nonstarter"
+                },
+                {
+                  "id": "15337",
+                  "score": "4.10",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "15337"
-                },
-                {
+                  "shouldStart": "0",
                   "id": "17424",
+                  "score": "8.00"
+                },
+                {
+                  "id": "17462",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
+                  "id": "17360",
                   "status": "nonstarter",
-                  "id": "17462"
-                },
-                {
-                  "status": "nonstarter",
-                  "id": "17360"
+                  "shouldStart": "0"
                 }
               ]
             }
@@ -36432,196 +36979,270 @@
           "regularSeason": "1"
         },
         {
-          "regularSeason": "1",
           "franchise": [
             {
-              "nonstarters": "16286,17030,17102,17097,15753,0531,15252,17668,17047,17499,13192,",
-              "isHome": "0",
+              "id": "0016",
+              "result": "W",
+              "starters": "15698,16181,16598,13130,15290,16185,15332,14600,0510,",
+              "optimal": "15698,13130,17668,0510,13192,17097,16598,17047,15332,",
               "player": [
                 {
-                  "id": "15698",
-                  "status": "starter"
+                  "status": "starter",
+                  "shouldStart": "1",
+                  "score": "37.32",
+                  "id": "15698"
+                },
+                {
+                  "score": "7.30",
+                  "id": "16181",
+                  "status": "starter",
+                  "shouldStart": "0"
                 },
                 {
                   "status": "starter",
-                  "id": "16181"
-                },
-                {
-                  "status": "starter",
+                  "shouldStart": "1",
+                  "score": "18.55",
                   "id": "16598"
                 },
                 {
+                  "shouldStart": "1",
                   "status": "starter",
+                  "score": "21.05",
                   "id": "13130"
                 },
                 {
                   "status": "starter",
+                  "shouldStart": "0",
+                  "score": "3.00",
                   "id": "15290"
                 },
                 {
-                  "id": "16185",
+                  "shouldStart": "0",
+                  "status": "starter",
+                  "score": "4.20",
+                  "id": "16185"
+                },
+                {
+                  "id": "15332",
+                  "score": "8.00",
+                  "shouldStart": "1",
                   "status": "starter"
                 },
                 {
                   "status": "starter",
-                  "id": "15332"
+                  "shouldStart": "0",
+                  "score": "9.00",
+                  "id": "14600"
                 },
                 {
-                  "id": "14600",
-                  "status": "starter"
-                },
-                {
+                  "score": "12.00",
+                  "id": "0510",
                   "status": "starter",
-                  "id": "0510"
+                  "shouldStart": "1"
                 },
                 {
+                  "score": "5.20",
                   "id": "16286",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
+                  "shouldStart": "0",
+                  "status": "nonstarter",
                   "id": "17030",
-                  "status": "nonstarter"
+                  "score": "30.10"
                 },
                 {
                   "id": "17102",
-                  "status": "nonstarter"
+                  "status": "nonstarter",
+                  "shouldStart": "0"
                 },
                 {
+                  "shouldStart": "1",
                   "status": "nonstarter",
-                  "id": "17097"
+                  "id": "17097",
+                  "score": "7.72"
                 },
                 {
                   "id": "15753",
-                  "status": "nonstarter"
+                  "status": "nonstarter",
+                  "shouldStart": "0"
                 },
                 {
-                  "status": "nonstarter",
-                  "id": "0531"
+                  "id": "0531",
+                  "shouldStart": "0",
+                  "status": "nonstarter"
                 },
                 {
                   "id": "15252",
-                  "status": "nonstarter"
+                  "status": "nonstarter",
+                  "shouldStart": "0"
                 },
                 {
-                  "id": "17668",
-                  "status": "nonstarter"
+                  "shouldStart": "1",
+                  "status": "nonstarter",
+                  "score": "18.50",
+                  "id": "17668"
                 },
                 {
-                  "id": "17047",
-                  "status": "nonstarter"
+                  "shouldStart": "1",
+                  "status": "nonstarter",
+                  "score": "10.25",
+                  "id": "17047"
                 },
                 {
+                  "shouldStart": "0",
+                  "status": "nonstarter",
                   "id": "17499",
-                  "status": "nonstarter"
+                  "score": "3.60"
                 },
                 {
                   "id": "13192",
-                  "status": "nonstarter"
+                  "score": "8.80",
+                  "status": "nonstarter",
+                  "shouldStart": "1"
                 }
               ],
-              "result": "T",
-              "id": "0016",
-              "starters": "15698,16181,16598,13130,15290,16185,15332,14600,0510,",
-              "spread": "-18.5"
+              "score": "120.42",
+              "opt_pts": "142.19",
+              "isHome": "0",
+              "nonstarters": "16286,17030,17102,17097,15753,0531,15252,17668,17047,17499,13192,"
             },
             {
-              "result": "T",
+              "isHome": "1",
+              "opt_pts": "121.49",
+              "score": "118.64",
+              "nonstarters": "0505,16153,13164,17042,14840,17045,16219,15238,14244,17087,17504,15873,",
+              "result": "L",
+              "id": "0014",
+              "starters": "14777,16593,14073,16174,11222,17497,16723,13719,0511,",
+              "optimal": "17497,16723,0511,16593,14777,13719,11222,14073,15873,",
               "player": [
                 {
+                  "shouldStart": "1",
+                  "status": "starter",
                   "id": "14777",
-                  "status": "starter"
+                  "score": "10.24"
                 },
                 {
                   "status": "starter",
+                  "shouldStart": "1",
+                  "score": "11.50",
                   "id": "16593"
                 },
                 {
                   "status": "starter",
-                  "id": "14073"
-                },
-                {
-                  "id": "16174",
-                  "status": "starter"
+                  "shouldStart": "1",
+                  "id": "14073",
+                  "score": "8.45"
                 },
                 {
                   "status": "starter",
+                  "shouldStart": "0",
+                  "score": "2.45",
+                  "id": "16174"
+                },
+                {
+                  "shouldStart": "1",
+                  "status": "starter",
+                  "score": "19.40",
                   "id": "11222"
                 },
                 {
                   "status": "starter",
-                  "id": "17497"
+                  "shouldStart": "1",
+                  "id": "17497",
+                  "score": "27.70"
                 },
                 {
-                  "status": "starter",
-                  "id": "16723"
+                  "score": "16.60",
+                  "id": "16723",
+                  "shouldStart": "1",
+                  "status": "starter"
                 },
                 {
+                  "shouldStart": "1",
                   "status": "starter",
+                  "score": "9.30",
                   "id": "13719"
                 },
                 {
-                  "status": "starter",
-                  "id": "0511"
+                  "score": "13.00",
+                  "id": "0511",
+                  "shouldStart": "1",
+                  "status": "starter"
                 },
                 {
-                  "id": "0505",
-                  "status": "nonstarter"
+                  "shouldStart": "0",
+                  "status": "nonstarter",
+                  "id": "0505"
                 },
                 {
                   "status": "nonstarter",
+                  "shouldStart": "0",
                   "id": "16153"
                 },
                 {
+                  "status": "nonstarter",
+                  "shouldStart": "0",
                   "id": "13164",
-                  "status": "nonstarter"
+                  "score": "1.70"
+                },
+                {
+                  "id": "17042",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
                 },
                 {
                   "status": "nonstarter",
-                  "id": "17042"
-                },
-                {
-                  "status": "nonstarter",
+                  "shouldStart": "0",
                   "id": "14840"
                 },
                 {
-                  "id": "17045",
-                  "status": "nonstarter"
-                },
-                {
                   "status": "nonstarter",
-                  "id": "16219"
+                  "shouldStart": "0",
+                  "id": "17045"
                 },
                 {
+                  "id": "16219",
+                  "status": "nonstarter",
+                  "shouldStart": "0"
+                },
+                {
+                  "shouldStart": "0",
                   "status": "nonstarter",
                   "id": "15238"
                 },
                 {
                   "id": "14244",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
                   "id": "17087",
+                  "shouldStart": "0",
                   "status": "nonstarter"
                 },
                 {
+                  "shouldStart": "0",
                   "status": "nonstarter",
+                  "score": "0.00",
                   "id": "17504"
                 },
                 {
                   "id": "15873",
+                  "score": "5.30",
+                  "shouldStart": "1",
                   "status": "nonstarter"
                 }
-              ],
-              "nonstarters": "0505,16153,13164,17042,14840,17045,16219,15238,14244,17087,17504,15873,",
-              "isHome": "1",
-              "spread": "18.5",
-              "starters": "14777,16593,14073,16174,11222,17497,16723,13719,0511,",
-              "id": "0014"
+              ]
             }
-          ]
+          ],
+          "regularSeason": "1"
         }
       ]
-    }
+    },
+    "version": "1.0"
   },
   {
     "weeklyResults": {
