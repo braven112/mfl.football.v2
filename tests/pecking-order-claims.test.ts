@@ -116,10 +116,10 @@ describe('every published issue, every league', () => {
 });
 
 describe('the generator', () => {
-  const teams = new Map(afl13.rankings.map((r: any) => [r.franchiseId, { name: r.franchiseId === '0001' ? 'Smokane FC' : `Team ${r.franchiseId}` }]));
+  const teams = new Map<string, object>(afl13.rankings.map((r: any) => [r.franchiseId, { name: r.franchiseId === '0001' ? 'Smokane FC' : `Team ${r.franchiseId}` }]));
 
   it('corrects a false rank claim before it is published', () => {
-    const { issue, report } = applyAIVoice(afl13, { blurbs: { '0001': blurbOf('0001') } }, teams);
+    const { issue, report }: { issue: any; report: any } = applyAIVoice(afl13, { blurbs: { '0001': blurbOf('0001') } }, teams);
     expect(issue.rankings.find((r: any) => r.franchiseId === '0001').blurb).toContain("the league's second-best all-play mark");
     expect(report.blurbs.corrected).toHaveLength(1);
   });
