@@ -134,8 +134,8 @@ GAME TIEBREAKERS
 
 STANDINGS TIEBREAKERS (ties broken within divisions first)
 - 2-Team and 3-Team Division Ties (in order): 1) Head-to-head W-L-T %; 2) Division W-L-T %; 3) Conference W-L-T %; 4) Power Rank; 5) Total points scored; 6) All-Play record; 7) Victory Points; 8) Most points allowed; 9) Coin flip.
-- Wild Card Ties (different divisions, no H2H/division step): 1) Conference W-L-T %; 2) Power Rank; 3) Total points scored; 4) All-Play record; 5) Victory Points; 6) Most points allowed; 7) Coin flip.
-- The 2-team Wild Card tiebreakers also decide the seeds of the two division winners (seeds 1 and 2) when they finish with the same record.
+- Wild Card / Non-Division Ties (different divisions, no H2H/division step): 1) Conference W-L-T %; 2) Power Rank; 3) Total points scored; 4) All-Play record; 5) Victory Points; 6) Most points allowed; 7) Coin flip.
+- The 2-team Wild Card / Non-Division tiebreakers also decide the seeds of the two division winners (seeds 1 and 2) when they finish with the same record.
 
 PLAYOFF STRUCTURE
 League Championships:
