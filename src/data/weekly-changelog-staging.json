@@ -1,4 +1,13 @@
 {
   "weekOf": "2026-12-14",
-  "changes": []
+  "changes": [
+    {
+      "date": "2026-12-08",
+      "league": "both",
+      "type": "bug-fix",
+      "area": "rankings",
+      "summary": "The Pecking Order checks every \"league's best\" or \"worst\" claim against the numbers, so only the real leader in a stat gets called the best.",
+      "impact": "user"
+    }
+  ]
 }
