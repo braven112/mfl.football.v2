@@ -698,7 +698,13 @@ export function buildGroupMeAnnouncement(issue, teams, league) {
   // own apex host and adds one on the shared host, so the link never burns a
   // redirect hop or 404s. The URL ends the message — GroupMe autolinks a
   // trailing period into the href.
-  return `🐔 Week ${issue.week} Pecking Order: ${hook} ▸ ${leagueUrl(league, '/pecking-order')}`;
+  // The link is the WEEK's own permalink, never the landing page: GroupMe
+  // caches a link preview by URL, so the same /pecking-order link every week
+  // unfurled LAST week's headline under this week's post (AFL Week 13, 2026,
+  // previewed Week 12's "Smokane FC climb to the top" beside "Drunk Indians
+  // climbs to #1"). It is also the page the announce step waited on.
+  const path = issue.year && issue.week ? issuePermalink(league, issue.year, issue.week) : '/pecking-order';
+  return `🐔 Week ${issue.week} Pecking Order: ${hook} ▸ ${leagueUrl(league, path)}`;
 }
 
 /**
