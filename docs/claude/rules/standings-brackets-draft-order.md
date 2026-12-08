@@ -165,6 +165,21 @@ worse all-play and the worse points), consistent with the rule having changed
 somewhere between 2016 and 2018. A faithful implementation of both chains
 reaches 17/19 fields and 18/19 byes; nothing reaches 19/19.
 
+**4a. AFL seeds across divisions use the Wild Card chain (Brandon,
+2026-12-07).** MFL takes ONE tiebreaker list (`standingsSort`) and applies it
+to every tie; the AFL's is its DIVISION chain, head-to-head first. The
+constitution breaks a tie between teams from different divisions with the
+Wild Card chain instead (conference %, Power Rank, points, All-Play, VP,
+points allowed; no head-to-head or division step), and says standard
+tiebreakers apply to playoff seeding. So `getConferenceStandings` keeps each
+division in MFL's order but seeds the division winners against each other,
+and the wild cards, with `orderAcrossDivisions` (ties broken within divisions
+first: only each division's best remaining team is compared). Against the
+real first-round pairings 2013-2025 this matches 21 of 26 conference-seasons
+to MFL's raw order's 17, and in every season where the two disagree the games
+followed the Wild Card chain. `tests/afl-cross-division-seeding.test.ts`.
+`playoff-odds.mjs` still simulates seeding with MFL's single chain.
+
 So for any COMPLETED season, take the seed from the games —
 `scripts/compute-playoff-performance.mjs` walks the championship bracket and the
 #1 seed is the bye team, which is structural and cannot be tied. Derive seeds

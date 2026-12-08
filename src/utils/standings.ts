@@ -534,6 +534,79 @@ export function getCompetitionAllPlayStandings(
     }));
 }
 
+// ── Cross-division seeding (the constitution's Wild Card chain) ─────────────
+//
+// MFL lets a league set ONE tiebreaker list (`standingsSort`) and applies it to
+// every tie. The AFL's is its DIVISION chain (PCT, H2H, DIVPCT, CONFPCT, PWR,
+// …), which is right for ranking a division, so a division's rows stay in feed
+// order. But the constitution breaks a tie between teams from DIFFERENT
+// divisions with the Wild Card chain, which skips head-to-head and division
+// record, and "Standard tiebreaker rules apply to playoff seeding" — so seeding
+// the two division winners against each other, and the wild cards, uses it
+// (Brandon, 2026-12-07). Ties are broken within divisions first: only each
+// division's best remaining team is compared, the winner is placed, repeat.
+// Checked against the real first-round pairings 2013-2025: this order matches
+// 21 of 26 conference-seasons, MFL's raw order 17 (every season where they
+// differ, the games followed this one).
+function pctOf(wlt: string | undefined): number {
+  const { wins, losses, ties } = parseWLT(wlt);
+  const games = wins + losses + ties;
+  return games > 0 ? (wins + ties * 0.5) / games : 0;
+}
+
+function num(value: unknown): number {
+  const n = parseFloat(String(value ?? ''));
+  return Number.isFinite(n) ? n : 0;
+}
+
+/** Wild Card chain values, best first; MFL's feed position is the coin flip. */
+function wildCardKey(team: TeamStanding): number[] {
+  const raw = team as unknown as Record<string, unknown>;
+  return [
+    pctOf(team.h2hwlt), // overall record first: a tiebreaker only breaks ties
+    pctOf(normalizeWLT(raw.confwlt, raw.confw, raw.confl, raw.conft)),
+    num(team.pwr),
+    num(team.pf),
+    num(team.all_play_pct),
+    num(team.vp),
+    num(team.pa), // most points allowed wins the step (rules doc, rule 2)
+  ];
+}
+
+function compareWildCard(
+  a: TeamStanding,
+  b: TeamStanding,
+  byFeed: (a: TeamStanding, b: TeamStanding) => number
+): number {
+  const ka = wildCardKey(a);
+  const kb = wildCardKey(b);
+  for (let i = 0; i < ka.length; i++) {
+    if (Math.abs(ka[i] - kb[i]) > 1e-9) return kb[i] - ka[i];
+  }
+  return byFeed(a, b);
+}
+
+/**
+ * Orders teams from several divisions. Each queue is one division's teams in
+ * that division's own (feed) order; the best head of a queue goes next.
+ */
+export function orderAcrossDivisions(
+  queues: TeamStanding[][],
+  byFeed: (a: TeamStanding, b: TeamStanding) => number
+): TeamStanding[] {
+  const pending = queues.map((q) => q.slice()).filter((q) => q.length > 0);
+  const out: TeamStanding[] = [];
+  while (pending.length > 0) {
+    let best = 0;
+    for (let i = 1; i < pending.length; i++) {
+      if (compareWildCard(pending[i][0], pending[best][0], byFeed) < 0) best = i;
+    }
+    out.push(pending[best].shift()!);
+    if (pending[best].length === 0) pending.splice(best, 1);
+  }
+  return out;
+}
+
 // Get conference standings (for leagues with conferences like AFL Fantasy)
 export function getConferenceStandings(
   franchises: StandingsFranchise[],
@@ -575,9 +648,10 @@ export function getConferenceStandings(
   const divisionWinners = Object.values(divisionGroups)
     .map(divTeams => (opts.preserveFeedOrder ? divTeams[0] : divisionTiebreaker(divTeams)[0]));
 
-  // Sort division winners by overall record
+  // Sort division winners by overall record. With preserveFeedOrder, a tie
+  // between them is a cross-division tie: the Wild Card chain decides.
   const sortedDivWinners = opts.preserveFeedOrder
-    ? divisionWinners.sort(byFeed)
+    ? orderAcrossDivisions(divisionWinners.map((t) => [t]), byFeed)
     : divisionWinners.sort((a, b) => {
         const aRecord = parseWLT(a.h2hwlt);
         const bRecord = parseWLT(b.h2hwlt);
@@ -602,9 +676,15 @@ export function getConferenceStandings(
     team => !sortedDivWinners.find(dw => dw.id === team.id)
   );
 
-  // Sort wild card candidates by overall record
+  // Sort wild card candidates by overall record. With preserveFeedOrder, each
+  // division keeps MFL's order and ties across divisions use the Wild Card chain.
   const sortedWildCards = opts.preserveFeedOrder
-    ? wildCardCandidates.sort(byFeed)
+    ? orderAcrossDivisions(
+        Object.values(divisionGroups).map((g) =>
+          g.filter((t) => wildCardCandidates.includes(t)).sort(byFeed)
+        ),
+        byFeed
+      )
     : wildCardCandidates.sort((a, b) => {
         const aRecord = parseWLT(a.h2hwlt);
         const bRecord = parseWLT(b.h2hwlt);

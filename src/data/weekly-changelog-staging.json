@@ -83,6 +83,22 @@
       "area": "live-scoring",
       "summary": "Projected standings on Live Scoring no longer count a team that hasn't set a lineup as scoring 0, which showed nearly every AFL team with 22 ties.",
       "impact": "user"
+    },
+    {
+      "date": "2026-12-08",
+      "league": "afl",
+      "type": "bug-fix",
+      "area": "rules",
+      "summary": "The Constitution reads cleanly on phones: the section list no longer covers the rules, and a Menu button jumps to any section.",
+      "impact": "user"
+    },
+    {
+      "date": "2026-12-08",
+      "league": "afl",
+      "type": "bug-fix",
+      "area": "standings",
+      "summary": "Playoff seeds now break ties between teams from different divisions the Constitution's way, which now says the Wild Card tiebreakers also seed the division winners.",
+      "impact": "user"
     }
   ]
 }
