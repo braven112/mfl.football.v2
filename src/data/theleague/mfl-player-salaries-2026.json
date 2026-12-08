@@ -2,18 +2,18 @@
   "metadata": {
     "leagueId": "13522",
     "season": "2026",
-    "week": 12,
-    "detectedWeek": 12,
+    "week": 13,
+    "detectedWeek": 13,
     "freezeWeek": 14,
     "frozenWeek": null,
     "sources": {
-      "rosters": "https://api.myfantasyleague.com/2026/export?TYPE=rosters&L=13522&JSON=1&W=12",
+      "rosters": "https://api.myfantasyleague.com/2026/export?TYPE=rosters&L=13522&JSON=1&W=13",
       "players": "https://api.myfantasyleague.com/2026/export?TYPE=players&DETAILS=1",
       "weeklyResults": "https://api.myfantasyleague.com/2026/export?TYPE=weeklyResults&L=13522&W=YTD&JSON=1",
       "sleeper": "cached",
       "nflverse": "https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_2026.csv.gz"
     },
-    "fetchedAt": "2026-12-07T16:02:39.507Z"
+    "fetchedAt": "2026-12-08T16:04:44.044Z"
   },
   "players": [
     {
@@ -24,7 +24,7 @@
       "franchiseId": "0001",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 119.4,
+      "points": 126.6,
       "team": "PIT",
       "draftYear": 2014,
       "draftTeam": "FA",
@@ -98,7 +98,7 @@
       "franchiseId": "0001",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 82.4,
+      "points": 100.4,
       "team": "CLE",
       "draftYear": 1970,
       "draftTeam": "CLE",
@@ -219,57 +219,6 @@
       ]
     },
     {
-      "id": "15255",
-      "name": "Gainwell, Kenneth",
-      "position": "RB",
-      "salary": 467500,
-      "franchiseId": "0001",
-      "status": "ROSTER",
-      "contractYear": "1",
-      "points": 72.78,
-      "team": "TB",
-      "draftYear": 2021,
-      "draftTeam": "PHI",
-      "birthdate": 921387600,
-      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/15255_thumb.jpg",
-      "externalIds": {
-        "mfl": "15255",
-        "sleeper": null,
-        "gsis": null
-      },
-      "sleeper": null,
-      "nflverse": {
-        "week": 12,
-        "season": "2026",
-        "player": "Kenneth Gainwell",
-        "team": "TB",
-        "position": "RB",
-        "offenseSnaps": 18,
-        "offenseSnapPct": 0.25,
-        "defenseSnaps": 0,
-        "defenseSnapPct": 0,
-        "stSnaps": 4,
-        "stSnapPct": 0.14,
-        "pfrPlayerId": "GainKe00",
-        "gamesPlayed": 11,
-        "gamesPlayedWeeks": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          11,
-          12
-        ]
-      },
-      "gamesPlayed": 11,
-      "depthChartAhead": null
-    },
-    {
       "id": "16432",
       "name": "Wilson, Emanuel",
       "position": "RB",
@@ -277,7 +226,7 @@
       "franchiseId": "0001",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 70.3,
+      "points": 80.75,
       "team": "SEA",
       "draftYear": 2023,
       "draftTeam": "FA",
@@ -312,19 +261,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 8,
+        "week": 13,
         "season": "2026",
         "player": "Emanuel Wilson",
         "team": "SEA",
         "position": "RB",
-        "offenseSnaps": 0,
-        "offenseSnapPct": 0,
+        "offenseSnaps": 20,
+        "offenseSnapPct": 0.32,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
-        "stSnaps": 7,
-        "stSnapPct": 0.25,
+        "stSnaps": 0,
+        "stSnapPct": 0,
         "pfrPlayerId": "WilsEm00",
-        "gamesPlayed": 8,
+        "gamesPlayed": 9,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -333,10 +282,11 @@
           5,
           6,
           7,
-          8
+          8,
+          13
         ]
       },
-      "gamesPlayed": 8,
+      "gamesPlayed": 9,
       "depthChartAhead": [
         {
           "id": "16169",
@@ -376,7 +326,7 @@
       "franchiseId": "0001",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 31.74,
+      "points": 26.38,
       "team": "DAL",
       "draftYear": 1970,
       "draftTeam": "DAL",
@@ -468,7 +418,7 @@
       "franchiseId": "0001",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 89,
+      "points": 94.5,
       "team": "BUF",
       "draftYear": 2018,
       "draftTeam": "CAR",
@@ -518,7 +468,7 @@
       "franchiseId": "0001",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 135.65,
+      "points": 145.1,
       "team": "PIT",
       "draftYear": 2022,
       "draftTeam": "FA",
@@ -617,7 +567,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 7,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "WR"
         ],
@@ -654,16 +604,7 @@
         ]
       },
       "gamesPlayed": 10,
-      "depthChartAhead": [
-        {
-          "id": "14127",
-          "name": "Meyers, Jakobi"
-        },
-        {
-          "id": "17527",
-          "name": "Cameron, Josh"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "14138",
@@ -673,7 +614,7 @@
       "franchiseId": "0001",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 115.6,
+      "points": 126.4,
       "team": "MIN",
       "draftYear": 2019,
       "draftTeam": "DET",
@@ -746,7 +687,7 @@
       "franchiseId": "0001",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 131.36,
+      "points": 137.64,
       "team": "SEA",
       "draftYear": 2018,
       "draftTeam": "NYJ",
@@ -781,19 +722,19 @@
         "gsisId": "00-0034869"
       },
       "nflverse": {
-        "week": 12,
+        "week": 13,
         "season": "2026",
         "player": "Sam Darnold",
         "team": "SEA",
         "position": "QB",
-        "offenseSnaps": 67,
+        "offenseSnaps": 63,
         "offenseSnapPct": 1,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "DarnSa00",
-        "gamesPlayed": 8,
+        "gamesPlayed": 9,
         "gamesPlayedWeeks": [
           1,
           3,
@@ -802,10 +743,11 @@
           6,
           7,
           8,
-          12
+          12,
+          13
         ]
       },
-      "gamesPlayed": 8,
+      "gamesPlayed": 9,
       "depthChartAhead": null
     },
     {
@@ -816,7 +758,7 @@
       "franchiseId": "0001",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 245.96,
+      "points": 263.28,
       "team": "DET",
       "draftYear": 2016,
       "draftTeam": "RAM",
@@ -890,7 +832,7 @@
       "franchiseId": "0001",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 73.3,
+      "points": 90.9,
       "team": "ARI",
       "draftYear": 2023,
       "draftTeam": "NEP",
@@ -965,7 +907,7 @@
       "franchiseId": "0001",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 58.7,
+      "points": 61.9,
       "team": "WAS",
       "draftYear": 2022,
       "draftTeam": "TEN",
@@ -1015,7 +957,7 @@
       "franchiseId": "0001",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 182.28,
+      "points": 191.38,
       "team": "DET",
       "draftYear": 2021,
       "draftTeam": "DET",
@@ -1039,7 +981,7 @@
       "franchiseId": "0001",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 9.62,
+      "points": 11.97,
       "team": "NE",
       "draftYear": 2025,
       "draftTeam": "FA",
@@ -1107,190 +1049,6 @@
         {
           "id": "15259",
           "name": "Stevenson, Rhamondre"
-        }
-      ]
-    },
-    {
-      "id": "15733",
-      "name": "Strong Jr., Pierre",
-      "position": "RB",
-      "salary": 425000,
-      "franchiseId": "0001",
-      "status": "ROSTER",
-      "contractYear": "1",
-      "points": 0,
-      "team": "GB",
-      "draftYear": 2022,
-      "draftTeam": "NEP",
-      "birthdate": 913266000,
-      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/15733_thumb.jpg",
-      "externalIds": {
-        "mfl": "15733",
-        "sleeper": null,
-        "gsis": null
-      },
-      "sleeper": null,
-      "nflverse": null,
-      "gamesPlayed": null,
-      "depthChartAhead": null
-    },
-    {
-      "id": "16647",
-      "name": "Spann-Ford, Brevyn",
-      "position": "TE",
-      "salary": 425000,
-      "franchiseId": "0001",
-      "status": "ROSTER",
-      "contractYear": "1",
-      "points": 14.6,
-      "team": "DAL",
-      "draftYear": 2024,
-      "draftTeam": "FA",
-      "birthdate": 946270800,
-      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/16647_thumb.jpg",
-      "externalIds": {
-        "mfl": "16647",
-        "sleeper": "11593",
-        "gsis": null
-      },
-      "sleeper": {
-        "id": "11593",
-        "fullName": "Brevyn Spann-Ford",
-        "team": "DAL",
-        "age": 26,
-        "height": "78",
-        "weight": "265",
-        "number": 89,
-        "college": "Minnesota",
-        "birthDate": "1999-12-27",
-        "status": "Active",
-        "active": true,
-        "position": "TE",
-        "depthChartPosition": "TE",
-        "depthChartOrder": 1,
-        "fantasyPositions": [
-          "TE"
-        ],
-        "experience": 2,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
-        "gsisId": null
-      },
-      "nflverse": {
-        "week": 12,
-        "season": "2026",
-        "player": "Brevyn Spann-Ford",
-        "team": "DAL",
-        "position": "TE",
-        "offenseSnaps": 57,
-        "offenseSnapPct": 0.74,
-        "defenseSnaps": 0,
-        "defenseSnapPct": 0,
-        "stSnaps": 4,
-        "stSnapPct": 0.12,
-        "pfrPlayerId": "SpanBr00",
-        "gamesPlayed": 12,
-        "gamesPlayedWeeks": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12
-        ]
-      },
-      "gamesPlayed": 12,
-      "depthChartAhead": null
-    },
-    {
-      "id": "17512",
-      "name": "Williams, Antonio",
-      "position": "WR",
-      "salary": 1400000,
-      "franchiseId": "0001",
-      "status": "ROSTER",
-      "contractYear": "4",
-      "points": 26.17,
-      "team": "WAS",
-      "draftYear": 2026,
-      "draftTeam": "WAS",
-      "birthdate": 1089777600,
-      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/17512_thumb.jpg",
-      "externalIds": {
-        "mfl": "17512",
-        "sleeper": "13301",
-        "gsis": null
-      },
-      "sleeper": {
-        "id": "13301",
-        "fullName": "Antonio Williams",
-        "team": "WAS",
-        "age": 22,
-        "height": "71",
-        "weight": "195",
-        "number": 14,
-        "college": "Clemson",
-        "birthDate": "2004-07-14",
-        "status": "Active",
-        "active": true,
-        "position": "WR",
-        "depthChartPosition": "LWR",
-        "depthChartOrder": 10,
-        "fantasyPositions": [
-          "WR"
-        ],
-        "experience": 0,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Knee - Meniscus",
-        "gsisId": null
-      },
-      "nflverse": {
-        "week": 12,
-        "season": "2026",
-        "player": "Antonio Williams",
-        "team": "WAS",
-        "position": "WR",
-        "offenseSnaps": 43,
-        "offenseSnapPct": 0.7,
-        "defenseSnaps": 0,
-        "defenseSnapPct": 0,
-        "stSnaps": 3,
-        "stSnapPct": 0.11,
-        "pfrPlayerId": "WillAn04",
-        "gamesPlayed": 11,
-        "gamesPlayedWeeks": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          8,
-          9,
-          10,
-          11,
-          12
-        ]
-      },
-      "gamesPlayed": 11,
-      "depthChartAhead": [
-        {
-          "id": "12186",
-          "name": "Diggs, Stefon"
-        },
-        {
-          "id": "15752",
-          "name": "Burks, Treylon"
-        },
-        {
-          "id": "16635",
-          "name": "McCaffrey, Luke"
         }
       ]
     },
@@ -1372,6 +1130,297 @@
           "name": "Henry, Derrick"
         }
       ]
+    },
+    {
+      "id": "17549",
+      "name": "Roush, Sam",
+      "position": "TE",
+      "salary": 450000,
+      "franchiseId": "0001",
+      "status": "ROSTER",
+      "contractYear": "4",
+      "points": 0,
+      "team": "CHI",
+      "draftYear": 2026,
+      "draftTeam": "CHI",
+      "birthdate": 1062820800,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/17549_thumb.jpg",
+      "externalIds": {
+        "mfl": "17549",
+        "sleeper": "13322",
+        "gsis": null
+      },
+      "sleeper": {
+        "id": "13322",
+        "fullName": "Sam Roush",
+        "team": "CHI",
+        "age": 23,
+        "height": "77",
+        "weight": "267",
+        "number": 87,
+        "college": "Stanford",
+        "birthDate": "2003-09-06",
+        "status": "Active",
+        "active": true,
+        "position": "TE",
+        "depthChartPosition": "TE",
+        "depthChartOrder": 1,
+        "fantasyPositions": [
+          "TE"
+        ],
+        "experience": 0,
+        "injuryStatus": null,
+        "injuryBodyPart": null,
+        "gsisId": null
+      },
+      "nflverse": {
+        "week": 13,
+        "season": "2026",
+        "player": "Sam Roush",
+        "team": "CHI",
+        "position": "TE",
+        "offenseSnaps": 50,
+        "offenseSnapPct": 0.78,
+        "defenseSnaps": 0,
+        "defenseSnapPct": 0,
+        "stSnaps": 0,
+        "stSnapPct": 0,
+        "pfrPlayerId": "RousSa00",
+        "gamesPlayed": 12,
+        "gamesPlayedWeeks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13
+        ]
+      },
+      "gamesPlayed": 12,
+      "depthChartAhead": null
+    },
+    {
+      "id": "16586",
+      "name": "Rattler, Spencer",
+      "position": "QB",
+      "salary": 425000,
+      "franchiseId": "0001",
+      "status": "ROSTER",
+      "contractYear": "1",
+      "points": 17.06,
+      "team": "NO",
+      "draftYear": 2024,
+      "draftTeam": "NOS",
+      "birthdate": 970117200,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/16586_thumb.jpg",
+      "externalIds": {
+        "mfl": "16586",
+        "sleeper": "11562",
+        "gsis": null
+      },
+      "sleeper": {
+        "id": "11562",
+        "fullName": "Spencer Rattler",
+        "team": "NO",
+        "age": 26,
+        "height": "72",
+        "weight": "211",
+        "number": 2,
+        "college": "South Carolina",
+        "birthDate": "2000-09-28",
+        "status": "Active",
+        "active": true,
+        "position": "QB",
+        "depthChartPosition": "QB",
+        "depthChartOrder": 1,
+        "fantasyPositions": [
+          "QB"
+        ],
+        "experience": 2,
+        "injuryStatus": null,
+        "injuryBodyPart": null,
+        "gsisId": null
+      },
+      "nflverse": {
+        "week": 13,
+        "season": "2026",
+        "player": "Spencer Rattler",
+        "team": "NO",
+        "position": "QB",
+        "offenseSnaps": 72,
+        "offenseSnapPct": 1,
+        "defenseSnaps": 0,
+        "defenseSnapPct": 0,
+        "stSnaps": 0,
+        "stSnapPct": 0,
+        "pfrPlayerId": "RattSp00",
+        "gamesPlayed": 3,
+        "gamesPlayedWeeks": [
+          6,
+          12,
+          13
+        ]
+      },
+      "gamesPlayed": 3,
+      "depthChartAhead": null
+    },
+    {
+      "id": "16166",
+      "name": "Tucker, Sean",
+      "position": "RB",
+      "salary": 425000,
+      "franchiseId": "0001",
+      "status": "ROSTER",
+      "contractYear": "1",
+      "points": 26,
+      "team": "TB",
+      "draftYear": 2023,
+      "draftTeam": "FA",
+      "birthdate": 1003986000,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/16166_thumb.jpg",
+      "externalIds": {
+        "mfl": "16166",
+        "sleeper": "9506",
+        "gsis": null
+      },
+      "sleeper": {
+        "id": "9506",
+        "fullName": "Sean Tucker",
+        "team": "TB",
+        "age": 25,
+        "height": "70",
+        "weight": "205",
+        "number": 44,
+        "college": "Syracuse",
+        "birthDate": "2001-10-25",
+        "status": "Active",
+        "active": true,
+        "position": "RB",
+        "depthChartPosition": "RB",
+        "depthChartOrder": 2,
+        "fantasyPositions": [
+          "RB"
+        ],
+        "experience": 3,
+        "injuryStatus": null,
+        "injuryBodyPart": null,
+        "gsisId": null
+      },
+      "nflverse": {
+        "week": 13,
+        "season": "2026",
+        "player": "Sean Tucker",
+        "team": "TB",
+        "position": "RB",
+        "offenseSnaps": 0,
+        "offenseSnapPct": 0,
+        "defenseSnaps": 0,
+        "defenseSnapPct": 0,
+        "stSnaps": 5,
+        "stSnapPct": 0.26,
+        "pfrPlayerId": "TuckSe00",
+        "gamesPlayed": 10,
+        "gamesPlayedWeeks": [
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          11,
+          12,
+          13
+        ]
+      },
+      "gamesPlayed": 10,
+      "depthChartAhead": [
+        {
+          "id": "16598",
+          "name": "Irving, Bucky"
+        }
+      ]
+    },
+    {
+      "id": "15303",
+      "name": "Fehoko, Simi",
+      "position": "WR",
+      "salary": 425000,
+      "franchiseId": "0001",
+      "status": "ROSTER",
+      "contractYear": "1",
+      "points": 1.1,
+      "team": "ARI",
+      "draftYear": 2021,
+      "draftTeam": "DAL",
+      "birthdate": 878706000,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/15303_thumb.jpg",
+      "externalIds": {
+        "mfl": "15303",
+        "sleeper": "7812",
+        "gsis": null
+      },
+      "sleeper": {
+        "id": "7812",
+        "fullName": "Simi Fehoko",
+        "team": "ARI",
+        "age": 29,
+        "height": "76",
+        "weight": "225",
+        "number": 80,
+        "college": "Stanford",
+        "birthDate": "1997-11-05",
+        "status": "Active",
+        "active": true,
+        "position": "WR",
+        "depthChartPosition": "SWR",
+        "depthChartOrder": 1,
+        "fantasyPositions": [
+          "WR"
+        ],
+        "experience": 5,
+        "injuryStatus": null,
+        "injuryBodyPart": null,
+        "gsisId": null
+      },
+      "nflverse": {
+        "week": 13,
+        "season": "2026",
+        "player": "Simi Fehoko",
+        "team": "ARI",
+        "position": "WR",
+        "offenseSnaps": 53,
+        "offenseSnapPct": 0.76,
+        "defenseSnaps": 0,
+        "defenseSnapPct": 0,
+        "stSnaps": 2,
+        "stSnapPct": 0.06,
+        "pfrPlayerId": "FehoSi00",
+        "gamesPlayed": 13,
+        "gamesPlayedWeeks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "gamesPlayed": 13,
+      "depthChartAhead": null
     },
     {
       "id": "15757",
@@ -1517,61 +1566,39 @@
       ]
     },
     {
-      "id": "17549",
-      "name": "Roush, Sam",
-      "position": "TE",
-      "salary": 450000,
+      "id": "15255",
+      "name": "Gainwell, Kenneth",
+      "position": "RB",
+      "salary": 467500,
       "franchiseId": "0001",
-      "status": "TAXI_SQUAD",
-      "contractYear": "4",
-      "points": 0,
-      "team": "CHI",
-      "draftYear": 2026,
-      "draftTeam": "CHI",
-      "birthdate": 1062820800,
-      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/17549_thumb.jpg",
+      "status": "INJURED_RESERVE",
+      "contractYear": "1",
+      "points": 72.78,
+      "team": "TB",
+      "draftYear": 2021,
+      "draftTeam": "PHI",
+      "birthdate": 921387600,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/15255_thumb.jpg",
       "externalIds": {
-        "mfl": "17549",
-        "sleeper": "13322",
+        "mfl": "15255",
+        "sleeper": null,
         "gsis": null
       },
-      "sleeper": {
-        "id": "13322",
-        "fullName": "Sam Roush",
-        "team": "CHI",
-        "age": 23,
-        "height": "77",
-        "weight": "267",
-        "number": 87,
-        "college": "Stanford",
-        "birthDate": "2003-09-06",
-        "status": "Active",
-        "active": true,
-        "position": "TE",
-        "depthChartPosition": "TE",
-        "depthChartOrder": 1,
-        "fantasyPositions": [
-          "TE"
-        ],
-        "experience": 0,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
-        "gsisId": null
-      },
+      "sleeper": null,
       "nflverse": {
-        "week": 13,
+        "week": 12,
         "season": "2026",
-        "player": "Sam Roush",
-        "team": "CHI",
-        "position": "TE",
-        "offenseSnaps": 50,
-        "offenseSnapPct": 0.78,
+        "player": "Kenneth Gainwell",
+        "team": "TB",
+        "position": "RB",
+        "offenseSnaps": 18,
+        "offenseSnapPct": 0.25,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
-        "stSnaps": 0,
-        "stSnapPct": 0,
-        "pfrPlayerId": "RousSa00",
-        "gamesPlayed": 12,
+        "stSnaps": 4,
+        "stSnapPct": 0.14,
+        "pfrPlayerId": "GainKe00",
+        "gamesPlayed": 11,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -1583,11 +1610,10 @@
           8,
           9,
           11,
-          12,
-          13
+          12
         ]
       },
-      "gamesPlayed": 12,
+      "gamesPlayed": 11,
       "depthChartAhead": null
     },
     {
@@ -1615,6 +1641,92 @@
       "depthChartAhead": null
     },
     {
+      "id": "17512",
+      "name": "Williams, Antonio",
+      "position": "WR",
+      "salary": 1400000,
+      "franchiseId": "0001",
+      "status": "TAXI_SQUAD",
+      "contractYear": "4",
+      "points": 26.17,
+      "team": "WAS",
+      "draftYear": 2026,
+      "draftTeam": "WAS",
+      "birthdate": 1089777600,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/17512_thumb.jpg",
+      "externalIds": {
+        "mfl": "17512",
+        "sleeper": "13301",
+        "gsis": null
+      },
+      "sleeper": {
+        "id": "13301",
+        "fullName": "Antonio Williams",
+        "team": "WAS",
+        "age": 22,
+        "height": "71",
+        "weight": "195",
+        "number": 14,
+        "college": "Clemson",
+        "birthDate": "2004-07-14",
+        "status": "Active",
+        "active": true,
+        "position": "WR",
+        "depthChartPosition": "LWR",
+        "depthChartOrder": 10,
+        "fantasyPositions": [
+          "WR"
+        ],
+        "experience": 0,
+        "injuryStatus": "Out",
+        "injuryBodyPart": "Knee - Meniscus",
+        "gsisId": null
+      },
+      "nflverse": {
+        "week": 12,
+        "season": "2026",
+        "player": "Antonio Williams",
+        "team": "WAS",
+        "position": "WR",
+        "offenseSnaps": 43,
+        "offenseSnapPct": 0.7,
+        "defenseSnaps": 0,
+        "defenseSnapPct": 0,
+        "stSnaps": 3,
+        "stSnapPct": 0.11,
+        "pfrPlayerId": "WillAn04",
+        "gamesPlayed": 11,
+        "gamesPlayedWeeks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      "gamesPlayed": 11,
+      "depthChartAhead": [
+        {
+          "id": "12186",
+          "name": "Diggs, Stefon"
+        },
+        {
+          "id": "15752",
+          "name": "Burks, Treylon"
+        },
+        {
+          "id": "16635",
+          "name": "McCaffrey, Luke"
+        }
+      ]
+    },
+    {
       "id": "14717",
       "name": "McLaughlin, Chase",
       "position": "PK",
@@ -1622,7 +1734,7 @@
       "franchiseId": "0002",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 111.1,
+      "points": 122.8,
       "team": "TB",
       "draftYear": 2019,
       "draftTeam": "FA",
@@ -1696,7 +1808,7 @@
       "franchiseId": "0002",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 205,
+      "points": 218.4,
       "team": "ARI",
       "draftYear": 2022,
       "draftTeam": "ARI",
@@ -1840,7 +1952,7 @@
       "franchiseId": "0002",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 224.55,
+      "points": 234.75,
       "team": "CAR",
       "draftYear": 2021,
       "draftTeam": "CAR",
@@ -1914,7 +2026,7 @@
       "franchiseId": "0002",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 56,
+      "points": 63,
       "team": "ATL",
       "draftYear": 1970,
       "draftTeam": "ATL",
@@ -1960,7 +2072,7 @@
       "franchiseId": "0002",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 81.24,
+      "points": 90.44,
       "team": "HOU",
       "draftYear": 1970,
       "draftTeam": "HOU",
@@ -2031,7 +2143,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "TE"
         ],
@@ -2070,7 +2182,12 @@
         ]
       },
       "gamesPlayed": 12,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "13192",
+          "name": "Njoku, David"
+        }
+      ]
     },
     {
       "id": "16152",
@@ -2224,7 +2341,7 @@
       "franchiseId": "0002",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 225.1,
+      "points": 243.5,
       "team": "DAL",
       "draftYear": 2020,
       "draftTeam": "DAL",
@@ -2259,19 +2376,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 12,
+        "week": 13,
         "season": "2026",
         "player": "CeeDee Lamb",
         "team": "DAL",
         "position": "WR",
-        "offenseSnaps": 68,
-        "offenseSnapPct": 0.88,
+        "offenseSnaps": 43,
+        "offenseSnapPct": 0.77,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "LambCe00",
-        "gamesPlayed": 12,
+        "gamesPlayed": 13,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -2284,10 +2401,11 @@
           9,
           10,
           11,
-          12
+          12,
+          13
         ]
       },
-      "gamesPlayed": 12,
+      "gamesPlayed": 13,
       "depthChartAhead": null
     },
     {
@@ -2372,7 +2490,7 @@
       "franchiseId": "0002",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 145.35,
+      "points": 156.3,
       "team": "TEN",
       "draftYear": 2019,
       "draftTeam": "DAL",
@@ -2471,7 +2589,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 6,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -2512,14 +2630,6 @@
         {
           "id": "15281",
           "name": "Chase, Ja'Marr"
-        },
-        {
-          "id": "16207",
-          "name": "Iosivas, Andrei"
-        },
-        {
-          "id": "17752",
-          "name": "Meyers, Dohnte"
         }
       ]
     },
@@ -2531,7 +2641,7 @@
       "franchiseId": "0002",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 102.02,
+      "points": 108.32,
       "team": "NYG",
       "draftYear": 2015,
       "draftTeam": "TBB",
@@ -2706,7 +2816,7 @@
       "franchiseId": "0002",
       "status": "ROSTER",
       "contractYear": "5",
-      "points": 10,
+      "points": 13.6,
       "team": "PIT",
       "draftYear": 2024,
       "draftTeam": "PIT",
@@ -2789,7 +2899,7 @@
       "franchiseId": "0002",
       "status": "ROSTER",
       "contractYear": "5",
-      "points": 67.4,
+      "points": 72.5,
       "team": "NYG",
       "draftYear": 2026,
       "draftTeam": "FA",
@@ -2856,6 +2966,153 @@
       "depthChartAhead": null
     },
     {
+      "id": "17607",
+      "name": "Raridon, Eli",
+      "position": "TE",
+      "salary": 475000,
+      "franchiseId": "0002",
+      "status": "ROSTER",
+      "contractYear": "4",
+      "points": 22.3,
+      "team": "NE",
+      "draftYear": 2026,
+      "draftTeam": "NEP",
+      "birthdate": 1076562000,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/17607_thumb.jpg",
+      "externalIds": {
+        "mfl": "17607",
+        "sleeper": "13421",
+        "gsis": null
+      },
+      "sleeper": {
+        "id": "13421",
+        "fullName": "Eli Raridon",
+        "team": "NE",
+        "age": 22,
+        "height": "78",
+        "weight": "245",
+        "number": 82,
+        "college": "Notre Dame",
+        "birthDate": "2004-02-12",
+        "status": "Active",
+        "active": true,
+        "position": "TE",
+        "depthChartPosition": "TE",
+        "depthChartOrder": 2,
+        "fantasyPositions": [
+          "TE"
+        ],
+        "experience": 0,
+        "injuryStatus": null,
+        "injuryBodyPart": null,
+        "gsisId": null
+      },
+      "nflverse": {
+        "week": 13,
+        "season": "2026",
+        "player": "Eli Raridon",
+        "team": "NE",
+        "position": "TE",
+        "offenseSnaps": 39,
+        "offenseSnapPct": 0.61,
+        "defenseSnaps": 0,
+        "defenseSnapPct": 0,
+        "stSnaps": 1,
+        "stSnapPct": 0.04,
+        "pfrPlayerId": "RariEl00",
+        "gamesPlayed": 11,
+        "gamesPlayedWeeks": [
+          1,
+          2,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          12,
+          13
+        ]
+      },
+      "gamesPlayed": 11,
+      "depthChartAhead": [
+        {
+          "id": "12676",
+          "name": "Henry, Hunter"
+        }
+      ]
+    },
+    {
+      "id": "15779",
+      "name": "Doubs, Romeo",
+      "position": "WR",
+      "salary": 695447.5,
+      "franchiseId": "0002",
+      "status": "ROSTER",
+      "contractYear": "1",
+      "points": 54.5,
+      "team": "NE",
+      "draftYear": 2022,
+      "draftTeam": "GBP",
+      "birthdate": 955602000,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/15779_thumb.jpg",
+      "externalIds": {
+        "mfl": "15779",
+        "sleeper": "8121",
+        "gsis": null
+      },
+      "sleeper": {
+        "id": "8121",
+        "fullName": "Romeo Doubs",
+        "team": "NE",
+        "age": 26,
+        "height": "74",
+        "weight": "210",
+        "number": 87,
+        "college": "Nevada",
+        "birthDate": "2000-04-13",
+        "status": "Active",
+        "active": true,
+        "position": "WR",
+        "depthChartPosition": "RWR",
+        "depthChartOrder": 1,
+        "fantasyPositions": [
+          "WR"
+        ],
+        "experience": 4,
+        "injuryStatus": null,
+        "injuryBodyPart": null,
+        "gsisId": null
+      },
+      "nflverse": {
+        "week": 13,
+        "season": "2026",
+        "player": "Romeo Doubs",
+        "team": "NE",
+        "position": "WR",
+        "offenseSnaps": 17,
+        "offenseSnapPct": 0.27,
+        "defenseSnaps": 0,
+        "defenseSnapPct": 0,
+        "stSnaps": 0,
+        "stSnapPct": 0,
+        "pfrPlayerId": "DoubRo00",
+        "gamesPlayed": 7,
+        "gamesPlayedWeeks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          13
+        ]
+      },
+      "gamesPlayed": 7,
+      "depthChartAhead": null
+    },
+    {
       "id": "16594",
       "name": "Benson, Trey",
       "position": "RB",
@@ -2888,7 +3145,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 7,
+        "depthChartOrder": 6,
         "fantasyPositions": [
           "RB"
         ],
@@ -3044,75 +3301,6 @@
       "depthChartAhead": null
     },
     {
-      "id": "15779",
-      "name": "Doubs, Romeo",
-      "position": "WR",
-      "salary": 695447.5,
-      "franchiseId": "0002",
-      "status": "INJURED_RESERVE",
-      "contractYear": "1",
-      "points": 51.1,
-      "team": "NE",
-      "draftYear": 2022,
-      "draftTeam": "GBP",
-      "birthdate": 955602000,
-      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/15779_thumb.jpg",
-      "externalIds": {
-        "mfl": "15779",
-        "sleeper": "8121",
-        "gsis": null
-      },
-      "sleeper": {
-        "id": "8121",
-        "fullName": "Romeo Doubs",
-        "team": "NE",
-        "age": 26,
-        "height": "74",
-        "weight": "210",
-        "number": 87,
-        "college": "Nevada",
-        "birthDate": "2000-04-13",
-        "status": "Active",
-        "active": true,
-        "position": "WR",
-        "depthChartPosition": "RWR",
-        "depthChartOrder": 1,
-        "fantasyPositions": [
-          "WR"
-        ],
-        "experience": 4,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
-        "gsisId": null
-      },
-      "nflverse": {
-        "week": 13,
-        "season": "2026",
-        "player": "Romeo Doubs",
-        "team": "NE",
-        "position": "WR",
-        "offenseSnaps": 17,
-        "offenseSnapPct": 0.27,
-        "defenseSnaps": 0,
-        "defenseSnapPct": 0,
-        "stSnaps": 0,
-        "stSnapPct": 0,
-        "pfrPlayerId": "DoubRo00",
-        "gamesPlayed": 7,
-        "gamesPlayedWeeks": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          13
-        ]
-      },
-      "gamesPlayed": 7,
-      "depthChartAhead": null
-    },
-    {
       "id": "17503",
       "name": "Bernard, Germie",
       "position": "WR",
@@ -3188,84 +3376,6 @@
         {
           "id": "14102",
           "name": "Metcalf, DK"
-        }
-      ]
-    },
-    {
-      "id": "17607",
-      "name": "Raridon, Eli",
-      "position": "TE",
-      "salary": 475000,
-      "franchiseId": "0002",
-      "status": "TAXI_SQUAD",
-      "contractYear": "4",
-      "points": 8.2,
-      "team": "NE",
-      "draftYear": 2026,
-      "draftTeam": "NEP",
-      "birthdate": 1076562000,
-      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/17607_thumb.jpg",
-      "externalIds": {
-        "mfl": "17607",
-        "sleeper": "13421",
-        "gsis": null
-      },
-      "sleeper": {
-        "id": "13421",
-        "fullName": "Eli Raridon",
-        "team": "NE",
-        "age": 22,
-        "height": "78",
-        "weight": "245",
-        "number": 82,
-        "college": "Notre Dame",
-        "birthDate": "2004-02-12",
-        "status": "Active",
-        "active": true,
-        "position": "TE",
-        "depthChartPosition": "TE",
-        "depthChartOrder": 2,
-        "fantasyPositions": [
-          "TE"
-        ],
-        "experience": 0,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
-        "gsisId": null
-      },
-      "nflverse": {
-        "week": 13,
-        "season": "2026",
-        "player": "Eli Raridon",
-        "team": "NE",
-        "position": "TE",
-        "offenseSnaps": 39,
-        "offenseSnapPct": 0.61,
-        "defenseSnaps": 0,
-        "defenseSnapPct": 0,
-        "stSnaps": 1,
-        "stSnapPct": 0.04,
-        "pfrPlayerId": "RariEl00",
-        "gamesPlayed": 11,
-        "gamesPlayedWeeks": [
-          1,
-          2,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          12,
-          13
-        ]
-      },
-      "gamesPlayed": 11,
-      "depthChartAhead": [
-        {
-          "id": "12676",
-          "name": "Henry, Hunter"
         }
       ]
     },
@@ -3414,7 +3524,7 @@
       "franchiseId": "0003",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 53.7,
+      "points": 61.9,
       "team": "CLE",
       "draftYear": 2020,
       "draftTeam": "DEN",
@@ -3480,12 +3590,12 @@
       "gamesPlayed": 12,
       "depthChartAhead": [
         {
-          "id": "17501",
-          "name": "Concepcion, KC"
-        },
-        {
           "id": "17500",
           "name": "Boston, Denzel"
+        },
+        {
+          "id": "17501",
+          "name": "Concepcion, KC"
         }
       ]
     },
@@ -3543,7 +3653,7 @@
       "franchiseId": "0003",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 113.8,
+      "points": 120,
       "team": "SF",
       "draftYear": 1970,
       "draftTeam": "SFO",
@@ -3669,7 +3779,7 @@
       "franchiseId": "0003",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 15.6,
+      "points": 17.5,
       "team": "DEN",
       "draftYear": 2024,
       "draftTeam": "DEN",
@@ -3739,12 +3849,12 @@
           "name": "Waddle, Jaylen"
         },
         {
-          "id": "13630",
-          "name": "Sutton, Courtland"
-        },
-        {
           "id": "17082",
           "name": "Bryant, Pat"
+        },
+        {
+          "id": "13630",
+          "name": "Sutton, Courtland"
         }
       ]
     },
@@ -3780,7 +3890,7 @@
       "franchiseId": "0003",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 51.9,
+      "points": 79.4,
       "team": "DEN",
       "draftYear": 2025,
       "draftTeam": "DEN",
@@ -3805,7 +3915,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -3844,10 +3954,6 @@
         {
           "id": "15284",
           "name": "Waddle, Jaylen"
-        },
-        {
-          "id": "13630",
-          "name": "Sutton, Courtland"
         }
       ]
     },
@@ -3859,7 +3965,7 @@
       "franchiseId": "0003",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 53.9,
+      "points": 67.75,
       "team": "DEN",
       "draftYear": 2025,
       "draftTeam": "DEN",
@@ -4010,7 +4116,7 @@
       "franchiseId": "0003",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 96.55,
+      "points": 105.45,
       "team": "CLE",
       "draftYear": 2025,
       "draftTeam": "CLE",
@@ -4107,7 +4213,7 @@
       "franchiseId": "0003",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 42.55,
+      "points": 55.2,
       "team": "NO",
       "draftYear": 2021,
       "draftTeam": "JAC",
@@ -4176,7 +4282,7 @@
       "franchiseId": "0003",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 123.1,
+      "points": 127.1,
       "team": "DAL",
       "draftYear": 2023,
       "draftTeam": "FA",
@@ -4211,7 +4317,7 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 12,
+        "week": 13,
         "season": "2026",
         "player": "Brandon Aubrey",
         "team": "DAL",
@@ -4220,10 +4326,10 @@
         "offenseSnapPct": 0,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
-        "stSnaps": 14,
-        "stSnapPct": 0.41,
+        "stSnaps": 5,
+        "stSnapPct": 0.23,
         "pfrPlayerId": "AubrBr00",
-        "gamesPlayed": 12,
+        "gamesPlayed": 13,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -4236,10 +4342,11 @@
           9,
           10,
           11,
-          12
+          12,
+          13
         ]
       },
-      "gamesPlayed": 12,
+      "gamesPlayed": 13,
       "depthChartAhead": null
     },
     {
@@ -4250,7 +4357,7 @@
       "franchiseId": "0003",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 40.6,
+      "points": 47.5,
       "team": "LAR",
       "draftYear": 2020,
       "draftTeam": "SEA",
@@ -4327,7 +4434,7 @@
       "franchiseId": "0003",
       "status": "ROSTER",
       "contractYear": "5",
-      "points": 96.88,
+      "points": 118.24,
       "team": "TB",
       "draftYear": 2018,
       "draftTeam": "CLE",
@@ -4398,7 +4505,7 @@
       "franchiseId": "0003",
       "status": "ROSTER",
       "contractYear": "5",
-      "points": 253.52,
+      "points": 266.72,
       "team": "KC",
       "draftYear": 2017,
       "draftTeam": "KCC",
@@ -4496,7 +4603,7 @@
       "franchiseId": "0003",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 34.29,
+      "points": 36.09,
       "team": "CAR",
       "draftYear": 2022,
       "draftTeam": "HOU",
@@ -4649,7 +4756,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "TE"
         ],
@@ -4688,7 +4795,12 @@
         ]
       },
       "gamesPlayed": 12,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "16269",
+          "name": "Strange, Brenton"
+        }
+      ]
     },
     {
       "id": "17547",
@@ -4854,7 +4966,7 @@
       "franchiseId": "0004",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 104.83,
+      "points": 124.43,
       "team": "CHI",
       "draftYear": 1970,
       "draftTeam": "CHI",
@@ -4900,7 +5012,7 @@
       "franchiseId": "0004",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 173.98,
+      "points": 201.14,
       "team": "CHI",
       "draftYear": 2024,
       "draftTeam": "CHI",
@@ -5044,7 +5156,7 @@
       "franchiseId": "0004",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 44.6,
+      "points": 47.5,
       "team": "LAC",
       "draftYear": 2023,
       "draftTeam": "LAC",
@@ -5122,7 +5234,7 @@
       "franchiseId": "0004",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 77.1,
+      "points": 77.85,
       "team": "NO",
       "draftYear": 2017,
       "draftTeam": "NOS",
@@ -5147,7 +5259,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "RB"
         ],
@@ -5189,6 +5301,10 @@
         {
           "id": "15253",
           "name": "Etienne, Travis"
+        },
+        {
+          "id": "16595",
+          "name": "Estime, Audric"
         }
       ]
     },
@@ -5200,7 +5316,7 @@
       "franchiseId": "0004",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 44.9,
+      "points": 49,
       "team": "MIN",
       "draftYear": 2023,
       "draftTeam": "MIN",
@@ -5230,8 +5346,8 @@
           "WR"
         ],
         "experience": 3,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Thumb",
         "gsisId": null
       },
       "nflverse": {
@@ -5275,7 +5391,7 @@
       "franchiseId": "0004",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 96.9,
+      "points": 99.1,
       "team": "CIN",
       "draftYear": 2018,
       "draftTeam": "MIA",
@@ -5374,7 +5490,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 7,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "WR"
         ],
@@ -5503,7 +5619,7 @@
       "franchiseId": "0004",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 68.34,
+      "points": 74.04,
       "team": "CIN",
       "draftYear": 2017,
       "draftTeam": "WAS",
@@ -5582,7 +5698,7 @@
       "franchiseId": "0004",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 95.7,
+      "points": 106.2,
       "team": "NO",
       "draftYear": 2024,
       "draftTeam": "DEN",
@@ -5743,7 +5859,7 @@
       "franchiseId": "0004",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 37.01,
+      "points": 46.71,
       "team": "NYG",
       "draftYear": 2019,
       "draftTeam": "BUF",
@@ -5768,7 +5884,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "RB"
         ],
@@ -5804,7 +5920,12 @@
         ]
       },
       "gamesPlayed": 9,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "17045",
+          "name": "Skattebo, Cam"
+        }
+      ]
     },
     {
       "id": "15241",
@@ -5885,7 +6006,7 @@
       "franchiseId": "0004",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 33.7,
+      "points": 36.7,
       "team": "BUF",
       "draftYear": 2019,
       "draftTeam": "BUF",
@@ -5964,7 +6085,7 @@
       "franchiseId": "0004",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 100.04,
+      "points": 102.84,
       "team": "CIN",
       "draftYear": 1970,
       "draftTeam": "CIN",
@@ -6010,7 +6131,7 @@
       "franchiseId": "0004",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 133.95,
+      "points": 146.55,
       "team": "NE",
       "draftYear": 2021,
       "draftTeam": "NEP",
@@ -6163,7 +6284,7 @@
       "franchiseId": "0004",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 26.5,
+      "points": 32.9,
       "team": "PIT",
       "draftYear": 2023,
       "draftTeam": "PIT",
@@ -6242,7 +6363,7 @@
       "franchiseId": "0004",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 21.06,
+      "points": 23.66,
       "team": "GB",
       "draftYear": 2025,
       "draftTeam": "GBP",
@@ -6320,7 +6441,7 @@
       "franchiseId": "0004",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 17.5,
+      "points": 24.2,
       "team": "NE",
       "draftYear": 2017,
       "draftTeam": "PHI",
@@ -6384,12 +6505,76 @@
         {
           "id": "15779",
           "name": "Doubs, Romeo"
-        },
-        {
-          "id": "16342",
-          "name": "Douglas, Demario"
         }
       ]
+    },
+    {
+      "id": "11947",
+      "name": "McManus, Brandon",
+      "position": "PK",
+      "salary": 425000,
+      "franchiseId": "0004",
+      "status": "ROSTER",
+      "contractYear": "1",
+      "points": 4,
+      "team": "LAR",
+      "draftYear": 2014,
+      "draftTeam": "FA",
+      "birthdate": 680418000,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/11947_thumb.jpg",
+      "externalIds": {
+        "mfl": "11947",
+        "sleeper": "1433",
+        "gsis": "00-0029822"
+      },
+      "sleeper": {
+        "id": "1433",
+        "fullName": "Brandon McManus",
+        "team": "LAR",
+        "age": 35,
+        "height": "75",
+        "weight": "201",
+        "number": 19,
+        "college": "Temple",
+        "birthDate": "1991-07-25",
+        "status": "Active",
+        "active": true,
+        "position": "K",
+        "depthChartPosition": "K",
+        "depthChartOrder": 1,
+        "fantasyPositions": [
+          "K"
+        ],
+        "experience": 13,
+        "injuryStatus": null,
+        "injuryBodyPart": null,
+        "gsisId": "00-0029822"
+      },
+      "nflverse": {
+        "week": 13,
+        "season": "2026",
+        "player": "Brandon McManus",
+        "team": "LAR",
+        "position": "K",
+        "offenseSnaps": 0,
+        "offenseSnapPct": 0,
+        "defenseSnaps": 0,
+        "defenseSnapPct": 0,
+        "stSnaps": 3,
+        "stSnapPct": 0.15,
+        "pfrPlayerId": "McMaBr01",
+        "gamesPlayed": 6,
+        "gamesPlayedWeeks": [
+          7,
+          8,
+          9,
+          10,
+          12,
+          13
+        ]
+      },
+      "gamesPlayed": 6,
+      "depthChartAhead": null
     },
     {
       "id": "15738",
@@ -6591,12 +6776,12 @@
       "gamesPlayed": 12,
       "depthChartAhead": [
         {
-          "id": "17070",
-          "name": "Burden, Luther"
-        },
-        {
           "id": "16616",
           "name": "Odunze, Rome"
+        },
+        {
+          "id": "17070",
+          "name": "Burden, Luther"
         }
       ]
     },
@@ -6608,7 +6793,7 @@
       "franchiseId": "0005",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 195.55,
+      "points": 208.35,
       "team": "BUF",
       "draftYear": 2022,
       "draftTeam": "BUF",
@@ -6682,7 +6867,7 @@
       "franchiseId": "0005",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 85.13,
+      "points": 102.63,
       "team": "BUF",
       "draftYear": 2022,
       "draftTeam": "BUF",
@@ -6756,7 +6941,7 @@
       "franchiseId": "0005",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 90.2,
+      "points": 95.6,
       "team": "BUF",
       "draftYear": 1970,
       "draftTeam": "BUF",
@@ -6802,7 +6987,7 @@
       "franchiseId": "0005",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 66.1,
+      "points": 80.3,
       "team": "LAC",
       "draftYear": 2024,
       "draftTeam": "LAC",
@@ -6866,79 +7051,6 @@
       "depthChartAhead": null
     },
     {
-      "id": "16684",
-      "name": "Washington, Malik",
-      "position": "WR",
-      "salary": 574750,
-      "franchiseId": "0005",
-      "status": "ROSTER",
-      "contractYear": "3",
-      "points": 91.26,
-      "team": "MIA",
-      "draftYear": 2024,
-      "draftTeam": "MIA",
-      "birthdate": 978584400,
-      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/16684_thumb.jpg",
-      "externalIds": {
-        "mfl": "16684",
-        "sleeper": "11610",
-        "gsis": null
-      },
-      "sleeper": {
-        "id": "11610",
-        "fullName": "Malik Washington",
-        "team": "MIA",
-        "age": 25,
-        "height": "68",
-        "weight": "192",
-        "number": 6,
-        "college": "Virginia",
-        "birthDate": "2001-01-04",
-        "status": "Inactive",
-        "active": true,
-        "position": "WR",
-        "depthChartPosition": null,
-        "depthChartOrder": 7,
-        "fantasyPositions": [
-          "WR"
-        ],
-        "experience": 2,
-        "injuryStatus": "IR",
-        "injuryBodyPart": "Knee - ACL",
-        "gsisId": null
-      },
-      "nflverse": {
-        "week": 12,
-        "season": "2026",
-        "player": "Malik Washington",
-        "team": "MIA",
-        "position": "WR",
-        "offenseSnaps": 5,
-        "offenseSnapPct": 0.07,
-        "defenseSnaps": 0,
-        "defenseSnapPct": 0,
-        "stSnaps": 1,
-        "stSnapPct": 0.03,
-        "pfrPlayerId": "WashMa00",
-        "gamesPlayed": 11,
-        "gamesPlayedWeeks": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12
-        ]
-      },
-      "gamesPlayed": 11,
-      "depthChartAhead": null
-    },
-    {
       "id": "14071",
       "name": "Montgomery, David",
       "position": "RB",
@@ -6946,7 +7058,7 @@
       "franchiseId": "0005",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 58.8,
+      "points": 63.7,
       "team": "HOU",
       "draftYear": 2019,
       "draftTeam": "CHI",
@@ -7016,7 +7128,7 @@
       "franchiseId": "0005",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 7.8,
+      "points": 9.9,
       "team": "DET",
       "draftYear": 2018,
       "draftTeam": "MIN",
@@ -7093,7 +7205,7 @@
       "franchiseId": "0005",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 120.1,
+      "points": 126.1,
       "team": "CHI",
       "draftYear": 2025,
       "draftTeam": "CHI",
@@ -7118,7 +7230,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -7157,7 +7269,12 @@
         ]
       },
       "gamesPlayed": 12,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "16616",
+          "name": "Odunze, Rome"
+        }
+      ]
     },
     {
       "id": "17079",
@@ -7167,7 +7284,7 @@
       "franchiseId": "0005",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 49.71,
+      "points": 48.81,
       "team": "TB",
       "draftYear": 2025,
       "draftTeam": "TBB",
@@ -7254,7 +7371,7 @@
       "franchiseId": "0005",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 72.5,
+      "points": 79.55,
       "team": "CHI",
       "draftYear": 2025,
       "draftTeam": "CHI",
@@ -7328,7 +7445,7 @@
       "franchiseId": "0005",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 26.5,
+      "points": 27.5,
       "team": "MIN",
       "draftYear": 2025,
       "draftTeam": "MIN",
@@ -7476,10 +7593,6 @@
           "name": "Doubs, Romeo"
         },
         {
-          "id": "16342",
-          "name": "Douglas, Demario"
-        },
-        {
           "id": "13289",
           "name": "Hollins, Mack"
         },
@@ -7497,7 +7610,7 @@
       "franchiseId": "0005",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 78.8,
+      "points": 92.8,
       "team": "DET",
       "draftYear": 1970,
       "draftTeam": "DET",
@@ -7568,7 +7681,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 5,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "TE"
         ],
@@ -7604,12 +7717,7 @@
         ]
       },
       "gamesPlayed": 9,
-      "depthChartAhead": [
-        {
-          "id": "17544",
-          "name": "Stowers, Eli"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "13303",
@@ -7619,7 +7727,7 @@
       "franchiseId": "0005",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 80.8,
+      "points": 88.8,
       "team": "PHI",
       "draftYear": 2017,
       "draftTeam": "CIN",
@@ -7693,7 +7801,7 @@
       "franchiseId": "0005",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 51.4,
+      "points": 55.5,
       "team": "KC",
       "draftYear": 2021,
       "draftTeam": "KCC",
@@ -7772,7 +7880,7 @@
       "franchiseId": "0005",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 35,
+      "points": 43,
       "team": "NO",
       "draftYear": 2024,
       "draftTeam": "FA",
@@ -7839,7 +7947,7 @@
       "franchiseId": "0005",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 50.4,
+      "points": 55.7,
       "team": "LAR",
       "draftYear": 2016,
       "draftTeam": "RAM",
@@ -7904,80 +8012,6 @@
       },
       "gamesPlayed": 12,
       "depthChartAhead": null
-    },
-    {
-      "id": "15702",
-      "name": "McKee, Tanner",
-      "position": "QB",
-      "salary": 425000,
-      "franchiseId": "0005",
-      "status": "ROSTER",
-      "contractYear": "1",
-      "points": 34.12,
-      "team": "PHI",
-      "draftYear": 2023,
-      "draftTeam": "PHI",
-      "birthdate": 956811600,
-      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/15702_thumb.jpg",
-      "externalIds": {
-        "mfl": "15702",
-        "sleeper": "9230",
-        "gsis": null
-      },
-      "sleeper": {
-        "id": "9230",
-        "fullName": "Tanner McKee",
-        "team": "PHI",
-        "age": 26,
-        "height": "78",
-        "weight": "231",
-        "number": 16,
-        "college": "Stanford",
-        "birthDate": "2000-04-27",
-        "status": "Active",
-        "active": true,
-        "position": "QB",
-        "depthChartPosition": "QB",
-        "depthChartOrder": 3,
-        "fantasyPositions": [
-          "QB"
-        ],
-        "experience": 3,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
-        "gsisId": null
-      },
-      "nflverse": {
-        "week": 8,
-        "season": "2026",
-        "player": "Tanner McKee",
-        "team": "PHI",
-        "position": "QB",
-        "offenseSnaps": 69,
-        "offenseSnapPct": 1,
-        "defenseSnaps": 0,
-        "defenseSnapPct": 0,
-        "stSnaps": 0,
-        "stSnapPct": 0,
-        "pfrPlayerId": "McKeTa01",
-        "gamesPlayed": 3,
-        "gamesPlayedWeeks": [
-          6,
-          7,
-          8
-        ]
-      },
-      "gamesPlayed": 3,
-      "depthChartAhead": [
-        {
-          "id": "16585",
-          "name": "Milton, Joe"
-        },
-        {
-          "id": "14783",
-          "name": "Hurts, Jalen"
-        }
-      ]
     },
     {
       "id": "17462",
@@ -8078,7 +8112,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 9,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "WR"
         ],
@@ -8130,6 +8164,73 @@
           "name": "Felton, Tai"
         }
       ]
+    },
+    {
+      "id": "17031",
+      "name": "Sanders, Shedeur",
+      "position": "QB",
+      "salary": 425000,
+      "franchiseId": "0005",
+      "status": "ROSTER",
+      "contractYear": "1",
+      "points": 52.62,
+      "team": "CLE",
+      "draftYear": 2025,
+      "draftTeam": "CLE",
+      "birthdate": 1013058000,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/17031_thumb.jpg",
+      "externalIds": {
+        "mfl": "17031",
+        "sleeper": "12524",
+        "gsis": null
+      },
+      "sleeper": {
+        "id": "12524",
+        "fullName": "Shedeur Sanders",
+        "team": "CLE",
+        "age": 24,
+        "height": "74",
+        "weight": "212",
+        "number": 2,
+        "college": "Colorado",
+        "birthDate": "2002-02-07",
+        "status": "Active",
+        "active": true,
+        "position": "QB",
+        "depthChartPosition": "QB",
+        "depthChartOrder": 1,
+        "fantasyPositions": [
+          "QB"
+        ],
+        "experience": 1,
+        "injuryStatus": null,
+        "injuryBodyPart": null,
+        "gsisId": null
+      },
+      "nflverse": {
+        "week": 13,
+        "season": "2026",
+        "player": "Shedeur Sanders",
+        "team": "CLE",
+        "position": "QB",
+        "offenseSnaps": 57,
+        "offenseSnapPct": 1,
+        "defenseSnaps": 0,
+        "defenseSnapPct": 0,
+        "stSnaps": 0,
+        "stSnapPct": 0,
+        "pfrPlayerId": "SandSh00",
+        "gamesPlayed": 5,
+        "gamesPlayedWeeks": [
+          3,
+          8,
+          9,
+          12,
+          13
+        ]
+      },
+      "gamesPlayed": 5,
+      "depthChartAhead": null
     },
     {
       "id": "14783",
@@ -8346,6 +8447,79 @@
       "depthChartAhead": null
     },
     {
+      "id": "16684",
+      "name": "Washington, Malik",
+      "position": "WR",
+      "salary": 574750,
+      "franchiseId": "0005",
+      "status": "INJURED_RESERVE",
+      "contractYear": "3",
+      "points": 91.26,
+      "team": "MIA",
+      "draftYear": 2024,
+      "draftTeam": "MIA",
+      "birthdate": 978584400,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/16684_thumb.jpg",
+      "externalIds": {
+        "mfl": "16684",
+        "sleeper": "11610",
+        "gsis": null
+      },
+      "sleeper": {
+        "id": "11610",
+        "fullName": "Malik Washington",
+        "team": "MIA",
+        "age": 25,
+        "height": "68",
+        "weight": "192",
+        "number": 6,
+        "college": "Virginia",
+        "birthDate": "2001-01-04",
+        "status": "Inactive",
+        "active": true,
+        "position": "WR",
+        "depthChartPosition": null,
+        "depthChartOrder": 7,
+        "fantasyPositions": [
+          "WR"
+        ],
+        "experience": 2,
+        "injuryStatus": "IR",
+        "injuryBodyPart": "Knee - ACL",
+        "gsisId": null
+      },
+      "nflverse": {
+        "week": 12,
+        "season": "2026",
+        "player": "Malik Washington",
+        "team": "MIA",
+        "position": "WR",
+        "offenseSnaps": 5,
+        "offenseSnapPct": 0.07,
+        "defenseSnaps": 0,
+        "defenseSnapPct": 0,
+        "stSnaps": 1,
+        "stSnapPct": 0.03,
+        "pfrPlayerId": "WashMa00",
+        "gamesPlayed": 11,
+        "gamesPlayedWeeks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      "gamesPlayed": 11,
+      "depthChartAhead": null
+    },
+    {
       "id": "17548",
       "name": "Joly, Justin",
       "position": "TE",
@@ -8378,7 +8552,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 6,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "TE"
         ],
@@ -8504,7 +8678,7 @@
       "franchiseId": "0006",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 165,
+      "points": 183.7,
       "team": "NYG",
       "draftYear": 2022,
       "draftTeam": "BAL",
@@ -8578,7 +8752,7 @@
       "franchiseId": "0006",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 38.56,
+      "points": 45.56,
       "team": "LAC",
       "draftYear": 1970,
       "draftTeam": "FA",
@@ -8624,7 +8798,7 @@
       "franchiseId": "0006",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 39.71,
+      "points": 47.71,
       "team": "TEN",
       "draftYear": 1970,
       "draftTeam": "TEN",
@@ -8778,7 +8952,7 @@
       "franchiseId": "0006",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 104.95,
+      "points": 120.25,
       "team": "MIN",
       "draftYear": 2017,
       "draftTeam": "GBP",
@@ -8803,7 +8977,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "RB"
         ],
@@ -8842,7 +9016,12 @@
         ]
       },
       "gamesPlayed": 12,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "15972",
+          "name": "Mason, Jordan"
+        }
+      ]
     },
     {
       "id": "17077",
@@ -8852,7 +9031,7 @@
       "franchiseId": "0006",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 6.8,
+      "points": 15.2,
       "team": "TEN",
       "draftYear": 2025,
       "draftTeam": "FA",
@@ -9087,7 +9266,7 @@
       "franchiseId": "0006",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 82.9,
+      "points": 90.3,
       "team": "ATL",
       "draftYear": 2021,
       "draftTeam": "ATL",
@@ -9312,7 +9491,7 @@
       "franchiseId": "0006",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 100.1,
+      "points": 114.1,
       "team": "PHI",
       "draftYear": 2021,
       "draftTeam": "PHI",
@@ -9374,30 +9553,6 @@
       "depthChartAhead": null
     },
     {
-      "id": "8851",
-      "name": "Folk, Nick",
-      "position": "PK",
-      "salary": 425000,
-      "franchiseId": "0006",
-      "status": "ROSTER",
-      "contractYear": "1",
-      "points": 65.6,
-      "team": "FA",
-      "draftYear": 2007,
-      "draftTeam": "DAL",
-      "birthdate": 468478800,
-      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/8851_thumb.jpg",
-      "externalIds": {
-        "mfl": "8851",
-        "sleeper": null,
-        "gsis": null
-      },
-      "sleeper": null,
-      "nflverse": null,
-      "gamesPlayed": null,
-      "depthChartAhead": null
-    },
-    {
       "id": "17333",
       "name": "Cooper, Darius",
       "position": "WR",
@@ -9405,7 +9560,7 @@
       "franchiseId": "0006",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 35.04,
+      "points": 45.04,
       "team": "PHI",
       "draftYear": 2025,
       "draftTeam": "FA",
@@ -9430,7 +9585,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -9473,10 +9628,6 @@
         {
           "id": "15282",
           "name": "Smith, DeVonta"
-        },
-        {
-          "id": "17499",
-          "name": "Lemon, Makai"
         }
       ]
     },
@@ -9488,7 +9639,7 @@
       "franchiseId": "0006",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 37.75,
+      "points": 40.25,
       "team": "JAX",
       "draftYear": 2026,
       "draftTeam": "JAC",
@@ -9513,7 +9664,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -9554,6 +9705,10 @@
       "gamesPlayed": 12,
       "depthChartAhead": [
         {
+          "id": "16192",
+          "name": "Washington, Parker"
+        },
+        {
           "id": "14127",
           "name": "Meyers, Jakobi"
         }
@@ -9567,7 +9722,7 @@
       "franchiseId": "0006",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 41.2,
+      "points": 52.7,
       "team": "MIN",
       "draftYear": 2022,
       "draftTeam": "FA",
@@ -9592,7 +9747,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "RB"
         ],
@@ -9627,12 +9782,7 @@
         ]
       },
       "gamesPlayed": 8,
-      "depthChartAhead": [
-        {
-          "id": "13319",
-          "name": "Jones, Aaron"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "17473",
@@ -9720,7 +9870,7 @@
       "franchiseId": "0006",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 56.24,
+      "points": 70.04,
       "team": "PHI",
       "draftYear": 2024,
       "draftTeam": "NEP",
@@ -9857,7 +10007,7 @@
       "franchiseId": "0006",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 17.4,
+      "points": 28,
       "team": "NO",
       "draftYear": 2024,
       "draftTeam": "DEN",
@@ -9882,7 +10032,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 3,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "RB"
         ],
@@ -9918,10 +10068,6 @@
         {
           "id": "15253",
           "name": "Etienne, Travis"
-        },
-        {
-          "id": "13132",
-          "name": "Kamara, Alvin"
         }
       ]
     },
@@ -9933,7 +10079,7 @@
       "franchiseId": "0006",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 9.5,
+      "points": 15.5,
       "team": "CIN",
       "draftYear": 2023,
       "draftTeam": "CIN",
@@ -9958,7 +10104,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -9993,8 +10139,86 @@
         {
           "id": "15281",
           "name": "Chase, Ja'Marr"
+        },
+        {
+          "id": "14835",
+          "name": "Higgins, Tee"
         }
       ]
+    },
+    {
+      "id": "17726",
+      "name": "Stevens, Drew",
+      "position": "PK",
+      "salary": 425000,
+      "franchiseId": "0006",
+      "status": "ROSTER",
+      "contractYear": "1",
+      "points": 11.1,
+      "team": "WAS",
+      "draftYear": 2026,
+      "draftTeam": "FA",
+      "birthdate": 1070946000,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/17726_thumb.jpg",
+      "externalIds": {
+        "mfl": "17726",
+        "sleeper": "13968",
+        "gsis": null
+      },
+      "sleeper": {
+        "id": "13968",
+        "fullName": "Drew Stevens",
+        "team": "WAS",
+        "age": 22,
+        "height": "73",
+        "weight": "213",
+        "number": 19,
+        "college": "Iowa",
+        "birthDate": "2003-12-09",
+        "status": "Active",
+        "active": true,
+        "position": "K",
+        "depthChartPosition": "K",
+        "depthChartOrder": 1,
+        "fantasyPositions": [
+          "K"
+        ],
+        "experience": 0,
+        "injuryStatus": null,
+        "injuryBodyPart": null,
+        "gsisId": null
+      },
+      "nflverse": {
+        "week": 13,
+        "season": "2026",
+        "player": "Drew Stevens",
+        "team": "WAS",
+        "position": "K",
+        "offenseSnaps": 0,
+        "offenseSnapPct": 0,
+        "defenseSnaps": 0,
+        "defenseSnapPct": 0,
+        "stSnaps": 8,
+        "stSnapPct": 0.27,
+        "pfrPlayerId": "StevDr00",
+        "gamesPlayed": 12,
+        "gamesPlayedWeeks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "gamesPlayed": 12,
+      "depthChartAhead": null
     },
     {
       "id": "16165",
@@ -10218,7 +10442,7 @@
       "franchiseId": "0007",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 127.3,
+      "points": 146.1,
       "team": "ATL",
       "draftYear": 2022,
       "draftTeam": "ATL",
@@ -10292,7 +10516,7 @@
       "franchiseId": "0007",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 71.51,
+      "points": 72.17,
       "team": "WAS",
       "draftYear": 2022,
       "draftTeam": "TBB",
@@ -10370,7 +10594,7 @@
       "franchiseId": "0007",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 230.8,
+      "points": 255,
       "team": "CAR",
       "draftYear": 2023,
       "draftTeam": "CAR",
@@ -10444,7 +10668,7 @@
       "franchiseId": "0007",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 137.3,
+      "points": 140.6,
       "team": "JAX",
       "draftYear": 2024,
       "draftTeam": "JAC",
@@ -10511,52 +10735,6 @@
       "depthChartAhead": null
     },
     {
-      "id": "0523",
-      "name": "Packers, Green Bay",
-      "position": "Def",
-      "salary": 425000,
-      "franchiseId": "0007",
-      "status": "ROSTER",
-      "contractYear": "1",
-      "points": 90.81,
-      "team": "GB",
-      "draftYear": 1970,
-      "draftTeam": "GBP",
-      "birthdate": null,
-      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/0523_thumb.jpg",
-      "externalIds": {
-        "mfl": "0523",
-        "sleeper": "GB",
-        "gsis": null
-      },
-      "sleeper": {
-        "id": "GB",
-        "fullName": null,
-        "team": "GB",
-        "age": null,
-        "height": null,
-        "weight": null,
-        "number": null,
-        "college": null,
-        "birthDate": null,
-        "status": null,
-        "active": true,
-        "position": "DEF",
-        "depthChartPosition": null,
-        "depthChartOrder": null,
-        "fantasyPositions": [
-          "DEF"
-        ],
-        "experience": null,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
-        "gsisId": null
-      },
-      "nflverse": null,
-      "gamesPlayed": null,
-      "depthChartAhead": null
-    },
-    {
       "id": "17052",
       "name": "Tuten, Bhayshul",
       "position": "RB",
@@ -10589,7 +10767,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 4,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "RB"
         ],
@@ -10626,12 +10804,7 @@
         ]
       },
       "gamesPlayed": 10,
-      "depthChartAhead": [
-        {
-          "id": "16174",
-          "name": "Rodriguez, Chris"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "17059",
@@ -10641,7 +10814,7 @@
       "franchiseId": "0007",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 107.7,
+      "points": 111.8,
       "team": "MIA",
       "draftYear": 2025,
       "draftTeam": "MIA",
@@ -10733,12 +10906,12 @@
           "name": "Collins, Nico"
         },
         {
-          "id": "16204",
-          "name": "Dell, Tank"
-        },
-        {
           "id": "16201",
           "name": "Hutchinson, Xavier"
+        },
+        {
+          "id": "16204",
+          "name": "Dell, Tank"
         }
       ]
     },
@@ -10750,7 +10923,7 @@
       "franchiseId": "0007",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 35,
+      "points": 45.3,
       "team": "DET",
       "draftYear": 2025,
       "draftTeam": "DET",
@@ -10829,7 +11002,7 @@
       "franchiseId": "0007",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 101.4,
+      "points": 104.4,
       "team": "CAR",
       "draftYear": 2025,
       "draftTeam": "FA",
@@ -10966,7 +11139,12 @@
         ]
       },
       "gamesPlayed": 11,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "16586",
+          "name": "Rattler, Spencer"
+        }
+      ]
     },
     {
       "id": "17055",
@@ -10976,7 +11154,7 @@
       "franchiseId": "0007",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 18.99,
+      "points": 20.76,
       "team": "SF",
       "draftYear": 2025,
       "draftTeam": "SFO",
@@ -11057,7 +11235,7 @@
       "franchiseId": "0007",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 60.3,
+      "points": 62.2,
       "team": "LAC",
       "draftYear": 2025,
       "draftTeam": "LAC",
@@ -11108,7 +11286,7 @@
       "franchiseId": "0007",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 83.7,
+      "points": 85,
       "team": "NO",
       "draftYear": 2020,
       "draftTeam": "FA",
@@ -11181,7 +11359,7 @@
       "franchiseId": "0007",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 113.8,
+      "points": 113.6,
       "team": "JAX",
       "draftYear": 1970,
       "draftTeam": "JAC",
@@ -11227,7 +11405,7 @@
       "franchiseId": "0007",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 100.3,
+      "points": 107.7,
       "team": "SF",
       "draftYear": 2014,
       "draftTeam": "TBB",
@@ -11322,7 +11500,7 @@
       "franchiseId": "0007",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 100.6,
+      "points": 113.4,
       "team": "PIT",
       "draftYear": 2021,
       "draftTeam": "PIT",
@@ -11475,7 +11653,7 @@
       "franchiseId": "0007",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 46.78,
+      "points": 52.38,
       "team": "SEA",
       "draftYear": 2022,
       "draftTeam": "FA",
@@ -11510,19 +11688,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 12,
+        "week": 13,
         "season": "2026",
         "player": "Rashid Shaheed",
         "team": "SEA",
         "position": "WR",
-        "offenseSnaps": 46,
-        "offenseSnapPct": 0.69,
+        "offenseSnaps": 33,
+        "offenseSnapPct": 0.52,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
-        "stSnaps": 11,
-        "stSnapPct": 0.39,
+        "stSnaps": 5,
+        "stSnapPct": 0.23,
         "pfrPlayerId": "ShahRa00",
-        "gamesPlayed": 9,
+        "gamesPlayed": 10,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -11532,10 +11710,11 @@
           6,
           7,
           10,
-          12
+          12,
+          13
         ]
       },
-      "gamesPlayed": 9,
+      "gamesPlayed": 10,
       "depthChartAhead": [
         {
           "id": "16185",
@@ -11555,7 +11734,7 @@
       "franchiseId": "0007",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 29.06,
+      "points": 39.36,
       "team": "HOU",
       "draftYear": 2023,
       "draftTeam": "HOU",
@@ -11580,7 +11759,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -11623,10 +11802,6 @@
         {
           "id": "15290",
           "name": "Collins, Nico"
-        },
-        {
-          "id": "16204",
-          "name": "Dell, Tank"
         }
       ]
     },
@@ -11638,7 +11813,7 @@
       "franchiseId": "0007",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 55.35,
+      "points": 66.5,
       "team": "WAS",
       "draftYear": 2025,
       "draftTeam": "WAS",
@@ -11701,6 +11876,85 @@
       "depthChartAhead": null
     },
     {
+      "id": "17511",
+      "name": "Fields, Malachi",
+      "position": "WR",
+      "salary": 700000,
+      "franchiseId": "0007",
+      "status": "ROSTER",
+      "contractYear": "4",
+      "points": 30.4,
+      "team": "NYG",
+      "draftYear": 2026,
+      "draftTeam": "NYG",
+      "birthdate": 1061870400,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/17511_thumb.jpg",
+      "externalIds": {
+        "mfl": "17511",
+        "sleeper": "13285",
+        "gsis": null
+      },
+      "sleeper": {
+        "id": "13285",
+        "fullName": "Malachi Fields",
+        "team": "NYG",
+        "age": 23,
+        "height": "76",
+        "weight": "222",
+        "number": 88,
+        "college": "Notre Dame",
+        "birthDate": "2003-08-26",
+        "status": "Active",
+        "active": true,
+        "position": "WR",
+        "depthChartPosition": "RWR",
+        "depthChartOrder": 2,
+        "fantasyPositions": [
+          "WR"
+        ],
+        "experience": 0,
+        "injuryStatus": null,
+        "injuryBodyPart": null,
+        "gsisId": null
+      },
+      "nflverse": {
+        "week": 13,
+        "season": "2026",
+        "player": "Malachi Fields",
+        "team": "NYG",
+        "position": "WR",
+        "offenseSnaps": 52,
+        "offenseSnapPct": 0.83,
+        "defenseSnaps": 0,
+        "defenseSnapPct": 0,
+        "stSnaps": 0,
+        "stSnapPct": 0,
+        "pfrPlayerId": "FielMa00",
+        "gamesPlayed": 12,
+        "gamesPlayedWeeks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          9,
+          10,
+          11,
+          12,
+          13
+        ]
+      },
+      "gamesPlayed": 12,
+      "depthChartAhead": [
+        {
+          "id": "16615",
+          "name": "Nabers, Malik"
+        }
+      ]
+    },
+    {
       "id": "17509",
       "name": "Brazzell II, Chris",
       "position": "WR",
@@ -11757,7 +12011,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 8,
+        "depthChartOrder": 7,
         "fantasyPositions": [
           "RB"
         ],
@@ -11867,12 +12121,12 @@
       "gamesPlayed": 4,
       "depthChartAhead": [
         {
-          "id": "13319",
-          "name": "Jones, Aaron"
-        },
-        {
           "id": "15972",
           "name": "Mason, Jordan"
+        },
+        {
+          "id": "13319",
+          "name": "Jones, Aaron"
         }
       ]
     },
@@ -11951,85 +12205,6 @@
       "depthChartAhead": null
     },
     {
-      "id": "17511",
-      "name": "Fields, Malachi",
-      "position": "WR",
-      "salary": 700000,
-      "franchiseId": "0007",
-      "status": "TAXI_SQUAD",
-      "contractYear": "4",
-      "points": 27,
-      "team": "NYG",
-      "draftYear": 2026,
-      "draftTeam": "NYG",
-      "birthdate": 1061870400,
-      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/17511_thumb.jpg",
-      "externalIds": {
-        "mfl": "17511",
-        "sleeper": "13285",
-        "gsis": null
-      },
-      "sleeper": {
-        "id": "13285",
-        "fullName": "Malachi Fields",
-        "team": "NYG",
-        "age": 23,
-        "height": "76",
-        "weight": "222",
-        "number": 88,
-        "college": "Notre Dame",
-        "birthDate": "2003-08-26",
-        "status": "Active",
-        "active": true,
-        "position": "WR",
-        "depthChartPosition": "RWR",
-        "depthChartOrder": 2,
-        "fantasyPositions": [
-          "WR"
-        ],
-        "experience": 0,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
-        "gsisId": null
-      },
-      "nflverse": {
-        "week": 13,
-        "season": "2026",
-        "player": "Malachi Fields",
-        "team": "NYG",
-        "position": "WR",
-        "offenseSnaps": 52,
-        "offenseSnapPct": 0.83,
-        "defenseSnaps": 0,
-        "defenseSnapPct": 0,
-        "stSnaps": 0,
-        "stSnapPct": 0,
-        "pfrPlayerId": "FielMa00",
-        "gamesPlayed": 12,
-        "gamesPlayedWeeks": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          9,
-          10,
-          11,
-          12,
-          13
-        ]
-      },
-      "gamesPlayed": 12,
-      "depthChartAhead": [
-        {
-          "id": "16615",
-          "name": "Nabers, Malik"
-        }
-      ]
-    },
-    {
       "id": "15799",
       "name": "Ferguson, Jake",
       "position": "TE",
@@ -12098,12 +12273,7 @@
         ]
       },
       "gamesPlayed": 9,
-      "depthChartAhead": [
-        {
-          "id": "16647",
-          "name": "Spann-Ford, Brevyn"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "16162",
@@ -12113,7 +12283,7 @@
       "franchiseId": "0008",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 291.9,
+      "points": 311.65,
       "team": "DET",
       "draftYear": 2023,
       "draftTeam": "DET",
@@ -12187,7 +12357,7 @@
       "franchiseId": "0008",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 53.4,
+      "points": 47.99,
       "team": "MIA",
       "draftYear": 1970,
       "draftTeam": "MIA",
@@ -12233,7 +12403,7 @@
       "franchiseId": "0008",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 77.3,
+      "points": 83.7,
       "team": "HOU",
       "draftYear": 2025,
       "draftTeam": "HOU",
@@ -12311,7 +12481,7 @@
       "franchiseId": "0008",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 110,
+      "points": 114,
       "team": "CIN",
       "draftYear": 2021,
       "draftTeam": "CIN",
@@ -12460,7 +12630,7 @@
       "franchiseId": "0008",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 74,
+      "points": 78,
       "team": "MIA",
       "draftYear": 2022,
       "draftTeam": "DEN",
@@ -12534,7 +12704,7 @@
       "franchiseId": "0008",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 82.2,
+      "points": 90.4,
       "team": "TB",
       "draftYear": 2025,
       "draftTeam": "TBB",
@@ -12606,7 +12776,7 @@
       "franchiseId": "0008",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 119.3,
+      "points": 124.6,
       "team": "DET",
       "draftYear": 2023,
       "draftTeam": "DET",
@@ -12680,7 +12850,7 @@
       "franchiseId": "0008",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 167.76,
+      "points": 196.18,
       "team": "DEN",
       "draftYear": 2024,
       "draftTeam": "DEN",
@@ -12754,7 +12924,7 @@
       "franchiseId": "0008",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 67.65,
+      "points": 90.7,
       "team": "PHI",
       "draftYear": 2018,
       "draftTeam": "NYG",
@@ -12908,7 +13078,7 @@
       "franchiseId": "0008",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 66.15,
+      "points": 65.35,
       "team": "NO",
       "draftYear": 1970,
       "draftTeam": "NOS",
@@ -12954,7 +13124,7 @@
       "franchiseId": "0008",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 0,
+      "points": 0.36,
       "team": "DEN",
       "draftYear": 2019,
       "draftTeam": "NEP",
@@ -13022,7 +13192,7 @@
       "franchiseId": "0008",
       "status": "ROSTER",
       "contractYear": "5",
-      "points": 86.07,
+      "points": 91.37,
       "team": "DAL",
       "draftYear": 2024,
       "draftTeam": "DAL",
@@ -13057,19 +13227,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 12,
+        "week": 13,
         "season": "2026",
         "player": "Ryan Flournoy",
         "team": "DAL",
         "position": "WR",
-        "offenseSnaps": 55,
-        "offenseSnapPct": 0.71,
+        "offenseSnaps": 44,
+        "offenseSnapPct": 0.79,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "FlouRy00",
-        "gamesPlayed": 12,
+        "gamesPlayed": 13,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -13082,10 +13252,11 @@
           9,
           10,
           11,
-          12
+          12,
+          13
         ]
       },
-      "gamesPlayed": 12,
+      "gamesPlayed": 13,
       "depthChartAhead": [
         {
           "id": "14832",
@@ -13105,7 +13276,7 @@
       "franchiseId": "0008",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 27.2,
+      "points": 32.85,
       "team": "DET",
       "draftYear": 2024,
       "draftTeam": "DET",
@@ -13177,93 +13348,6 @@
       ]
     },
     {
-      "id": "14104",
-      "name": "Brown, A.J.",
-      "position": "WR",
-      "salary": 8360000,
-      "franchiseId": "0008",
-      "status": "ROSTER",
-      "contractYear": "3",
-      "points": 18.3,
-      "team": "NE",
-      "draftYear": 2019,
-      "draftTeam": "TEN",
-      "birthdate": 867646800,
-      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/14104_thumb.jpg",
-      "externalIds": {
-        "mfl": "14104",
-        "sleeper": "5859",
-        "gsis": " 00-0035676"
-      },
-      "sleeper": {
-        "id": "5859",
-        "fullName": "A.J. Brown",
-        "team": "NE",
-        "age": 29,
-        "height": "73",
-        "weight": "226",
-        "number": 1,
-        "college": "Ole Miss",
-        "birthDate": "1997-06-30",
-        "status": "Inactive",
-        "active": true,
-        "position": "WR",
-        "depthChartPosition": "LWR",
-        "depthChartOrder": 6,
-        "fantasyPositions": [
-          "WR"
-        ],
-        "experience": 7,
-        "injuryStatus": "IR",
-        "injuryBodyPart": "Hamstring",
-        "gsisId": " 00-0035676"
-      },
-      "nflverse": {
-        "week": 10,
-        "season": "2026",
-        "player": "A.J. Brown",
-        "team": "NE",
-        "position": "WR",
-        "offenseSnaps": 28,
-        "offenseSnapPct": 0.47,
-        "defenseSnaps": 0,
-        "defenseSnapPct": 0,
-        "stSnaps": 0,
-        "stSnapPct": 0,
-        "pfrPlayerId": "BrowAJ00",
-        "gamesPlayed": 4,
-        "gamesPlayedWeeks": [
-          1,
-          6,
-          7,
-          10
-        ]
-      },
-      "gamesPlayed": 4,
-      "depthChartAhead": [
-        {
-          "id": "15779",
-          "name": "Doubs, Romeo"
-        },
-        {
-          "id": "16342",
-          "name": "Douglas, Demario"
-        },
-        {
-          "id": "13289",
-          "name": "Hollins, Mack"
-        },
-        {
-          "id": "17134",
-          "name": "Williams, Kyle"
-        },
-        {
-          "id": "17269",
-          "name": "Chism, Efton"
-        }
-      ]
-    },
-    {
       "id": "10976",
       "name": "Tucker, Justin",
       "position": "PK",
@@ -13271,7 +13355,7 @@
       "franchiseId": "0008",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 0,
+      "points": 11.5,
       "team": "KC",
       "draftYear": 2012,
       "draftTeam": "FA",
@@ -13475,7 +13559,7 @@
       "franchiseId": "0008",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 250.32,
+      "points": 276,
       "team": "MIN",
       "draftYear": 2012,
       "draftTeam": "WAS",
@@ -13550,7 +13634,7 @@
       "franchiseId": "0008",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 12.15,
+      "points": 17.47,
       "team": "PHI",
       "draftYear": 2024,
       "draftTeam": "PHI",
@@ -13623,7 +13707,7 @@
       "position": "WR",
       "salary": 605000,
       "franchiseId": "0008",
-      "status": "INJURED_RESERVE",
+      "status": "ROSTER",
       "contractYear": "3",
       "points": 0,
       "team": "TB",
@@ -13778,6 +13862,89 @@
         {
           "id": "16219",
           "name": "Allen, Davis"
+        }
+      ]
+    },
+    {
+      "id": "14104",
+      "name": "Brown, A.J.",
+      "position": "WR",
+      "salary": 8360000,
+      "franchiseId": "0008",
+      "status": "INJURED_RESERVE",
+      "contractYear": "3",
+      "points": 18.3,
+      "team": "NE",
+      "draftYear": 2019,
+      "draftTeam": "TEN",
+      "birthdate": 867646800,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/14104_thumb.jpg",
+      "externalIds": {
+        "mfl": "14104",
+        "sleeper": "5859",
+        "gsis": " 00-0035676"
+      },
+      "sleeper": {
+        "id": "5859",
+        "fullName": "A.J. Brown",
+        "team": "NE",
+        "age": 29,
+        "height": "73",
+        "weight": "226",
+        "number": 1,
+        "college": "Ole Miss",
+        "birthDate": "1997-06-30",
+        "status": "Inactive",
+        "active": true,
+        "position": "WR",
+        "depthChartPosition": "LWR",
+        "depthChartOrder": 6,
+        "fantasyPositions": [
+          "WR"
+        ],
+        "experience": 7,
+        "injuryStatus": "IR",
+        "injuryBodyPart": "Hamstring",
+        "gsisId": " 00-0035676"
+      },
+      "nflverse": {
+        "week": 10,
+        "season": "2026",
+        "player": "A.J. Brown",
+        "team": "NE",
+        "position": "WR",
+        "offenseSnaps": 28,
+        "offenseSnapPct": 0.47,
+        "defenseSnaps": 0,
+        "defenseSnapPct": 0,
+        "stSnaps": 0,
+        "stSnapPct": 0,
+        "pfrPlayerId": "BrowAJ00",
+        "gamesPlayed": 4,
+        "gamesPlayedWeeks": [
+          1,
+          6,
+          7,
+          10
+        ]
+      },
+      "gamesPlayed": 4,
+      "depthChartAhead": [
+        {
+          "id": "15779",
+          "name": "Doubs, Romeo"
+        },
+        {
+          "id": "13289",
+          "name": "Hollins, Mack"
+        },
+        {
+          "id": "17134",
+          "name": "Williams, Kyle"
+        },
+        {
+          "id": "17269",
+          "name": "Chism, Efton"
         }
       ]
     },
@@ -14111,7 +14278,7 @@
       "franchiseId": "0009",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 96,
+      "points": 110.1,
       "team": "BUF",
       "draftYear": 2023,
       "draftTeam": "BUF",
@@ -14184,7 +14351,7 @@
       "franchiseId": "0009",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 102.03,
+      "points": 110.83,
       "team": "LAR",
       "draftYear": 1970,
       "draftTeam": "FA",
@@ -14230,7 +14397,7 @@
       "franchiseId": "0009",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 46.3,
+      "points": 53.1,
       "team": "HOU",
       "draftYear": 2024,
       "draftTeam": "ARI",
@@ -14254,7 +14421,7 @@
       "franchiseId": "0009",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 121.3,
+      "points": 136,
       "team": "MIN",
       "draftYear": 2024,
       "draftTeam": "MIN",
@@ -14328,7 +14495,7 @@
       "franchiseId": "0009",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 110.82,
+      "points": 124.62,
       "team": "TB",
       "draftYear": 1970,
       "draftTeam": "TBB",
@@ -14367,78 +14534,6 @@
       "depthChartAhead": null
     },
     {
-      "id": "13113",
-      "name": "Watson, Deshaun",
-      "position": "QB",
-      "salary": 514250,
-      "franchiseId": "0009",
-      "status": "ROSTER",
-      "contractYear": "3",
-      "points": 172.72,
-      "team": "CLE",
-      "draftYear": 2017,
-      "draftTeam": "HOU",
-      "birthdate": 811054800,
-      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/13113_thumb.jpg",
-      "externalIds": {
-        "mfl": "13113",
-        "sleeper": "4017",
-        "gsis": "00-0033537"
-      },
-      "sleeper": {
-        "id": "4017",
-        "fullName": "Deshaun Watson",
-        "team": "CLE",
-        "age": 31,
-        "height": "75",
-        "weight": "223",
-        "number": 4,
-        "college": "Clemson",
-        "birthDate": "1995-09-14",
-        "status": "Inactive",
-        "active": true,
-        "position": "QB",
-        "depthChartPosition": "QB",
-        "depthChartOrder": 2,
-        "fantasyPositions": [
-          "QB"
-        ],
-        "experience": 9,
-        "injuryStatus": "IR",
-        "injuryBodyPart": "Knee - ACL",
-        "gsisId": "00-0033537"
-      },
-      "nflverse": {
-        "week": 12,
-        "season": "2026",
-        "player": "Deshaun Watson",
-        "team": "CLE",
-        "position": "QB",
-        "offenseSnaps": 66,
-        "offenseSnapPct": 0.99,
-        "defenseSnaps": 0,
-        "defenseSnapPct": 0,
-        "stSnaps": 0,
-        "stSnapPct": 0,
-        "pfrPlayerId": "WatsDe00",
-        "gamesPlayed": 10,
-        "gamesPlayedWeeks": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          10,
-          12
-        ]
-      },
-      "gamesPlayed": 10,
-      "depthChartAhead": null
-    },
-    {
       "id": "16604",
       "name": "Lloyd, MarShawn",
       "position": "RB",
@@ -14471,7 +14566,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 4,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "RB"
         ],
@@ -14512,10 +14607,6 @@
         {
           "id": "14073",
           "name": "Jacobs, Josh"
-        },
-        {
-          "id": "17048",
-          "name": "Johnson, Kaleb"
         }
       ]
     },
@@ -14527,7 +14618,7 @@
       "franchiseId": "0009",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 75.6,
+      "points": 82.8,
       "team": "KC",
       "draftYear": 2023,
       "draftTeam": "KCC",
@@ -14624,7 +14715,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 4,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "TE"
         ],
@@ -14659,12 +14750,7 @@
         ]
       },
       "gamesPlayed": 8,
-      "depthChartAhead": [
-        {
-          "id": "16212",
-          "name": "Mayer, Michael"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "17058",
@@ -14674,7 +14760,7 @@
       "franchiseId": "0009",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 5.46,
+      "points": 7.26,
       "team": "CIN",
       "draftYear": 2025,
       "draftTeam": "CIN",
@@ -14827,10 +14913,6 @@
           "name": "Doubs, Romeo"
         },
         {
-          "id": "16342",
-          "name": "Douglas, Demario"
-        },
-        {
           "id": "13289",
           "name": "Hollins, Mack"
         }
@@ -14844,7 +14926,7 @@
       "franchiseId": "0009",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 93.1,
+      "points": 104.4,
       "team": "NE",
       "draftYear": 2016,
       "draftTeam": "SDC",
@@ -14918,7 +15000,7 @@
       "franchiseId": "0009",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 113.2,
+      "points": 147.6,
       "team": "MIN",
       "draftYear": 2020,
       "draftTeam": "MIN",
@@ -14991,7 +15073,7 @@
       "franchiseId": "0009",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 87.6,
+      "points": 95.5,
       "team": "PIT",
       "draftYear": 2019,
       "draftTeam": "SEA",
@@ -15065,7 +15147,7 @@
       "franchiseId": "0009",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 247.12,
+      "points": 257.68,
       "team": "JAX",
       "draftYear": 2021,
       "draftTeam": "JAC",
@@ -15139,7 +15221,7 @@
       "franchiseId": "0009",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 29.6,
+      "points": 31.2,
       "team": "LAC",
       "draftYear": 2022,
       "draftTeam": "BAL",
@@ -15203,12 +15285,12 @@
       "gamesPlayed": 10,
       "depthChartAhead": [
         {
-          "id": "17099",
-          "name": "Gadsden, Oronde"
-        },
-        {
           "id": "13192",
           "name": "Njoku, David"
+        },
+        {
+          "id": "17099",
+          "name": "Gadsden, Oronde"
         }
       ]
     },
@@ -15220,7 +15302,7 @@
       "franchiseId": "0009",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 48.94,
+      "points": 54.56,
       "team": "CIN",
       "draftYear": 2025,
       "draftTeam": "FA",
@@ -15290,6 +15372,10 @@
           "name": "Chase, Ja'Marr"
         },
         {
+          "id": "14835",
+          "name": "Higgins, Tee"
+        },
+        {
           "id": "16207",
           "name": "Iosivas, Andrei"
         }
@@ -15320,77 +15406,6 @@
       "depthChartAhead": null
     },
     {
-      "id": "14057",
-      "name": "Lock, Drew",
-      "position": "QB",
-      "salary": 425000,
-      "franchiseId": "0009",
-      "status": "ROSTER",
-      "contractYear": "1",
-      "points": 34.2,
-      "team": "SEA",
-      "draftYear": 2019,
-      "draftTeam": "DEN",
-      "birthdate": 847602000,
-      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/14057_thumb.jpg",
-      "externalIds": {
-        "mfl": "14057",
-        "sleeper": "5854",
-        "gsis": " 00-0035704"
-      },
-      "sleeper": {
-        "id": "5854",
-        "fullName": "Drew Lock",
-        "team": "SEA",
-        "age": 30,
-        "height": "76",
-        "weight": "228",
-        "number": 2,
-        "college": "Missouri",
-        "birthDate": "1996-11-10",
-        "status": "Inactive",
-        "active": true,
-        "position": "QB",
-        "depthChartPosition": "QB",
-        "depthChartOrder": 3,
-        "fantasyPositions": [
-          "QB"
-        ],
-        "experience": 7,
-        "injuryStatus": "IR",
-        "injuryBodyPart": "Elbow",
-        "gsisId": " 00-0035704"
-      },
-      "nflverse": {
-        "week": 10,
-        "season": "2026",
-        "player": "Drew Lock",
-        "team": "SEA",
-        "position": "QB",
-        "offenseSnaps": 57,
-        "offenseSnapPct": 1,
-        "defenseSnaps": 0,
-        "defenseSnapPct": 0,
-        "stSnaps": 0,
-        "stSnapPct": 0,
-        "pfrPlayerId": "LockDr00",
-        "gamesPlayed": 4,
-        "gamesPlayedWeeks": [
-          1,
-          2,
-          9,
-          10
-        ]
-      },
-      "gamesPlayed": 4,
-      "depthChartAhead": [
-        {
-          "id": "13592",
-          "name": "Darnold, Sam"
-        }
-      ]
-    },
-    {
       "id": "16187",
       "name": "Downs, Josh",
       "position": "WR",
@@ -15398,7 +15413,7 @@
       "franchiseId": "0009",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 82.83,
+      "points": 96.12,
       "team": "KC",
       "draftYear": 2023,
       "draftTeam": "IND",
@@ -15478,7 +15493,7 @@
       "franchiseId": "0009",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 18.86,
+      "points": 20.06,
       "team": "GB",
       "draftYear": 2025,
       "draftTeam": "PIT",
@@ -15503,7 +15518,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 2,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "RB"
         ],
@@ -15544,54 +15559,12 @@
         {
           "id": "14073",
           "name": "Jacobs, Josh"
+        },
+        {
+          "id": "16604",
+          "name": "Lloyd, MarShawn"
         }
       ]
-    },
-    {
-      "id": "17083",
-      "name": "Higgins, Jayden",
-      "position": "WR",
-      "salary": 990000,
-      "franchiseId": "0009",
-      "status": "INJURED_RESERVE",
-      "contractYear": "4",
-      "points": 0,
-      "team": "HOU",
-      "draftYear": 2025,
-      "draftTeam": "HOU",
-      "birthdate": 1039928400,
-      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/17083_thumb.jpg",
-      "externalIds": {
-        "mfl": "17083",
-        "sleeper": "12484",
-        "gsis": null
-      },
-      "sleeper": {
-        "id": "12484",
-        "fullName": "Jayden Higgins",
-        "team": "HOU",
-        "age": 23,
-        "height": "76",
-        "weight": "215",
-        "number": 81,
-        "college": "Iowa State",
-        "birthDate": "2002-12-15",
-        "status": "Inactive",
-        "active": true,
-        "position": "WR",
-        "depthChartPosition": null,
-        "depthChartOrder": 10,
-        "fantasyPositions": [
-          "WR"
-        ],
-        "experience": 1,
-        "injuryStatus": "IR",
-        "injuryBodyPart": "Knee - ACL",
-        "gsisId": null
-      },
-      "nflverse": null,
-      "gamesPlayed": null,
-      "depthChartAhead": null
     },
     {
       "id": "16597",
@@ -15599,9 +15572,9 @@
       "position": "RB",
       "salary": 467500,
       "franchiseId": "0009",
-      "status": "INJURED_RESERVE",
+      "status": "ROSTER",
       "contractYear": "4",
-      "points": 7.8,
+      "points": 9.1,
       "team": "CAR",
       "draftYear": 2024,
       "draftTeam": "CAR",
@@ -15662,6 +15635,52 @@
           "name": "Hubbard, Chuba"
         }
       ]
+    },
+    {
+      "id": "17083",
+      "name": "Higgins, Jayden",
+      "position": "WR",
+      "salary": 990000,
+      "franchiseId": "0009",
+      "status": "INJURED_RESERVE",
+      "contractYear": "4",
+      "points": 0,
+      "team": "HOU",
+      "draftYear": 2025,
+      "draftTeam": "HOU",
+      "birthdate": 1039928400,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/17083_thumb.jpg",
+      "externalIds": {
+        "mfl": "17083",
+        "sleeper": "12484",
+        "gsis": null
+      },
+      "sleeper": {
+        "id": "12484",
+        "fullName": "Jayden Higgins",
+        "team": "HOU",
+        "age": 23,
+        "height": "76",
+        "weight": "215",
+        "number": 81,
+        "college": "Iowa State",
+        "birthDate": "2002-12-15",
+        "status": "Inactive",
+        "active": true,
+        "position": "WR",
+        "depthChartPosition": null,
+        "depthChartOrder": 10,
+        "fantasyPositions": [
+          "WR"
+        ],
+        "experience": 1,
+        "injuryStatus": "IR",
+        "injuryBodyPart": "Knee - ACL",
+        "gsisId": null
+      },
+      "nflverse": null,
+      "gamesPlayed": null,
+      "depthChartAhead": null
     },
     {
       "id": "14867",
@@ -15738,6 +15757,154 @@
       ]
     },
     {
+      "id": "14057",
+      "name": "Lock, Drew",
+      "position": "QB",
+      "salary": 425000,
+      "franchiseId": "0009",
+      "status": "INJURED_RESERVE",
+      "contractYear": "1",
+      "points": 34.2,
+      "team": "SEA",
+      "draftYear": 2019,
+      "draftTeam": "DEN",
+      "birthdate": 847602000,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/14057_thumb.jpg",
+      "externalIds": {
+        "mfl": "14057",
+        "sleeper": "5854",
+        "gsis": " 00-0035704"
+      },
+      "sleeper": {
+        "id": "5854",
+        "fullName": "Drew Lock",
+        "team": "SEA",
+        "age": 30,
+        "height": "76",
+        "weight": "228",
+        "number": 2,
+        "college": "Missouri",
+        "birthDate": "1996-11-10",
+        "status": "Inactive",
+        "active": true,
+        "position": "QB",
+        "depthChartPosition": "QB",
+        "depthChartOrder": 3,
+        "fantasyPositions": [
+          "QB"
+        ],
+        "experience": 7,
+        "injuryStatus": "IR",
+        "injuryBodyPart": "Elbow",
+        "gsisId": " 00-0035704"
+      },
+      "nflverse": {
+        "week": 10,
+        "season": "2026",
+        "player": "Drew Lock",
+        "team": "SEA",
+        "position": "QB",
+        "offenseSnaps": 57,
+        "offenseSnapPct": 1,
+        "defenseSnaps": 0,
+        "defenseSnapPct": 0,
+        "stSnaps": 0,
+        "stSnapPct": 0,
+        "pfrPlayerId": "LockDr00",
+        "gamesPlayed": 4,
+        "gamesPlayedWeeks": [
+          1,
+          2,
+          9,
+          10
+        ]
+      },
+      "gamesPlayed": 4,
+      "depthChartAhead": [
+        {
+          "id": "13592",
+          "name": "Darnold, Sam"
+        }
+      ]
+    },
+    {
+      "id": "13113",
+      "name": "Watson, Deshaun",
+      "position": "QB",
+      "salary": 514250,
+      "franchiseId": "0009",
+      "status": "INJURED_RESERVE",
+      "contractYear": "3",
+      "points": 172.72,
+      "team": "CLE",
+      "draftYear": 2017,
+      "draftTeam": "HOU",
+      "birthdate": 811054800,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/13113_thumb.jpg",
+      "externalIds": {
+        "mfl": "13113",
+        "sleeper": "4017",
+        "gsis": "00-0033537"
+      },
+      "sleeper": {
+        "id": "4017",
+        "fullName": "Deshaun Watson",
+        "team": "CLE",
+        "age": 31,
+        "height": "75",
+        "weight": "223",
+        "number": 4,
+        "college": "Clemson",
+        "birthDate": "1995-09-14",
+        "status": "Inactive",
+        "active": true,
+        "position": "QB",
+        "depthChartPosition": "QB",
+        "depthChartOrder": 2,
+        "fantasyPositions": [
+          "QB"
+        ],
+        "experience": 9,
+        "injuryStatus": "IR",
+        "injuryBodyPart": "Knee - ACL",
+        "gsisId": "00-0033537"
+      },
+      "nflverse": {
+        "week": 12,
+        "season": "2026",
+        "player": "Deshaun Watson",
+        "team": "CLE",
+        "position": "QB",
+        "offenseSnaps": 66,
+        "offenseSnapPct": 0.99,
+        "defenseSnaps": 0,
+        "defenseSnapPct": 0,
+        "stSnaps": 0,
+        "stSnapPct": 0,
+        "pfrPlayerId": "WatsDe00",
+        "gamesPlayed": 10,
+        "gamesPlayedWeeks": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          10,
+          12
+        ]
+      },
+      "gamesPlayed": 10,
+      "depthChartAhead": [
+        {
+          "id": "17031",
+          "name": "Sanders, Shedeur"
+        }
+      ]
+    },
+    {
       "id": "17514",
       "name": "Stribling, De'Zhaun",
       "position": "WR",
@@ -15804,16 +15971,16 @@
           "name": "Evans, Mike"
         },
         {
+          "id": "14136",
+          "name": "Samuel, Deebo"
+        },
+        {
           "id": "11222",
           "name": "Allen, Keenan"
         },
         {
           "id": "13633",
           "name": "Kirk, Christian"
-        },
-        {
-          "id": "14136",
-          "name": "Samuel, Deebo"
         }
       ]
     },
@@ -15977,7 +16144,7 @@
       "franchiseId": "0010",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 127,
+      "points": 129.9,
       "team": "DET",
       "draftYear": 2022,
       "draftTeam": "DET",
@@ -16051,7 +16218,7 @@
       "franchiseId": "0010",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 196.25,
+      "points": 206.95,
       "team": "ATL",
       "draftYear": 2023,
       "draftTeam": "ATL",
@@ -16125,7 +16292,7 @@
       "franchiseId": "0010",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 277.48,
+      "points": 291.3,
       "team": "HOU",
       "draftYear": 2023,
       "draftTeam": "HOU",
@@ -16199,7 +16366,7 @@
       "franchiseId": "0010",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 50.63,
+      "points": 51.68,
       "team": "LAC",
       "draftYear": 2023,
       "draftTeam": "FA",
@@ -16302,7 +16469,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "TE"
         ],
@@ -16341,7 +16508,12 @@
         ]
       },
       "gamesPlayed": 12,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "16641",
+          "name": "Bowers, Brock"
+        }
+      ]
     },
     {
       "id": "16580",
@@ -16501,7 +16673,7 @@
       "franchiseId": "0010",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 87,
+      "points": 99.8,
       "team": "JAX",
       "draftYear": 2019,
       "draftTeam": "FA",
@@ -16526,7 +16698,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -16565,7 +16737,12 @@
         ]
       },
       "gamesPlayed": 12,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "16192",
+          "name": "Washington, Parker"
+        }
+      ]
     },
     {
       "id": "13163",
@@ -16575,7 +16752,7 @@
       "franchiseId": "0010",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 52.6,
+      "points": 56,
       "team": "TB",
       "draftYear": 2017,
       "draftTeam": "TBB",
@@ -16654,7 +16831,7 @@
       "franchiseId": "0010",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 69.6,
+      "points": 87.6,
       "team": "NE",
       "draftYear": 2025,
       "draftTeam": "NEP",
@@ -16706,7 +16883,7 @@
       "franchiseId": "0010",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 133.3,
+      "points": 153.2,
       "team": "CAR",
       "draftYear": 2025,
       "draftTeam": "CAR",
@@ -16780,7 +16957,7 @@
       "franchiseId": "0010",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 104.17,
+      "points": 105.67,
       "team": "CAR",
       "draftYear": 2024,
       "draftTeam": "FA",
@@ -16883,7 +17060,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 4,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "TE"
         ],
@@ -16921,16 +17098,7 @@
         ]
       },
       "gamesPlayed": 11,
-      "depthChartAhead": [
-        {
-          "id": "17591",
-          "name": "Boerkircher, Nate"
-        },
-        {
-          "id": "17644",
-          "name": "Koziol, Tanner"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "16615",
@@ -16940,7 +17108,7 @@
       "franchiseId": "0010",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 132.9,
+      "points": 136.6,
       "team": "NYG",
       "draftYear": 2024,
       "draftTeam": "NYG",
@@ -17014,7 +17182,7 @@
       "franchiseId": "0010",
       "status": "ROSTER",
       "contractYear": "5",
-      "points": 111.4,
+      "points": 123.4,
       "team": "KC",
       "draftYear": 1970,
       "draftTeam": "KCC",
@@ -17164,7 +17332,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 4,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "RB"
         ],
@@ -17217,7 +17385,7 @@
       "franchiseId": "0010",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 13.24,
+      "points": 18.16,
       "team": "CAR",
       "draftYear": 2025,
       "draftTeam": "CAR",
@@ -17296,7 +17464,7 @@
       "franchiseId": "0010",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 74.3,
+      "points": 89.85,
       "team": "DEN",
       "draftYear": 2026,
       "draftTeam": "DEN",
@@ -17366,7 +17534,7 @@
       "franchiseId": "0010",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 103.6,
+      "points": 115,
       "team": "CHI",
       "draftYear": 2014,
       "draftTeam": "FA",
@@ -17438,9 +17606,9 @@
       "position": "WR",
       "salary": 1677500,
       "franchiseId": "0010",
-      "status": "INJURED_RESERVE",
+      "status": "ROSTER",
       "contractYear": "4",
-      "points": 12.4,
+      "points": 16.3,
       "team": "PIT",
       "draftYear": 2020,
       "draftTeam": "IND",
@@ -17723,6 +17891,10 @@
       "gamesPlayed": 7,
       "depthChartAhead": [
         {
+          "id": "17045",
+          "name": "Skattebo, Cam"
+        },
+        {
           "id": "14080",
           "name": "Singletary, Devin"
         }
@@ -17811,7 +17983,7 @@
       "franchiseId": "0011",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 30.59,
+      "points": 33.99,
       "team": "ARI",
       "draftYear": 1970,
       "draftTeam": "ARI",
@@ -17857,7 +18029,7 @@
       "franchiseId": "0011",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 80.6,
+      "points": 80.8,
       "team": "NYG",
       "draftYear": 1970,
       "draftTeam": "NYG",
@@ -17928,7 +18100,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 4,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "TE"
         ],
@@ -17978,7 +18150,7 @@
       "franchiseId": "0011",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 58,
+      "points": 67.4,
       "team": "TEN",
       "draftYear": 2025,
       "draftTeam": "TEN",
@@ -18057,7 +18229,7 @@
       "franchiseId": "0011",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 129.3,
+      "points": 140.4,
       "team": "CLE",
       "draftYear": 2025,
       "draftTeam": "CLE",
@@ -18131,7 +18303,7 @@
       "franchiseId": "0011",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 164.8,
+      "points": 172.6,
       "team": "MIN",
       "draftYear": 1970,
       "draftTeam": "MIN",
@@ -18177,7 +18349,7 @@
       "franchiseId": "0011",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 104.65,
+      "points": 109.55,
       "team": "LAC",
       "draftYear": 2025,
       "draftTeam": "LAC",
@@ -18287,7 +18459,12 @@
       },
       "nflverse": null,
       "gamesPlayed": null,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "13595",
+          "name": "Rudolph, Mason"
+        }
+      ]
     },
     {
       "id": "16222",
@@ -18297,7 +18474,7 @@
       "franchiseId": "0011",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 96.7,
+      "points": 100.4,
       "team": "GB",
       "draftYear": 2023,
       "draftTeam": "GBP",
@@ -18371,7 +18548,7 @@
       "franchiseId": "0011",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 135.34,
+      "points": 140.3,
       "team": "LAC",
       "draftYear": 2020,
       "draftTeam": "LAC",
@@ -18444,7 +18621,7 @@
       "franchiseId": "0011",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 107.4,
+      "points": 115.6,
       "team": "DET",
       "draftYear": 2023,
       "draftTeam": "FA",
@@ -18518,7 +18695,7 @@
       "franchiseId": "0011",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 28.4,
+      "points": 37.8,
       "team": "MIA",
       "draftYear": 2026,
       "draftTeam": "MIA",
@@ -18596,7 +18773,7 @@
       "franchiseId": "0011",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 23.49,
+      "points": 26.69,
       "team": "ATL",
       "draftYear": 2026,
       "draftTeam": "ATL",
@@ -18661,6 +18838,10 @@
         {
           "id": "15751",
           "name": "London, Drake"
+        },
+        {
+          "id": "15755",
+          "name": "Dotson, Jahan"
         }
       ]
     },
@@ -18672,7 +18853,7 @@
       "franchiseId": "0011",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 128.34,
+      "points": 134.16,
       "team": "KC",
       "draftYear": 2026,
       "draftTeam": "KCC",
@@ -18746,7 +18927,7 @@
       "franchiseId": "0011",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 70.1,
+      "points": 79.1,
       "team": "MIA",
       "draftYear": 2026,
       "draftTeam": "MIA",
@@ -18810,85 +18991,6 @@
       "depthChartAhead": null
     },
     {
-      "id": "16342",
-      "name": "Douglas, Demario",
-      "position": "WR",
-      "salary": 425000,
-      "franchiseId": "0011",
-      "status": "ROSTER",
-      "contractYear": "1",
-      "points": 80.3,
-      "team": "NE",
-      "draftYear": 2023,
-      "draftTeam": "NEP",
-      "birthdate": 976251600,
-      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/16342_thumb.jpg",
-      "externalIds": {
-        "mfl": "16342",
-        "sleeper": "9501",
-        "gsis": null
-      },
-      "sleeper": {
-        "id": "9501",
-        "fullName": "DeMario Douglas",
-        "team": "NE",
-        "age": 25,
-        "height": "68",
-        "weight": "185",
-        "number": 3,
-        "college": "Liberty",
-        "birthDate": "2000-12-08",
-        "status": "Active",
-        "active": true,
-        "position": "WR",
-        "depthChartPosition": "SWR",
-        "depthChartOrder": 2,
-        "fantasyPositions": [
-          "WR"
-        ],
-        "experience": 3,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
-        "gsisId": null
-      },
-      "nflverse": {
-        "week": 13,
-        "season": "2026",
-        "player": "DeMario Douglas",
-        "team": "NE",
-        "position": "WR",
-        "offenseSnaps": 36,
-        "offenseSnapPct": 0.56,
-        "defenseSnaps": 0,
-        "defenseSnapPct": 0,
-        "stSnaps": 0,
-        "stSnapPct": 0,
-        "pfrPlayerId": "DougDe00",
-        "gamesPlayed": 12,
-        "gamesPlayedWeeks": [
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7,
-          8,
-          9,
-          10,
-          12,
-          13
-        ]
-      },
-      "gamesPlayed": 12,
-      "depthChartAhead": [
-        {
-          "id": "15779",
-          "name": "Doubs, Romeo"
-        }
-      ]
-    },
-    {
       "id": "16169",
       "name": "Charbonnet, Zach",
       "position": "RB",
@@ -18896,7 +18998,7 @@
       "franchiseId": "0011",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 29.65,
+      "points": 54.65,
       "team": "SEA",
       "draftYear": 2023,
       "draftTeam": "SEA",
@@ -18931,27 +19033,28 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 12,
+        "week": 13,
         "season": "2026",
         "player": "Zach Charbonnet",
         "team": "SEA",
         "position": "RB",
-        "offenseSnaps": 42,
-        "offenseSnapPct": 0.63,
+        "offenseSnaps": 36,
+        "offenseSnapPct": 0.57,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "CharZa00",
-        "gamesPlayed": 4,
+        "gamesPlayed": 5,
         "gamesPlayedWeeks": [
           8,
           9,
           10,
-          12
+          12,
+          13
         ]
       },
-      "gamesPlayed": 4,
+      "gamesPlayed": 5,
       "depthChartAhead": null
     },
     {
@@ -18962,7 +19065,7 @@
       "franchiseId": "0011",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 8.3,
+      "points": 13,
       "team": "PHI",
       "draftYear": 2026,
       "draftTeam": "PHI",
@@ -18987,7 +19090,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 1,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "TE"
         ],
@@ -19020,7 +19123,12 @@
         ]
       },
       "gamesPlayed": 6,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "13674",
+          "name": "Goedert, Dallas"
+        }
+      ]
     },
     {
       "id": "15284",
@@ -19030,7 +19138,7 @@
       "franchiseId": "0011",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 82.4,
+      "points": 90.5,
       "team": "DEN",
       "draftYear": 2021,
       "draftTeam": "MIA",
@@ -19104,7 +19212,7 @@
       "franchiseId": "0011",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 48.8,
+      "points": 48.35,
       "team": "PIT",
       "draftYear": 2020,
       "draftTeam": "FA",
@@ -19205,7 +19313,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 8,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -19247,10 +19355,6 @@
         {
           "id": "15761",
           "name": "Shakir, Khalil"
-        },
-        {
-          "id": "17508",
-          "name": "Bell, Skyler"
         }
       ]
     },
@@ -19287,7 +19391,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 5,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "RB"
         ],
@@ -19308,6 +19412,74 @@
           "name": "Hill, Justice"
         }
       ]
+    },
+    {
+      "id": "13595",
+      "name": "Rudolph, Mason",
+      "position": "QB",
+      "salary": 1025000,
+      "franchiseId": "0011",
+      "status": "ROSTER",
+      "contractYear": "1",
+      "points": 15.64,
+      "team": "PIT",
+      "draftYear": 2018,
+      "draftTeam": "PIT",
+      "birthdate": 805957200,
+      "headshot": "https://www49.myfantasyleague.com/player_photos_2014/13595_thumb.jpg",
+      "externalIds": {
+        "mfl": "13595",
+        "sleeper": "4972",
+        "gsis": "00-0034771"
+      },
+      "sleeper": {
+        "id": "4972",
+        "fullName": "Mason Rudolph",
+        "team": "PIT",
+        "age": 31,
+        "height": "77",
+        "weight": "235",
+        "number": 2,
+        "college": "Oklahoma State",
+        "birthDate": "1995-07-17",
+        "status": "Active",
+        "active": true,
+        "position": "QB",
+        "depthChartPosition": "QB",
+        "depthChartOrder": 1,
+        "fantasyPositions": [
+          "QB"
+        ],
+        "experience": 8,
+        "injuryStatus": null,
+        "injuryBodyPart": null,
+        "gsisId": "00-0034771"
+      },
+      "nflverse": {
+        "week": 13,
+        "season": "2026",
+        "player": "Mason Rudolph",
+        "team": "PIT",
+        "position": "QB",
+        "offenseSnaps": 61,
+        "offenseSnapPct": 1,
+        "defenseSnaps": 0,
+        "defenseSnapPct": 0,
+        "stSnaps": 0,
+        "stSnapPct": 0,
+        "pfrPlayerId": "RudoMa00",
+        "gamesPlayed": 6,
+        "gamesPlayedWeeks": [
+          2,
+          5,
+          8,
+          10,
+          12,
+          13
+        ]
+      },
+      "gamesPlayed": 6,
+      "depthChartAhead": null
     },
     {
       "id": "11675",
@@ -19342,7 +19514,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 6,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "WR"
         ],
@@ -19432,6 +19604,10 @@
       "gamesPlayed": null,
       "depthChartAhead": [
         {
+          "id": "13595",
+          "name": "Rudolph, Mason"
+        },
+        {
           "id": "17036",
           "name": "Howard, Will"
         }
@@ -19506,7 +19682,12 @@
         ]
       },
       "gamesPlayed": 9,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "15303",
+          "name": "Fehoko, Simi"
+        }
+      ]
     },
     {
       "id": "17505",
@@ -19541,7 +19722,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 7,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "WR"
         ],
@@ -19592,7 +19773,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 149,
+      "points": 150.4,
       "team": "NO",
       "draftYear": 2022,
       "draftTeam": "NOS",
@@ -19666,7 +19847,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 152.3,
+      "points": 156.1,
       "team": "DAL",
       "draftYear": 2022,
       "draftTeam": "PIT",
@@ -19701,19 +19882,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 12,
+        "week": 13,
         "season": "2026",
         "player": "George Pickens",
         "team": "DAL",
         "position": "WR",
-        "offenseSnaps": 59,
-        "offenseSnapPct": 0.77,
+        "offenseSnaps": 41,
+        "offenseSnapPct": 0.73,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "PickGe00",
-        "gamesPlayed": 11,
+        "gamesPlayed": 12,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -19725,10 +19906,11 @@
           8,
           10,
           11,
-          12
+          12,
+          13
         ]
       },
-      "gamesPlayed": 11,
+      "gamesPlayed": 12,
       "depthChartAhead": [
         {
           "id": "14832",
@@ -19744,7 +19926,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 93,
+      "points": 114.05,
       "team": "ARI",
       "draftYear": 2022,
       "draftTeam": "ATL",
@@ -19819,7 +20001,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 149.3,
+      "points": 151.05,
       "team": "LAR",
       "draftYear": 2022,
       "draftTeam": "LAR",
@@ -19849,8 +20031,8 @@
           "RB"
         ],
         "experience": 4,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Toe",
         "gsisId": null
       },
       "nflverse": {
@@ -19898,7 +20080,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 81.21,
+      "points": 82.21,
       "team": "CAR",
       "draftYear": 1970,
       "draftTeam": "CAR",
@@ -19944,7 +20126,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 85.94,
+      "points": 103.96,
       "team": "NYG",
       "draftYear": 2024,
       "draftTeam": "MIN",
@@ -20014,7 +20196,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 25.56,
+      "points": 27,
       "team": "BUF",
       "draftYear": 2024,
       "draftTeam": "BUF",
@@ -20097,7 +20279,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 111.8,
+      "points": 128.8,
       "team": "SEA",
       "draftYear": 1970,
       "draftTeam": "SEA",
@@ -20143,7 +20325,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 109.2,
+      "points": 113.7,
       "team": "WAS",
       "draftYear": 2015,
       "draftTeam": "MIN",
@@ -20216,7 +20398,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 152.5,
+      "points": 175.1,
       "team": "GB",
       "draftYear": 2025,
       "draftTeam": "GBP",
@@ -20295,7 +20477,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 265.72,
+      "points": 291.4,
       "team": "BUF",
       "draftYear": 2018,
       "draftTeam": "BUF",
@@ -20369,7 +20551,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 93.2,
+      "points": 94.7,
       "team": "HOU",
       "draftYear": 2018,
       "draftTeam": "DAL",
@@ -20443,7 +20625,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 201.45,
+      "points": 206.8,
       "team": "DAL",
       "draftYear": 2021,
       "draftTeam": "DEN",
@@ -20478,19 +20660,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 12,
+        "week": 13,
         "season": "2026",
         "player": "Javonte Williams",
         "team": "DAL",
         "position": "RB",
-        "offenseSnaps": 65,
-        "offenseSnapPct": 0.84,
+        "offenseSnaps": 34,
+        "offenseSnapPct": 0.61,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "WillJa10",
-        "gamesPlayed": 12,
+        "gamesPlayed": 13,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -20503,10 +20685,11 @@
           9,
           10,
           11,
-          12
+          12,
+          13
         ]
       },
-      "gamesPlayed": 12,
+      "gamesPlayed": 13,
       "depthChartAhead": null
     },
     {
@@ -20541,7 +20724,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 204.22,
+      "points": 216.46,
       "team": "LAR",
       "draftYear": 2009,
       "draftTeam": "DET",
@@ -20615,7 +20798,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 159.6,
+      "points": 174.4,
       "team": "SF",
       "draftYear": 2017,
       "draftTeam": "SFO",
@@ -20689,7 +20872,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 122.4,
+      "points": 130.3,
       "team": "BUF",
       "draftYear": 2020,
       "draftTeam": "BUF",
@@ -20763,7 +20946,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 67.8,
+      "points": 79.9,
       "team": "CAR",
       "draftYear": 2015,
       "draftTeam": "BAL",
@@ -20861,7 +21044,7 @@
       "franchiseId": "0012",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 50.8,
+      "points": 59.9,
       "team": "CLE",
       "draftYear": 2023,
       "draftTeam": "FA",
@@ -21097,7 +21280,7 @@
       "franchiseId": "0013",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 246.44,
+      "points": 276.2,
       "team": "GB",
       "draftYear": 2020,
       "draftTeam": "GBP",
@@ -21171,7 +21354,7 @@
       "franchiseId": "0013",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 176.9,
+      "points": 193.65,
       "team": "KC",
       "draftYear": 2022,
       "draftTeam": "SEA",
@@ -21195,7 +21378,7 @@
       "franchiseId": "0013",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 56.9,
+      "points": 66.7,
       "team": "TB",
       "draftYear": 2022,
       "draftTeam": "TBB",
@@ -21408,7 +21591,7 @@
       "franchiseId": "0013",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 170.15,
+      "points": 173.65,
       "team": "CHI",
       "draftYear": 2020,
       "draftTeam": "DET",
@@ -21659,19 +21842,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 12,
+        "week": 13,
         "season": "2026",
         "player": "Tory Horton",
         "team": "SEA",
         "position": "WR",
-        "offenseSnaps": 5,
-        "offenseSnapPct": 0.07,
+        "offenseSnaps": 26,
+        "offenseSnapPct": 0.41,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "HortTo00",
-        "gamesPlayed": 10,
+        "gamesPlayed": 11,
         "gamesPlayedWeeks": [
           2,
           3,
@@ -21682,10 +21865,11 @@
           8,
           9,
           10,
-          12
+          12,
+          13
         ]
       },
-      "gamesPlayed": 10,
+      "gamesPlayed": 11,
       "depthChartAhead": [
         {
           "id": "16185",
@@ -21709,7 +21893,7 @@
       "franchiseId": "0013",
       "status": "ROSTER",
       "contractYear": "5",
-      "points": 133.5,
+      "points": 138.2,
       "team": "HOU",
       "draftYear": 2016,
       "draftTeam": "FA",
@@ -21783,7 +21967,7 @@
       "franchiseId": "0013",
       "status": "ROSTER",
       "contractYear": "5",
-      "points": 169.4,
+      "points": 192.6,
       "team": "CIN",
       "draftYear": 2021,
       "draftTeam": "CIN",
@@ -21857,7 +22041,7 @@
       "franchiseId": "0013",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 140.8,
+      "points": 147.2,
       "team": "KC",
       "draftYear": 2013,
       "draftTeam": "KCC",
@@ -21931,7 +22115,7 @@
       "franchiseId": "0013",
       "status": "ROSTER",
       "contractYear": "5",
-      "points": 48.84,
+      "points": 58.45,
       "team": "PHI",
       "draftYear": 1970,
       "draftTeam": "PHI",
@@ -21977,7 +22161,7 @@
       "franchiseId": "0013",
       "status": "ROSTER",
       "contractYear": "5",
-      "points": 172.1,
+      "points": 190.4,
       "team": "GB",
       "draftYear": 2022,
       "draftTeam": "GBP",
@@ -22076,7 +22260,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 6,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -22117,10 +22301,6 @@
         {
           "id": "15751",
           "name": "London, Drake"
-        },
-        {
-          "id": "17507",
-          "name": "Branch, Zachariah"
         }
       ]
     },
@@ -22132,7 +22312,7 @@
       "franchiseId": "0013",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 41.84,
+      "points": 57.74,
       "team": "CLE",
       "draftYear": 2026,
       "draftTeam": "CLE",
@@ -22157,7 +22337,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -22196,7 +22376,12 @@
         ]
       },
       "gamesPlayed": 12,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "17500",
+          "name": "Boston, Denzel"
+        }
+      ]
     },
     {
       "id": "12956",
@@ -22206,7 +22391,7 @@
       "franchiseId": "0013",
       "status": "ROSTER",
       "contractYear": "5",
-      "points": 49,
+      "points": 63.9,
       "team": "DEN",
       "draftYear": 2016,
       "draftTeam": "FA",
@@ -22280,7 +22465,7 @@
       "franchiseId": "0013",
       "status": "ROSTER",
       "contractYear": "5",
-      "points": 19.6,
+      "points": 28.2,
       "team": "WAS",
       "draftYear": 2022,
       "draftTeam": "TEN",
@@ -22382,7 +22567,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -22425,6 +22610,10 @@
         {
           "id": "15284",
           "name": "Waddle, Jaylen"
+        },
+        {
+          "id": "17082",
+          "name": "Bryant, Pat"
         }
       ]
     },
@@ -22436,7 +22625,7 @@
       "franchiseId": "0013",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 18.72,
+      "points": 44.42,
       "team": "NE",
       "draftYear": 2023,
       "draftTeam": "FA",
@@ -22528,7 +22717,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 5,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "WR"
         ],
@@ -22705,7 +22894,7 @@
       "franchiseId": "0014",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 78.05,
+      "points": 80.5,
       "team": "JAX",
       "draftYear": 2023,
       "draftTeam": "WAS",
@@ -22730,7 +22919,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "RB"
         ],
@@ -22769,7 +22958,12 @@
         ]
       },
       "gamesPlayed": 12,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "17052",
+          "name": "Tuten, Bhayshul"
+        }
+      ]
     },
     {
       "id": "13164",
@@ -22779,7 +22973,7 @@
       "franchiseId": "0014",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 68.5,
+      "points": 70.2,
       "team": "SEA",
       "draftYear": 2017,
       "draftTeam": "LAR",
@@ -22814,19 +23008,19 @@
         "gsisId": "00-0033908"
       },
       "nflverse": {
-        "week": 12,
+        "week": 13,
         "season": "2026",
         "player": "Cooper Kupp",
         "team": "SEA",
         "position": "WR",
-        "offenseSnaps": 54,
-        "offenseSnapPct": 0.81,
+        "offenseSnaps": 23,
+        "offenseSnapPct": 0.37,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "KuppCo00",
-        "gamesPlayed": 11,
+        "gamesPlayed": 12,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -22838,10 +23032,11 @@
           8,
           9,
           10,
-          12
+          12,
+          13
         ]
       },
-      "gamesPlayed": 11,
+      "gamesPlayed": 12,
       "depthChartAhead": [
         {
           "id": "16185",
@@ -22857,7 +23052,7 @@
       "franchiseId": "0014",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 132.75,
+      "points": 144.25,
       "team": "LAR",
       "draftYear": 2024,
       "draftTeam": "LAR",
@@ -22931,7 +23126,7 @@
       "franchiseId": "0014",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 73.3,
+      "points": 89.9,
       "team": "SEA",
       "draftYear": 2024,
       "draftTeam": "SEA",
@@ -22966,19 +23161,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 12,
+        "week": 13,
         "season": "2026",
         "player": "AJ Barner",
         "team": "SEA",
         "position": "TE",
-        "offenseSnaps": 67,
-        "offenseSnapPct": 1,
+        "offenseSnaps": 57,
+        "offenseSnapPct": 0.9,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "BarnAJ00",
-        "gamesPlayed": 11,
+        "gamesPlayed": 12,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -22990,10 +23185,11 @@
           8,
           9,
           10,
-          12
+          12,
+          13
         ]
       },
-      "gamesPlayed": 11,
+      "gamesPlayed": 12,
       "depthChartAhead": null
     },
     {
@@ -23004,7 +23200,7 @@
       "franchiseId": "0014",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 77.3,
+      "points": 96.7,
       "team": "SF",
       "draftYear": 2013,
       "draftTeam": "SDC",
@@ -23029,7 +23225,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -23072,6 +23268,10 @@
         {
           "id": "11671",
           "name": "Evans, Mike"
+        },
+        {
+          "id": "14136",
+          "name": "Samuel, Deebo"
         }
       ]
     },
@@ -23228,7 +23428,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 6,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "RB"
         ],
@@ -23265,16 +23465,7 @@
         ]
       },
       "gamesPlayed": 10,
-      "depthChartAhead": [
-        {
-          "id": "14080",
-          "name": "Singletary, Devin"
-        },
-        {
-          "id": "16747",
-          "name": "Tracy, Tyrone"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "13719",
@@ -23284,7 +23475,7 @@
       "franchiseId": "0014",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 76.3,
+      "points": 85.6,
       "team": "SF",
       "draftYear": 2018,
       "draftTeam": "CHI",
@@ -23487,7 +23678,7 @@
       "franchiseId": "0014",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 35.55,
+      "points": 44,
       "team": "GB",
       "draftYear": 2019,
       "draftTeam": "FA",
@@ -23553,7 +23744,7 @@
       "franchiseId": "0014",
       "status": "ROSTER",
       "contractYear": "5",
-      "points": 331.34,
+      "points": 341.58,
       "team": "CIN",
       "draftYear": 2020,
       "draftTeam": "CIN",
@@ -23627,7 +23818,7 @@
       "franchiseId": "0014",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 107.2,
+      "points": 120.2,
       "team": "DEN",
       "draftYear": 1970,
       "draftTeam": "DEN",
@@ -23772,7 +23963,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 5,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "WR"
         ],
@@ -23879,7 +24070,7 @@
       "franchiseId": "0014",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 32,
+      "points": 59.7,
       "team": "TEN",
       "draftYear": 2026,
       "draftTeam": "TEN",
@@ -23951,7 +24142,7 @@
       "franchiseId": "0014",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 2.4,
+      "points": 7.7,
       "team": "TEN",
       "draftYear": 2022,
       "draftTeam": "NYG",
@@ -24089,6 +24280,10 @@
           "name": "Evans, Mike"
         },
         {
+          "id": "14136",
+          "name": "Samuel, Deebo"
+        },
+        {
           "id": "11222",
           "name": "Allen, Keenan"
         }
@@ -24197,7 +24392,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "KR",
-        "depthChartOrder": 10,
+        "depthChartOrder": 9,
         "fantasyPositions": [
           "WR"
         ],
@@ -24373,6 +24568,10 @@
         {
           "id": "15761",
           "name": "Shakir, Khalil"
+        },
+        {
+          "id": "16617",
+          "name": "Coleman, Keon"
         }
       ]
     },
@@ -24384,7 +24583,7 @@
       "franchiseId": "0015",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 83.83,
+      "points": 83.63,
       "team": "WAS",
       "draftYear": 1970,
       "draftTeam": "WAS",
@@ -24455,7 +24654,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": null,
-        "depthChartOrder": 8,
+        "depthChartOrder": 7,
         "fantasyPositions": [
           "WR"
         ],
@@ -24499,7 +24698,7 @@
       "franchiseId": "0015",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 103,
+      "points": 130.4,
       "team": "CHI",
       "draftYear": 2024,
       "draftTeam": "CHI",
@@ -24524,7 +24723,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "WR"
         ],
@@ -24563,12 +24762,7 @@
         ]
       },
       "gamesPlayed": 12,
-      "depthChartAhead": [
-        {
-          "id": "17070",
-          "name": "Burden, Luther"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "16581",
@@ -24578,7 +24772,7 @@
       "franchiseId": "0015",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 180.12,
+      "points": 180.52,
       "team": "WAS",
       "draftYear": 2024,
       "draftTeam": "WAS",
@@ -24650,7 +24844,7 @@
       "franchiseId": "0015",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 91.7,
+      "points": 105.5,
       "team": "SEA",
       "draftYear": 2014,
       "draftTeam": "FA",
@@ -24685,7 +24879,7 @@
         "gsisId": "00-0031492"
       },
       "nflverse": {
-        "week": 12,
+        "week": 13,
         "season": "2026",
         "player": "Jason Myers",
         "team": "SEA",
@@ -24694,10 +24888,10 @@
         "offenseSnapPct": 0,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
-        "stSnaps": 6,
-        "stSnapPct": 0.21,
+        "stSnaps": 14,
+        "stSnapPct": 0.64,
         "pfrPlayerId": "MyerJa00",
-        "gamesPlayed": 11,
+        "gamesPlayed": 12,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -24709,10 +24903,11 @@
           8,
           9,
           10,
-          12
+          12,
+          13
         ]
       },
-      "gamesPlayed": 11,
+      "gamesPlayed": 12,
       "depthChartAhead": null
     },
     {
@@ -24723,7 +24918,7 @@
       "franchiseId": "0015",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 80.35,
+      "points": 82.95,
       "team": "NE",
       "draftYear": 1970,
       "draftTeam": "NEP",
@@ -24769,7 +24964,7 @@
       "franchiseId": "0015",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 36.15,
+      "points": 38.1,
       "team": "BUF",
       "draftYear": 2019,
       "draftTeam": "DET",
@@ -24918,7 +25113,7 @@
       "franchiseId": "0015",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 53.3,
+      "points": 59.4,
       "team": "DEN",
       "draftYear": 2017,
       "draftTeam": "NYG",
@@ -25140,7 +25335,7 @@
       "franchiseId": "0015",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 42.2,
+      "points": 61.7,
       "team": "WAS",
       "draftYear": 2015,
       "draftTeam": "TEN",
@@ -25212,7 +25407,7 @@
       "franchiseId": "0015",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 317.3,
+      "points": 327.12,
       "team": "DAL",
       "draftYear": 2016,
       "draftTeam": "FA",
@@ -25247,19 +25442,19 @@
         "gsisId": "00-0033077"
       },
       "nflverse": {
-        "week": 12,
+        "week": 13,
         "season": "2026",
         "player": "Dak Prescott",
         "team": "DAL",
         "position": "QB",
-        "offenseSnaps": 77,
-        "offenseSnapPct": 1,
+        "offenseSnaps": 48,
+        "offenseSnapPct": 0.86,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "PresDa01",
-        "gamesPlayed": 12,
+        "gamesPlayed": 13,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -25272,10 +25467,11 @@
           9,
           10,
           11,
-          12
+          12,
+          13
         ]
       },
-      "gamesPlayed": 12,
+      "gamesPlayed": 13,
       "depthChartAhead": null
     },
     {
@@ -25424,12 +25620,12 @@
           "name": "Smith, DeVonta"
         },
         {
-          "id": "17499",
-          "name": "Lemon, Makai"
-        },
-        {
           "id": "17333",
           "name": "Cooper, Darius"
+        },
+        {
+          "id": "17499",
+          "name": "Lemon, Makai"
         }
       ]
     },
@@ -25441,7 +25637,7 @@
       "franchiseId": "0015",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 23.39,
+      "points": 26.66,
       "team": "DAL",
       "draftYear": 2023,
       "draftTeam": "NOS",
@@ -25475,8 +25671,31 @@
         "injuryBodyPart": null,
         "gsisId": null
       },
-      "nflverse": null,
-      "gamesPlayed": null,
+      "nflverse": {
+        "week": 13,
+        "season": "2026",
+        "player": "Kendre Miller",
+        "team": "DAL",
+        "position": "RB",
+        "offenseSnaps": 12,
+        "offenseSnapPct": 0.21,
+        "defenseSnaps": 0,
+        "defenseSnapPct": 0,
+        "stSnaps": 7,
+        "stSnapPct": 0.32,
+        "pfrPlayerId": "MillKe01",
+        "gamesPlayed": 7,
+        "gamesPlayedWeeks": [
+          1,
+          3,
+          4,
+          5,
+          6,
+          7,
+          13
+        ]
+      },
+      "gamesPlayed": 7,
       "depthChartAhead": null
     },
     {
@@ -25487,7 +25706,7 @@
       "franchiseId": "0015",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 59.58,
+      "points": 61.98,
       "team": "CLE",
       "draftYear": 2026,
       "draftTeam": "CLE",
@@ -25512,7 +25731,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "WR"
         ],
@@ -25550,12 +25769,7 @@
         ]
       },
       "gamesPlayed": 11,
-      "depthChartAhead": [
-        {
-          "id": "17501",
-          "name": "Concepcion, KC"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "17254",
@@ -25565,7 +25779,7 @@
       "franchiseId": "0015",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 23.5,
+      "points": 28.3,
       "team": "LAR",
       "draftYear": 2025,
       "draftTeam": "LAR",
@@ -25639,7 +25853,7 @@
       "franchiseId": "0015",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 34.73,
+      "points": 39.23,
       "team": "HOU",
       "draftYear": 2023,
       "draftTeam": "HOU",
@@ -25664,7 +25878,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "WR"
         ],
@@ -25701,6 +25915,10 @@
         {
           "id": "15290",
           "name": "Collins, Nico"
+        },
+        {
+          "id": "16201",
+          "name": "Hutchinson, Xavier"
         }
       ]
     },
@@ -25786,7 +26004,7 @@
       "franchiseId": "0015",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 61.1,
+      "points": 68.1,
       "team": "KC",
       "draftYear": 2024,
       "draftTeam": "KCC",
@@ -25894,7 +26112,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 9,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -25933,14 +26151,6 @@
         {
           "id": "11671",
           "name": "Evans, Mike"
-        },
-        {
-          "id": "11222",
-          "name": "Allen, Keenan"
-        },
-        {
-          "id": "13633",
-          "name": "Kirk, Christian"
         }
       ]
     },
@@ -25977,7 +26187,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": null,
-        "depthChartOrder": 5,
+        "depthChartOrder": 6,
         "fantasyPositions": [
           "WR"
         ],
@@ -26169,7 +26379,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "TE"
         ],
@@ -26208,6 +26418,10 @@
       "gamesPlayed": 10,
       "depthChartAhead": [
         {
+          "id": "16269",
+          "name": "Strange, Brenton"
+        },
+        {
           "id": "17591",
           "name": "Boerkircher, Nate"
         }
@@ -26221,7 +26435,7 @@
       "franchiseId": "0016",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 271.16,
+      "points": 308.48,
       "team": "SF",
       "draftYear": 2022,
       "draftTeam": "SFO",
@@ -26294,7 +26508,7 @@
       "franchiseId": "0016",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 246.96,
+      "points": 251.16,
       "team": "SEA",
       "draftYear": 2023,
       "draftTeam": "SEA",
@@ -26329,19 +26543,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 12,
+        "week": 13,
         "season": "2026",
         "player": "Jaxon Smith-Njigba",
         "team": "SEA",
         "position": "WR",
-        "offenseSnaps": 66,
-        "offenseSnapPct": 0.99,
+        "offenseSnaps": 39,
+        "offenseSnapPct": 0.62,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "SmitJa06",
-        "gamesPlayed": 11,
+        "gamesPlayed": 12,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -26353,10 +26567,11 @@
           8,
           9,
           10,
-          12
+          12,
+          13
         ]
       },
-      "gamesPlayed": 11,
+      "gamesPlayed": 12,
       "depthChartAhead": null
     },
     {
@@ -26367,7 +26582,7 @@
       "franchiseId": "0016",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 16.1,
+      "points": 21.3,
       "team": "ATL",
       "draftYear": 2023,
       "draftTeam": "SFO",
@@ -26433,7 +26648,7 @@
       "franchiseId": "0016",
       "status": "ROSTER",
       "contractYear": "2",
-      "points": 102.55,
+      "points": 109.85,
       "team": "CIN",
       "draftYear": 2023,
       "draftTeam": "CIN",
@@ -26507,7 +26722,7 @@
       "franchiseId": "0016",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 133.22,
+      "points": 145.22,
       "team": "PIT",
       "draftYear": 1970,
       "draftTeam": "PIT",
@@ -26553,7 +26768,7 @@
       "franchiseId": "0016",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 187.55,
+      "points": 206.1,
       "team": "TB",
       "draftYear": 2024,
       "draftTeam": "TBB",
@@ -26627,7 +26842,7 @@
       "franchiseId": "0016",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 188.3,
+      "points": 218.4,
       "team": "TEN",
       "draftYear": 2025,
       "draftTeam": "TEN",
@@ -26773,7 +26988,7 @@
       "franchiseId": "0016",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 18.7,
+      "points": 26.42,
       "team": "MIN",
       "draftYear": 2025,
       "draftTeam": "MIN",
@@ -26929,7 +27144,7 @@
       "franchiseId": "0016",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 124,
+      "points": 127,
       "team": "HOU",
       "draftYear": 2021,
       "draftTeam": "HOU",
@@ -27115,7 +27330,7 @@
       "franchiseId": "0016",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 70,
+      "points": 78,
       "team": "CAR",
       "draftYear": 2021,
       "draftTeam": "CAR",
@@ -27194,7 +27409,7 @@
       "franchiseId": "0016",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 78.6,
+      "points": 97.1,
       "team": "GB",
       "draftYear": 2026,
       "draftTeam": "GBP",
@@ -27268,7 +27483,7 @@
       "franchiseId": "0016",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 34.34,
+      "points": 44.59,
       "team": "CLE",
       "draftYear": 2025,
       "draftTeam": "CLE",
@@ -27342,7 +27557,7 @@
       "franchiseId": "0016",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 211.05,
+      "points": 232.1,
       "team": "SF",
       "draftYear": 2017,
       "draftTeam": "CAR",
@@ -27416,7 +27631,7 @@
       "franchiseId": "0016",
       "status": "ROSTER",
       "contractYear": "4",
-      "points": 14.4,
+      "points": 18,
       "team": "PHI",
       "draftYear": 2026,
       "draftTeam": "PHI",
@@ -27441,7 +27656,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -27484,6 +27699,10 @@
         {
           "id": "15282",
           "name": "Smith, DeVonta"
+        },
+        {
+          "id": "17333",
+          "name": "Cooper, Darius"
         }
       ]
     },
@@ -27495,7 +27714,7 @@
       "franchiseId": "0016",
       "status": "ROSTER",
       "contractYear": "3",
-      "points": 16.8,
+      "points": 25.6,
       "team": "LAC",
       "draftYear": 2017,
       "draftTeam": "CLE",
@@ -27520,7 +27739,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "TE"
         ],
@@ -27553,12 +27772,7 @@
         ]
       },
       "gamesPlayed": 6,
-      "depthChartAhead": [
-        {
-          "id": "17099",
-          "name": "Gadsden, Oronde"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "14600",
@@ -27568,7 +27782,7 @@
       "franchiseId": "0016",
       "status": "ROSTER",
       "contractYear": "1",
-      "points": 82.7,
+      "points": 91.7,
       "team": "TEN",
       "draftYear": 2019,
       "draftTeam": "FA",
