@@ -1,9 +1,9 @@
 {
   "$comment": "Ratchet baseline for hand-typed design values the tokens replace: literal transition durations, literal font-size, literal box-shadow, per file under src/ (src/assets/, the MFL-hosted skin, excluded). Totals per kind may only SHRINK (the per-file map is for diagnosis, so moving CSS between files is free): tests/design-polish.test.ts fails when a total rises (use --transition-*, --font-size-*, --shadow-*) and when it falls (retighten with node scripts/ratchet.mjs --write). Rule: docs/claude/rules/theming-and-assets.md, The polish layer.",
-  "recordedAt": "2026-11-22",
+  "recordedAt": "2026-12-08",
   "totals": {
     "transition": 169,
-    "fontSize": 1791,
+    "fontSize": 1790,
     "shadow": 204
   },
   "files": {
@@ -90,6 +90,10 @@
     "src/components/shared/AflPlayoffsHero.astro": {
       "fontSize": 4
     },
+    "src/components/shared/AnchorNav.astro": {
+      "transition": 6,
+      "fontSize": 3
+    },
     "src/components/shared/AskRogerFirst.astro": {
       "fontSize": 4
     },
@@ -104,6 +108,10 @@
     },
     "src/components/shared/ChartCard.astro": {
       "fontSize": 4
+    },
+    "src/components/shared/ContractDeclarationModal.astro": {
+      "transition": 6,
+      "fontSize": 23
     },
     "src/components/shared/demo-leads/DemoLeadsPage.astro": {
       "fontSize": 1
@@ -461,10 +469,6 @@
     "src/components/theleague/AgeDistributionChart.astro": {
       "fontSize": 2
     },
-    "src/components/theleague/AnchorNav.astro": {
-      "transition": 6,
-      "fontSize": 3
-    },
     "src/components/theleague/AuctionStrip.astro": {
       "fontSize": 1
     },
@@ -477,10 +481,6 @@
     },
     "src/components/theleague/ChampionCrownedHero.astro": {
       "fontSize": 4
-    },
-    "src/components/shared/ContractDeclarationModal.astro": {
-      "transition": 6,
-      "fontSize": 23
     },
     "src/components/theleague/ContractDemoOverlay.astro": {
       "transition": 3,
@@ -696,7 +696,7 @@
       "fontSize": 10
     },
     "src/pages/afl-fantasy/rules.astro": {
-      "fontSize": 3,
+      "fontSize": 2,
       "shadow": 2
     },
     "src/pages/best-ball-1/draft-board.astro": {
@@ -906,6 +906,10 @@
       "transition": 2,
       "fontSize": 11
     },
+    "src/styles/plan-tray.css": {
+      "fontSize": 5,
+      "shadow": 2
+    },
     "src/styles/player-action-button.css": {
       "transition": 1
     },
@@ -934,8 +938,7 @@
       "fontSize": 1
     },
     "src/styles/rosters-mobile.css": {
-      "fontSize": 9,
-      "shadow": 2
+      "fontSize": 4
     },
     "src/styles/schedule-planner.css": {
       "fontSize": 8
