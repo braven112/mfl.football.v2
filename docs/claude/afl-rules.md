@@ -375,7 +375,7 @@ the bye-free count (ceiling **96**), not to reach zero.
 8. Most points allowed
 9. Coin flip
 
-**Wild Card ties** (different divisions — starts at conference record, **no head-to-head/division step**):
+**Wild Card ties**, which also seed the two division winners (1 vs 2) when they tie (different divisions — starts at conference record, **no head-to-head/division step**):
 1. Best W-L-T % within the conference
 2. Power Rank
 3. Total points scored
