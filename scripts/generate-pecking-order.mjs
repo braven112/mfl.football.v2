@@ -652,7 +652,7 @@ async function applySchefterVoice(issue, teams, league, topN = null) {
   }
 
   // Voice only the rows the sheet carried; the rest ride through untouched.
-  const { issue: voicedTop, report } = applyAIVoice({ ...issue, rankings: voicedRows }, aiOutput, teams);
+  const { issue: voicedTop, report } = applyAIVoice({ ...issue, rankings: voicedRows }, aiOutput, teams, { rankRows: issue.rankings });
   const voiced = topN
     ? { ...voicedTop, rankings: [...voicedTop.rankings, ...issue.rankings.filter((r) => r.rank > topN)] }
     : voicedTop;
@@ -662,6 +662,9 @@ async function applySchefterVoice(issue, teams, league, topN = null) {
   const awardsApplied = report.awardBlurbs.applied;
   const awardsTotal = awardsApplied + report.awardBlurbs.fallback;
   console.log(`  Voice: headline=${report.headline}, lede=${report.lede}, blurbs=${blurbsApplied}/${blurbsTotal}, awardBlurbs=${awardsApplied}/${awardsTotal}`);
+  for (const c of report.blurbs.corrected) {
+    console.log(`    [rank claim corrected] ${c.franchiseId}: ${c.change}`);
+  }
   if (report.blurbs.fails.length > 0) {
     for (const f of report.blurbs.fails) {
       console.warn(`    [fallback] ${f.franchiseId}: ${f.errors.join('; ')}`);
@@ -695,7 +698,13 @@ export function buildGroupMeAnnouncement(issue, teams, league) {
   // own apex host and adds one on the shared host, so the link never burns a
   // redirect hop or 404s. The URL ends the message — GroupMe autolinks a
   // trailing period into the href.
-  return `🐔 Week ${issue.week} Pecking Order: ${hook} ▸ ${leagueUrl(league, '/pecking-order')}`;
+  // The link is the WEEK's own permalink, never the landing page: GroupMe
+  // caches a link preview by URL, so the same /pecking-order link every week
+  // unfurled LAST week's headline under this week's post (AFL Week 13, 2026,
+  // previewed Week 12's "Smokane FC climb to the top" beside "Drunk Indians
+  // climbs to #1"). It is also the page the announce step waited on.
+  const path = issue.year && issue.week ? issuePermalink(league, issue.year, issue.week) : '/pecking-order';
+  return `🐔 Week ${issue.week} Pecking Order: ${hook} ▸ ${leagueUrl(league, path)}`;
 }
 
 /**

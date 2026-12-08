@@ -27,6 +27,7 @@ function expectOneSentenceThenLink(text: string) {
 describe('Pecking Order chat post', () => {
   const teams = new Map([['0004', { nameMedium: 'Pigskins' }]]);
   const issue = {
+    year: 2026,
     week: 6,
     rankings: [{ franchiseId: '0004', rank: 1, previousRank: 3, blurb: 'A long write-up.' }],
     awards: {
@@ -40,7 +41,9 @@ describe('Pecking Order chat post', () => {
       const text = buildGroupMeAnnouncement(issue, teams, LEAGUES[slug]);
       expectOneSentenceThenLink(text);
       expect(text).toContain('Week 6 Pecking Order: Pigskins climbs to #1');
-      expect(text).toMatch(/\/pecking-order$/);
+      // The week's own permalink: GroupMe caches previews by URL, so a link
+      // that is the same every week unfurls last week's headline.
+      expect(text).toMatch(/\/pecking-order\/2026\/6$/);
       // The column's content stays on the page.
       expect(text).not.toContain('A long write-up');
       expect(text).not.toContain('Stat blurb');

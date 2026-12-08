@@ -13,6 +13,7 @@ import { isDefaultPersona } from '../../src/utils/persona.mjs';
 import { toChatPlainText } from '../../src/utils/chat-plain-text.mjs';
 import { capSentences, LEDE_MAX_SENTENCES } from '../../src/utils/pecking-order-lede.mjs';
 import { spellOutShorthand, streakCoversRecord } from '../../src/utils/pecking-order-wording.mjs';
+import { checkRankClaims } from '../../src/utils/pecking-order-claims.mjs';
 
 // ─── Quality-gate constants ────────────────────────────────────────
 
@@ -81,7 +82,12 @@ export function buildFactSheet({
   // keys (or keys by team name), every blurb misses its row in applyAIVoice,
   // and the whole column silently falls back to templated voice — which is
   // exactly what shipped from launch until 2026-08-14.
-  lines.push('Format: rank | team | trend | all-play % | record over the last three weeks | PPG over the last three weeks | scoring rank over the last three weeks | streak | season PPG | season scoring rank | season scoring margin | blurb key');
+  lines.push('Format: rank | team | trend | all-play % | all-play rank | record over the last three weeks | PPG over the last three weeks | scoring rank over the last three weeks | streak | season PPG | season scoring rank | season scoring margin | margin rank | blurb key');
+  // A rank claim is a fact (Brandon, Dec 2026: two teams in one AFL column
+  // were each "the league's best" in all-play). The writer gets every stat's
+  // rank and the league leaders, and the generator rewrites any claim the
+  // numbers don't support (src/utils/pecking-order-claims.mjs).
+  lines.push('LEAGUE RANK CLAIMS: call a stat "the league\'s best", "the best in the league", "league-leading", "leads the league", "worst", "lowest" or "dead last" ONLY when that row\'s rank cell for that stat says 1st (or last) of the league. Only ONE team can be best in a stat; check the LEAGUE LEADERS list below. Otherwise give the true rank ("third-best", "ranks 11th") or no rank at all.');
   // Never stack two stats that say the same thing (Brandon, Nov 2026: a
   // 3-game winning streak already IS a 3-0 last three). Where the streak covers
   // the window, the record cell says so instead of handing the writer the
@@ -90,6 +96,8 @@ export function buildFactSheet({
   // Ranks run over the whole league, even when the sheet carries only a top N.
   const scoringRank = rankBy(issue.rankings, (r) => r.metrics?.rolling3Ppg);
   const seasonScoringRank = rankBy(issue.rankings, (r) => r.metrics?.seasonPpg);
+  const allPlayRank = rankBy(issue.rankings, (r) => r.metrics?.allPlayPct);
+  const marginRank = rankBy(issue.rankings, (r) => r.metrics?.avgMargin);
   for (const r of rows) {
     const team = teams.get(r.franchiseId);
     const name = team?.nameMedium ?? team?.name ?? r.franchiseId;
@@ -122,7 +130,39 @@ export function buildFactSheet({
         ? `outscoring opponents by ${r.metrics.avgMargin.toFixed(1)} a game this season`
         : `outscored by ${(-r.metrics.avgMargin).toFixed(1)} a game this season`
       : '—';
-    lines.push(`#${r.rank} | ${name} | ${trend} | ${allPlay} | ${recStr} | ${ppg} PPG over the last three weeks | ${sRankStr} | ${streakStr} | ${seasonPpg} season PPG | ${seasonRankStr} | ${margin} | blurb key: ${r.franchiseId}`);
+    const apRank = allPlayRank.get(r.franchiseId);
+    const apRankStr = apRank ? `${ordinal(apRank)} of ${size} in all-play` : '—';
+    const mRank = marginRank.get(r.franchiseId);
+    const mRankStr = mRank ? `${ordinal(mRank)} of ${size} in season scoring margin` : '—';
+    lines.push(`#${r.rank} | ${name} | ${trend} | ${allPlay} | ${apRankStr} | ${recStr} | ${ppg} PPG over the last three weeks | ${sRankStr} | ${streakStr} | ${seasonPpg} season PPG | ${seasonRankStr} | ${margin} | ${mRankStr} | blurb key: ${r.franchiseId}`);
+  }
+  lines.push('');
+
+  // ─ League leaders: who is first and last in each stat, over the whole league ─
+  lines.push('=== LEAGUE LEADERS (the only teams that may be called best or worst in each stat) ===');
+  const nameOf = (fid) => teams.get(fid)?.nameMedium ?? teams.get(fid)?.name ?? fid;
+  const ends = (ranks) => {
+    const vals = [...ranks.values()];
+    if (!vals.length) return null;
+    const last = Math.max(...vals);
+    const at = (n) => [...ranks].filter(([, v]) => v === n).map(([fid]) => nameOf(fid)).join(', ');
+    return `best: ${at(1)}; worst: ${at(last)}`;
+  };
+  for (const [label, ranks] of [
+    ['All-play %', allPlayRank],
+    ['PPG over the last three weeks', scoringRank],
+    ['Season PPG', seasonScoringRank],
+    ['Season scoring margin', marginRank],
+  ]) {
+    const line = ends(ranks);
+    if (line) lines.push(`- ${label}: ${line}`);
+  }
+  const streaks = issue.rankings.map((r) => ({ fid: r.franchiseId, s: r.factsForBlurb?.streak })).filter((x) => x.s && x.s.length >= 2);
+  for (const [type, label] of [['W', 'winning'], ['L', 'losing']]) {
+    const of = streaks.filter((x) => x.s.type === type);
+    if (!of.length) continue;
+    const longest = Math.max(...of.map((x) => x.s.length));
+    lines.push(`- Longest active ${label} streak (${longest}): ${of.filter((x) => x.s.length === longest).map((x) => nameOf(x.fid)).join(', ')}`);
   }
   lines.push('');
 
@@ -276,13 +316,16 @@ export function validateBlurb(text, { franchise = null, maxLength = BLURB_MAX } 
  * @param {object} issue — pre-AI issue (with templated headline/lede/blurbs).
  * @param {object} aiOutput — parsed { headline, lede, blurbs, awardBlurbs }.
  * @param {Map<string, object>} teams — franchiseId → team config.
+ * @param {{ rankRows?: object[] }} [opts] — every ranked row of the league, for
+ *   checking rank claims when `issue` carries only a top N (defaults to
+ *   issue.rankings).
  * @returns {{ issue: object, report: object }}
  */
-export function applyAIVoice(issue, aiOutput, teams) {
+export function applyAIVoice(issue, aiOutput, teams, { rankRows = issue.rankings } = {}) {
   const report = {
     headline: 'templated',
     lede: 'templated',
-    blurbs: { applied: 0, fallback: 0, fails: [] },
+    blurbs: { applied: 0, fallback: 0, fails: [], corrected: [] },
     awardBlurbs: { applied: 0, fallback: 0, fails: [] },
   };
   const out = { ...issue };
@@ -327,13 +370,20 @@ export function applyAIVoice(issue, aiOutput, teams) {
   }
 
   // Per-team blurbs
+  // Every rank claim ("the league's best all-play mark") is checked against
+  // the whole league's numbers and rewritten to the true rank; a claim that
+  // can't be rewritten (a false "longest streak") fails the blurb.
+  const claimRows = (rankRows || []).map((r) => ({ franchiseId: r.franchiseId, metrics: r.metrics, streak: r.factsForBlurb?.streak ?? null }));
   out.rankings = (issue.rankings || []).map(r => {
-    const aiBlurb = aiOutput?.blurbs?.[r.franchiseId];
+    let aiBlurb = aiOutput?.blurbs?.[r.franchiseId];
     if (!aiBlurb) {
       report.blurbs.fallback++;
       return r;
     }
-    const errs = validateBlurb(aiBlurb, { franchise: teams.get(r.franchiseId), maxLength: BLURB_MAX });
+    const claims = checkRankClaims(aiBlurb, r.franchiseId, claimRows);
+    aiBlurb = claims.text;
+    for (const c of claims.corrected) report.blurbs.corrected.push({ franchiseId: r.franchiseId, change: c });
+    const errs = [...validateBlurb(aiBlurb, { franchise: teams.get(r.franchiseId), maxLength: BLURB_MAX }), ...claims.errors];
     if (errs.length === 0) {
       report.blurbs.applied++;
       return { ...r, blurb: aiBlurb.trim() };

@@ -6,6 +6,18 @@ TheLeague August 2026; ported to the AFL 2026-08-15.
 
 ---
 
+## 2026-12-08 - A Rank Claim Is a Fact, and a Same-Every-Week Link Unfurls Last Week
+
+**Context:** AFL 2026 Week 13 called both Smokane FC (73.6%) and The Mariachi Ninjas (78.3%) "the league's best" in all-play, and Badd Boys' 22nd-place scoring "dead last". The same morning the GroupMe post said "Drunk Indians climbs to #1" while its link preview showed Week 12's headline.
+
+**Insight:** (1) The fact sheet gave each team's all-play % but no all-play rank, so the model compared numbers it could not see side by side and guessed. Prompting alone is not enough for a superlative: `src/utils/pecking-order-claims.mjs` finds every rank claim (the league's best/worst, best in the league, league-best/low, leads the league, ranks Nth, dead last), picks its stat from the sentence (a number equal to the team's own stat beats a keyword; a single week's score is skipped) and rewrites it to the true rank. True claims are untouched, so it runs at render as well as generation and fixes published issues. A false "longest streak" can't be rewritten, so it fails the blurb at generation. (2) GroupMe caches a preview per URL, so a link that is identical every week (`/pecking-order`) keeps unfurling an old headline. The post now links the week's permalink.
+
+**Recommendation:** Any new stat-driven copy (previews, recaps) that says "best"/"leads the league" should go through `checkRankClaims`, and any recurring chat link should carry something that changes per post.
+
+**Evidence:** PR #1854, `tests/pecking-order-claims.test.ts`, `tests/groupme-one-sentence-promos.test.ts`.
+
+---
+
 ## 2026-10-25 - The Map Is Public While the Owner Map Is Not, and It Never Leaves the Lower 48
 
 **Context:** Each issue now opens with a map (`src/components/shared/owner-map/PeckingOrderMap.astro`): the top three at their hometowns, with pills for the full order and the week's movers. It reads the Owner Map's hometowns from Redis (`owner-map:hometowns:<slug>`).

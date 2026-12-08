@@ -25,6 +25,7 @@ import { getLeaguePrefix, resolveLeaguePath } from '../../utils/nav-utils';
 import { isRetroactivelyGenerated } from '../../utils/pecking-order-landing';
 import { capSentences, LEDE_MAX_SENTENCES } from '../../utils/pecking-order-lede.mjs';
 import { spellOutShorthand } from '../../utils/pecking-order-wording.mjs';
+import { correctRankClaims } from '../../utils/pecking-order-claims.mjs';
 import PeckingOrderMap from './owner-map/PeckingOrderMap.astro';
 import type { CanonicalLeagueSlug } from '../../config/leagues';
 
@@ -249,7 +250,7 @@ const moved = (row: RankingRow) => (row.previousRank == null ? null : row.previo
               </span>
             ) : null}
           </div>
-          <p class="pr-card__blurb">{spellOutShorthand(row.blurb)}</p>
+          <p class="pr-card__blurb">{correctRankClaims(spellOutShorthand(row.blurb), row.franchiseId, issue.rankings)}</p>
           {(row.metrics.allPlayPct != null || row.metrics.rolling3Ppg != null) && (
             <p class="pr-card__stats">
               {row.metrics.allPlayPct != null && <span><strong>{(row.metrics.allPlayPct * 100).toFixed(1)}%</strong> all-play</span>}
