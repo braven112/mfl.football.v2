@@ -40,6 +40,21 @@ An always-on newsroom that watches the league and writes about it with no human 
 - **A persona per league:** each league can have its own reporter voice. Leagues without one get the house reporter, Max Insider. Prompts are kept in a private repository and pulled in at build time.
 - **Anonymous tips:** owners can tip the reporter, who works the tip into a rumor without revealing the source.
 
+#### Example: the Saturday Matchup Preview
+
+<img src="docs/readme/matchup-preview-article.webp" alt="Week 13 Matchup Preview: playoff odds chart, then the Game of the Week card with a map of the two teams' hometowns, the live score so far and the reporter's write-up" width="480" align="right">
+
+Every Saturday the reporter publishes a preview of the week's games, built from data first and words second:
+
+- **Playoff odds** from 10,000 simulated seasons, showing how much each team's odds swing on this week's result.
+- **Every game ranked by stakes**, each with a map of the two teams' hometowns, the score so far for games already played, and the key NFL game for both lineups.
+- **A short write-up per game** that ends with a pick and a predicted score. The featured game gets about ten sentences, the rest get two to five.
+- The model writes the prose only. The odds, the maps and the scores are computed in code and rendered around it.
+
+Read the full article: [Week 13 Preview: Gridiron Geeks and Pigskins Collide](https://theleague.us/news/sf_2026_matchup_preview_w13).
+
+<br clear="right">
+
 ### Roger, the rules expert (an evaluated LLM feature)
 
 <img src="public/assets/whats-new/ask-roger-dark.webp" alt="Ask Roger answering salary cap and roster questions from the league constitution" width="100%">
