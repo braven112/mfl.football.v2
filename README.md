@@ -2,7 +2,7 @@
 
 **A multi-league fantasy football platform with AI agents in production, built almost entirely through agentic engineering with Claude Code.**
 
-[mfl.football](https://mfl.football) · [TheLeague](https://theleague.us) · [AFL Fantasy](https://afl-fantasy.com) · [How the evals work](docs/evals-explained.md)
+[mfl.football](https://mfl.football) · [TheLeague](https://theleague.us) · [How the evals work](docs/evals-explained.md)
 
 MFL.football turns a MyFantasyLeague league into a premium, branded website with its own AI staff: a beat reporter who breaks the league's news, a historian who answers questions about decades of league data, and a rules expert who knows the constitution cold. It runs in production for real leagues across several formats, and every surface works in light and dark themes.
 
