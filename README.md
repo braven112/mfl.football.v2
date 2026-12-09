@@ -6,6 +6,8 @@
 
 MFL.football turns a MyFantasyLeague league into a premium, branded website with its own AI staff: a beat reporter who breaks the league's news, a historian who answers questions about decades of league data, and a rules expert who knows the constitution cold. It runs in production for real leagues across several formats, and every surface works in light and dark themes.
 
+> **See it live at [theleague.us](https://theleague.us)**, a 16-team dynasty league that has run on this platform all season. Start with [the AI beat reporter's feed](https://theleague.us/news), [this week's Matchup Preview](https://theleague.us/news/sf_2026_matchup_preview_w13), [Ask Roger](https://theleague.us/rules-chat) and [League History](https://theleague.us/history). [mfl.football](https://mfl.football) is the product site.
+
 | | |
 |---|---|
 | **1,500+** merged pull requests | **860+** test suites, including dozens of guard tests that enforce a rule |
