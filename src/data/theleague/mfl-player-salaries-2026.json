@@ -13,7 +13,7 @@
       "sleeper": "cached",
       "nflverse": "https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_2026.csv.gz"
     },
-    "fetchedAt": "2026-12-09T18:04:51.661Z"
+    "fetchedAt": "2026-12-10T11:02:49.607Z"
   },
   "players": [
     {
@@ -169,7 +169,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 6,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "TE"
         ],
@@ -211,10 +211,6 @@
         {
           "id": "17549",
           "name": "Roush, Sam"
-        },
-        {
-          "id": "14867",
-          "name": "Kmet, Cole"
         }
       ]
     },
@@ -256,8 +252,8 @@
           "RB"
         ],
         "experience": 3,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Shoulder",
         "gsisId": null
       },
       "nflverse": {
@@ -303,20 +299,51 @@
       "status": "ROSTER",
       "contractYear": "1",
       "points": 55.75,
-      "team": "FA",
+      "team": "JAX",
       "draftYear": 2020,
       "draftTeam": "BAL",
       "birthdate": 913870800,
       "headshot": "https://www49.myfantasyleague.com/player_photos_2014/14800_thumb.jpg",
       "externalIds": {
         "mfl": "14800",
-        "sleeper": null,
+        "sleeper": "6806",
         "gsis": null
       },
-      "sleeper": null,
+      "sleeper": {
+        "id": "6806",
+        "fullName": "J.K. Dobbins",
+        "team": "JAX",
+        "age": 27,
+        "height": "70",
+        "weight": "212",
+        "number": 17,
+        "college": "Ohio State",
+        "birthDate": "1998-12-17",
+        "status": "Active",
+        "active": true,
+        "position": "RB",
+        "depthChartPosition": "RB",
+        "depthChartOrder": 4,
+        "fantasyPositions": [
+          "RB"
+        ],
+        "experience": 6,
+        "injuryStatus": null,
+        "injuryBodyPart": null,
+        "gsisId": null
+      },
       "nflverse": null,
       "gamesPlayed": null,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "17052",
+          "name": "Tuten, Bhayshul"
+        },
+        {
+          "id": "16174",
+          "name": "Rodriguez, Chris"
+        }
+      ]
     },
     {
       "id": "0516",
@@ -1303,7 +1330,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "RB"
         ],
@@ -3480,7 +3507,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 8,
+        "depthChartOrder": 9,
         "fantasyPositions": [
           "WR"
         ],
@@ -3554,8 +3581,8 @@
           "WR"
         ],
         "experience": 6,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Hip",
         "gsisId": null
       },
       "nflverse": {
@@ -3724,7 +3751,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 5,
+        "depthChartOrder": 6,
         "fantasyPositions": [
           "WR"
         ],
@@ -3905,7 +3932,7 @@
         "id": "12492",
         "fullName": "Pat Bryant",
         "team": "DEN",
-        "age": 23,
+        "age": 24,
         "height": "74",
         "weight": "204",
         "number": 13,
@@ -5042,8 +5069,8 @@
           "QB"
         ],
         "experience": 2,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Finger",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -5965,8 +5992,8 @@
           "QB"
         ],
         "experience": 5,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Ankle",
         "gsisId": null
       },
       "nflverse": {
@@ -6424,12 +6451,12 @@
       "gamesPlayed": 7,
       "depthChartAhead": [
         {
-          "id": "15789",
-          "name": "Watson, Christian"
-        },
-        {
           "id": "17075",
           "name": "Golden, Matthew"
+        },
+        {
+          "id": "15789",
+          "name": "Watson, Christian"
         }
       ]
     },
@@ -6466,7 +6493,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -7083,7 +7110,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 1,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "RB"
         ],
@@ -7118,7 +7145,12 @@
         ]
       },
       "gamesPlayed": 8,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "17053",
+          "name": "Marks, Woody"
+        }
+      ]
     },
     {
       "id": "13675",
@@ -7354,12 +7386,12 @@
           "name": "Egbuka, Emeka"
         },
         {
-          "id": "17520",
-          "name": "Hurst, Ted"
-        },
-        {
           "id": "13163",
           "name": "Godwin, Chris"
+        },
+        {
+          "id": "17520",
+          "name": "Hurst, Ted"
         }
       ]
     },
@@ -7910,8 +7942,8 @@
           "K"
         ],
         "experience": 2,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Hip",
         "gsisId": null
       },
       "nflverse": {
@@ -8112,12 +8144,12 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 5,
+        "depthChartOrder": 9,
         "fantasyPositions": [
           "WR"
         ],
         "experience": 1,
-        "injuryStatus": "Questionable",
+        "injuryStatus": "Out",
         "injuryBodyPart": "Groin",
         "gsisId": null
       },
@@ -9296,8 +9328,8 @@
           "TE"
         ],
         "experience": 5,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Foot",
         "gsisId": null
       },
       "nflverse": {
@@ -9521,8 +9553,8 @@
           "WR"
         ],
         "experience": 5,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Lower Back",
         "gsisId": null
       },
       "nflverse": {
@@ -9585,7 +9617,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -9628,6 +9660,10 @@
         {
           "id": "15282",
           "name": "Smith, DeVonta"
+        },
+        {
+          "id": "17499",
+          "name": "Lemon, Makai"
         }
       ]
     },
@@ -9813,7 +9849,7 @@
         "number": 8,
         "college": "Notre Dame",
         "birthDate": "2003-10-09",
-        "status": "Active",
+        "status": "Inactive",
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
@@ -9822,7 +9858,7 @@
           "RB"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
+        "injuryStatus": "IR",
         "injuryBodyPart": "Knee - ACL",
         "gsisId": null
       },
@@ -10394,7 +10430,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 6,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "RB"
         ],
@@ -11435,8 +11471,8 @@
           "WR"
         ],
         "experience": 12,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Achilles",
         "gsisId": "00-0031408"
       },
       "nflverse": {
@@ -11604,8 +11640,8 @@
           "WR"
         ],
         "experience": 5,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Illness",
         "gsisId": null
       },
       "nflverse": {
@@ -11759,7 +11795,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -12163,7 +12199,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "WR"
         ],
@@ -12428,7 +12464,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "RB"
         ],
@@ -12466,12 +12502,7 @@
         ]
       },
       "gamesPlayed": 11,
-      "depthChartAhead": [
-        {
-          "id": "14071",
-          "name": "Montgomery, David"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "15368",
@@ -13021,7 +13052,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -13063,6 +13094,10 @@
         {
           "id": "16287",
           "name": "Tucker, Tre"
+        },
+        {
+          "id": "17078",
+          "name": "Bech, Jack"
         }
       ]
     },
@@ -13483,7 +13518,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -13522,10 +13557,6 @@
         {
           "id": "16287",
           "name": "Tucker, Tre"
-        },
-        {
-          "id": "15786",
-          "name": "Nailor, Jalen"
         }
       ]
     },
@@ -13748,12 +13779,12 @@
           "name": "Egbuka, Emeka"
         },
         {
-          "id": "17520",
-          "name": "Hurst, Ted"
-        },
-        {
           "id": "13163",
           "name": "Godwin, Chris"
+        },
+        {
+          "id": "17520",
+          "name": "Hurst, Ted"
         },
         {
           "id": "17079",
@@ -14124,7 +14155,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -14167,6 +14198,10 @@
         {
           "id": "17081",
           "name": "Egbuka, Emeka"
+        },
+        {
+          "id": "13163",
+          "name": "Godwin, Chris"
         }
       ]
     },
@@ -14540,7 +14575,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 3,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "RB"
         ],
@@ -14581,6 +14616,10 @@
         {
           "id": "14073",
           "name": "Jacobs, Josh"
+        },
+        {
+          "id": "17048",
+          "name": "Johnson, Kaleb"
         }
       ]
     },
@@ -14730,10 +14769,10 @@
       "id": "17058",
       "name": "Brooks, Tahj",
       "position": "RB",
-      "salary": 550000,
+      "salary": 425000,
       "franchiseId": "0009",
       "status": "ROSTER",
-      "contractYear": "4",
+      "contractYear": "1",
       "points": 7.26,
       "team": "CIN",
       "draftYear": 2025,
@@ -15492,7 +15531,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 4,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "RB"
         ],
@@ -15533,10 +15572,6 @@
         {
           "id": "14073",
           "name": "Jacobs, Josh"
-        },
-        {
-          "id": "16604",
-          "name": "Lloyd, MarShawn"
         }
       ]
     },
@@ -15643,7 +15678,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": null,
-        "depthChartOrder": 8,
+        "depthChartOrder": 10,
         "fantasyPositions": [
           "WR"
         ],
@@ -15689,7 +15724,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 3,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "TE"
         ],
@@ -15727,6 +15762,10 @@
         {
           "id": "17549",
           "name": "Roush, Sam"
+        },
+        {
+          "id": "17104",
+          "name": "Loveland, Colston"
         }
       ]
     },
@@ -16599,7 +16638,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 5,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "TE"
         ],
@@ -16751,7 +16790,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -16794,10 +16833,6 @@
         {
           "id": "17081",
           "name": "Egbuka, Emeka"
-        },
-        {
-          "id": "17520",
-          "name": "Hurst, Ted"
         }
       ]
     },
@@ -17116,8 +17151,8 @@
           "WR"
         ],
         "experience": 2,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Heel",
         "gsisId": null
       },
       "nflverse": {
@@ -17310,7 +17345,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 3,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "RB"
         ],
@@ -17911,7 +17946,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 3,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "TE"
         ],
@@ -18781,8 +18816,8 @@
           "WR"
         ],
         "experience": 0,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Hamstring",
         "gsisId": null
       },
       "nflverse": {
@@ -19492,7 +19527,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 5,
+        "depthChartOrder": 6,
         "fantasyPositions": [
           "WR"
         ],
@@ -20401,7 +20436,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "WR"
         ],
@@ -20440,12 +20475,7 @@
         ]
       },
       "gamesPlayed": 12,
-      "depthChartAhead": [
-        {
-          "id": "15789",
-          "name": "Watson, Christian"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "13589",
@@ -20732,8 +20762,8 @@
           "QB"
         ],
         "experience": 17,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Shoulder",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": "00-0026498"
       },
       "nflverse": {
@@ -20954,8 +20984,8 @@
           "TE"
         ],
         "experience": 11,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Knee",
         "gsisId": "00-0031610"
       },
       "nflverse": {
@@ -21599,8 +21629,8 @@
           "RB"
         ],
         "experience": 6,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Knee",
         "gsisId": null
       },
       "nflverse": {
@@ -21741,7 +21771,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": null,
-        "depthChartOrder": 7,
+        "depthChartOrder": 8,
         "fantasyPositions": [
           "WR"
         ],
@@ -22164,13 +22194,13 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
         "experience": 4,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Ribs",
         "gsisId": null
       },
       "nflverse": {
@@ -22203,7 +22233,12 @@
         ]
       },
       "gamesPlayed": 12,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "17075",
+          "name": "Golden, Matthew"
+        }
+      ]
     },
     {
       "id": "15755",
@@ -22320,8 +22355,8 @@
           "WR"
         ],
         "experience": 0,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Hamstring",
         "gsisId": null
       },
       "nflverse": {
@@ -23681,8 +23716,8 @@
           "RB"
         ],
         "experience": 7,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Finger",
         "gsisId": " 00-0035700"
       },
       "nflverse": {
@@ -23732,7 +23767,7 @@
         "id": "6770",
         "fullName": "Joe Burrow",
         "team": "CIN",
-        "age": 29,
+        "age": 30,
         "height": "76",
         "weight": "215",
         "number": 9,
@@ -23747,8 +23782,8 @@
           "QB"
         ],
         "experience": 6,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Ankle",
         "gsisId": null
       },
       "nflverse": {
@@ -23953,12 +23988,12 @@
           "name": "Tucker, Tre"
         },
         {
-          "id": "15786",
-          "name": "Nailor, Jalen"
-        },
-        {
           "id": "17078",
           "name": "Bech, Jack"
+        },
+        {
+          "id": "15786",
+          "name": "Nailor, Jalen"
         }
       ]
     },
@@ -24219,7 +24254,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 7,
+        "depthChartOrder": 8,
         "fantasyPositions": [
           "WR"
         ],
@@ -24365,7 +24400,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "KR",
-        "depthChartOrder": 9,
+        "depthChartOrder": 10,
         "fantasyPositions": [
           "WR"
         ],
@@ -24627,7 +24662,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": null,
-        "depthChartOrder": 7,
+        "depthChartOrder": 8,
         "fantasyPositions": [
           "WR"
         ],
@@ -25593,12 +25628,12 @@
           "name": "Smith, DeVonta"
         },
         {
-          "id": "17333",
-          "name": "Cooper, Darius"
-        },
-        {
           "id": "17499",
           "name": "Lemon, Makai"
+        },
+        {
+          "id": "17333",
+          "name": "Cooper, Darius"
         }
       ]
     },
@@ -25861,8 +25896,8 @@
           "WR"
         ],
         "experience": 3,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Shoulder",
         "gsisId": null
       },
       "nflverse": {
@@ -27634,7 +27669,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -27677,10 +27712,6 @@
         {
           "id": "15282",
           "name": "Smith, DeVonta"
-        },
-        {
-          "id": "17333",
-          "name": "Cooper, Darius"
         }
       ]
     },
@@ -27722,8 +27753,8 @@
           "TE"
         ],
         "experience": 9,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Shoulder",
         "gsisId": "00-0033885"
       },
       "nflverse": {
@@ -27918,7 +27949,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 4,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "TE"
         ],
