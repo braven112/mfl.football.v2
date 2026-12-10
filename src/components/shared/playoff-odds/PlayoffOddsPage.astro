@@ -19,7 +19,6 @@ import {
 } from '../../../utils/playoff-odds-view';
 import { teamAccentVar } from '../../../utils/team-accent-css';
 import { scenarioSnapshot } from '../../../utils/matchup-preview-visuals.mjs';
-import PlayoffScenarios from '../matchup-preview/PlayoffScenarios.astro';
 import PlayoffScenarioTable from './PlayoffScenarioTable.astro';
 import PlayoffScenarioGenerator from './PlayoffScenarioGenerator.astro';
 import type { PlayoffScenarioSet } from '../../../types/schefter';
@@ -63,12 +62,9 @@ const byeLeaders = odds && hasByes
 const bigGames = (odds?.games ?? []).filter((g) => g.stakes.swing >= 0.02).slice(0, 5);
 const final = odds ? odds.week > odds.lastWeek : false;
 // The last regular week: exact scenarios lead and the odds follow (Brandon,
-// 2026-12-09). Three layouts under review, picked with ?scenarios=:
-// list (every scenario per team), table (if they win / if they lose) or
-// picker (the scenario generator first). Default: list.
+// 2026-12-09). Of three layouts reviewed he picked the win / loss table
+// (2026-12-10), with the scenario generator under it.
 const scenarios = odds ? (scenarioSnapshot(odds) as PlayoffScenarioSet | null) : null;
-const layoutParam = Astro.url.searchParams.get('scenarios');
-const layout = layoutParam === 'table' || layoutParam === 'picker' ? layoutParam : 'list';
 ---
 
 <div class="pop">
@@ -84,13 +80,7 @@ const layout = layoutParam === 'table' || layoutParam === 'picker' ? layoutParam
     )}
   </header>
 
-  {odds && scenarios && layout === 'list' && (
-    <section class="ui-card pop-card">
-      <h2 class="pop-title">Every playoff scenario</h2>
-      <PlayoffScenarios scenarios={scenarios} teamOf={teamOf} myTeamId={myTeamId} />
-    </section>
-  )}
-  {odds && scenarios && layout === 'table' && (
+  {odds && scenarios && (
     <section class="ui-card pop-card">
       <h2 class="pop-title">Week {scenarios.week}: what a win or a loss does</h2>
       <p class="pop-note">The last week of the regular season, every outcome checked. Tap a team for every scenario.</p>
@@ -99,10 +89,8 @@ const layout = layoutParam === 'table' || layoutParam === 'picker' ? layoutParam
   )}
   {odds && scenarios && (
     <section class="ui-card pop-card">
-      <h2 class="pop-title">{layout === 'picker' ? `Week ${scenarios.week}: pick the winners` : 'Build your own scenario'}</h2>
-      {layout === 'picker' && (
-        <p class="pop-note">The last week of the regular season. Pick who wins each game and the playoff field fills in, exactly, with this league's tiebreakers.</p>
-      )}
+      <h2 class="pop-title">Build your own scenario</h2>
+      <p class="pop-note">Pick who wins each game and the playoff field fills in, exactly, with this league's tiebreakers.</p>
       <PlayoffScenarioGenerator scenarios={scenarios} teamOf={teamOf} leagueSlug={odds.league} myTeamId={myTeamId} />
     </section>
   )}
