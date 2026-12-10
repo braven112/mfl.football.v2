@@ -116,7 +116,10 @@ const scenarios = odds ? (scenarioSnapshot(odds) as PlayoffScenarioSet | null) :
           <ul class="pop-list">
             {byeLeaders.map((t) => (
               <li style={`--prb-team: ${teamAccentVar(t.franchiseId)}`}>
-                <span class="pop-name">{teamOf(t.franchiseId).name}</span>
+                {/* Logos, not names (Brandon, 2026-12-09), like the scenario table. */}
+                {teamOf(t.franchiseId).icon
+                  ? <img class="pop-logo" src={teamOf(t.franchiseId).icon} alt={teamOf(t.franchiseId).name} title={teamOf(t.franchiseId).name} width="36" height="36" loading="lazy" />
+                  : <span class="pop-name" title={teamOf(t.franchiseId).name}>{teamOf(t.franchiseId).short}</span>}
                 <span class="pop-val prb-num">{formatOdds(t.bye)}</span>
               </li>
             ))}
@@ -259,7 +262,14 @@ const scenarios = odds ? (scenarioSnapshot(odds) as PlayoffScenarioSet | null) :
   .pop-list li {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 0.75rem;
+  }
+  .pop-logo {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    flex: none;
   }
   .pop-name {
     font-weight: 700;
