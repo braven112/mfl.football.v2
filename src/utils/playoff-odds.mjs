@@ -192,7 +192,7 @@ const pctOf = (w, g) => (g > 0 ? w / g : 0.5);
  * Tiebreaker stats for one season, indexed like the teams array. `h2hW[i*n+j]`
  * is i's wins over j (a tie counts half), `h2hG` the games between them.
  */
-function emptyStats(n) {
+export function emptyStats(n) {
   return {
     n,
     pa: new Float64Array(n),
@@ -203,12 +203,12 @@ function emptyStats(n) {
   };
 }
 
-function copyStats(from, to) {
+export function copyStats(from, to) {
   for (const k of ['pa', 'divW', 'divG', 'confW', 'confG', 'apW', 'apG', 'h2hW', 'h2hG']) to[k].set(from[k]);
 }
 
 /** Records one game (sa vs sb) into the stats. */
-function recordGame(st, teams, a, b, sa, sb, need) {
+export function recordGame(st, teams, a, b, sa, sb, need) {
   const aRes = sa > sb ? 1 : sa < sb ? 0 : 0.5;
   st.pa[a] += sb;
   st.pa[b] += sa;
@@ -264,7 +264,7 @@ export function playedStats(input, need = { div: true, conf: true, h2h: true, ap
 }
 
 /** One step's value for each member (higher is better), or null if the step cannot be computed. */
-function stepValues(key, members, stats) {
+export function stepValues(key, members, stats) {
   switch (key) {
     case 'PCT': return members.map((t) => pctOf(t.wins + t.ties * 0.5, t.wins + t.losses + t.ties));
     case 'PTS': return members.map((t) => t.pf);
@@ -318,12 +318,54 @@ export function rankByChain(members, chain, stats, depth = 0) {
 }
 
 /**
- * Seeds one finished season: {id -> {seed, bye}} for qualifiers. `stats`
- * (tiebreaker stats, teams carrying `ix`) lets the league's whole chain apply;
- * without it only the record/points/VP steps can.
+ * The chain a league seeds ACROSS divisions with, when its constitution has
+ * one (registry `playoffOdds.crossDivisionChain`): division winners against
+ * each other, and the wild cards. MFL applies ONE chain (`standingsSort`) to
+ * every tie, which is the DIVISION chain in both leagues; the constitutions
+ * break a cross-division tie with the Wild Card chain instead (AFL: conference
+ * %, no head-to-head; TheLeague: All-Play first). Null → the league's one chain.
  */
-export function seedSeason(teams, format, stats = null) {
-  const chain = tiebreakChain(format);
+export function crossDivisionChain(format, { supportedOnly = true } = {}) {
+  const raw = format?.crossDivisionChain ?? [];
+  const own = supportedOnly ? raw.filter((k) => SUPPORTED_TIEBREAKERS.includes(k)) : raw.slice();
+  return own.length ? own : null;
+}
+
+/**
+ * Orders teams from several divisions, ties broken within divisions first:
+ * each queue is one division's teams in its own order, and only each
+ * division's best remaining team is compared; the winner goes next, repeat.
+ * The same rule as `orderAcrossDivisions` in src/utils/standings.ts.
+ */
+export function orderAcrossQueues(queues, chain, rank, limit = Infinity) {
+  const pending = queues.map((q) => q.slice()).filter((q) => q.length > 0);
+  const out = [];
+  while (pending.length && out.length < limit) {
+    const heads = pending.map((q) => q[0]);
+    // Only the best head is asked for (the third argument: positions that matter).
+    const best = heads.length === 1 ? heads[0] : rank(heads, chain, 1)[0];
+    const qi = heads.indexOf(best);
+    out.push(pending[qi].shift());
+    if (!pending[qi].length) pending.splice(qi, 1);
+  }
+  return out;
+}
+
+/**
+ * Seeds one finished season: {id -> {seed, bye, playIn?}} for qualifiers.
+ * `stats` (tiebreaker stats, teams carrying `ix`) lets the league's whole
+ * chain apply; without it only the record/points/VP steps can.
+ *
+ * `opts.rank(members, chain)` replaces the ranker (the scenario enumerator
+ * uses one that can say "points decide this" and branch); `opts.extraSeeds`
+ * seeds that many more teams past the field (TheLeague's play-in, seeds 8-9),
+ * marked `playIn`.
+ */
+export function seedSeason(teams, format, stats = null, opts = {}) {
+  const rank = opts.rank ?? ((members, chain) => rankByChain(members, chain, stats));
+  const chain = opts.divisionChain ?? tiebreakChain(format);
+  const cross = opts.crossChain !== undefined ? opts.crossChain : crossDivisionChain(format);
+  const extra = opts.extraSeeds ?? 0;
   const groups = new Map();
   for (const t of teams) {
     const g = format.groupBy === 'conference' ? t.conference : '';
@@ -337,17 +379,34 @@ export function seedSeason(teams, format, stats = null) {
       if (!divs.has(t.division)) divs.set(t.division, []);
       divs.get(t.division).push(t);
     }
-    // Division places by the league's chain, then each place ranked across divisions.
-    const byPlace = [];
-    for (const d of divs.values()) {
-      rankByChain(d, chain, stats).slice(0, format.divisionPlaces).forEach((t, i) => {
-        (byPlace[i] ??= []).push(t);
-      });
+    // A division's order matters as deep as its places plus every other seed.
+    const seedsHere = divs.size * format.divisionPlaces + format.wildCards + extra;
+    const divOrders = [...divs.values()].map((d) => rank(d, chain, Math.min(d.length, seedsHere)));
+    let placed;
+    let wild;
+    if (cross) {
+      // The constitution's way: division places across divisions, then the
+      // wild cards, both by the Wild Card chain with ties broken within
+      // divisions first.
+      placed = [];
+      for (let p = 0; p < format.divisionPlaces; p++) {
+        placed.push(...orderAcrossQueues(divOrders.filter((o) => o[p]).map((o) => [o[p]]), cross, rank));
+      }
+      wild = orderAcrossQueues(divOrders.map((o) => o.slice(format.divisionPlaces)), cross, rank, format.wildCards + extra);
+    } else {
+      // Division places by the league's chain, then each place ranked across divisions.
+      const byPlace = [];
+      for (const o of divOrders) {
+        o.slice(0, format.divisionPlaces).forEach((t, i) => { (byPlace[i] ??= []).push(t); });
+      }
+      placed = byPlace.flatMap((p) => rank(p, chain));
+      const placedIds = new Set(placed.map((t) => t.id));
+      wild = rank(members.filter((t) => !placedIds.has(t.id)), chain);
     }
-    const placed = byPlace.flatMap((p) => rankByChain(p, chain, stats));
-    const placedIds = new Set(placed.map((t) => t.id));
-    const wild = rankByChain(members.filter((t) => !placedIds.has(t.id)), chain, stats).slice(0, format.wildCards);
-    [...placed, ...wild].forEach((t, i) => out.set(t.id, { seed: i + 1, bye: i < (format.byes ?? 0) }));
+    const field = placed.length + format.wildCards;
+    [...placed, ...wild].slice(0, field + extra).forEach((t, i) => {
+      out.set(t.id, { seed: i + 1, bye: i < (format.byes ?? 0), ...(i >= field ? { playIn: true } : {}) });
+    });
   }
   return out;
 }
@@ -367,9 +426,9 @@ export function simulateOdds(input, { iterations = 5000, seed = 20261, force, tr
   const made = new Float64Array(n);
   const byes = new Float64Array(n);
   const buckets = format.vpBuckets ?? [3, 2, 1];
-  const chain = tiebreakChain(format);
+  const chain = [...tiebreakChain(format), ...(crossDivisionChain(format) ?? [])];
   const vpMode = format.rankBy === 'vp';
-  // Only the stats the league's chain reads are kept up (H2H is n² a season).
+  // Only the stats the league's chains read are kept up (H2H is n² a season).
   const need = {
     div: chain.includes('DIVPCT'),
     conf: chain.includes('CONFPCT'),

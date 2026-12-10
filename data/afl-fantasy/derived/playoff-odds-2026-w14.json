@@ -25,7 +25,16 @@
     ],
     "divisionPlaces": 1,
     "wildCards": 2,
-    "byes": 0
+    "byes": 0,
+    "crossDivisionChain": [
+      "PCT",
+      "CONFPCT",
+      "PWR",
+      "PTS",
+      "ALL_PLAY_PCT",
+      "VICTORY_POINTS",
+      "OPP_PTS"
+    ]
   },
   "conferenceNames": {
     "00": "American League",
@@ -184,7 +193,7 @@
       "losses": 6,
       "ties": 0,
       "pf": 1612.15,
-      "playoff": 1,
+      "playoff": 0.9412,
       "bye": 0
     },
     {
@@ -206,7 +215,7 @@
       "losses": 6,
       "ties": 0,
       "pf": 1699.21,
-      "playoff": 0.9347,
+      "playoff": 1,
       "bye": 0
     },
     {
@@ -294,7 +303,7 @@
       "losses": 7,
       "ties": 0,
       "pf": 1596.85,
-      "playoff": 0.0653,
+      "playoff": 0.0588,
       "bye": 0
     }
   ],
@@ -373,11 +382,11 @@
       "week": 14,
       "a": {
         "franchiseId": "0024",
-        "playoff": 0.0653,
+        "playoff": 0.0588,
         "bye": 0,
         "winChance": 0.2653,
         "win": {
-          "playoff": 0.2461,
+          "playoff": 0.2216,
           "bye": 0
         },
         "loss": {
@@ -401,30 +410,30 @@
       },
       "stakes": {
         "kind": "playoff",
-        "swing": 0.2461
+        "swing": 0.2216
       }
     },
     {
       "week": 14,
       "a": {
-        "franchiseId": "0016",
-        "playoff": 0.9347,
+        "franchiseId": "0014",
+        "playoff": 0.9412,
         "bye": 0,
-        "winChance": 0.6484,
+        "winChance": 0.7081,
         "win": {
           "playoff": 1,
           "bye": 0
         },
         "loss": {
-          "playoff": 0.8143,
+          "playoff": 0.7986,
           "bye": 0
         }
       },
       "b": {
-        "franchiseId": "0013",
+        "franchiseId": "0020",
         "playoff": 0,
         "bye": 0,
-        "winChance": 0.3516,
+        "winChance": 0.2919,
         "win": {
           "playoff": 0,
           "bye": 0
@@ -436,7 +445,7 @@
       },
       "stakes": {
         "kind": "playoff",
-        "swing": 0.1857
+        "swing": 0.2014
       }
     },
     {
@@ -582,6 +591,41 @@
     {
       "week": 14,
       "a": {
+        "franchiseId": "0016",
+        "playoff": 1,
+        "bye": 0,
+        "winChance": 0.6484,
+        "win": {
+          "playoff": 1,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 1,
+          "bye": 0
+        }
+      },
+      "b": {
+        "franchiseId": "0013",
+        "playoff": 0,
+        "bye": 0,
+        "winChance": 0.3516,
+        "win": {
+          "playoff": 0,
+          "bye": 0
+        },
+        "loss": {
+          "playoff": 0,
+          "bye": 0
+        }
+      },
+      "stakes": {
+        "kind": "playoff",
+        "swing": 0
+      }
+    },
+    {
+      "week": 14,
+      "a": {
         "franchiseId": "0018",
         "playoff": 0,
         "bye": 0,
@@ -600,41 +644,6 @@
         "playoff": 0,
         "bye": 0,
         "winChance": 0.4909,
-        "win": {
-          "playoff": 0,
-          "bye": 0
-        },
-        "loss": {
-          "playoff": 0,
-          "bye": 0
-        }
-      },
-      "stakes": {
-        "kind": "playoff",
-        "swing": 0
-      }
-    },
-    {
-      "week": 14,
-      "a": {
-        "franchiseId": "0014",
-        "playoff": 1,
-        "bye": 0,
-        "winChance": 0.7081,
-        "win": {
-          "playoff": 1,
-          "bye": 0
-        },
-        "loss": {
-          "playoff": 1,
-          "bye": 0
-        }
-      },
-      "b": {
-        "franchiseId": "0020",
-        "playoff": 0,
-        "bye": 0,
-        "winChance": 0.2919,
         "win": {
           "playoff": 0,
           "bye": 0
@@ -719,5 +728,727 @@
         "swing": 0
       }
     }
-  ]
+  ],
+  "scenarios": {
+    "week": 14,
+    "approx": false,
+    "groups": {
+      "00": {
+        "field": 4,
+        "byes": 0,
+        "playIn": 0
+      },
+      "01": {
+        "field": 4,
+        "byes": 0,
+        "playIn": 0
+      }
+    },
+    "games": [
+      {
+        "a": "0001",
+        "b": "0012",
+        "affects": [
+          "0001",
+          "0008"
+        ]
+      },
+      {
+        "a": "0010",
+        "b": "0004",
+        "affects": [
+          "0002",
+          "0004"
+        ]
+      },
+      {
+        "a": "0006",
+        "b": "0002",
+        "affects": [
+          "0002",
+          "0004"
+        ]
+      },
+      {
+        "a": "0009",
+        "b": "0005",
+        "affects": []
+      },
+      {
+        "a": "0011",
+        "b": "0008",
+        "affects": [
+          "0001",
+          "0008"
+        ]
+      },
+      {
+        "a": "0007",
+        "b": "0003",
+        "affects": []
+      },
+      {
+        "a": "0016",
+        "b": "0013",
+        "affects": [
+          "0014",
+          "0016"
+        ]
+      },
+      {
+        "a": "0018",
+        "b": "0021",
+        "affects": []
+      },
+      {
+        "a": "0014",
+        "b": "0020",
+        "affects": [
+          "0014",
+          "0016",
+          "0024"
+        ]
+      },
+      {
+        "a": "0017",
+        "b": "0023",
+        "affects": []
+      },
+      {
+        "a": "0024",
+        "b": "0015",
+        "affects": [
+          "0014",
+          "0015",
+          "0022",
+          "0024"
+        ]
+      },
+      {
+        "a": "0019",
+        "b": "0022",
+        "affects": [
+          "0015",
+          "0022"
+        ]
+      }
+    ],
+    "teams": [
+      {
+        "franchiseId": "0001",
+        "group": "00",
+        "results": [
+          {
+            "seeds": [
+              1
+            ],
+            "terms": [
+              [
+                [
+                  0,
+                  "0001"
+                ]
+              ],
+              [
+                [
+                  4,
+                  "0011"
+                ]
+              ]
+            ]
+          },
+          {
+            "seeds": [
+              2
+            ],
+            "terms": [
+              [
+                [
+                  0,
+                  "0012"
+                ],
+                [
+                  4,
+                  "0008"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0002",
+        "group": "00",
+        "results": [
+          {
+            "seeds": [
+              4
+            ],
+            "terms": [
+              [
+                [
+                  1,
+                  "0010"
+                ],
+                [
+                  2,
+                  "0002"
+                ]
+              ]
+            ]
+          },
+          {
+            "seeds": [
+              0
+            ],
+            "terms": [
+              [
+                [
+                  2,
+                  "0006"
+                ]
+              ],
+              [
+                [
+                  1,
+                  "0004"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0003",
+        "group": "00",
+        "results": [
+          {
+            "seeds": [
+              0
+            ],
+            "terms": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0004",
+        "group": "00",
+        "results": [
+          {
+            "seeds": [
+              4
+            ],
+            "terms": [
+              [
+                [
+                  1,
+                  "0004"
+                ]
+              ],
+              [
+                [
+                  2,
+                  "0006"
+                ]
+              ]
+            ]
+          },
+          {
+            "seeds": [
+              0
+            ],
+            "terms": [
+              [
+                [
+                  1,
+                  "0010"
+                ],
+                [
+                  2,
+                  "0002"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0005",
+        "group": "00",
+        "results": [
+          {
+            "seeds": [
+              0
+            ],
+            "terms": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0006",
+        "group": "00",
+        "results": [
+          {
+            "seeds": [
+              0
+            ],
+            "terms": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0007",
+        "group": "00",
+        "results": [
+          {
+            "seeds": [
+              0
+            ],
+            "terms": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0008",
+        "group": "00",
+        "results": [
+          {
+            "seeds": [
+              1
+            ],
+            "terms": [
+              [
+                [
+                  0,
+                  "0012"
+                ],
+                [
+                  4,
+                  "0008"
+                ]
+              ]
+            ]
+          },
+          {
+            "seeds": [
+              2
+            ],
+            "terms": [
+              [
+                [
+                  4,
+                  "0011"
+                ]
+              ],
+              [
+                [
+                  0,
+                  "0001"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0009",
+        "group": "00",
+        "results": [
+          {
+            "seeds": [
+              0
+            ],
+            "terms": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0010",
+        "group": "00",
+        "results": [
+          {
+            "seeds": [
+              0
+            ],
+            "terms": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0011",
+        "group": "00",
+        "results": [
+          {
+            "seeds": [
+              0
+            ],
+            "terms": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0012",
+        "group": "00",
+        "results": [
+          {
+            "seeds": [
+              3
+            ],
+            "terms": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0013",
+        "group": "01",
+        "results": [
+          {
+            "seeds": [
+              0
+            ],
+            "terms": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0014",
+        "group": "01",
+        "results": [
+          {
+            "seeds": [
+              2
+            ],
+            "terms": [
+              [
+                [
+                  6,
+                  "0013"
+                ],
+                [
+                  8,
+                  "0014"
+                ]
+              ]
+            ]
+          },
+          {
+            "seeds": [
+              4
+            ],
+            "terms": [
+              [
+                [
+                  8,
+                  "0020"
+                ],
+                [
+                  10,
+                  "0015"
+                ]
+              ],
+              [
+                [
+                  6,
+                  "0016"
+                ],
+                [
+                  8,
+                  "0014"
+                ]
+              ]
+            ]
+          },
+          {
+            "seeds": [
+              0,
+              4
+            ],
+            "terms": [
+              [
+                [
+                  8,
+                  "0020"
+                ],
+                [
+                  10,
+                  "0024"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0015",
+        "group": "01",
+        "results": [
+          {
+            "seeds": [
+              1
+            ],
+            "terms": [
+              [
+                [
+                  10,
+                  "0015"
+                ]
+              ],
+              [
+                [
+                  11,
+                  "0019"
+                ]
+              ]
+            ]
+          },
+          {
+            "seeds": [
+              3
+            ],
+            "terms": [
+              [
+                [
+                  10,
+                  "0024"
+                ],
+                [
+                  11,
+                  "0022"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0016",
+        "group": "01",
+        "results": [
+          {
+            "seeds": [
+              2
+            ],
+            "terms": [
+              [
+                [
+                  6,
+                  "0016"
+                ]
+              ],
+              [
+                [
+                  8,
+                  "0020"
+                ]
+              ]
+            ]
+          },
+          {
+            "seeds": [
+              4
+            ],
+            "terms": [
+              [
+                [
+                  6,
+                  "0013"
+                ],
+                [
+                  8,
+                  "0014"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0017",
+        "group": "01",
+        "results": [
+          {
+            "seeds": [
+              0
+            ],
+            "terms": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0018",
+        "group": "01",
+        "results": [
+          {
+            "seeds": [
+              0
+            ],
+            "terms": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0019",
+        "group": "01",
+        "results": [
+          {
+            "seeds": [
+              0
+            ],
+            "terms": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0020",
+        "group": "01",
+        "results": [
+          {
+            "seeds": [
+              0
+            ],
+            "terms": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0021",
+        "group": "01",
+        "results": [
+          {
+            "seeds": [
+              0
+            ],
+            "terms": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0022",
+        "group": "01",
+        "results": [
+          {
+            "seeds": [
+              1
+            ],
+            "terms": [
+              [
+                [
+                  10,
+                  "0024"
+                ],
+                [
+                  11,
+                  "0022"
+                ]
+              ]
+            ]
+          },
+          {
+            "seeds": [
+              3
+            ],
+            "terms": [
+              [
+                [
+                  11,
+                  "0019"
+                ]
+              ],
+              [
+                [
+                  10,
+                  "0015"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0023",
+        "group": "01",
+        "results": [
+          {
+            "seeds": [
+              0
+            ],
+            "terms": [
+              []
+            ]
+          }
+        ]
+      },
+      {
+        "franchiseId": "0024",
+        "group": "01",
+        "results": [
+          {
+            "seeds": [
+              0,
+              4
+            ],
+            "terms": [
+              [
+                [
+                  8,
+                  "0020"
+                ],
+                [
+                  10,
+                  "0024"
+                ]
+              ]
+            ]
+          },
+          {
+            "seeds": [
+              0
+            ],
+            "terms": [
+              [
+                [
+                  10,
+                  "0015"
+                ]
+              ],
+              [
+                [
+                  8,
+                  "0014"
+                ]
+              ]
+            ]
+          }
+        ]
+      }
+    ]
+  }
 }

@@ -1,0 +1,136 @@
+---
+/**
+ * Every playoff scenario for the last week of the regular season, exact
+ * (src/utils/playoff-scenarios.mjs): for each team still in it, each seed it
+ * can finish with and the fewest results that produce it; then every game
+ * that moves the field or the seeds.
+ *
+ * Shared by the Saturday Matchup Preview and the Playoff Odds page. The NIT
+ * and the Toilet Bowl are left out on purpose (Brandon, 2026-12-09): "out"
+ * is where a team's scenarios stop.
+ */
+import type { PlayoffScenarioSet } from '../../../types/schefter';
+import type { MatchupTeam } from './MatchupPreviewSection.astro';
+import { teamAccentVar } from '../../../utils/team-accent-css';
+import { scenarioStatus, seedLabel, termText } from '../../../utils/playoff-scenarios.mjs';
+import '../../../styles/playoff-scenarios.css';
+
+export interface Props {
+  scenarios: PlayoffScenarioSet;
+  teamOf: (id: string) => MatchupTeam;
+  /** The viewer's own team, softly highlighted. */
+  myTeamId?: string | null;
+  /** Leave out the "games that matter" list (a page that shows it elsewhere). */
+  hideGames?: boolean;
+}
+
+const { scenarios, teamOf, myTeamId = null, hideGames = false } = Astro.props;
+const nameOf = (id: string) => teamOf(id).name;
+const outcomes = 2 ** scenarios.games.length;
+const groupIds = Object.keys(scenarios.groups);
+const STATUS_RANK: Record<string, number> = { locked: 0, clinched: 1, 'play-in': 2, alive: 3, eliminated: 4 };
+const chipText: Record<string, string> = {
+  clinched: 'Clinched',
+  'play-in': 'Play-in clinched',
+  alive: 'Alive',
+};
+const bestSeed = (t: PlayoffScenarioSet['teams'][number]) =>
+  Math.min(...t.results.flatMap((r) => r.seeds).map((s) => (s === 0 ? 99 : s)));
+
+const groups = groupIds.map((g) => {
+  const meta = scenarios.groups[g];
+  const teams = scenarios.teams
+    .filter((t) => t.group === g)
+    .map((t) => ({ ...t, status: scenarioStatus(t, meta) }))
+    .sort((a, b) => STATUS_RANK[a.status] - STATUS_RANK[b.status] || bestSeed(a) - bestSeed(b));
+  const ids = new Set(teams.map((t) => t.franchiseId));
+  return {
+    id: g,
+    name: scenarios.groupNames?.[g] ?? null,
+    meta,
+    locked: teams.filter((t) => t.status === 'locked'),
+    open: teams.filter((t) => t.status !== 'locked' && t.status !== 'eliminated'),
+    out: teams.filter((t) => t.status === 'eliminated'),
+    games: scenarios.games
+      .map((gm, k) => ({ ...gm, k }))
+      .filter((gm) => gm.affects.some((id) => ids.has(id))),
+  };
+});
+const quietGames = scenarios.games.filter((g) => g.affects.length === 0).length;
+const anyPoints = scenarios.teams.some((t) => t.results.some((r) => r.seeds.length > 1));
+const record = (id: string) => scenarios.records?.[id] ?? '';
+---
+
+<div class="psc">
+  <p class="psc-lede">
+    Week {scenarios.week} is the last week of the regular season. We checked all {outcomes.toLocaleString('en-US')} ways
+    it can go; this is every one of them that changes who gets in or where they're seeded.
+  </p>
+  {groups.map((g) => (
+    <div class="psc-group">
+      {g.name && <h3 class="psc-group-title">{g.name}</h3>}
+      {g.locked.length > 0 && (
+        <p class="psc-note">
+          <strong>Locked in:</strong>{' '}
+          {g.locked.map((t, i) => (
+            <Fragment>{i > 0 ? ', ' : ''}{nameOf(t.franchiseId)} ({seedLabel(t.results[0].seeds, g.meta)})</Fragment>
+          ))}
+        </p>
+      )}
+      {g.open.map((t) => (
+        <article
+          class:list={['psc-team', { 'psc-team--mine': t.franchiseId === myTeamId }]}
+          style={`--psc-team: ${teamAccentVar(t.franchiseId)}`}
+        >
+          <header class="psc-team-head">
+            {teamOf(t.franchiseId).icon && (
+              <img class="psc-logo" src={teamOf(t.franchiseId).icon} alt="" width="28" height="28" loading="lazy" />
+            )}
+            <span class="psc-name">{nameOf(t.franchiseId)}</span>
+            <span class="psc-rec">{record(t.franchiseId)}</span>
+            <span class={`psc-chip psc-chip--${t.status}`}>{chipText[t.status]}</span>
+          </header>
+          <dl class="psc-results">
+            {t.results.map((r) => (
+              <div class:list={['psc-result', { 'psc-result--out': r.seeds.length === 1 && r.seeds[0] === 0, 'psc-result--points': r.seeds.length > 1 }]}>
+                <dt>{seedLabel(r.seeds, g.meta)}</dt>
+                <dd>
+                  <ul>
+                    {r.terms.map((term) => <li>{termText(term, t.franchiseId, scenarios.games, nameOf)}</li>)}
+                  </ul>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </article>
+      ))}
+      {g.out.length > 0 && (
+        <p class="psc-note psc-note--out">
+          <strong>Out of the race:</strong> {g.out.map((t) => nameOf(t.franchiseId)).join(', ')}.
+        </p>
+      )}
+      {!hideGames && g.games.length > 0 && (
+        <div class="psc-games">
+          <h4 class="psc-games-title">Games that matter</h4>
+          <ul>
+            {g.games.map((gm) => (
+              <li>
+                <span class="psc-game">{nameOf(gm.a)} vs {nameOf(gm.b)}</span>
+                <span class="psc-affects">decides {gm.affects.filter((id) => g.open.some((t) => t.franchiseId === id) || g.locked.some((t) => t.franchiseId === id)).map(nameOf).join(', ')}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  ))}
+  {!hideGames && quietGames > 0 && (
+    <p class="psc-note">The other {quietGames} game{quietGames === 1 ? '' : 's'} this week {quietGames === 1 ? 'has' : 'have'} no effect on the playoffs or the seeds.</p>
+  )}
+  {anyPoints && (
+    <p class="psc-legend">
+      "Points decide" means the teams finish tied on record and the tiebreaker that settles it (points, All-Play or Power
+      Rank) depends on this week's scores.
+    </p>
+  )}
+</div>

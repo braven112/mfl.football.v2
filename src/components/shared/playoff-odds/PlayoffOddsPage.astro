@@ -18,6 +18,10 @@ import {
   type PlayoffOddsFile,
 } from '../../../utils/playoff-odds-view';
 import { teamAccentVar } from '../../../utils/team-accent-css';
+import { scenarioSnapshot } from '../../../utils/matchup-preview-visuals.mjs';
+import PlayoffScenarioTable from './PlayoffScenarioTable.astro';
+import PlayoffScenarioGenerator from './PlayoffScenarioGenerator.astro';
+import type { PlayoffScenarioSet } from '../../../types/schefter';
 import '../../../styles/playoff-race.css';
 
 interface TeamConfigEntry {
@@ -57,6 +61,10 @@ const byeLeaders = odds && hasByes
   : [];
 const bigGames = (odds?.games ?? []).filter((g) => g.stakes.swing >= 0.02).slice(0, 5);
 const final = odds ? odds.week > odds.lastWeek : false;
+// The last regular week: exact scenarios lead and the odds follow (Brandon,
+// 2026-12-09). Of three layouts reviewed he picked the win / loss table
+// (2026-12-10), with the scenario generator under it.
+const scenarios = odds ? (scenarioSnapshot(odds) as PlayoffScenarioSet | null) : null;
 ---
 
 <div class="pop">
@@ -71,6 +79,24 @@ const final = odds ? odds.week > odds.lastWeek : false;
       <p class="pop-sub">Odds start once the first week of the season is final.</p>
     )}
   </header>
+
+  {odds && scenarios && (
+    <section class="ui-card pop-card">
+      <h2 class="pop-title">Week {scenarios.week}: what a win or a loss does</h2>
+      <p class="pop-note">The last week of the regular season, every outcome checked. Tap a team for every scenario.</p>
+      <PlayoffScenarioTable scenarios={scenarios} teamOf={teamOf} myTeamId={myTeamId} />
+    </section>
+  )}
+  {odds && scenarios && (
+    <section class="ui-card pop-card">
+      <!-- Closed by default (Brandon, 2026-12-10): the table leads, the builder is one tap away. -->
+      <details class="pop-builder">
+        <summary class="pop-title">Build your own scenario</summary>
+        <p class="pop-note">Pick who wins each game and the playoff field fills in, exactly, with this league's tiebreakers.</p>
+        <PlayoffScenarioGenerator scenarios={scenarios} teamOf={teamOf} leagueSlug={odds.league} myTeamId={myTeamId} />
+      </details>
+    </section>
+  )}
 
   {odds && (
     <Fragment>
@@ -90,7 +116,10 @@ const final = odds ? odds.week > odds.lastWeek : false;
           <ul class="pop-list">
             {byeLeaders.map((t) => (
               <li style={`--prb-team: ${teamAccentVar(t.franchiseId)}`}>
-                <span class="pop-name">{teamOf(t.franchiseId).name}</span>
+                {/* Logos, not names (Brandon, 2026-12-09), like the scenario table. */}
+                {teamOf(t.franchiseId).icon
+                  ? <img class="pop-logo" src={teamOf(t.franchiseId).icon} alt={teamOf(t.franchiseId).name} title={teamOf(t.franchiseId).name} width="36" height="36" loading="lazy" />
+                  : <span class="pop-name" title={teamOf(t.franchiseId).name}>{teamOf(t.franchiseId).short}</span>}
                 <span class="pop-val prb-num">{formatOdds(t.bye)}</span>
               </li>
             ))}
@@ -98,7 +127,7 @@ const final = odds ? odds.week > odds.lastWeek : false;
         </section>
       )}
 
-      {bigGames.length > 0 && !final && (
+      {bigGames.length > 0 && !final && !scenarios && (
         <section class="ui-card pop-card">
           <h2 class="pop-title">Week {odds.week}: the games that move it most</h2>
           <ul class="pop-games">
@@ -132,10 +161,18 @@ const final = odds ? odds.week > odds.lastWeek : false;
           each team got in.
         </p>
         <p>
-          Ties are broken with this league's own tiebreakers, in the league's order (head-to-head, division record and
-          the rest). MFL's Power Rank is the one step we can't reproduce, so it's skipped and the next one decides.
-          It's still an estimate of the weeks left, not a guarantee.
+          Ties are broken the way the constitution breaks them: inside a division with the division tiebreakers
+          (head-to-head first), and between teams from different divisions with the Wild Card tiebreakers. MFL's Power
+          Rank is the one step we can't reproduce, so it's skipped and the next one decides. It's still an estimate of
+          the weeks left, not a guarantee.
         </p>
+        {scenarios && (
+          <p>
+            The scenarios are not an estimate: with one week left we check every possible set of winners. When teams
+            finish tied on record and the tiebreaker that settles it depends on this week's scores, the scenario says
+            points decide.
+          </p>
+        )}
         {(standingsHref || gauntletHref) && (
           <p class="pop-links">
             {standingsHref && <a class="cta-link" href={standingsHref}>Standings</a>}
@@ -158,6 +195,38 @@ const final = odds ? odds.week > odds.lastWeek : false;
   }
   .pop-head h1 {
     margin: 0.5rem 0 0.25rem;
+  }
+  .pop-builder > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+  }
+  .pop-builder > summary::-webkit-details-marker {
+    display: none;
+  }
+  .pop-builder > summary::after {
+    content: 'Show';
+    font-size: var(--font-size-xs, 0.75rem);
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--color-text-secondary, #6b7280);
+  }
+  .pop-builder[open] > summary::after {
+    content: 'Hide';
+  }
+  .pop-builder[open] > summary {
+    margin-bottom: 0.5rem;
+  }
+  .pop-builder > .pop-note {
+    margin-bottom: 0.75rem;
+  }
+  .pop-note {
+    margin: 0;
+    color: var(--color-text-secondary, #6b7280);
+    font-size: var(--font-size-sm, 0.875rem);
   }
   .pop-sub {
     margin: 0;
@@ -193,7 +262,14 @@ const final = odds ? odds.week > odds.lastWeek : false;
   .pop-list li {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     gap: 0.75rem;
+  }
+  .pop-logo {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    flex: none;
   }
   .pop-name {
     font-weight: 700;

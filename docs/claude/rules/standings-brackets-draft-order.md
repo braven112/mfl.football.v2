@@ -178,7 +178,14 @@ first: only each division's best remaining team is compared). Against the
 real first-round pairings 2013-2025 this matches 21 of 26 conference-seasons
 to MFL's raw order's 17, and in every season where the two disagree the games
 followed the Wild Card chain. `tests/afl-cross-division-seeding.test.ts`.
-`playoff-odds.mjs` still simulates seeding with MFL's single chain.
+`playoff-odds.mjs` seeds the same way since Dec 2026: the registry's
+`playoffOdds.crossDivisionChain` carries each league's Wild Card chain
+(TheLeague's starts at All-Play), and `seedSeason` orders division winners
+and wild cards across divisions with it, ties broken within divisions first.
+The exact final-week scenarios (`src/utils/playoff-scenarios.mjs`) use the
+same `seedSeason`; a tie that reaches a points step (Power Rank, points,
+All-Play, VP, points allowed) is reported as "points decide" rather than
+guessed. `tests/playoff-scenarios.test.ts`.
 
 So for any COMPLETED season, take the seed from the games —
 `scripts/compute-playoff-performance.mjs` walks the championship bracket and the

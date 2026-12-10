@@ -1,0 +1,106 @@
+---
+/**
+ * "What happens if I win, what happens if I lose" (Brandon, 2026-12-09): one
+ * row per team still in it, its seed with a win and with a loss, and every
+ * exact scenario behind a tap. Final week only; reads the same scenario terms
+ * as the list and the generator (src/utils/playoff-scenarios.mjs).
+ */
+import type { PlayoffScenarioSet } from '../../../types/schefter';
+import type { MatchupTeam } from '../matchup-preview/MatchupPreviewSection.astro';
+import { teamAccentVar } from '../../../utils/team-accent-css';
+import { scenarioStatus, seedLabel, seedsGivenPicks, termText } from '../../../utils/playoff-scenarios.mjs';
+import '../../../styles/playoff-scenarios.css';
+
+export interface Props {
+  scenarios: PlayoffScenarioSet;
+  teamOf: (id: string) => MatchupTeam;
+  myTeamId?: string | null;
+}
+
+const { scenarios, teamOf, myTeamId = null } = Astro.props as Props;
+type ScenarioTeam = PlayoffScenarioSet['teams'][number];
+type ScenarioResult = ScenarioTeam['results'][number];
+type GroupMeta = { field: number; byes: number; playIn: number };
+type Cell = { text: string; note: string | null; kind: string };
+const games: PlayoffScenarioSet['games'] = scenarios.games;
+const nameOf = (id: string) => teamOf(id).name;
+
+/** A team's seeds if its own game goes `won` (true) or not, every other game open. */
+function ifResult(t: ScenarioTeam, won: boolean): number[] | null {
+  const k = games.findIndex((g: { a: string; b: string }) => g.a === t.franchiseId || g.b === t.franchiseId);
+  if (k < 0) return null;
+  const g = games[k];
+  const opp = g.a === t.franchiseId ? g.b : g.a;
+  return seedsGivenPicks(t, { [k]: won ? t.franchiseId : opp }) as number[];
+}
+
+function cell(seeds: number[] | null, meta: GroupMeta): Cell {
+  if (!seeds) return { text: '—', note: null, kind: 'maybe' };
+  if (seeds.length === 1) return { text: seedLabel(seeds, meta), note: null, kind: seeds[0] === 0 ? 'out' : 'in' };
+  const inSeeds = seeds.filter((s) => s > 0);
+  const text = `${inSeeds.map((s) => `#${s}`).join(' or ')}${seeds.includes(0) ? ' or out' : ''}`;
+  return { text, note: 'depends on other games', kind: 'maybe' };
+}
+
+type Row = { t: ScenarioTeam; win: Cell; loss: Cell };
+const best = (t: ScenarioTeam) =>
+  Math.min(...t.results.flatMap((r: ScenarioResult) => r.seeds).map((s: number) => (s === 0 ? 99 : s)));
+const groups: Array<{ id: string; name: string | null; meta: GroupMeta; rows: Row[] }> = Object.keys(scenarios.groups).map((g) => {
+  const meta: GroupMeta = scenarios.groups[g];
+  const rows: Row[] = scenarios.teams
+    .filter((t: ScenarioTeam) => t.group === g && scenarioStatus(t, meta) !== 'eliminated')
+    .map((t: ScenarioTeam) => ({ t, win: cell(ifResult(t, true), meta), loss: cell(ifResult(t, false), meta) }))
+    .sort((a: Row, b: Row) => best(a.t) - best(b.t));
+  return { id: g, name: scenarios.groupNames?.[g] ?? null, meta, rows };
+});
+---
+
+<div class="psc">
+  {groups.map((g) => (
+    <div class="psc-group">
+      {g.name && <h3 class="psc-group-title">{g.name}</h3>}
+      <table class="ui-table pst">
+        <thead>
+          <tr><th scope="col">Team</th><th scope="col">If they win</th><th scope="col">If they lose</th></tr>
+        </thead>
+        <tbody>
+          {g.rows.map(({ t, win, loss }) => (
+            <Fragment>
+              <tr class:list={{ 'psc-team--mine': t.franchiseId === myTeamId }} style={`--psc-team: ${teamAccentVar(t.franchiseId)}`}>
+                <td class="pst-team">
+                  <!-- Logo only (Brandon, 2026-12-10); the name is its alt text and tooltip. -->
+                  <span class="pst-id" title={nameOf(t.franchiseId)}>
+                    {teamOf(t.franchiseId).icon
+                      ? <img class="pst-logo" src={teamOf(t.franchiseId).icon} alt={nameOf(t.franchiseId)} width="36" height="36" loading="lazy" />
+                      : <span class="pst-abbr">{teamOf(t.franchiseId).short}</span>}
+                    <span class="pst-rec">{scenarios.records?.[t.franchiseId] ?? ''}</span>
+                  </span>
+                </td>
+                {[win, loss].map((c) => (
+                  <td class={`pst-cell pst-cell--${c.kind}`}>{c.text}{c.note && <small>{c.note}</small>}</td>
+                ))}
+              </tr>
+              {t.results.length > 1 && (
+                <tr class="pst-detail">
+                  <td colspan="3">
+                    <details class="pst-more">
+                      <summary>Every scenario</summary>
+                      <dl class="psc-results">
+                        {t.results.map((r: ScenarioResult) => (
+                          <div class:list={['psc-result', { 'psc-result--out': r.seeds.length === 1 && r.seeds[0] === 0, 'psc-result--points': r.seeds.length > 1 }]}>
+                            <dt>{seedLabel(r.seeds, g.meta)}</dt>
+                            <dd><ul>{r.terms.map((term: ScenarioResult['terms'][number]) => <li>{termText(term, t.franchiseId, games, nameOf)}</li>)}</ul></dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </details>
+                  </td>
+                </tr>
+              )}
+            </Fragment>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  ))}
+</div>

@@ -387,6 +387,10 @@ export interface LeagueDefinition {
     groupBy?: 'league' | 'conference';
     rankBy?: 'pct' | 'vp';
     vpBuckets?: number[];
+    /** The constitution's Wild Card chain, for ties across divisions. Absent → MFL's one chain. */
+    crossDivisionChain?: string[];
+    /** Seeds past the field that still play in (TheLeague's 8 and 9), for playoff scenarios. */
+    playIn?: number;
   };
   /**
    * The Saturday Matchup Preview's playoff edition (src/utils/playoff-preview.mjs).

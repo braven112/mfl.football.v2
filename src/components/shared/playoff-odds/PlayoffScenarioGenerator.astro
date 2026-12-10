@@ -1,0 +1,139 @@
+---
+/**
+ * The scenario generator (Brandon, 2026-12-09): pick the winner of each game
+ * left and watch the playoff field and the seeds settle. Final week only.
+ *
+ * No outcome table ships to the browser: every team's minimized scenario
+ * terms (src/utils/playoff-scenarios.mjs) already say which seeds a set of
+ * picks allows, so `seedsGivenPicks` answers each click.
+ *
+ * ClientRouter: init on astro:page-load, gated on this component's own node
+ * (replaced by every swap), and the data is re-read from that node each load.
+ */
+import type { PlayoffScenarioSet } from '../../../types/schefter';
+import type { MatchupTeam } from '../matchup-preview/MatchupPreviewSection.astro';
+import '../../../styles/playoff-scenarios.css';
+
+export interface Props {
+  scenarios: PlayoffScenarioSet;
+  teamOf: (id: string) => MatchupTeam;
+  leagueSlug: string;
+  myTeamId?: string | null;
+}
+
+const { scenarios, teamOf, leagueSlug, myTeamId = null } = Astro.props;
+const ids = [...new Set(scenarios.games.flatMap((g) => [g.a, g.b]).concat(scenarios.teams.map((t) => t.franchiseId)))];
+const names = Object.fromEntries(ids.map((id) => [id, { name: teamOf(id).name, short: teamOf(id).short, icon: teamOf(id).icon ?? null }]));
+const payload = JSON.stringify({ scenarios, names, myTeamId });
+const mattering = scenarios.games.map((g, k) => ({ ...g, k })).filter((g) => g.affects.length > 0);
+const quiet = scenarios.games.length - mattering.length;
+---
+
+<div class="psg" data-psg data-league={leagueSlug}>
+  <script type="application/json" data-psg-data set:html={payload} />
+  <div class="psg-bar">
+    <p class="psg-count" data-psg-count>Pick the winners of the {mattering.length} games that matter.</p>
+    <button type="button" class="cta cta--ghost psg-reset" data-psg-reset>Reset</button>
+  </div>
+  <ul class="psg-games">
+    {mattering.map((g) => (
+      <li class="psg-game" data-game={g.k}>
+        {[g.a, g.b].map((id, i) => (
+          <Fragment>
+            {i === 1 && <span class="psg-vs" aria-hidden="true">vs</span>}
+            <button type="button" class="psg-pick" data-winner={id} aria-pressed="false">
+              {teamOf(id).icon && <img src={teamOf(id).icon} alt="" width="24" height="24" loading="lazy" />}
+              <span>{teamOf(id).name}</span>
+            </button>
+          </Fragment>
+        ))}
+      </li>
+    ))}
+  </ul>
+  {quiet > 0 && <p class="psc-note">The other {quiet} game{quiet === 1 ? '' : 's'} can't change the field or the seeds.</p>}
+  <div class="psg-out" data-psg-out aria-live="polite"></div>
+</div>
+
+<script>
+  import { seedsGivenPicks, seedLabel, scenarioStatus } from '../../../utils/playoff-scenarios.mjs';
+
+  function render(root: HTMLElement, data: any, picks: Record<number, string>) {
+    const sc = data.scenarios;
+    const out = root.querySelector<HTMLElement>('[data-psg-out]')!;
+    const picked = Object.keys(picks).length;
+    const total = root.querySelectorAll('.psg-game').length;
+    root.querySelector('[data-psg-count]')!.textContent = picked
+      ? `${picked} of ${total} games picked.`
+      : `Pick the winners of the ${total} games that matter.`;
+    out.replaceChildren();
+    for (const [g, meta] of Object.entries<any>(sc.groups)) {
+      const box = document.createElement('div');
+      box.className = 'psg-group';
+      if (sc.groupNames?.[g]) {
+        const h = document.createElement('h3');
+        h.className = 'psc-group-title';
+        h.textContent = sc.groupNames[g];
+        box.append(h);
+      }
+      const rows = sc.teams
+        .filter((t: any) => t.group === g && scenarioStatus(t, meta) !== 'eliminated')
+        .map((t: any) => ({ t, seeds: seedsGivenPicks(t, picks) as number[] }))
+        .sort((a: any, b: any) => {
+          const best = (s: number[]) => Math.min(...s.map((x: number) => (x === 0 ? 99 : x)));
+          return best(a.seeds) - best(b.seeds) || a.seeds.length - b.seeds.length;
+        });
+      const list = document.createElement('ol');
+      list.className = 'psg-field';
+      for (const { t, seeds } of rows) {
+        const li = document.createElement('li');
+        const settled = seeds.length === 1;
+        const out0 = settled && seeds[0] === 0;
+        li.className = `psg-row${settled ? ' psg-row--set' : ''}${out0 ? ' psg-row--out' : ''}${t.franchiseId === data.myTeamId ? ' psg-row--mine' : ''}`;
+        const name = document.createElement('span');
+        name.className = 'psg-name';
+        name.textContent = data.names[t.franchiseId]?.name ?? t.franchiseId;
+        const label = document.createElement('span');
+        label.className = 'psg-seed';
+        // Open while picks are missing: list what's still possible, plainly.
+        label.textContent = settled || seeds.length > 1 && picked === total
+          ? seedLabel(seeds, meta)
+          : `${seeds.filter((s: number) => s > 0).map((s: number) => `#${s}`).join(', ')}${seeds.includes(0) ? (seeds.length > 1 ? ' or out' : 'out') : ''} still possible`;
+        li.append(name, label);
+        list.append(li);
+      }
+      box.append(list);
+      out.append(box);
+    }
+  }
+
+  function init() {
+    Array.from(document.querySelectorAll<HTMLElement>('[data-psg]')).forEach((root) => {
+      if (root.dataset.init) return;
+      root.dataset.init = '1';
+      const data = JSON.parse(root.querySelector('[data-psg-data]')!.textContent ?? '{}');
+      const picks: Record<number, string> = {};
+      root.addEventListener('click', (ev: MouseEvent) => {
+        const target = ev.target as HTMLElement;
+        if (target.closest('[data-psg-reset]')) {
+          for (const k of Object.keys(picks)) delete picks[Number(k)];
+          root.querySelectorAll('.psg-pick').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+          render(root, data, picks);
+          return;
+        }
+        const btn = target.closest<HTMLElement>('.psg-pick');
+        if (!btn) return;
+        const game = Number(btn.closest<HTMLElement>('[data-game]')!.dataset.game);
+        const winner = btn.dataset.winner!;
+        const again = picks[game] === winner;
+        if (again) delete picks[game];
+        else picks[game] = winner;
+        btn.closest('[data-game]')!.querySelectorAll('.psg-pick').forEach((b: Element) => {
+          b.setAttribute('aria-pressed', String(!again && (b as HTMLElement).dataset.winner === winner));
+        });
+        render(root, data, picks);
+      });
+      render(root, data, picks);
+    });
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

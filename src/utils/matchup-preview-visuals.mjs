@@ -348,7 +348,22 @@ export function addPreviewExtras(visuals, { weeklyResultsRaw, history, odds, gau
     matchups: shown,
     moreGames: ordered.length - shown.length,
     ...raceBoards(odds, gamesByPair, runInRank),
+    scenarios: scenarioSnapshot(odds),
   };
+}
+
+/**
+ * The final week's exact scenarios as the post carries them: the odds file's
+ * `scenarios` plus each team's record and each group's name, so the page
+ * renders them without the odds file. Null any other week.
+ */
+export function scenarioSnapshot(odds) {
+  if (!odds?.scenarios) return null;
+  const records = {};
+  for (const t of odds.teams ?? []) {
+    records[t.franchiseId] = `${t.wins}-${t.losses}${t.ties ? `-${t.ties}` : ''}`;
+  }
+  return { ...odds.scenarios, groupNames: odds.conferenceNames ?? {}, records };
 }
 
 /**

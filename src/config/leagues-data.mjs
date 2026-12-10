@@ -235,8 +235,19 @@ export const LEAGUES = {
      * own); the best `byes` seeds skip round one. `rankBy: 'vp'` ranks on
      * Victory Points instead of win percentage. Absent → no odds anywhere.
      * TheLeague: 4 division winners + 3 wild cards, the 1 seed on a bye.
+     *
+     * `crossDivisionChain` is the constitution's Wild Card chain, used for
+     * every tie between teams from DIFFERENT divisions (division winners
+     * against each other, and the wild cards), ties broken within divisions
+     * first. MFL's `standingsSort` is the DIVISION chain and stays that.
+     * TheLeague's: All-Play, points, Power Rank, VP, points allowed.
+     * `playIn` seeds that many more teams past the field for the playoff
+     * scenarios (seeds 8 and 9 play their way in; src/utils/playoff-scenarios.mjs).
      */
-    playoffOdds: { divisionPlaces: 1, wildCards: 3, byes: 1 },
+    playoffOdds: {
+      divisionPlaces: 1, wildCards: 3, byes: 1, playIn: 2,
+      crossDivisionChain: ['PCT', 'ALL_PLAY_PCT', 'PTS', 'PWR', 'VICTORY_POINTS', 'OPP_PTS'],
+    },
     /**
      * League-minimum salary. Every player added to a roster carries at least
      * this — a first-come-first-served free-agent add included, which MFL
@@ -492,8 +503,16 @@ export const LEAGUES = {
     /** League chat — see TheLeague's entry for the shape. */
     chat: { provider: 'groupme', botEnv: 'GROUPME_AFL_SCHEFTER_BOT_ID' },
     tradeDeadline: { kind: 'computed', rule: 'wednesday-between-week-10-and-11' },
-    /** Playoff odds format (see TheLeague's entry). Each conference: 2 division winners + 2 wild cards. */
-    playoffOdds: { groupBy: 'conference', divisionPlaces: 1, wildCards: 2, byes: 0 },
+    /**
+     * Playoff odds format (see TheLeague's entry). Each conference: 2 division
+     * winners + 2 wild cards. Cross-division ties use the constitution's Wild
+     * Card chain: conference %, Power Rank, points, All-Play, VP, points
+     * allowed — no head-to-head (Brandon, 2026-12-07).
+     */
+    playoffOdds: {
+      groupBy: 'conference', divisionPlaces: 1, wildCards: 2, byes: 0,
+      crossDivisionChain: ['PCT', 'CONFPCT', 'PWR', 'PTS', 'ALL_PLAY_PCT', 'VICTORY_POINTS', 'OPP_PTS'],
+    },
     /**
      * The Saturday Matchup Preview's PLAYOFF EDITION (Brandon, 2026-12-05;
      * src/utils/playoff-preview.mjs): past the regular season the column
