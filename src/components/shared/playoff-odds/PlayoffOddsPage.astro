@@ -89,9 +89,12 @@ const scenarios = odds ? (scenarioSnapshot(odds) as PlayoffScenarioSet | null) :
   )}
   {odds && scenarios && (
     <section class="ui-card pop-card">
-      <h2 class="pop-title">Build your own scenario</h2>
-      <p class="pop-note">Pick who wins each game and the playoff field fills in, exactly, with this league's tiebreakers.</p>
-      <PlayoffScenarioGenerator scenarios={scenarios} teamOf={teamOf} leagueSlug={odds.league} myTeamId={myTeamId} />
+      <!-- Closed by default (Brandon, 2026-12-10): the table leads, the builder is one tap away. -->
+      <details class="pop-builder">
+        <summary class="pop-title">Build your own scenario</summary>
+        <p class="pop-note">Pick who wins each game and the playoff field fills in, exactly, with this league's tiebreakers.</p>
+        <PlayoffScenarioGenerator scenarios={scenarios} teamOf={teamOf} leagueSlug={odds.league} myTeamId={myTeamId} />
+      </details>
     </section>
   )}
 
@@ -189,6 +192,33 @@ const scenarios = odds ? (scenarioSnapshot(odds) as PlayoffScenarioSet | null) :
   }
   .pop-head h1 {
     margin: 0.5rem 0 0.25rem;
+  }
+  .pop-builder > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+  }
+  .pop-builder > summary::-webkit-details-marker {
+    display: none;
+  }
+  .pop-builder > summary::after {
+    content: 'Show';
+    font-size: var(--font-size-xs, 0.75rem);
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--color-text-secondary, #6b7280);
+  }
+  .pop-builder[open] > summary::after {
+    content: 'Hide';
+  }
+  .pop-builder[open] > summary {
+    margin-bottom: 0.5rem;
+  }
+  .pop-builder > .pop-note {
+    margin-bottom: 0.75rem;
   }
   .pop-note {
     margin: 0;

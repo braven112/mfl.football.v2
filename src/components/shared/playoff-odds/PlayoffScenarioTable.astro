@@ -68,8 +68,15 @@ const groups: Array<{ id: string; name: string | null; meta: GroupMeta; rows: Ro
             <Fragment>
               <tr class:list={{ 'psc-team--mine': t.franchiseId === myTeamId }} style={`--psc-team: ${teamAccentVar(t.franchiseId)}`}>
                 <td class="pst-team">
-                  {nameOf(t.franchiseId)}
-                  <span class="pst-rec">{scenarios.records?.[t.franchiseId] ?? ''}</span>
+                  <span class="pst-id">
+                    {teamOf(t.franchiseId).icon && (
+                      <img class="pst-logo" src={teamOf(t.franchiseId).icon} alt="" width="32" height="32" loading="lazy" />
+                    )}
+                    <span>
+                      {nameOf(t.franchiseId)}
+                      <span class="pst-rec">{scenarios.records?.[t.franchiseId] ?? ''}</span>
+                    </span>
+                  </span>
                 </td>
                 {[win, loss].map((c) => (
                   <td class={`pst-cell pst-cell--${c.kind}`}>{c.text}{c.note && <small>{c.note}</small>}</td>

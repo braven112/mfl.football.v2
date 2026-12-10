@@ -412,3 +412,16 @@ html.dark .psg {
   font-size: var(--font-size-xs, 0.75rem);
   color: var(--psc-muted);
 }
+
+.pst-id {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pst-logo {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  flex: none;
+}
