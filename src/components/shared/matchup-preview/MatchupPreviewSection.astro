@@ -13,6 +13,7 @@ import TaleOfTheTapeCard from './TaleOfTheTapeCard.astro';
 import PlayoffRaceBoard from './PlayoffRaceBoard.astro';
 import StakesGameCard from './StakesGameCard.astro';
 import PlayoffEditionMasthead from './PlayoffEditionMasthead.astro';
+import PlayoffScenarios from './PlayoffScenarios.astro';
 import { canonicalRivalryPair } from '../../../utils/rivalries';
 import { readHometowns, type StoredHometown } from '../../../utils/owner-hometowns';
 import type { MatchupVisuals } from '../../../types/schefter';
@@ -145,6 +146,13 @@ const hometowns: Record<string, StoredHometown> =
       </Fragment>
     ))}
     {oddsHref && <a class="cta-link" href={oddsHref}>Every team's playoff odds</a>}
+  </section>
+)}
+
+{!edition && chartLed && part === 'top' && visuals?.scenarios && (
+  <section class="mpv-section mpv-theme">
+    <h2 class="mpv-title">Every playoff scenario</h2>
+    <PlayoffScenarios scenarios={visuals.scenarios} teamOf={teamOf} />
   </section>
 )}
 

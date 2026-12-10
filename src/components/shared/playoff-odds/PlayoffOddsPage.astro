@@ -18,6 +18,11 @@ import {
   type PlayoffOddsFile,
 } from '../../../utils/playoff-odds-view';
 import { teamAccentVar } from '../../../utils/team-accent-css';
+import { scenarioSnapshot } from '../../../utils/matchup-preview-visuals.mjs';
+import PlayoffScenarios from '../matchup-preview/PlayoffScenarios.astro';
+import PlayoffScenarioTable from './PlayoffScenarioTable.astro';
+import PlayoffScenarioGenerator from './PlayoffScenarioGenerator.astro';
+import type { PlayoffScenarioSet } from '../../../types/schefter';
 import '../../../styles/playoff-race.css';
 
 interface TeamConfigEntry {
@@ -57,6 +62,13 @@ const byeLeaders = odds && hasByes
   : [];
 const bigGames = (odds?.games ?? []).filter((g) => g.stakes.swing >= 0.02).slice(0, 5);
 const final = odds ? odds.week > odds.lastWeek : false;
+// The last regular week: exact scenarios lead and the odds follow (Brandon,
+// 2026-12-09). Three layouts under review, picked with ?scenarios=:
+// list (every scenario per team), table (if they win / if they lose) or
+// picker (the scenario generator first). Default: list.
+const scenarios = odds ? (scenarioSnapshot(odds) as PlayoffScenarioSet | null) : null;
+const layoutParam = Astro.url.searchParams.get('scenarios');
+const layout = layoutParam === 'table' || layoutParam === 'picker' ? layoutParam : 'list';
 ---
 
 <div class="pop">
@@ -71,6 +83,29 @@ const final = odds ? odds.week > odds.lastWeek : false;
       <p class="pop-sub">Odds start once the first week of the season is final.</p>
     )}
   </header>
+
+  {odds && scenarios && layout === 'list' && (
+    <section class="ui-card pop-card">
+      <h2 class="pop-title">Every playoff scenario</h2>
+      <PlayoffScenarios scenarios={scenarios} teamOf={teamOf} myTeamId={myTeamId} />
+    </section>
+  )}
+  {odds && scenarios && layout === 'table' && (
+    <section class="ui-card pop-card">
+      <h2 class="pop-title">Week {scenarios.week}: what a win or a loss does</h2>
+      <p class="pop-note">The last week of the regular season, every outcome checked. Tap a team for every scenario.</p>
+      <PlayoffScenarioTable scenarios={scenarios} teamOf={teamOf} myTeamId={myTeamId} />
+    </section>
+  )}
+  {odds && scenarios && (
+    <section class="ui-card pop-card">
+      <h2 class="pop-title">{layout === 'picker' ? `Week ${scenarios.week}: pick the winners` : 'Build your own scenario'}</h2>
+      {layout === 'picker' && (
+        <p class="pop-note">The last week of the regular season. Pick who wins each game and the playoff field fills in, exactly, with this league's tiebreakers.</p>
+      )}
+      <PlayoffScenarioGenerator scenarios={scenarios} teamOf={teamOf} leagueSlug={odds.league} myTeamId={myTeamId} />
+    </section>
+  )}
 
   {odds && (
     <Fragment>
@@ -98,7 +133,7 @@ const final = odds ? odds.week > odds.lastWeek : false;
         </section>
       )}
 
-      {bigGames.length > 0 && !final && (
+      {bigGames.length > 0 && !final && !scenarios && (
         <section class="ui-card pop-card">
           <h2 class="pop-title">Week {odds.week}: the games that move it most</h2>
           <ul class="pop-games">
@@ -132,10 +167,18 @@ const final = odds ? odds.week > odds.lastWeek : false;
           each team got in.
         </p>
         <p>
-          Ties are broken with this league's own tiebreakers, in the league's order (head-to-head, division record and
-          the rest). MFL's Power Rank is the one step we can't reproduce, so it's skipped and the next one decides.
-          It's still an estimate of the weeks left, not a guarantee.
+          Ties are broken the way the constitution breaks them: inside a division with the division tiebreakers
+          (head-to-head first), and between teams from different divisions with the Wild Card tiebreakers. MFL's Power
+          Rank is the one step we can't reproduce, so it's skipped and the next one decides. It's still an estimate of
+          the weeks left, not a guarantee.
         </p>
+        {scenarios && (
+          <p>
+            The scenarios are not an estimate: with one week left we check every possible set of winners. When teams
+            finish tied on record and the tiebreaker that settles it depends on this week's scores, the scenario says
+            points decide.
+          </p>
+        )}
         {(standingsHref || gauntletHref) && (
           <p class="pop-links">
             {standingsHref && <a class="cta-link" href={standingsHref}>Standings</a>}
@@ -158,6 +201,11 @@ const final = odds ? odds.week > odds.lastWeek : false;
   }
   .pop-head h1 {
     margin: 0.5rem 0 0.25rem;
+  }
+  .pop-note {
+    margin: 0;
+    color: var(--color-text-secondary, #6b7280);
+    font-size: var(--font-size-sm, 0.875rem);
   }
   .pop-sub {
     margin: 0;

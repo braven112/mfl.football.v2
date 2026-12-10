@@ -4,7 +4,8 @@
  * `playoffOdds` format.
  *
  * Runs the rest of the regular season 10,000 times (src/utils/playoff-odds.mjs)
- * from the committed MFL feeds and writes
+ * from the committed MFL feeds — and in the last week, every outcome exactly
+ * (`scenarios`, src/utils/playoff-scenarios.mjs) — and writes
  * data/<league>/derived/playoff-odds-<year>-w<NN>.json, where NN is the
  * UPCOMING week (last completed + 1), the same convention as The Gauntlet's
  * files. One file feeds every surface — the Playoff Odds page, the standings
@@ -25,6 +26,7 @@ import { writeJsonIfChanged } from './lib/canonical-json.mjs';
 import { tryLoadJSON } from './article-utils/data-loaders.mjs';
 import { getSeasonYear } from './article-utils/week-resolver.mjs';
 import { buildOddsInput, playoffOddsReport } from '../src/utils/playoff-odds.mjs';
+import { playoffScenarios } from '../src/utils/playoff-scenarios.mjs';
 
 const projectRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -71,7 +73,10 @@ export async function runLeague(slug, { year = getSeasonYear(), dryRun = false }
   }
 
   const report = playoffOddsReport(input);
-  const payload = { league: slug, year, ...report };
+  // The last week of the regular season: every outcome checked, exactly
+  // (src/utils/playoff-scenarios.mjs). Null any earlier week.
+  const scenarios = playoffScenarios(input);
+  const payload = { league: slug, year, ...report, ...(scenarios ? { scenarios } : {}) };
   const rel = playoffOddsPath(league, year, report.week);
   if (dryRun) {
     console.log(`  [${slug}] dry-run — would write ${rel}`);

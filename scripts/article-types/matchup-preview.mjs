@@ -20,6 +20,7 @@ import {
 } from '../article-utils/franchise-record.mjs';
 import { LEAGUES, DEFAULT_LEAGUE_SLUG } from '../../src/config/leagues-data.mjs';
 import { buildMatchupVisuals, addPreviewExtras } from '../../src/utils/matchup-preview-visuals.mjs';
+import { scenarioStatus, seedLabel, resultText } from '../../src/utils/playoff-scenarios.mjs';
 import { tryLoadJSON } from '../article-utils/data-loaders.mjs';
 import { leagueUrl } from '../../src/config/leagues-data.mjs';
 import { recordBook } from '../../src/utils/league-history/records.mjs';
@@ -290,6 +291,7 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
     if (r.lockedIds.length) lines.push(`  ${r.lockedIds.length} teams are already all but in.`);
     lines.push('');
   }
+  if (rendered.scenarios) for (const line of scenarioFacts(rendered.scenarios, nameOf)) lines.push(line);
 
   // The featured game is the first card on the page: the Game of the Week
   // when there is one, else the game with the most on the line.
@@ -341,6 +343,7 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
     }
     const stakes = stakesByPair.get([franchise1Id, franchise2Id].sort().join('-'));
     for (const fact of stakesFacts(stakes, nameOf)) lines.push(`  ${fact}`);
+    for (const fact of gameScenarioFacts(rendered.scenarios, franchise1Id, franchise2Id, nameOf)) lines.push(`  ${fact}`);
     const keyGame = keyGameByPair.get(pairKey(franchise1Id, franchise2Id));
     for (const fact of matchupSoFarFacts(soFar, franchise1Id, franchise2Id, nameOf)) lines.push(`  ${fact}`);
     if (keyGame) lines.push(`  ${keyGameFact(keyGame, nameOf)}`);
@@ -689,6 +692,49 @@ export function playoffMatchupFacts(card, nameOf) {
     if (po.buck) out.push(`BUCK'S NOTE (printed on the card from Buck Archives, the league historian; do not repeat it word for word): ${po.buck}`);
   }
   return out;
+}
+
+/**
+ * The final week's exact scenarios, as fact-sheet lines (Brandon, 2026-12-09:
+ * the preview lists every real scenario for the playoffs and the seeds, not
+ * the NIT). The page prints the full list under the race board; the copy may
+ * quote these and must not invent any other.
+ */
+export function scenarioFacts(sc, nameOf) {
+  const lines = [
+    `PLAYOFF SCENARIOS (EXACT — all ${2 ** sc.games.length} outcomes of week ${sc.week}, the last regular-season week, were checked;`,
+    '  the article prints this full list under the race board. Quote these exactly; NEVER invent another scenario,',
+    '  and never describe NIT or Toilet Bowl stakes as playoff stakes. "points decide" = tied on record, settled by this week\'s scores):',
+  ];
+  for (const [g, meta] of Object.entries(sc.groups)) {
+    if (sc.groupNames?.[g]) lines.push(`  ${sc.groupNames[g]}:`);
+    for (const t of sc.teams.filter((x) => x.group === g)) {
+      const status = scenarioStatus(t, meta);
+      if (status === 'eliminated') continue;
+      const rec = sc.records?.[t.franchiseId] ? ` (${sc.records[t.franchiseId]})` : '';
+      if (status === 'locked') {
+        lines.push(`    ${nameOf(t.franchiseId)}${rec}: locked into the ${seedLabel(t.results[0].seeds, meta)} no matter what`);
+        continue;
+      }
+      lines.push(`    ${nameOf(t.franchiseId)}${rec}${status === 'clinched' ? ' — has clinched a playoff spot' : ''}:`);
+      for (const r of t.results) lines.push(`      ${seedLabel(r.seeds, meta)}: ${resultText(r, t.franchiseId, sc.games, nameOf)}`);
+    }
+    const out = sc.teams.filter((x) => x.group === g && scenarioStatus(x, meta) === 'eliminated');
+    if (out.length) lines.push(`    Out of the race: ${out.map((x) => nameOf(x.franchiseId)).join(', ')}`);
+  }
+  const quiet = sc.games.filter((g) => !g.affects.length).length;
+  if (quiet) lines.push(`  ${quiet} game${quiet === 1 ? '' : 's'} this week cannot change the playoff field or seeds.`);
+  lines.push('');
+  return lines;
+}
+
+/** One game's line from the exact scenarios: whose fate it moves, or that it moves nobody's. */
+export function gameScenarioFacts(sc, a, b, nameOf) {
+  if (!sc) return [];
+  const g = sc.games.find((x) => (x.a === a && x.b === b) || (x.a === b && x.b === a));
+  if (!g) return [];
+  if (!g.affects.length) return ['PLAYOFF IMPACT (exact): none — this game cannot change the playoff field or seeds.'];
+  return [`PLAYOFF IMPACT (exact): this result changes the playoff fate or seed of ${g.affects.map(nameOf).join(', ')} (see PLAYOFF SCENARIOS).`];
 }
 
 /** What a game is worth, as fact-sheet lines: each side's odds now, with a win, with a loss. */

@@ -572,6 +572,11 @@ export interface MatchupVisuals {
   raceGroups?: Array<{ label: string; race: PlayoffRace }>;
   /** Games left off the cards (a large league shows only the biggest). */
   moreGames?: number;
+  /**
+   * Every final-week scenario, exact (src/utils/playoff-scenarios.mjs), with
+   * each team's record and each group's name. Only in the last regular week.
+   */
+  scenarios?: PlayoffScenarioSet | null;
   /** The playoff edition's masthead (AFL, Dec 2026). Absent on every regular-season preview. */
   playoffEdition?: {
     label: string;
@@ -729,4 +734,24 @@ export interface PlayoffRace {
   lockedIds: string[];
   outIds: string[];
   teamCount: number;
+}
+
+/** One team's fate in one set of final-week results: seed 0 = out; several seeds = points decide. */
+export interface PlayoffScenarioResult {
+  seeds: number[];
+  /** Each term: [game index, winner id] pairs, all of which must happen. Empty term = no matter what. */
+  terms: Array<Array<[number, string]>>;
+}
+
+export interface PlayoffScenarioSet {
+  week: number;
+  approx: boolean;
+  /** Seeding group ('' for a league seeded as one) → its field, byes and play-in seeds. */
+  groups: Record<string, { field: number; byes: number; playIn: number }>;
+  games: Array<{ a: string; b: string; affects: string[] }>;
+  teams: Array<{ franchiseId: string; group: string; results: PlayoffScenarioResult[] }>;
+  /** Group id → display name (conference names); empty for a one-group league. */
+  groupNames?: Record<string, string>;
+  /** franchiseId → "W-L" or "W-L-T" before the final week. */
+  records?: Record<string, string>;
 }

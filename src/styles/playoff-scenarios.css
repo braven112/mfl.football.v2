@@ -1,0 +1,414 @@
+/**
+ * Playoff scenarios (PlayoffScenarios.astro) and the scenario generator.
+ *
+ * Every color is a token defined here per theme, or a site token with a
+ * fallback correct in light AND dark (theming-and-assets.md). Team color
+ * arrives per card as --psc-team = teamAccentVar(fid). Phone first.
+ */
+.psc,
+.psg {
+  --psc-ink: var(--sf-text-primary, #0f1419);
+  --psc-muted: var(--sf-text-secondary, #4b5563);
+  --psc-line: var(--sf-border, #e5e7eb);
+  --psc-card: var(--sf-bg, #ffffff);
+  --psc-inset: var(--color-gray-50, #f8fafc);
+  --psc-in: #15803d;
+  --psc-in-bg: #dcfce7;
+  --psc-out: #b91c1c;
+  --psc-points: #b45309;
+  --psc-points-bg: #fef3c7;
+  --psc-alive-bg: #e0e7ff;
+  --psc-alive: #3730a3;
+  --psc-mine: rgba(28, 73, 124, 0.08);
+}
+
+html.dark .psc,
+html.dark .psg {
+  --psc-ink: var(--sf-text-primary, #f3f4f6);
+  --psc-muted: var(--sf-text-secondary, #a1a1aa);
+  --psc-line: var(--sf-border, rgba(255, 255, 255, 0.12));
+  --psc-card: var(--sf-bg, #16181d);
+  --psc-inset: rgba(255, 255, 255, 0.04);
+  --psc-in: #4ade80;
+  --psc-in-bg: rgba(34, 197, 94, 0.16);
+  --psc-out: #f87171;
+  --psc-points: #fbbf24;
+  --psc-points-bg: rgba(251, 191, 36, 0.14);
+  --psc-alive-bg: rgba(129, 140, 248, 0.18);
+  --psc-alive: #c7d2fe;
+  --psc-mine: rgba(96, 165, 250, 0.12);
+}
+
+.psc {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  color: var(--psc-ink);
+}
+
+.psc-lede,
+.psc-note,
+.psc-legend {
+  margin: 0;
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: 1.5;
+  color: var(--psc-muted);
+}
+
+.psc-note strong {
+  color: var(--psc-ink);
+}
+
+.psc-legend {
+  font-size: var(--font-size-xs, 0.75rem);
+}
+
+.psc-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.psc-group-title {
+  margin: 0.25rem 0 0;
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.psc-team {
+  border: 1px solid var(--psc-line);
+  border-left: 4px solid var(--psc-team, var(--psc-ink));
+  border-radius: 0.625rem;
+  background: var(--psc-card);
+  padding: 0.65rem 0.75rem;
+}
+
+.psc-team--mine {
+  background: var(--psc-mine);
+}
+
+.psc-team-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.psc-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex: none;
+}
+
+.psc-name {
+  font-weight: 800;
+  font-size: var(--font-size-base, 1rem);
+}
+
+.psc-rec {
+  font-variant-numeric: tabular-nums;
+  color: var(--psc-muted);
+  font-size: var(--font-size-sm, 0.875rem);
+}
+
+.psc-chip {
+  margin-left: auto;
+  font-size: var(--font-size-2xs, 0.6875rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+
+.psc-chip--clinched,
+.psc-chip--play-in {
+  color: var(--psc-in);
+  background: var(--psc-in-bg);
+}
+
+.psc-chip--alive {
+  color: var(--psc-alive);
+  background: var(--psc-alive-bg);
+}
+
+.psc-results {
+  margin: 0.5rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.psc-result {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, max-content) minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+}
+
+@media (max-width: 30rem) {
+  .psc-result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.psc-result dt {
+  font-weight: 800;
+  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--psc-in);
+}
+
+.psc-result--out dt {
+  color: var(--psc-out);
+}
+
+.psc-result--points dt {
+  color: var(--psc-points);
+}
+
+.psc-result dd {
+  margin: 0;
+}
+
+.psc-result ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: 1.45;
+}
+
+.psc-result li + li::before {
+  content: 'or ';
+  color: var(--psc-muted);
+  font-style: italic;
+}
+
+.psc-games {
+  background: var(--psc-inset);
+  border-radius: 0.625rem;
+  padding: 0.6rem 0.75rem;
+}
+
+.psc-games-title {
+  margin: 0 0 0.35rem;
+  font-size: var(--font-size-xs, 0.75rem);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--psc-muted);
+}
+
+.psc-games ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: var(--font-size-sm, 0.875rem);
+}
+
+.psc-game {
+  font-weight: 700;
+}
+
+.psc-affects {
+  display: block;
+  color: var(--psc-muted);
+  font-size: var(--font-size-xs, 0.75rem);
+}
+
+/* ── Scenario generator ── */
+.psg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  color: var(--psc-ink);
+}
+
+.psg-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.psg-count {
+  margin: 0;
+  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--psc-muted);
+}
+
+.psg-games {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.psg-game {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.psg-vs {
+  font-size: var(--font-size-2xs, 0.6875rem);
+  text-transform: uppercase;
+  color: var(--psc-muted);
+}
+
+.psg-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--psc-line);
+  border-radius: 0.5rem;
+  background: var(--psc-card);
+  color: var(--psc-ink);
+  font: inherit;
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.psg-pick img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex: none;
+}
+
+.psg-pick span {
+  overflow-wrap: anywhere;
+}
+
+.psg-pick[aria-pressed='true'] {
+  border-color: var(--psc-in);
+  outline: 1px solid var(--psc-in);
+  outline-offset: -2px;
+  background: var(--psc-in-bg);
+}
+
+.psg-pick:focus-visible {
+  outline: 2px solid var(--psc-ink);
+  outline-offset: 2px;
+}
+
+.psg-out {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.psg-field {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.psg-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.375rem;
+  background: var(--psc-inset);
+  font-size: var(--font-size-sm, 0.875rem);
+}
+
+.psg-row--mine {
+  background: var(--psc-mine);
+}
+
+.psg-name {
+  font-weight: 700;
+}
+
+.psg-seed {
+  color: var(--psc-muted);
+  text-align: right;
+}
+
+.psg-row--set .psg-seed {
+  color: var(--psc-in);
+  font-weight: 800;
+}
+
+.psg-row--out .psg-seed {
+  color: var(--psc-out);
+}
+
+/* ── If you win / if you lose table ── */
+.pst {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm, 0.875rem);
+}
+
+.pst th {
+  text-align: left;
+  font-size: var(--font-size-2xs, 0.6875rem);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--psc-muted);
+  padding: 0.25rem 0.4rem;
+}
+
+.pst td {
+  padding: 0.45rem 0.4rem;
+  border-top: 1px solid var(--psc-line);
+  vertical-align: top;
+}
+
+.pst-team {
+  font-weight: 800;
+  color: var(--psc-team, var(--psc-ink));
+}
+
+.pst-rec {
+  display: block;
+  font-weight: 400;
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--psc-muted);
+}
+
+.pst-cell {
+  font-weight: 700;
+}
+
+.pst-cell--in {
+  color: var(--psc-in);
+}
+
+.pst-cell--out {
+  color: var(--psc-out);
+}
+
+.pst-cell--maybe {
+  color: var(--psc-points);
+}
+
+.pst-cell small {
+  display: block;
+  font-weight: 400;
+  color: var(--psc-muted);
+}
+
+.pst-more summary {
+  cursor: pointer;
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--psc-muted);
+}
