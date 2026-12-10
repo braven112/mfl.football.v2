@@ -68,14 +68,12 @@ const groups: Array<{ id: string; name: string | null; meta: GroupMeta; rows: Ro
             <Fragment>
               <tr class:list={{ 'psc-team--mine': t.franchiseId === myTeamId }} style={`--psc-team: ${teamAccentVar(t.franchiseId)}`}>
                 <td class="pst-team">
-                  <span class="pst-id">
-                    {teamOf(t.franchiseId).icon && (
-                      <img class="pst-logo" src={teamOf(t.franchiseId).icon} alt="" width="32" height="32" loading="lazy" />
-                    )}
-                    <span>
-                      {nameOf(t.franchiseId)}
-                      <span class="pst-rec">{scenarios.records?.[t.franchiseId] ?? ''}</span>
-                    </span>
+                  <!-- Logo only (Brandon, 2026-12-10); the name is its alt text and tooltip. -->
+                  <span class="pst-id" title={nameOf(t.franchiseId)}>
+                    {teamOf(t.franchiseId).icon
+                      ? <img class="pst-logo" src={teamOf(t.franchiseId).icon} alt={nameOf(t.franchiseId)} width="36" height="36" loading="lazy" />
+                      : <span class="pst-abbr">{teamOf(t.franchiseId).short}</span>}
+                    <span class="pst-rec">{scenarios.records?.[t.franchiseId] ?? ''}</span>
                   </span>
                 </td>
                 {[win, loss].map((c) => (
@@ -86,7 +84,7 @@ const groups: Array<{ id: string; name: string | null; meta: GroupMeta; rows: Ro
                 <tr class="pst-detail">
                   <td colspan="3">
                     <details class="pst-more">
-                      <summary>Every scenario for {nameOf(t.franchiseId)}</summary>
+                      <summary>Every scenario</summary>
                       <dl class="psc-results">
                         {t.results.map((r: ScenarioResult) => (
                           <div class:list={['psc-result', { 'psc-result--out': r.seeds.length === 1 && r.seeds[0] === 0, 'psc-result--points': r.seeds.length > 1 }]}>
