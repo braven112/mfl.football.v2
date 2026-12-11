@@ -104,14 +104,6 @@ for (const b of outlook?.allBrackets ?? brackets) {
 // winners tab, the first consolation bracket on the other.
 const oddsBracket = currentWeek !== null && !customView ? brackets.find(b => b.rounds.length > 0) : undefined;
 const oddsForTab = oddsBracket ? outlook?.initial.titleOdds[oddsBracket.id] : undefined;
-// ── Art (Brandon's Nano Banana set, Dec 2026) ──
-// The header wears the trophy everywhere but a consolation tab; the AFL's NIT
-// tab gets its own quiet silver bracket (never the trophy: the NIT is modest),
-// and TheLeague's Toilet Bowl keeps the plain header.
-const isNitTab = tabView === 'toilet' && brackets.some(b => /\bNIT\b/.test(b.name ?? ''));
-const heroArt = tabView === 'toilet'
-  ? (isNitTab ? '/assets/playoffs/nit-banner.webp' : null)
-  : (customView ? null : '/assets/playoffs/title-banner.webp');
 // The champion moment: only once the title game is FINAL (a pennant is for a
 // title won, never one in play — championship-mark rule).
 const champion = (() => {
@@ -135,10 +127,7 @@ const isMine = (game: MatchupView) =>
 
 <TheLeagueLayout title="Playoff Brackets">
   <section class="playoff-page playoff-accent" data-league={leagueSlug}>
-    <header
-      class:list={['playoff-hero', { 'playoff-hero--art': heroArt, 'playoff-hero--nit': isNitTab }]}
-      style={heroArt ? `--playoff-hero-art: url('${heroArt}')` : undefined}
-    >
+    <header class="playoff-hero">
       <div>
         <h1 class="hero-title">Playoff Brackets</h1>
         {usedReconstructedBracket && (
@@ -1321,49 +1310,6 @@ const isMine = (game: MatchupView) =>
     }
   }
 
-  /* ── Header art: dark in both themes, so its text is set light here ── */
-  /* Title over tabs on the left, so the art's subject owns the right side. */
-  .playoff-hero--art {
-    position: relative;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    min-height: 220px;
-    color: #f6f1e6;
-    border-color: var(--playoff-gold-line);
-    background:
-      linear-gradient(90deg, rgba(6, 12, 10, 0.94) 0%, rgba(6, 12, 10, 0.78) 42%, rgba(6, 12, 10, 0.05) 78%),
-      var(--playoff-hero-art) center 20% / cover no-repeat,
-      #0b1411;
-  }
-  .playoff-hero--nit {
-    border-color: rgba(203, 213, 225, 0.35);
-    background:
-      linear-gradient(90deg, rgba(30, 38, 48, 0.9) 0%, rgba(30, 38, 48, 0.55) 40%, rgba(30, 38, 48, 0) 70%),
-      var(--playoff-hero-art) center / cover no-repeat,
-      #4b5563;
-  }
-  .playoff-hero--art .hero-title {
-    color: #f6f1e6;
-    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
-  }
-  .playoff-hero--art .hero-note {
-    color: rgba(246, 241, 230, 0.8);
-  }
-  .playoff-hero--art .view-tab {
-    background: rgba(255, 255, 255, 0.08);
-    --icon-btn-default-text-color: #f6f1e6;
-    --icon-btn-default-focus-color: #f6f1e6;
-  }
-  .playoff-hero--art .view-tab:hover {
-    background: rgba(255, 255, 255, 0.16);
-    border-color: rgba(255, 255, 255, 0.3);
-  }
-  .playoff-hero--art .view-tab.active {
-    background: rgba(212, 178, 106, 0.22);
-    border-color: #d4b26a;
-  }
-
   /* ── Champion moment: the title game is final ──
      The art stands alone (confetti is too busy to carry text); the champion
      sits on a solid panel beside it (desktop) or under it (phone). */
@@ -1420,21 +1366,6 @@ const isMine = (game: MatchupView) =>
     font-variant-numeric: tabular-nums;
   }
   @media (max-width: 640px) {
-    /* Phone: title and tabs move left so the art's subject sits clear of them on the right. */
-    .playoff-hero--art {
-      align-items: flex-start;
-      background:
-        linear-gradient(90deg, rgba(6, 12, 10, 0.9) 0%, rgba(6, 12, 10, 0.55) 45%, rgba(6, 12, 10, 0) 75%),
-        linear-gradient(180deg, #07090b 0%, #07090b 22%, rgba(7, 9, 11, 0) 50%),
-        var(--playoff-hero-art) 56% bottom / auto 78% no-repeat,
-        #07090b;
-    }
-    .playoff-hero--nit {
-      background:
-        linear-gradient(90deg, rgba(30, 38, 48, 0.9) 0%, rgba(30, 38, 48, 0.5) 50%, rgba(30, 38, 48, 0) 75%),
-        var(--playoff-hero-art) 20% center / cover no-repeat,
-        #4b5563;
-    }
     .champion-moment {
       grid-template-columns: 1fr;
     }
