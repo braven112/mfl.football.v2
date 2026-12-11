@@ -22,6 +22,8 @@ import { ensureLeaguePrefix, getLeagueBySlug } from '../../../config/leagues';
 import { getLeagueTeamBrands } from '../../../utils/league-team-brands';
 import type { MyTeamWeek, LineupProblem } from '../../../utils/my-team-week';
 import ThemeImage from '../ThemeImage.astro';
+import PlayoffYourGame from '../playoffs/PlayoffYourGame.astro';
+import '../../../styles/playoff-accent.css';
 
 export interface MyTeamTile {
   label: string;
@@ -62,6 +64,7 @@ const recordText = data.record
   ? `${data.record.wins}-${data.record.losses}${data.record.ties ? `-${data.record.ties}` : ''}`
   : '—';
 
+const playoff = data.playoff ?? null;
 const tiles: MyTeamTile[] = [
   {
     label: 'Record',
@@ -70,13 +73,21 @@ const tiles: MyTeamTile[] = [
     href: href('/standings'),
     icon: icon('/standings'),
   },
-  {
+  // In the playoffs the game block below says who you play; the schedule's
+  // week tile would only repeat it (or say TBD, MFL's schedule has no playoff games).
+  ...(playoff ? [{
+    label: 'Seed',
+    value: (playoff.game.home.team?.id === playoff.myTeamId ? playoff.game.home.seedLabel : playoff.game.away.seedLabel) ?? '—',
+    sub: playoff.roundName ?? '',
+    href: href('/playoffs'),
+    icon: icon('/playoffs'),
+  } satisfies MyTeamTile] : [{
     label: `Week ${data.week}`,
     value: firstGame ? (firstGame.isHome ? 'vs.' : 'at') : 'TBD',
     sub: opponentNames.length ? opponentNames.join(' & ') : 'see the schedule',
     href: href('/schedule'),
     icon: icon('/schedule'),
-  },
+  } satisfies MyTeamTile]),
   {
     label: 'Roster',
     value: rosterCount != null ? `${rosterCount}` : '—',
@@ -156,6 +167,24 @@ const actions = [
     </div>
   )}
 
+  {playoff && (
+    <div class="playoff-accent mtw__playoff">
+      <PlayoffYourGame
+        game={playoff.game}
+        gameKey={playoff.gameKey}
+        bracketId={playoff.bracketId}
+        bracketName={playoff.bracketName}
+        bracketHref={href('/playoffs')}
+        roundName={playoff.roundName}
+        homeWin={playoff.homeWin}
+        myTeamId={playoff.myTeamId}
+        titleOdds={playoff.titleOdds}
+        stakes={playoff.stakes}
+        kicker={`Week ${playoff.game.week}`}
+      />
+    </div>
+  )}
+
   <div class="mtw__grid">
     {tiles.map((t) => (
       <a href={t.href} class="mtw__tile">
@@ -193,6 +222,11 @@ const actions = [
     display: flex;
     flex-direction: column;
     gap: 1rem;
+  }
+
+  /* The playoff game sits on the card as its own inset panel. */
+  .mtw__playoff :global(.pyg) {
+    box-shadow: none;
   }
 
   .mtw__team {

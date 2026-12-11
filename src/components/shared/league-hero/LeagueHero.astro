@@ -43,6 +43,8 @@ import TradeDeadlineHero from '../TradeDeadlineHero';
 import { getLeagueBySlug, ensureLeaguePrefix, type CanonicalLeagueSlug } from '../../../config/leagues';
 import AflPlayoffsHero from '../AflPlayoffsHero.astro';
 import AflChampionshipHero from '../AflChampionshipHero.astro';
+import PlayoffChampionHero from '../playoffs/PlayoffChampionHero.astro';
+import PlayoffRoundHero from '../playoff-heroes/PlayoffRoundHero.astro';
 import AflEventHero from '../AflEventHero.astro';
 import LeagueCompositeHero from '../LeagueCompositeHero.astro';
 import LiveScoringHero from '../LiveScoringHero';
@@ -95,9 +97,26 @@ interface Props {
    * when the page found one. The resolver reaches `breaking-story` only then.
    */
   breaking?: ViewerBreakingStory | null;
+  /** Title odds + this week's win chances for the playoff heroes (homepage-playoffs.ts). */
+  playoffOdds?: import('../../../utils/homepage-playoffs').PlayoffHeroOdds | null;
+  /**
+   * The league's champion, once the title game is final: replaces the generic
+   * champion-crowned card with one that names the team. `force` shows it
+   * whatever the hero state (review only, `?championPreview`).
+   */
+  champion?: { data: import('../../../utils/homepage-playoffs').HomepageChampion; href: string; force?: boolean } | null;
+  /** The playoff round hero (Wild Card / Semifinals / Title Game look, shared with TheLeague). */
+  playoffRound?: PlayoffRoundProp | null;
 }
 
-const { league, state, config, standings, userFranchiseId, backdrop = null, liveScoring, mondaySpotlight, breaking = null } = Astro.props;
+export interface PlayoffRoundProp {
+  view: import('../../../utils/hero-data/playoff-round-data').PlayoffRoundView;
+  brand: import('../playoff-heroes/round-hero-brand').RoundHeroBrand;
+  r: (path: string) => string;
+}
+
+const { league, state, config, standings, userFranchiseId, backdrop = null, liveScoring, mondaySpotlight, breaking = null, playoffOdds = null, champion = null, playoffRound = null } = Astro.props;
+const showChampion = !!champion && (champion.force || (state.kind === 'calendar-event' && state.role === 'champion-crowned'));
 
 const profile = getLeagueHeroProfile(league);
 // Built from the registry, never written as a literal — the path belongs to
@@ -157,12 +176,17 @@ const clampsSummary = state.kind === 'feature' || slot === 'article' || slot ===
     resolveLeaguePath={(path) => path}
     referenceDate={breaking.referenceDate}
   />
+) : showChampion ? (
+  <PlayoffChampionHero champion={champion!.data} href={champion!.href} myTeamId={userFranchiseId} />
+) : (state.kind === 'playoffs' || state.kind === 'championship') && !view && playoffRound ? (
+  <PlayoffRoundHero view={playoffRound.view} r={playoffRound.r} brand={playoffRound.brand} odds={playoffOdds} myTeamId={userFranchiseId} />
 ) : state.kind === 'playoffs' && !view && config && standings ? (
   <AflPlayoffsHero
     teams={config.teams}
     standings={standings}
     config={config}
     userFranchiseId={userFranchiseId}
+    odds={playoffOdds}
   />
 ) : state.kind === 'championship' && !view && config && standings ? (
   <AflChampionshipHero
@@ -170,6 +194,7 @@ const clampsSummary = state.kind === 'feature' || slot === 'article' || slot ===
     standings={standings}
     config={config}
     userFranchiseId={userFranchiseId}
+    odds={playoffOdds}
   />
 ) : view && view.composite && (view.model || view.screenshot) ? (
   <LeagueCompositeHero

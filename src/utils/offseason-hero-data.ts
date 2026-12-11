@@ -320,12 +320,15 @@ const STARTER_COUNT = 9;
  * set lineup used to compare playoff opponents in the round heroes; falls to 0
  * for every team before the season's projections publish.
  */
-export function getFranchiseProjectedTotals(leagueYear: number): Map<string, number> {
+export function getFranchiseProjectedTotals(
+  leagueYear: number,
+  league: CanonicalLeagueSlug = 'theleague',
+): Map<string, number> {
   const out = new Map<string, number>();
-  const rosterData = readJsonFile(`${THELEAGUE_DATA_PATH}/mfl-feeds/${leagueYear}/rosters.json`);
+  const rosterData = readJsonFile(feedPath(league, leagueYear, 'rosters.json'));
   const franchises = rosterData?.rosters?.franchise;
   if (!franchises) return out;
-  const projections = getProjectionMap(leagueYear);
+  const projections = getProjectionMap(leagueYear, league);
 
   for (const franchise of Array.isArray(franchises) ? franchises : [franchises]) {
     const players = Array.isArray(franchise.player)

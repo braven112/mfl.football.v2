@@ -8,13 +8,18 @@
  * Styles: src/styles/playoff-round-hero.css (.pch).
  */
 import type { PlayoffRoundView } from '../../../utils/hero-data/playoff-round-data';
+import { THELEAGUE_ROUND_BRAND, type RoundHeroBrand } from './round-hero-brand';
+import type { PlayoffHeroOdds } from '../../../utils/homepage-playoffs';
+import { formatPair } from '../../../utils/playoff-outlook';
 
 export interface Props {
   view: PlayoffRoundView;
   r: (path: string) => string;
+  odds?: PlayoffHeroOdds | null;
+  brand?: RoundHeroBrand;
 }
 
-const { view } = Astro.props;
+const { view, odds, brand = THELEAGUE_ROUND_BRAND } = Astro.props;
 const game = view.games[0];
 const a = game?.teams[0];
 const b = game?.teams[1];
@@ -25,6 +30,9 @@ if (a && b) {
   if (a.record || b.record) rows.push({ a: a.record || '—', l: 'Record', b: b.record || '—' });
   if (a.pointsFor || b.pointsFor) rows.push({ a: a.pointsFor || '—', l: 'Points For', b: b.pointsFor || '—' });
   if (a.proj > 0 || b.proj > 0) rows.push({ a: a.proj.toFixed(1), l: 'Proj', b: b.proj.toFixed(1) });
+  const wa = odds?.win[a.franchiseId];
+  const wb = odds?.win[b.franchiseId];
+  if (wa != null && wb != null) { const [fa, fb] = formatPair(wa); rows.push({ a: fa, l: 'Win chance', b: fb }); }
 }
 ---
 

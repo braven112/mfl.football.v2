@@ -1,4 +1,4 @@
-import SemifinalHero from '../../src/components/theleague/playoff-heroes/SemifinalHero.astro';
+import SemifinalHero from '../../src/components/shared/playoff-heroes/SemifinalHero.astro';
 import { semifinalView, resolvePath } from '../fixtures/playoff-round';
 
 /**

@@ -25,6 +25,8 @@ import { getFranchiseBrand } from '../franchise-brand';
 import { normalizeTeamCode } from '../nfl-logo';
 import { chooseTeamName } from '../team-names';
 import { isEspnCdnUrl } from '../espn-cdn';
+import type { CanonicalLeagueSlug } from '../../config/leagues';
+import type { BracketView } from '../playoff-bracket-views';
 
 export type PlayoffRoundKind = 'wild-card' | 'semifinals' | 'championship';
 
@@ -237,13 +239,19 @@ export function buildPlayoffRoundView(params: {
   userFranchiseId?: string;
   /** The live NFL week (metadata.week) — steers round selection to this week. */
   currentWeek?: number;
+  /** Whose feeds (headliners, projections). TheLeague unless named. */
+  league?: CanonicalLeagueSlug;
+  /** A league's own franchise brands; TheLeague's config when omitted. */
+  brandOf?: RoundViewDeps['brandOf'];
+  /** The league's own round names, by round shape. */
+  labels?: Partial<Record<PlayoffRoundKind, string>>;
 }): PlayoffRoundView | null {
-  const { seasonYear, bracketSummary, standingsFranchises, teamAssets, userFranchiseId, currentWeek } = params;
+  const { seasonYear, bracketSummary, standingsFranchises, teamAssets, userFranchiseId, currentWeek, league = 'theleague', brandOf, labels } = params;
 
   const players = getPlayerMap(seasonYear);
-  const headliners = getFranchiseCompositableHeadliners(seasonYear);
+  const headliners = getFranchiseCompositableHeadliners(seasonYear, league);
   const headlinerByFid = new Map(headliners.map((h) => [h.franchiseId, h.playerId]));
-  const projTotals = getFranchiseProjectedTotals(seasonYear);
+  const projTotals = getFranchiseProjectedTotals(seasonYear, league);
 
   const recordByFid = new Map<string, string>();
   const pfByFid = new Map<string, string>();
@@ -254,10 +262,10 @@ export function buildPlayoffRoundView(params: {
   }
 
   const deps: RoundViewDeps = {
-    brandOf: (fid) => {
+    brandOf: brandOf ?? ((fid) => {
       const b = getFranchiseBrand(fid);
       return { name: b.name, color: b.color, colorPrimary: b.colorPrimary, colorSecondary: b.colorSecondary, crest: b.groupMe, icon: b.icon };
-    },
+    }),
     shortNameOf: (fid) => {
       const a = teamAssets.get(fid);
       if (!a) return '';
@@ -286,5 +294,36 @@ export function buildPlayoffRoundView(params: {
     userFranchiseId,
   };
 
-  return assembleRoundView(bracketSummary, deps, currentWeek);
+  const view = assembleRoundView(bracketSummary, deps, currentWeek);
+  return view && labels?.[view.kind] ? { ...view, label: labels[view.kind]! } : view;
+}
+
+/**
+ * The bracket views' games (the shared Playoffs page's shape) as the compact
+ * summary the round heroes read — for a league whose hero takes its brackets
+ * from those views rather than TheLeague's own bracket summary.
+ */
+export function summaryFromBracketViews(views: BracketView[]): PlayoffBracketSummaryGame[] {
+  const out: PlayoffBracketSummaryGame[] = [];
+  for (const b of views) {
+    for (const round of b.roundsView) {
+      for (const g of round) {
+        const side = (s: BracketView['roundsView'][number][number]['home'], pts?: number) => ({
+          franchiseId: s.team?.id,
+          seed: (s.team as { originalSeed?: number } | undefined)?.originalSeed,
+          displayName: s.label,
+          icon: s.icon,
+          points: pts,
+        });
+        out.push({
+          gameId: `${b.id}-${g.id}`,
+          roundWeek: g.week,
+          home: side(g.home, g.scores.home),
+          away: side(g.away, g.scores.away),
+          isComplete: g.status === 'final',
+        });
+      }
+    }
+  }
+  return out;
 }

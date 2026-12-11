@@ -1,0 +1,138 @@
+---
+/**
+ * Keeps a page's playoff outlook live: reads /api/playoff-live for the
+ * current week, re-runs `computeOutlook` (the same code the server rendered
+ * with) and rewrites every win-chance bar and title-odds row on the page.
+ *
+ * Any page may render it once — the bracket page, the homepage playoff cards.
+ * It carries the spec as JSON; the nodes it updates are found by their
+ * `data-wp-key` / `data-odds-*` hooks, wherever they are.
+ */
+import type { OutlookSpec } from '../../../utils/playoff-outlook';
+
+interface Props {
+  spec: OutlookSpec;
+  leagueId: string;
+  year: number;
+}
+const { spec, leagueId, year } = Astro.props;
+---
+
+{spec.currentWeek !== null && (
+  <script
+    type="application/json"
+    data-playoff-outlook
+    data-league-id={leagueId}
+    data-year={year}
+    set:html={JSON.stringify(spec).replace(/</g, '\\u003c')}
+  />
+)}
+
+<script>
+  import { computeOutlook, formatOdds, formatPair, type LiveTeamRead, type OutlookSpec } from '../../../utils/playoff-outlook';
+
+  const POLL_MS = 60_000;
+  let timer: ReturnType<typeof setInterval> | null = null;
+
+  function paint(outlook: ReturnType<typeof computeOutlook>) {
+    for (const [key, game] of Object.entries(outlook.games)) {
+      if (game.homeWin === null) continue;
+      document.querySelectorAll<HTMLElement>(`[data-wp-key="${key}"]`).forEach((node) => {
+        const p = game.homeWin as number;
+        node.dataset.leader = p > 0.5 ? 'home' : p < 0.5 ? 'away' : 'even';
+        const home = node.querySelector('[data-wp-home]');
+        const away = node.querySelector('[data-wp-away]');
+        const fill = node.querySelector<HTMLElement>('[data-wp-fill]');
+        const [homePct, awayPct] = formatPair(p);
+        if (home) home.textContent = homePct;
+        if (away) away.textContent = awayPct;
+        if (fill) fill.style.width = `${(p * 100).toFixed(1)}%`;
+      });
+    }
+    document.querySelectorAll<HTMLElement>('[data-odds-bracket]').forEach((box) => {
+      const odds = outlook.titleOdds[box.dataset.oddsBracket ?? ''] ?? {};
+      const top = Math.max(0.0001, ...Object.values(odds));
+      const rows = Array.from(box.querySelectorAll<HTMLElement>('[data-odds-team]'));
+      rows.forEach((row) => {
+        const p = odds[row.dataset.oddsTeam ?? ''] ?? 0;
+        const pct = row.querySelector('[data-odds-pct]');
+        const fill = row.querySelector<HTMLElement>('[data-odds-fill]');
+        if (pct) pct.textContent = formatOdds(p);
+        if (fill) fill.style.width = `${Math.max(2, (p / top) * 100).toFixed(1)}%`;
+      });
+      // A ranked list stays ranked: re-order by the new odds, and move the
+      // "Show all" cut with it.
+      const list = rows[0]?.parentElement;
+      const limit = Number(box.dataset.oddsLimit ?? 0);
+      if (list && rows.length > 1 && list.tagName === 'OL') {
+        rows
+          .sort((a, b) => (odds[b.dataset.oddsTeam ?? ''] ?? 0) - (odds[a.dataset.oddsTeam ?? ''] ?? 0))
+          .forEach((row, i) => {
+            if (limit) row.classList.toggle('pto__row--more', i >= limit);
+            list.appendChild(row);
+          });
+      }
+    });
+  }
+
+  async function refresh(spec: OutlookSpec, leagueId: string, year: string): Promise<boolean> {
+    try {
+      const res = await fetch(`/api/playoff-live?L=${leagueId}&week=${spec.currentWeek}&year=${year}`);
+      if (!res.ok) return false;
+      const data = await res.json();
+      // `ok: false` is a failed MFL read, not "nobody has scored": keep what
+      // is on screen rather than repaint it from nothing.
+      if (!data?.ok || !data.teams) return false;
+      const teams = data.teams as Record<string, LiveTeamRead>;
+      paint(computeOutlook(spec, teams));
+      // Keep polling only while a game is actually being played.
+      return Object.values(teams).some((t) => t.live > 0 && t.remaining > 0);
+    } catch {
+      return false;
+    }
+  }
+
+  function init() {
+    if (timer) clearInterval(timer);
+    timer = null;
+    document.querySelectorAll<HTMLElement>('[data-odds-more]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const box = btn.closest<HTMLElement>('[data-odds-bracket]');
+        if (!box) return;
+        const open = box.toggleAttribute('data-expanded');
+        btn.setAttribute('aria-expanded', String(open));
+        btn.textContent = open ? 'Show fewer' : `Show all ${box.querySelectorAll('[data-odds-team]').length}`;
+      });
+    });
+    const node = document.querySelector<HTMLElement>('script[data-playoff-outlook]');
+    if (!node) return;
+    let spec: OutlookSpec;
+    try {
+      spec = JSON.parse(node.textContent || '');
+    } catch {
+      return;
+    }
+    const leagueId = node.dataset.leagueId ?? '';
+    const year = node.dataset.year ?? '';
+    refresh(spec, leagueId, year).then((live) => {
+      if (!live) return;
+      timer = setInterval(() => {
+        if (document.visibilityState !== 'visible') return;
+        refresh(spec, leagueId, year).then((still) => {
+          if (!still && timer) {
+            clearInterval(timer);
+            timer = null;
+          }
+        });
+      }, POLL_MS);
+    });
+  }
+
+  // ClientRouter: init on every page load, gated on the spec node the swap
+  // replaced; the interval is cleared before each swap so it never stacks.
+  document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:before-swap', () => {
+    if (timer) clearInterval(timer);
+    timer = null;
+  });
+</script>

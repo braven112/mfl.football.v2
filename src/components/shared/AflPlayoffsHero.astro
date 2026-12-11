@@ -7,6 +7,9 @@
  * they belong to.
  */
 import { chooseTeamName } from '../../utils/team-names';
+import type { PlayoffHeroOdds } from '../../utils/homepage-playoffs';
+import { formatPair } from '../../utils/playoff-outlook';
+import PlayoffHeroOddsStrip from './playoffs/PlayoffHeroOdds.astro';
 import { getConferenceStandings } from '../../utils/standings';
 import { getConferenceLogo, getConferenceLogoDark, type ConferenceId } from '../../utils/afl-conference';
 import ThemeImage from './ThemeImage.astro';
@@ -25,9 +28,17 @@ interface Props {
   standings: any[];
   config: any;
   userFranchiseId?: string;
+  /** This week's win chances + the title race (homepage-playoffs.ts). */
+  odds?: PlayoffHeroOdds | null;
 }
 
-const { teams, standings, config, userFranchiseId } = Astro.props;
+const { teams, standings, config, userFranchiseId, odds = null } = Astro.props;
+const winOf = (id: string) => odds?.win[id];
+/** Both sides of one game as whole percentages that add to 100. */
+function pairOf(homeId: string, awayId: string): [string, string] | null {
+  const p = winOf(homeId);
+  return p != null && winOf(awayId) != null ? formatPair(p) : null;
+}
 const teamMap = new Map(teams.map(t => [t.franchiseId, t]));
 
 interface SeedEntry {
@@ -102,6 +113,9 @@ function formatRecord(wlt: string): string {
               {home.icon && <img src={home.icon} alt="" class="afl-playoffs-hero__icon" loading="lazy" />}
               <span class="afl-playoffs-hero__name">{home.name}</span>
               <span class="afl-playoffs-hero__record">{formatRecord(home.record)}</span>
+              {pairOf(home.franchiseId, away.franchiseId) && (
+                <span class:list={['afl-playoffs-hero__win', { 'afl-playoffs-hero__win--fav': winOf(home.franchiseId)! >= 0.5 }]} title="Chance to win this game">{pairOf(home.franchiseId, away.franchiseId)![0]}</span>
+              )}
             </div>
             <div class="afl-playoffs-hero__vs" aria-hidden="true">vs</div>
             <div class:list={['afl-playoffs-hero__team', { 'afl-playoffs-hero__team--user': away.isUser }]}>
@@ -109,12 +123,22 @@ function formatRecord(wlt: string): string {
               {away.icon && <img src={away.icon} alt="" class="afl-playoffs-hero__icon" loading="lazy" />}
               <span class="afl-playoffs-hero__name">{away.name}</span>
               <span class="afl-playoffs-hero__record">{formatRecord(away.record)}</span>
+              {pairOf(home.franchiseId, away.franchiseId) && (
+                <span class:list={['afl-playoffs-hero__win', { 'afl-playoffs-hero__win--fav': winOf(away.franchiseId)! >= 0.5 }]} title="Chance to win this game">{pairOf(home.franchiseId, away.franchiseId)![1]}</span>
+              )}
             </div>
           </article>
         ))}
       </div>
     ))}
   </div>
+
+  {Object.keys(odds?.win ?? {}).length > 0 && <p class="afl-playoffs-hero__key">Record · chance to win this game</p>}
+  {odds?.title && (
+    <div class="afl-playoffs-hero__odds">
+      <PlayoffHeroOddsStrip rows={odds.title.rows} myTeamId={userFranchiseId} href="/afl-fantasy/playoffs" />
+    </div>
+  )}
 
   <a href="/afl-fantasy/playoffs" class="cta-link afl-playoffs-hero__cta">
     Full bracket
@@ -235,7 +259,7 @@ function formatRecord(wlt: string): string {
 
   .afl-playoffs-hero__team {
     display: grid;
-    grid-template-columns: 1.5rem 1.25rem 1fr auto;
+    grid-template-columns: 1.5rem 1.25rem 1fr auto auto;
     align-items: center;
     gap: 0.5rem;
     font-size: 0.8125rem;
@@ -308,6 +332,33 @@ function formatRecord(wlt: string): string {
     font-size: var(--font-size-2xs);
     color: var(--color-gray-500, #6b7280);
     font-variant-numeric: tabular-nums;
+  }
+
+  .afl-playoffs-hero__win {
+    flex: none;
+    min-width: 2.4rem;
+    text-align: right;
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-gray-500, #6b7280);
+  }
+
+  .afl-playoffs-hero__win--fav {
+    color: var(--color-gray-800, #1f2937);
+    font-weight: 800;
+  }
+
+  .afl-playoffs-hero__key {
+    margin: 0.5rem 0 0;
+    text-align: right;
+    font-size: var(--font-size-xs);
+    color: var(--color-gray-500, #6b7280);
+  }
+
+  .afl-playoffs-hero__odds {
+    margin-top: 1rem;
+    color: var(--color-gray-800, #1f2937);
   }
 
   .afl-playoffs-hero__vs {

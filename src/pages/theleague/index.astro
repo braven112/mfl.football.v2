@@ -20,6 +20,8 @@ import LiveScoringTestDrive from '../../components/shared/LiveScoringTestDrive.a
 import { showTestDriveHero } from '../../utils/live-scoring-test-drive';
 import WhatsNext from '../../components/shared/WhatsNext.astro';
 import HpTeamSnapshot from '../../components/theleague/hp-sections/HpTeamSnapshot.astro';
+import PlayoffOutlookLive from '../../components/shared/playoffs/PlayoffOutlookLive.astro';
+import { loadTheLeagueHomepagePlayoffs, loadTheLeagueChampion } from '../../utils/homepage-playoffs';
 import HpStandingsCompact from '../../components/theleague/hp-sections/HpStandingsCompact.astro';
 import HpUnsignedFaCard from '../../components/theleague/hp-sections/HpUnsignedFaCard.astro';
 import HpAuctionsCard from '../../components/theleague/hp-sections/HpAuctionsCard.astro';
@@ -267,6 +269,19 @@ const myTeamWeek = myTeamFranchiseId
     })
   : null;
 
+// The playoffs on the homepage (Dec 2026): the league's title odds for
+// everyone, and the owner's own playoff game leading the My Team card. Same
+// brackets and outlook as the Playoffs page (src/utils/homepage-playoffs.ts);
+// null until the playoffs are under way.
+const homepagePlayoffs = await loadTheLeagueHomepagePlayoffs(
+  getCurrentSeasonYear(heroReferenceDate),
+  myTeamFranchiseId,
+  // `?playoffPreview` shows the cards before the playoffs start (review only).
+  Astro.url.searchParams.has('playoffPreview'),
+).catch(() => null);
+const myTeamWeekWithPlayoff =
+  myTeamWeek && homepagePlayoffs?.mine ? { ...myTeamWeek, playoff: homepagePlayoffs.mine } : myTeamWeek;
+
 // Whether this season's reveal is already locked — read here rather than in
 // the resolver so that stays synchronous and side-effect free. Reads
 // `heroReferenceDate`, never `effectiveDate`: the latter is undefined on a
@@ -287,6 +302,25 @@ const rawHeroState = resolveHeroState(
   tlTradeCheck.mfl,
 );
 const heroState = await enrichHeroState(rawHeroState);
+
+// The champion hero, the week after the title game — the same one the AFL
+// shows (Brandon, 2026-12-11). `?championPreview` shows it now, with the two
+// title favorites and placeholder scores until a title game is final (review only).
+const championPreview = Astro.url.searchParams.has('championPreview');
+let tlChampion = heroState.phase === 'champion-crowned' || championPreview
+  ? await loadTheLeagueChampion(getCurrentSeasonYear(heroReferenceDate)).catch(() => null)
+  : null;
+if (!tlChampion && championPreview && homepagePlayoffs?.heroOdds.title && homepagePlayoffs.heroOdds.title.rows.length > 1) {
+  const [w, l] = homepagePlayoffs.heroOdds.title.rows;
+  tlChampion = { year: homepagePlayoffs.year, title: 'TheLeague Championship', winner: w, loser: l, winnerScore: 156.4, loserScore: 131.25 };
+}
+if (championPreview && tlChampion) {
+  heroState.phase = 'champion-crowned';
+  heroState.slot = undefined;
+}
+const tlChampionHero = tlChampion
+  ? { data: tlChampion, href: resolveLeaguePath('/theleague/playoffs', Astro.locals.hideLeaguePrefix ?? false) }
+  : null;
 
 // "NEW since last visit" badges for the What's New section (same cookie the
 // full listing page uses).
@@ -828,7 +862,7 @@ if (liveScoring && heroState.metadata.gameWindow === 'mnf' && heroState.metadata
 // Fetch playoff bracket data when slot is 'standings' during the playoff rounds
 // (Weeks 15-16) or championship week (Week 17). The round hero picks the live
 // round from bracket completion; the legacy bracket list is the fallback.
-if ((heroState.phase === 'playoffs' || heroState.phase === 'championship') && heroState.slot === 'standings') {
+if ((heroState.phase === 'playoffs' || heroState.phase === 'championship') && (heroState.slot === 'standings' || heroState.slot === 'article')) {
   try {
     const seasonYear = getCurrentSeasonYear();
     // Through the league-data loader (not `await import`), so the feeds stay
@@ -868,6 +902,19 @@ if ((heroState.phase === 'playoffs' || heroState.phase === 'championship') && he
         }
 
         const bracketSummary = buildBracketSummary(champBracket, seedMaps, allTeamsMap);
+        // A slot MFL still holds as a bare seed takes the team the Playoffs
+        // page seeds there (homepage-playoffs.ts), so the hero names it.
+        const seedFid = homepagePlayoffs?.heroOdds.seeds ?? {};
+        for (const g of bracketSummary) {
+          for (const side of [g.home, g.away]) {
+            if (side && !side.franchiseId && side.seed && seedFid[side.seed]) {
+              const fid = seedFid[side.seed];
+              side.franchiseId = fid;
+              side.displayName = allTeamsMap.get(fid)?.name ?? side.displayName;
+              side.icon = allTeamsMap.get(fid)?.icon ?? side.icon;
+            }
+          }
+        }
         const userEliminated = heroFranchiseId
           ? isEliminated(heroFranchiseId, champBracket)
           : undefined;
@@ -950,6 +997,8 @@ const labels = await getPersonaLabels('theleague');
         breakingStory={breakingStory}
         heroBackdrop={heroBackdrop}
         waiver={tlWaiverCopy}
+        playoffOdds={homepagePlayoffs?.heroOdds ?? null}
+        champion={tlChampionHero}
       />
       )}
     </section>
@@ -986,8 +1035,12 @@ const labels = await getPersonaLabels('theleague');
         userTeamName={userTeamName}
         userTeamIcon={userTeamIcon}
         activeRosterCount={activeRosterCount}
-        thisWeek={myTeamWeek}
+        thisWeek={myTeamWeekWithPlayoff}
       />
+
+      {homepagePlayoffs && (
+        <PlayoffOutlookLive spec={homepagePlayoffs.spec} leagueId={homepagePlayoffs.leagueId} year={homepagePlayoffs.year} />
+      )}
 
       <HpStandingsCompact
         userFranchiseId={userFranchiseId}

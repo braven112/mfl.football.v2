@@ -39,13 +39,15 @@ import RecapCompositeHero from './season-heroes/RecapCompositeHero.astro';
 import WaiverWireHero from './season-heroes/WaiverWireHero.astro';
 import ArticleHero from './season-heroes/ArticleHero.astro';
 import MatchupSplitHero from './season-heroes/MatchupSplitHero.astro';
-import PlayoffRoundHero from './playoff-heroes/PlayoffRoundHero.astro';
+import PlayoffRoundHero from '../shared/playoff-heroes/PlayoffRoundHero.astro';
 import BreakingStoryHero from '../shared/BreakingStoryHero.astro';
 import type { BreakingStory } from '../../utils/offseason-hero-data';
 import type { HeroFranchiseBackdrop } from '../../utils/hero-franchise-backdrop';
 import { DEFAULT_COUNTRY, type CountryCode } from '../../utils/broadcast-channels';
 import type { WaiverDeadlineCopy } from '../../utils/waiver-deadline-copy';
 import type { MondaySpotlightHeroProps } from '../../utils/monday-spotlight-props';
+import type { PlayoffHeroOdds, HomepageChampion } from '../../utils/homepage-playoffs';
+import PlayoffChampionHero from '../shared/playoffs/PlayoffChampionHero.astro';
 import MondayNightHero from '../shared/MondayNightHero.astro';
 
 export interface Props {
@@ -71,6 +73,14 @@ export interface Props {
   mondayWeekFinal?: boolean;
   /** Logged-in user's franchise ID (for personalized heroes) */
   userFranchiseId?: string;
+  /** Title odds + this week's win chances for the playoff round heroes (homepage-playoffs.ts). */
+  playoffOdds?: PlayoffHeroOdds | null;
+  /**
+   * The champion, once the title game is final: the shared champion hero
+   * (the AFL shows the same one — Brandon, 2026-12-11), in place of the
+   * older ChampionCrownedHero.
+   */
+  champion?: { data: HomepageChampion; href: string } | null;
   /** Saturday-evening gate for the Sunday Ticket hero: the owner's lineup is in (true) / not (false) / unknown (null). Resolved by the page. */
   lineupSubmitted?: boolean | null;
   /**
@@ -124,7 +134,7 @@ export interface Props {
   waiver?: WaiverDeadlineCopy | null;
 }
 
-const { state, resolveLeaguePath, spriteUrl, liveScoring, mondaySpotlight, mondayWeekFinal = false, userFranchiseId, lineupSubmitted = null, country = DEFAULT_COUNTRY, isAuthenticated, featureModel, auctionModel, auctionClosingBid, cutWatchModel, udfaModels = [], showcasePanels = [], preseasonModel, preseasonModelIsOwn, kickoffGame, breakingModel, breakingStory, heroBackdrop = null, waiver = null } = Astro.props;
+const { state, resolveLeaguePath, spriteUrl, liveScoring, mondaySpotlight, mondayWeekFinal = false, userFranchiseId, lineupSubmitted = null, country = DEFAULT_COUNTRY, isAuthenticated, featureModel, auctionModel, auctionClosingBid, cutWatchModel, udfaModels = [], showcasePanels = [], preseasonModel, preseasonModelIsOwn, kickoffGame, breakingModel, breakingStory, heroBackdrop = null, waiver = null, playoffOdds = null, champion = null } = Astro.props;
 
 // Fresh What's New (P2) always gets the composite treatment. The model is
 // category-cast in the page frontmatter (rookie for new pages/features,
@@ -143,6 +153,11 @@ const slot = state.slot;
 const mondayNightQuiet = slot === 'live-scoring' && state.metadata.gameWindow === 'mnf' && state.phase === 'regular-season' && !mondaySpotlight;
 const shownSlot = mondayNightQuiet ? 'recap' : slot === 'live-scoring' && !liveScoring ? 'standings' : slot;
 const fallback = state.fallbackHero;
+// Playoff weeks: the round hero (with its title odds) also takes the article
+// slot, Wed night to Fri, so the race is in the hero most of the week rather
+// than only Monday morning (Brandon, 2026-12-11: "in the hero is better").
+const playoffRoundView = (phase === 'playoffs' || phase === 'championship') ? state.playoffProps?.roundView ?? null : null;
+const playoffArticleDay = slot === 'article' && !!playoffRoundView;
 
 // The article slot shows the latest column. Friday used to front the Weekend
 // Preview; that column was folded into Saturday's Matchup Preview (Nov 2026).
@@ -217,8 +232,8 @@ const fallback = state.fallbackHero;
 )}
 {/* Playoff round hero (wild card / semifinals / championship) — the composite
     round view when resolved, else the legacy bracket list, else standings. */}
-{shownSlot === 'standings' && (phase === 'playoffs' || phase === 'championship') && state.playoffProps?.roundView && (
-  <PlayoffRoundHero view={state.playoffProps.roundView} r={resolveLeaguePath} />
+{(shownSlot === 'standings' || playoffArticleDay) && playoffRoundView && (
+  <PlayoffRoundHero view={playoffRoundView} r={resolveLeaguePath} odds={playoffOdds} myTeamId={userFranchiseId} />
 )}
 {shownSlot === 'standings' && (phase === 'playoffs' || phase === 'championship') && state.playoffProps && !state.playoffProps.roundView && (
   <PlayoffBracketHero
@@ -234,11 +249,13 @@ const fallback = state.fallbackHero;
 )}
 {shownSlot === 'recap' && <RecapCompositeHero state={state} resolveLeaguePath={resolveLeaguePath} weekFinal={mondayNightQuiet && mondayWeekFinal} />}
 {slot === 'waiver-wire' && <WaiverWireHero state={state} resolveLeaguePath={resolveLeaguePath} waiver={waiver} />}
-{slot === 'article' && <ArticleHero state={state} articleType="waiver-pickup" />}
+{slot === 'article' && !playoffArticleDay && <ArticleHero state={state} articleType="waiver-pickup" />}
 {slot === 'game-day-preview' && <MatchupSplitHero state={state} resolveLeaguePath={resolveLeaguePath} userFranchiseId={userFranchiseId} lineupSubmitted={lineupSubmitted} country={country} />}
 
 {/* Off-season heroes: dedicated components */}
-{phase === 'champion-crowned' && state.championProps && (
+{phase === 'champion-crowned' && champion ? (
+  <PlayoffChampionHero champion={champion.data} href={champion.href} myTeamId={userFranchiseId} />
+) : phase === 'champion-crowned' && state.championProps && (
   <ChampionCrownedHero
     championProps={state.championProps}
     resolveLeaguePath={resolveLeaguePath}
@@ -327,7 +344,7 @@ const fallback = state.fallbackHero;
 
 {/* Fallback phases (offseason-fallback): branded LeagueEventHero, with HeroBanner as a defensive fallback */}
 {!showFeatureComposite && !slot && !state.auctionProps && !state.draftProps && !state.tradeDeadlineProps
-  && !state.championProps && !state.taggedShowcaseProps && !state.cutWatchProps
+  && !state.championProps && !champion && !state.taggedShowcaseProps && !state.cutWatchProps
   && !state.preseasonProps && !state.draftCountdownProps
   && phase !== 'tag-window' && phase !== 'udfa-window' && phase !== 'preseason-countdown'
   && phase !== 'draft-countdown'
@@ -356,7 +373,7 @@ const fallback = state.fallbackHero;
 
 {/* Defensive empty-state: ensures the section landmark is never silently empty.
     Excludes breaking-story (a slot-less, fallback-less P0 that renders above). */}
-{!slot && !state.auctionProps && !state.draftProps && !fallback && phase !== 'breaking-story' && (
+{!slot && !state.auctionProps && !state.draftProps && !fallback && phase !== 'breaking-story' && !(phase === 'champion-crowned' && (champion || state.championProps)) && (
   <div class="hero-stub">
     <div class="hero-stub__body">
       <p class="hero-stub__desc">League updates coming soon.</p>

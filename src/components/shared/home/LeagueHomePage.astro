@@ -64,6 +64,12 @@ interface Props {
     userFranchiseId?: string;
     /** The breaking story for this viewer (`resolveViewerBreakingStory`). */
     breaking?: import('../../../utils/breaking-story-hero').ViewerBreakingStory | null;
+    /** Title odds + win chances for the playoff heroes (homepage-playoffs.ts). */
+    playoffOdds?: import('../../../utils/homepage-playoffs').PlayoffHeroOdds | null;
+    /** The champion hero's data, once the title game is final. */
+    champion?: { data: import('../../../utils/homepage-playoffs').HomepageChampion; href: string; force?: boolean } | null;
+    /** The playoff round hero (the same one TheLeague shows). */
+    playoffRound?: import('../league-hero/LeagueHero.astro').PlayoffRoundProp | null;
   };
   /** Passed to QuickLinks; undefined leaves its default. */
   quickLinksAuthenticated?: boolean;
@@ -127,6 +133,9 @@ const {
           userFranchiseId={hero.userFranchiseId}
           backdrop={hero.backdrop}
           breaking={hero.breaking}
+          playoffOdds={hero.playoffOdds}
+          champion={hero.champion}
+          playoffRound={hero.playoffRound}
         />
       )}
     </section>

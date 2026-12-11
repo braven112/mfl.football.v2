@@ -1,0 +1,129 @@
+---
+/**
+ * A side event's games this week (the AFL's NIT) as one slim card under the
+ * homepage hero, never in it (Brandon, 2026-12-11). Up to four games, the
+ * viewer's own first; the whole card opens that event's Playoffs tab.
+ * Shown only while the event is being played (homepage-playoffs.ts#side).
+ */
+import type { HomepageSideStrip } from '../../../utils/homepage-playoffs';
+import '../../../styles/playoff-accent.css';
+
+interface Props {
+  strip: HomepageSideStrip;
+  href: string;
+  myTeamId?: string | null;
+  limit?: number;
+}
+
+const { strip, href, myTeamId, limit = 4 } = Astro.props;
+const isMine = (g: HomepageSideStrip['games'][number]) => !!myTeamId && (g.home.id === myTeamId || g.away.id === myTeamId);
+const ordered = [...strip.games].sort((a, b) => Number(isMine(b)) - Number(isMine(a)));
+const shown = ordered.slice(0, limit);
+const more = strip.games.length - shown.length;
+const score = (n?: number, status?: string) => (status === 'scheduled' || n == null ? '' : n.toFixed(1));
+---
+
+<a class="pss playoff-accent" href={href}>
+  <span class="pss__head">
+    <span class="pss__name">{strip.name}</span>
+    <span class="pss__week">Week {strip.week}</span>
+    <span class="pss__go">{more > 0 ? `All ${strip.games.length} games` : 'Bracket'} ›</span>
+  </span>
+  <ul class="pss__games">
+    {shown.map((g) => (
+      <li class:list={['pss__game', { 'pss__game--mine': isMine(g) }]}>
+        {[g.home, g.away].map((t) => (
+          <span class="pss__team">
+            {t.icon ? <img class="pss__logo" src={t.icon} alt="" loading="lazy" /> : <span class="pss__logo" aria-hidden="true"></span>}
+            <span class="pss__tname">{t.name}</span>
+            <span class="pss__score">{score(t.score, g.status)}</span>
+          </span>
+        ))}
+      </li>
+    ))}
+  </ul>
+</a>
+
+<style>
+  .pss {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--content-border, #e2e8f0);
+    border-radius: 0.75rem;
+    background: var(--content-bg, #fff);
+    color: var(--page-text);
+    text-decoration: none;
+  }
+  a.pss:hover {
+    color: var(--page-text);
+    text-decoration: none;
+    border-color: var(--playoff-gold-line);
+  }
+  .pss__head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .pss__name {
+    font-weight: 800;
+  }
+  .pss__week {
+    font-size: var(--font-size-xs, 0.75rem);
+    color: var(--content-text-muted, #64748b);
+  }
+  .pss__go {
+    margin-left: auto;
+    font-size: var(--font-size-xs, 0.75rem);
+    font-weight: 700;
+    color: var(--playoff-gold);
+  }
+  .pss__games {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pss__game {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.4rem 0.5rem;
+    border-radius: 0.5rem;
+    background: var(--playoff-track);
+  }
+  .pss__game--mine {
+    outline: 1px solid var(--playoff-gold-line);
+    outline-offset: -1px;
+    background: var(--playoff-mine);
+  }
+  .pss__team {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+    font-size: var(--font-size-xs, 0.75rem);
+  }
+  .pss__logo {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+    border-radius: 50%;
+    object-fit: contain;
+  }
+  .pss__tname {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    font-weight: 600;
+  }
+  .pss__score {
+    flex: none;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

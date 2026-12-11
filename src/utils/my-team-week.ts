@@ -76,6 +76,11 @@ export interface MyTeamWeek {
   pointsFor: number | null;
   /** Null when the viewer is not the signed-in owner of this franchise. */
   lineup: LineupStatus | null;
+  /**
+   * The team's playoff game this week, once the playoffs are under way
+   * (src/utils/homepage-playoffs.ts). The card then leads with it.
+   */
+  playoff?: import('./homepage-playoffs').HomepagePlayoffGame | null;
 }
 
 interface PlayerLike {

@@ -104,8 +104,9 @@ describe('AFL bracket classification', () => {
     // The regression this file exists for. If a future edit reintroduces an
     // id-range split, this fails instead of silently emptying the NIT tab for
     // fifteen seasons.
+    // The bracket loading moved out of the route into a util in Dec 2026.
     const page = readFileSync(
-      path.join(path.resolve(__dirname, '..'), 'src/pages/afl-fantasy/playoffs.astro'),
+      path.join(path.resolve(__dirname, '..'), 'src/utils/afl-playoff-brackets.ts'),
       'utf8'
     );
     expect(page).toContain('buildBracketKindResolver');

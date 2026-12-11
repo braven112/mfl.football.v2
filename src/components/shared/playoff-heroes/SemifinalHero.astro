@@ -9,20 +9,27 @@
  * Styles: src/styles/playoff-round-hero.css (.psf).
  */
 import type { PlayoffRoundView } from '../../../utils/hero-data/playoff-round-data';
+import { THELEAGUE_ROUND_BRAND, type RoundHeroBrand } from './round-hero-brand';
 import { franchiseGradient, franchiseGlow } from '../../../utils/franchise-brand';
+import type { PlayoffHeroOdds } from '../../../utils/homepage-playoffs';
+import { formatPair } from '../../../utils/playoff-outlook';
+import PlayoffHeroOddsStrip from '../../shared/playoffs/PlayoffHeroOdds.astro';
 
 export interface Props {
   view: PlayoffRoundView;
   r: (path: string) => string;
+  odds?: PlayoffHeroOdds | null;
+  brand?: RoundHeroBrand;
+  myTeamId?: string;
 }
 
-const { view } = Astro.props;
+const { view, r, odds, myTeamId, brand = THELEAGUE_ROUND_BRAND } = Astro.props;
 ---
 
 <section class="psf" aria-label="Playoffs — semifinals">
   <header class="prh-head">
-    <img class="prh-head__lg prh-head__lg--light" src="/assets/logos/theleague-logo.svg" alt="" aria-hidden="true" />
-    <img class="prh-head__lg prh-head__lg--dark" src="/assets/logos/theleague-logo-dark.svg" alt="" aria-hidden="true" />
+    <img class="prh-head__lg prh-head__lg--light" src={brand.logo} alt="" aria-hidden="true" />
+    <img class="prh-head__lg prh-head__lg--dark" src={brand.logoDark} alt="" aria-hidden="true" />
     <div>
       <h2 class="prh-head__t">{view.label}</h2>
       <p class="prh-head__sub">Final four. Two spots in the title game.</p>
@@ -34,6 +41,9 @@ const { view } = Astro.props;
       const [a, b] = g.teams;
       const hasProj = a.proj > 0 || b.proj > 0;
       const hasRec = !!a.record || !!b.record;
+      const wa = odds?.win[a.franchiseId];
+      const wb = odds?.win[b.franchiseId];
+      const hasWin = wa != null && wb != null;
       return (
         <>
           <div class={`psf__game${g.isUserGame ? ' psf__game--user' : ''}`}>
@@ -58,8 +68,9 @@ const { view } = Astro.props;
                 {b.player && <span class="psf__pl psf__pl--r"><strong>{b.player.name}</strong><span>{b.player.position} · {b.player.nflTeam}</span></span>}
               </div>
             </div>
-            {(hasProj || hasRec) && (
+            {(hasProj || hasRec || hasWin) && (
               <div class="prh-mstat">
+                {hasWin && <div class="prh-mstat__col prh-mstat__col--win"><b>{formatPair(wa!)[0]}</b><i>Win chance</i><b>{formatPair(wa!)[1]}</b></div>}
                 {hasProj && <div class="prh-mstat__col"><b>{a.proj.toFixed(1)}</b><i>Proj</i><b>{b.proj.toFixed(1)}</b></div>}
                 {hasRec && <div class="prh-mstat__col"><b>{a.record || '—'}</b><i>Record</i><b>{b.record || '—'}</b></div>}
               </div>
@@ -70,4 +81,7 @@ const { view } = Astro.props;
       );
     })}
   </div>
+  {odds?.title && (
+    <div class="prh-odds"><PlayoffHeroOddsStrip rows={odds.title.rows} myTeamId={myTeamId} href={r(brand.playoffsPath)} /></div>
+  )}
 </section>
