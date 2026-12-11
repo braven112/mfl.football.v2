@@ -238,16 +238,14 @@ const isMine = (game: MatchupView) =>
       <>
       {oddsBracket && oddsForTab && (
         <div class="outlook-row">
-          {oddsBracket && oddsForTab && (
-            <PlayoffTitleOdds
-              bracketId={oddsBracket.id}
-              title={oddsBracket.name || `Bracket ${oddsBracket.id}`}
-              odds={oddsForTab}
-              isTitle={Boolean(oddsBracket.emphasis)}
-              teams={teamsById}
-              myTeamId={myTeamId}
-            />
-          )}
+          <PlayoffTitleOdds
+            bracketId={oddsBracket.id}
+            title={oddsBracket.name || `Bracket ${oddsBracket.id}`}
+            odds={oddsForTab}
+            isTitle={Boolean(oddsBracket.emphasis)}
+            teams={teamsById}
+            myTeamId={myTeamId}
+          />
         </div>
       )}
       {tabLayout?.note && <p class="tab-note">{tabLayout.note}</p>}
