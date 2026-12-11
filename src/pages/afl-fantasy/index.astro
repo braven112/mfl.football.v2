@@ -33,7 +33,8 @@ import { showTestDriveHero } from '../../utils/live-scoring-test-drive';
 import AflTeamSnapshot from '../../components/afl/hp-sections/AflTeamSnapshot.astro';
 import { resolveLeaguePath } from '../../utils/nav-utils';
 import PlayoffOutlookLive from '../../components/shared/playoffs/PlayoffOutlookLive.astro';
-import { loadAflHomepagePlayoffs } from '../../utils/homepage-playoffs';
+import PlayoffSideStrip from '../../components/shared/playoffs/PlayoffSideStrip.astro';
+import { loadAflHomepagePlayoffs, loadAflChampion } from '../../utils/homepage-playoffs';
 import { getTeamCompetition } from '../../utils/afl-competition';
 import AflStandingsCompact from '../../components/afl/hp-sections/AflStandingsCompact.astro';
 import AflConferencePlayoffPreview from '../../components/afl/hp-sections/AflConferencePlayoffPreview.astro';
@@ -376,6 +377,21 @@ const homepagePlayoffs = (
       Astro.url.searchParams.has('playoffPreview'),
     ).catch(() => null)
 );
+// The champion hero, the week after the World Championship (Brandon,
+// 2026-12-11). `?championPreview` shows it now, with the two title favorites
+// and placeholder scores standing in until a title game is final (review only).
+const championPreview = Astro.url.searchParams.has('championPreview');
+const championCrowned = heroState.kind === 'calendar-event' && heroState.role === 'champion-crowned';
+let aflChampion = championCrowned || championPreview
+  ? await loadAflChampion(getCurrentSeasonYear(effectiveDate)).catch(() => null)
+  : null;
+if (!aflChampion && championPreview && homepagePlayoffs?.heroOdds.title && homepagePlayoffs.heroOdds.title.rows.length > 1) {
+  const [w, l] = homepagePlayoffs.heroOdds.title.rows;
+  aflChampion = { year: homepagePlayoffs.year, title: 'AFL Championship', winner: w, loser: l, winnerScore: 142.35, loserScore: 128.9 };
+}
+const aflChampionHero = aflChampion
+  ? { data: aflChampion, href: resolveLeaguePath('/afl-fantasy/playoffs', Astro.locals.hideLeaguePrefix ?? false), force: championPreview }
+  : null;
 const myTeamWeekWithPlayoff =
   myTeamWeek && homepagePlayoffs?.mine ? { ...myTeamWeek, playoff: homepagePlayoffs.mine } : myTeamWeek;
 
@@ -494,6 +510,7 @@ const aflTopPlayers = await loadLeagueData<TopPlayersFile>(`${AFL.dataPath}/deri
     backdrop: heroBackdrop,
     breaking: aflBreaking,
     playoffOdds: homepagePlayoffs?.heroOdds ?? null,
+    champion: aflChampionHero,
   }}
   whatsNew={{
     entries: aflWhatsNew,
@@ -521,6 +538,14 @@ const aflTopPlayers = await loadLeagueData<TopPlayersFile>(`${AFL.dataPath}/deri
       slot="before-hero"
       check={aflTradeCheck}
       mflUrl={`https://${AFL.mflHost}/${aflLeagueYearForHero}/home/${AFL.id}`}
+    />
+  )}
+  {homepagePlayoffs?.side && (
+    <PlayoffSideStrip
+      slot="snapshot"
+      strip={homepagePlayoffs.side}
+      href={resolveLeaguePath(`/afl-fantasy/playoffs?view=${homepagePlayoffs.side.view}`, Astro.locals.hideLeaguePrefix ?? false)}
+      myTeamId={userFranchiseId}
     />
   )}
   <AflTeamSnapshot

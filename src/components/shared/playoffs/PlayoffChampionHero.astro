@@ -1,0 +1,118 @@
+---
+/**
+ * The homepage hero the week after the title game (Brandon, 2026-12-11: the
+ * champion moment is a HERO, for a league that has none — the AFL's old
+ * champion-crowned card never named the team). The champion's logo and name,
+ * the final score, and Brandon's confetti art on its own panel (text never
+ * sits over the confetti). Shown only once the title game is FINAL — a
+ * pennant is for a title won (championship-mark rule).
+ */
+import type { HomepageChampion } from '../../../utils/homepage-playoffs';
+import '../../../styles/playoff-accent.css';
+
+interface Props {
+  champion: HomepageChampion;
+  href: string;
+  myTeamId?: string | null;
+}
+
+const { champion, href, myTeamId } = Astro.props;
+const mine = !!myTeamId && champion.winner.id === myTeamId;
+---
+
+<section class="pch-hero playoff-accent" aria-label={`${champion.year} ${champion.title}`}>
+  <div class="pch-hero__art" aria-hidden="true"></div>
+  <div class="pch-hero__body">
+    <p class="pch-hero__kicker">{champion.year} {champion.title}</p>
+    <div class="pch-hero__team">
+      {champion.winner.icon && <img class="pch-hero__logo" src={champion.winner.icon} alt="" />}
+      <h2 class="pch-hero__name">{champion.winner.name}</h2>
+    </div>
+    <p class="pch-hero__score">
+      Beat {champion.loser.name} {champion.winnerScore.toFixed(2)} to {champion.loserScore.toFixed(2)}
+    </p>
+    {mine && <p class="pch-hero__mine">That's you. Champions.</p>}
+    <a class="cta cta--primary pch-hero__cta" href={href}>See the bracket</a>
+  </div>
+</section>
+
+<style>
+  .pch-hero {
+    display: grid;
+    grid-template-columns: minmax(220px, 40%) 1fr;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--playoff-gold-line);
+    box-shadow: var(--box-shadow-lg);
+    background: #0b0b0d;
+    color: #f6f1e6;
+  }
+  .pch-hero__art {
+    min-height: 260px;
+    background: url('/assets/playoffs/champion-moment.webp') center 62% / cover no-repeat;
+  }
+  .pch-hero__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 1.6rem 1.75rem;
+    border-left: 1px solid var(--playoff-gold-line);
+  }
+  .pch-hero__kicker {
+    margin: 0 0 0.5rem;
+    font-size: var(--font-size-xs, 0.75rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #e5c158;
+  }
+  .pch-hero__team {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+  .pch-hero__logo {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .pch-hero__name {
+    margin: 0;
+    font-size: clamp(1.6rem, 4.5vw, 2.5rem);
+    line-height: 1.1;
+    color: #fff;
+  }
+  .pch-hero__score {
+    margin: 0.55rem 0 0;
+    color: rgba(246, 241, 230, 0.82);
+    font-variant-numeric: tabular-nums;
+  }
+  .pch-hero__mine {
+    margin: 0.4rem 0 0;
+    font-weight: 800;
+    color: #e5c158;
+  }
+  .pch-hero__cta {
+    margin-top: 1rem;
+  }
+  @media (max-width: 640px) {
+    .pch-hero {
+      grid-template-columns: 1fr;
+    }
+    .pch-hero__art {
+      min-height: 0;
+      aspect-ratio: 16 / 9;
+    }
+    .pch-hero__body {
+      align-items: center;
+      text-align: center;
+      border-left: 0;
+      border-top: 1px solid var(--playoff-gold-line);
+    }
+    .pch-hero__team {
+      justify-content: center;
+    }
+  }
+</style>

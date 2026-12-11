@@ -29,6 +29,8 @@ import { getLeagueBySlug } from '../../../config/leagues';
 import type { BracketView, MatchupView } from '../../../utils/playoff-bracket-views';
 import { roundName, type Outlook, type OutlookSpec } from '../../../utils/playoff-outlook';
 import PlayoffWinChance from './PlayoffWinChance.astro';
+import { recordBook } from '../../../utils/league-history/records.mjs';
+import { buckNote, playoffMeetings, playoffResume } from '../../../utils/playoff-preview.mjs';
 import PlayoffTitleOdds from './PlayoffTitleOdds.astro';
 import PlayoffOutlookLive from './PlayoffOutlookLive.astro';
 import '../../../styles/playoff-accent.css';
@@ -61,6 +63,19 @@ interface Props {
   outlook?: { spec: OutlookSpec; initial: Outlook; allBrackets: BracketView[] };
   /** The viewer's team (already league- and year-resolved by the route), for "Your game". */
   myTeamId?: string;
+  /**
+   * Buck's playoff history line on each game still to be played (Brandon,
+   * 2026-12-11): the League History dataset, what the league's title is
+   * called, and the league's Ask the History path. Omit to show none.
+   */
+  buck?: { historyData: unknown; titleLabel: string; askPath: string };
+  /**
+   * A tab whose brackets are one title path plus placement games (the AFL's
+   * NIT): the lead bracket shows in full, every other bracket folds under
+   * "Placement games" (open when it holds your team), and `note` states the
+   * tab's stakes in one plain line. Omit for the usual all-open layout.
+   */
+  tabLayout?: { leadBracketId: string; note?: string };
 }
 
 const {
@@ -75,7 +90,15 @@ const {
   usedReconstructedBracket = false,
   outlook,
   myTeamId,
+  buck,
+  tabLayout,
 } = Astro.props;
+const holdsMe = (b: BracketView) =>
+  Boolean(myTeamId) && b.roundsView.some((r) => r.some((g) => g.home.team?.id === myTeamId || g.away.team?.id === myTeamId));
+// A round whose every game is final, with a later round after it: on a phone
+// it folds to its label (tap to show the results), so the live round leads.
+const roundDone = (b: BracketView, i: number) =>
+  i < b.roundsView.length - 1 && b.roundsView[i].length > 0 && b.roundsView[i].every((g) => g.status === 'final');
 
 // The league's own MFL host and id — never TheLeague's env-scoped globals
 // (that bug once pointed every AFL live-scoring link at TheLeague).
@@ -118,6 +141,36 @@ const champion = (() => {
   if (!win.team?.id) return null;
   return { title: title.name || 'Champion', win, lose, ws, ls, mine: win.team.id === myTeamId };
 })();
+// Buck's line: the two teams' playoff meetings, else the sharpest fact about
+// either team's own playoff past. Code-written from League History
+// (playoff-preview.mjs#buckNote), so it never misstates a year or a record.
+const buckIx = (() => {
+  if (!buck?.historyData || customView) return null;
+  try { return recordBook(buck.historyData as any).ix; } catch { return null; }
+})();
+const buckMemo = new Map<MatchupView, { note: string; href: string } | null>();
+const buckFor = (game: MatchupView) => {
+  if (!buckMemo.has(game)) buckMemo.set(game, buckLine(game));
+  return buckMemo.get(game)!;
+};
+function buckLine(game: MatchupView): { note: string; href: string } | null {
+  const a = game.home.team?.id;
+  const b = game.away.team?.id;
+  if (!buckIx || !buck || !a || !b || game.status === 'final') return null;
+  try {
+    const nameOf = (id: string) => teamsById[id]?.name ?? id;
+    const note = buckNote({
+      a, b,
+      meetings: playoffMeetings(buckIx, a, b),
+      resumeA: playoffResume(buckIx, a),
+      resumeB: playoffResume(buckIx, b),
+      year: selectedYear,
+      titleLabel: buck.titleLabel,
+    }, nameOf);
+    const q = `How have ${nameOf(a)} and ${nameOf(b)} done against each other, in the playoffs and overall?`;
+    return { note, href: `${buck.askPath}?q=${encodeURIComponent(q)}` };
+  } catch { return null; }
+}
 // The viewer's game THIS week, marked where it sits in its own bracket (Brandon,
 // 2026-12-11: no separate "Your game" panel, and never on a tab you aren't in).
 const isMine = (game: MatchupView) =>
@@ -197,8 +250,22 @@ const isMine = (game: MatchupView) =>
           )}
         </div>
       )}
+      {tabLayout?.note && <p class="tab-note">{tabLayout.note}</p>}
       <div class="brackets-grid">
-        {brackets.map(bracket => (
+        {brackets.map((bracket, bracketIdx) => {
+          const folded = Boolean(tabLayout) && bracket.id !== tabLayout!.leadBracketId;
+          const firstFolded = folded && brackets.findIndex((b) => b.id !== tabLayout!.leadBracketId) === bracketIdx;
+          const Wrap = folded ? 'details' : 'div';
+          return (
+          <>
+          {firstFolded && <h2 class="placement-head">Placement games</h2>}
+          <Wrap class:list={['bracket-wrap', { 'bracket-fold': folded }]} open={folded && holdsMe(bracket) ? true : undefined}>
+          {folded && (
+            <summary class="bracket-fold__summary">
+              <span class="bracket-fold__name">{bracket.name || `Bracket ${bracket.id}`}</span>
+              <span class="bracket-fold__meta">Week {bracket.startWeek || '?'} · {bracket.teamsInvolved ?? '?'} teams</span>
+            </summary>
+          )}
           <article
             class={`bracket-card ${bracket.emphasis ? 'bracket-card--championship' : ''} ${bracket.rounds?.length > 1 ? 'bracket-card--full' : ''}`}
             id={`bracket-${bracket.id}`}
@@ -226,8 +293,8 @@ const isMine = (game: MatchupView) =>
                     ? bracket.roundsView.slice(0, -1)
                     : bracket.roundsView
                   ).map((round, roundIdx) => (
-                    <div class="bracket-round" data-week={bracket.rounds[roundIdx]?.week ?? roundIdx + 1}>
-                      <p class="round-label">
+                    <div class:list={['bracket-round', { 'bracket-round--done': roundDone(bracket, roundIdx) }]} data-week={bracket.rounds[roundIdx]?.week ?? roundIdx + 1}>
+                      <p class="round-label" data-round-toggle={roundDone(bracket, roundIdx) ? '' : undefined}>
                         <span class="round-label__name">{roundName(bracket, roundIdx)}</span>
                         <span class="round-label__week">Week {bracket.rounds[roundIdx]?.week ?? roundIdx + 1}</span>
                       </p>
@@ -330,6 +397,12 @@ const isMine = (game: MatchupView) =>
                             homeIcon={game.home.icon}
                             awayIcon={game.away.icon}
                           />
+                        )}
+                        {buckFor(game) && (
+                          <span class="buck-line" role="link" tabindex="0" data-buck-href={buckFor(game)!.href} aria-label={`Ask Buck: ${buckFor(game)!.note}`}>
+                            <img class="buck-line__av" src="/assets/buck-archives-avatar.webp" alt="" width="22" height="22" loading="lazy" />
+                            <span class="buck-line__text">{buckFor(game)!.note}</span>
+                          </span>
                         )}
                       </div>
                       </a>
@@ -465,6 +538,12 @@ const isMine = (game: MatchupView) =>
                             awayIcon={game.away.icon}
                           />
                         )}
+                        {buckFor(game) && (
+                          <span class="buck-line" role="link" tabindex="0" data-buck-href={buckFor(game)!.href} aria-label={`Ask Buck: ${buckFor(game)!.note}`}>
+                            <img class="buck-line__av" src="/assets/buck-archives-avatar.webp" alt="" width="22" height="22" loading="lazy" />
+                            <span class="buck-line__text">{buckFor(game)!.note}</span>
+                          </span>
+                        )}
                       </div>
                       </a>
                       );
@@ -475,7 +554,10 @@ const isMine = (game: MatchupView) =>
               </>
             )}
           </article>
-        ))}
+          </Wrap>
+          </>
+          );
+        })}
       </div>
       </>
     )}
@@ -775,6 +857,117 @@ const isMine = (game: MatchupView) =>
   }
 
   /* The viewer's own game: a soft gold wash, never a hard stripe. */
+  /* Lead bracket + placement games (the AFL's NIT tab). */
+  .bracket-wrap:not(.bracket-fold) {
+    display: contents;
+  }
+  .tab-note {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--playoff-gold-fill);
+    background: var(--playoff-gold-soft);
+    border-radius: 0 0.5rem 0.5rem 0;
+    font-size: var(--font-size-sm, 0.875rem);
+    line-height: 1.45;
+    color: var(--page-text);
+  }
+  .placement-head {
+    grid-column: 1 / -1;
+    margin: 0.5rem 0 0;
+    font-size: var(--font-size-xs, 0.75rem);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--content-text-muted, #64748b);
+  }
+  .bracket-fold {
+    grid-column: 1 / -1;
+    border: 1px solid var(--content-border, #e2e8f0);
+    border-radius: 0.75rem;
+    background: var(--content-bg, #fff);
+  }
+  .bracket-fold__summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .bracket-fold__summary::-webkit-details-marker {
+    display: none;
+  }
+  .bracket-fold__summary::after {
+    content: '+';
+    font-weight: 800;
+    color: var(--content-text-muted, #64748b);
+  }
+  .bracket-fold[open] > .bracket-fold__summary::after {
+    content: '−';
+  }
+  .bracket-fold__name {
+    font-weight: 800;
+    color: var(--page-text);
+  }
+  .bracket-fold__meta {
+    margin-left: auto;
+    font-size: var(--font-size-xs, 0.75rem);
+    color: var(--content-text-muted, #64748b);
+  }
+  .bracket-fold > .bracket-card {
+    border: 0;
+    border-top: 1px solid var(--content-border, #e2e8f0);
+    border-radius: 0 0 0.75rem 0.75rem;
+  }
+  /* A finished round with a later one after it folds to its label on a phone. */
+  @media (max-width: 640px) {
+    .bracket-round--done .round-label {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+    .bracket-round--done .round-label::after {
+      content: 'Show results';
+      margin-left: auto;
+      font-size: var(--font-size-xs, 0.75rem);
+      font-weight: 700;
+      color: var(--content-text-muted, #64748b);
+    }
+    .bracket-round--done.is-open .round-label::after {
+      content: 'Hide results';
+    }
+    .bracket-round--done:not(.is-open) > :not(.round-label) {
+      display: none;
+    }
+  }
+
+  /* Buck's playoff history line: inside the card (the card itself links to
+     MFL live scoring), so it navigates by script rather than a nested <a>. */
+  .buck-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px dashed var(--content-border, #e2e8f0);
+    font-size: var(--font-size-xs, 0.75rem);
+    line-height: 1.35;
+    color: var(--content-text-muted, #64748b);
+    cursor: pointer;
+  }
+  .buck-line:hover .buck-line__text,
+  .buck-line:focus-visible .buck-line__text {
+    color: var(--page-text);
+    text-decoration: underline;
+  }
+  .buck-line__av {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    flex: none;
+  }
   .mine-tag {
     display: inline-block;
     align-self: flex-start;
@@ -1384,6 +1577,27 @@ const isMine = (game: MatchupView) =>
     }
   }
 </style>
+<script>
+  // Buck's line sits inside a card that links to MFL live scoring, so it
+  // navigates itself. Registered once at module scope on `document` (which
+  // survives every ClientRouter swap), delegated, so it is never stacked.
+  const openBuck = (e: Event) => {
+    const el = (e.target as Element | null)?.closest?.('[data-buck-href]') as HTMLElement | null;
+    if (!el) return;
+    if (e instanceof KeyboardEvent && e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    e.stopPropagation();
+    window.location.href = el.dataset.buckHref!;
+  };
+  document.addEventListener('click', openBuck, true);
+  // A finished round's label opens and closes it (phone only, by CSS).
+  document.addEventListener('click', (e) => {
+    const label = (e.target as Element | null)?.closest?.('[data-round-toggle]');
+    label?.closest('.bracket-round')?.classList.toggle('is-open');
+  });
+  document.addEventListener('keydown', openBuck, true);
+</script>
+
 <script>
   function setupPlayoffSelectors() {
     const updateParam = (key: string, value: string) => {

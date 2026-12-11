@@ -10,6 +10,7 @@
  * The year redirects and the `?myteam` cookie write stay in the route
  * (`Astro.redirect()` and `Astro.cookies.set()` only work from a page).
  */
+import { resolveLeaguePath } from '../../utils/nav-utils';
 import PlayoffsPage from '../../components/shared/playoffs/PlayoffsPage.astro';
 import TheLeaguePlayoffPrizes from '../../components/theleague/TheLeaguePlayoffPrizes.astro';
 import type { BracketMode } from '../../utils/playoff-bracket-views';
@@ -21,7 +22,7 @@ import { getTheLeaguePreference, setTheLeaguePreference, resolveTeamSelection } 
 import { getCurrentSeasonYear } from '../../utils/league-year';
 import { getLeagueBySlug } from '../../config/leagues';
 import { buildOutlookSpec, computeOutlook } from '../../utils/playoff-outlook';
-import { listLeagueData } from '../../utils/league-data';
+import { listLeagueData, loadLeagueData } from '../../utils/league-data';
 
 export const prerender = false;
 
@@ -112,6 +113,13 @@ const outlook =
     ? { spec: outlookSpec, initial: computeOutlook(outlookSpec), allBrackets: bracketViews }
     : undefined;
 
+// Buck's playoff history line on this season's title-tab games (League History).
+const buck = tabView === 'winners' && selectedYear === currentSeasonYear
+  ? await loadLeagueData(`${THELEAGUE.dataPath}/derived/league-history.json`)
+      .then((historyData) => (historyData ? { historyData, titleLabel: 'TheLeague title', askPath: resolveLeaguePath(`/${THELEAGUE.slug}/history/ask`, Astro.locals.hideLeaguePrefix ?? false) } : undefined))
+      .catch(() => undefined)
+  : undefined;
+
 const tabs = [
   { view: 'winners', title: 'Winners', icon: 'icon-trophy' },
   { view: 'toilet', title: 'Toilet Bowl', icon: 'icon-toilet' },
@@ -130,6 +138,7 @@ const tabs = [
   customView={tabView === 'prizes'}
   outlook={outlook}
   myTeamId={yearPreferredTeamId || undefined}
+  buck={buck}
 >
   {tabView === 'prizes' && (
     <TheLeaguePlayoffPrizes

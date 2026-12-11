@@ -10,6 +10,8 @@
  * usual reasons (static import specifiers; `Astro.redirect()` and
  * `Astro.cookies.set()` only work from a page).
  */
+import { resolveLeaguePath } from '../../utils/nav-utils';
+import { isNitTitleBracket } from '../../utils/afl-bracket-kind.mjs';
 import PlayoffsPage from '../../components/shared/playoffs/PlayoffsPage.astro';
 import AflPlayoffPrizes from '../../components/afl-fantasy/AflPlayoffPrizes.astro';
 import type { BracketMode } from '../../utils/playoff-bracket-views';
@@ -24,7 +26,7 @@ import { getCurrentSeasonYear } from '../../utils/league-year';
 import { getLeagueBySlug } from '../../config/leagues';
 import { buildOutlookSpec, computeOutlook } from '../../utils/playoff-outlook';
 import { getAuthUser, franchiseIdForLeague } from '../../utils/auth';
-import { listLeagueData } from '../../utils/league-data';
+import { listLeagueData, loadLeagueData } from '../../utils/league-data';
 
 export const prerender = false;
 
@@ -157,6 +159,30 @@ const outlook =
     ? { spec: outlookSpec, initial: computeOutlook(outlookSpec), allBrackets: bracketViews }
     : undefined;
 
+// Buck's playoff history line on this season's title-tab games (League History).
+const buck = tabView === 'winners' && selectedYear === currentSeasonYear
+  ? await loadLeagueData(`${AFL_LEAGUE.dataPath}/derived/league-history.json`)
+      .then((historyData) => (historyData ? { historyData, titleLabel: 'AFL title', askPath: resolveLeaguePath(`/${AFL_LEAGUE.slug}/history/ask`, Astro.locals.hideLeaguePrefix ?? false) } : undefined))
+      .catch(() => undefined)
+  : undefined;
+
+// The NIT tab: the title path first, the placement games folded under it, and
+// the stakes in one plain line. Brandon: never overstate the NIT — the draft
+// bonus MIGHT move a team up one spot in round 1, nothing more.
+const nitLead = tabView === 'toilet' ? filteredBrackets.find((b) => isNitTitleBracket(b.name)) : undefined;
+if (nitLead) filteredBrackets.sort((a, b) => (a === nitLead ? -1 : b === nitLead ? 1 : 0));
+const nitCfg = AFL_LEAGUE.playoffPreview?.nit;
+const nitPrize = AFL_LEAGUE.payouts?.prizes.find((p) => p.key === 'nit')?.amount;
+const tabLayout = nitLead
+  ? {
+      leadBracketId: nitLead.id,
+      note: [
+        nitPrize ? `The NIT champion wins $${nitPrize}.` : '',
+        nitCfg ? `The top ${nitCfg.topFinishers} NIT finishers get a small round-1 draft bonus that might move them up one spot, at most. It never changes later rounds.` : '',
+      ].filter(Boolean).join(' '),
+    }
+  : undefined;
+
 const tabs = [
   { view: 'winners', title: 'Winners', icon: 'icon-trophy' },
   { view: 'toilet', title: 'Toilet Bowl', icon: 'icon-toilet' },
@@ -175,6 +201,8 @@ const tabs = [
   customView={tabView === 'prizes'}
   outlook={outlook}
   myTeamId={preferredTeamId || undefined}
+  buck={buck}
+  tabLayout={tabLayout}
   usedReconstructedBracket={usedReconstructedBracket}
 >
   {tabView === 'prizes' && (

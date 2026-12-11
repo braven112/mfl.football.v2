@@ -354,10 +354,10 @@ const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
  * fact leads when they have met in the playoffs; otherwise the sharpest fact
  * about either team's own playoff past.
  *
- * @param {{ a: string, b: string, meetings: ReturnType<typeof playoffMeetings>, resumeA: any, resumeB: any, year: number }} input
+ * @param {{ a: string, b: string, meetings: ReturnType<typeof playoffMeetings>, resumeA: any, resumeB: any, year: number, titleLabel?: string }} input
  * @param {(id: string) => string} nameOf
  */
-export function buckNote({ a, b, meetings, resumeA, resumeB, year }, nameOf) {
+export function buckNote({ a, b, meetings, resumeA, resumeB, year, titleLabel = 'AFL title' }, nameOf) {
   if (meetings.length) {
     const aw = meetings.filter((m) => m.score > m.opp).length;
     const bw = meetings.filter((m) => m.score < m.opp).length;
@@ -373,7 +373,7 @@ export function buckNote({ a, b, meetings, resumeA, resumeB, year }, nameOf) {
   const facts = [];
   for (const [id, r] of [[a, resumeA], [b, resumeB]]) {
     if (!r) continue;
-    if (r.trips === 0) facts.push({ w: 5, text: `It is ${nameOf(id)}'s first playoff trip since ${r.since === year ? 'taking over this season' : `${r.since}`}.` });
+    if (r.trips === 0) facts.push({ w: 5, text: `It is ${nameOf(id)}'s first playoff trip since ${r.since === year ? 'taking over this season' : `taking over in ${r.since}`}.` });
     else if (r.lastTrip && year - r.lastTrip >= 4) facts.push({ w: 4, text: `${nameOf(id)} are back in the playoffs for the first time since ${r.lastTrip}.` });
     if (r.trips > 0 && r.wins === 0) facts.push({ w: 3, text: `${nameOf(id)} are still looking for a first playoff win: 0-${r.losses} so far.` });
   }
@@ -382,7 +382,7 @@ export function buckNote({ a, b, meetings, resumeA, resumeB, year }, nameOf) {
   if (ta !== tb && (ta === 0 || tb === 0)) {
     const [has, n] = ta > tb ? [a, ta] : [b, tb];
     const other = has === a ? b : a;
-    facts.push({ w: 4, text: `${nameOf(has)} own ${plural(n, 'AFL title')}; ${nameOf(other)} are chasing their first.` });
+    facts.push({ w: 4, text: `${nameOf(has)} own ${plural(n, titleLabel)}; ${nameOf(other)} are chasing their first.` });
   }
   const best = facts.sort((x, y) => y.w - x.w)[0];
   return best ? `First playoff meeting between these two. ${best.text}` : 'First playoff meeting between these two.';

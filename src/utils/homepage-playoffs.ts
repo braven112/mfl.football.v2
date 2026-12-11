@@ -59,6 +59,24 @@ export interface HomepagePlayoffs {
   bracketPath: string;
   /** What the hero shows. */
   heroOdds: PlayoffHeroOdds;
+  /**
+   * A side event's games this week (the AFL's NIT): a slim strip under the
+   * hero, never in it (Brandon, 2026-12-11). Null when it is not being played.
+   */
+  side: HomepageSideStrip | null;
+}
+
+export interface HomepageSideStrip {
+  name: string;
+  week: number;
+  /** Tab on the Playoffs page that holds it, e.g. `toilet`. */
+  view: string;
+  games: Array<{
+    key: string;
+    status: string;
+    home: { id: string; name: string; icon?: string; score?: number };
+    away: { id: string; name: string; icon?: string; score?: number };
+  }>;
 }
 
 function teamsOf(views: BracketView[]) {
@@ -89,10 +107,12 @@ export function homepagePlayoffsFrom(args: {
   myTeamId?: string | null;
   titleBracketId: string;
   stakesFor?: (bracket: BracketView) => string | undefined;
+  /** Brackets that make up the side strip (e.g. every NIT bracket), with its name and tab. */
+  side?: { is: (b: BracketView) => boolean; name: string; view: string };
   /** Ignore the "playoffs under way" gate (tests, `?testDate`). */
   force?: boolean;
 }): HomepagePlayoffs | null {
-  const { leagueSlug, year, views, weeklyResultsFeed, myTeamId, titleBracketId, stakesFor, force } = args;
+  const { leagueSlug, year, views, weeklyResultsFeed, myTeamId, titleBracketId, stakesFor, force, side } = args;
   const league = getLeagueBySlug(leagueSlug);
   if (!league || views.every((b) => b.rounds.length === 0)) return null;
   const spec = buildOutlookSpec(views, weeklyResultsFeed);
@@ -168,7 +188,29 @@ export function homepagePlayoffsFrom(args: {
       : null,
   };
 
+  let sideStrip: HomepageSideStrip | null = null;
+  if (side) {
+    const games: HomepageSideStrip['games'] = [];
+    for (const b of views.filter(side.is)) {
+      for (const round of b.roundsView) {
+        for (const g of round) {
+          const h = g.home.team?.id;
+          const a = g.away.team?.id;
+          if (g.week !== spec.currentWeek || !h || !a) continue;
+          games.push({
+            key: `${b.id}-${g.id}`,
+            status: g.status,
+            home: { id: h, name: g.home.label, icon: g.home.icon, score: typeof g.scores.home === 'number' ? g.scores.home : undefined },
+            away: { id: a, name: g.away.label, icon: g.away.icon, score: typeof g.scores.away === 'number' ? g.scores.away : undefined },
+          });
+        }
+      }
+    }
+    if (games.length) sideStrip = { name: side.name, week: spec.currentWeek, view: side.view, games };
+  }
+
   return {
+    side: sideStrip,
     heroOdds,
     leagueId: league.id,
     year,
@@ -217,6 +259,50 @@ export async function loadAflHomepagePlayoffs(year: number, myTeamId?: string | 
     myTeamId,
     titleBracketId: season.bracketViews.find((b) => season.bracketKind(b.id) === 'championship')?.id ?? '1',
     stakesFor: (b) => (season.bracketKind(b.id) === 'nit' && nit ? nitStakesLine(nit) : undefined),
+    side: { is: (b) => season.bracketKind(b.id) === 'nit', name: 'The NIT', view: 'toilet' },
     force,
   });
+}
+
+/** A title decided: who won it, over whom, and the final score. */
+export interface HomepageChampion {
+  year: number;
+  /** The title's name, e.g. "AFL Championship". */
+  title: string;
+  winner: { id: string; name: string; icon?: string };
+  loser: { id: string; name: string; icon?: string };
+  winnerScore: number;
+  loserScore: number;
+}
+
+/**
+ * The champion, only once the title bracket's last game is FINAL with a
+ * winner (a pennant is for a title won — championship-mark rule). Null
+ * otherwise.
+ */
+export function championFrom(views: BracketView[], titleBracketId: string, year: number): HomepageChampion | null {
+  const title = views.find((b) => b.id === titleBracketId);
+  const last = title?.roundsView[title.roundsView.length - 1];
+  const game = last?.length === 1 ? last[0] : undefined;
+  if (!title || !game || game.status !== 'final') return null;
+  const { home: h, away: a } = game.scores;
+  if (typeof h !== 'number' || typeof a !== 'number' || h === a) return null;
+  const [w, l, ws, ls] = h > a ? [game.home, game.away, h, a] : [game.away, game.home, a, h];
+  if (!w.team?.id || !l.team?.id) return null;
+  return {
+    year,
+    title: title.name || 'Champion',
+    winner: { id: w.team.id, name: w.label, icon: w.icon },
+    loser: { id: l.team.id, name: l.label, icon: l.icon },
+    winnerScore: ws,
+    loserScore: ls,
+  };
+}
+
+/** The AFL's champion for `year`, once its World Championship is final. */
+export async function loadAflChampion(year: number): Promise<HomepageChampion | null> {
+  const season = await loadAflSeasonBrackets(year);
+  if (!season) return null;
+  const titleId = season.bracketViews.find((b) => season.bracketKind(b.id) === 'championship')?.id ?? '1';
+  return championFrom(season.bracketViews, titleId, year);
 }

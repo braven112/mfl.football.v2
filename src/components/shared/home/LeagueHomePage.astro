@@ -66,6 +66,8 @@ interface Props {
     breaking?: import('../../../utils/breaking-story-hero').ViewerBreakingStory | null;
     /** Title odds + win chances for the playoff heroes (homepage-playoffs.ts). */
     playoffOdds?: import('../../../utils/homepage-playoffs').PlayoffHeroOdds | null;
+    /** The champion hero's data, once the title game is final. */
+    champion?: { data: import('../../../utils/homepage-playoffs').HomepageChampion; href: string; force?: boolean } | null;
   };
   /** Passed to QuickLinks; undefined leaves its default. */
   quickLinksAuthenticated?: boolean;
@@ -130,6 +132,7 @@ const {
           backdrop={hero.backdrop}
           breaking={hero.breaking}
           playoffOdds={hero.playoffOdds}
+          champion={hero.champion}
         />
       )}
     </section>
