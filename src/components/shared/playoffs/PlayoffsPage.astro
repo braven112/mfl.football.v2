@@ -120,13 +120,38 @@ const yourGame = (() => {
   }
   return undefined;
 })();
+// ── Art (Brandon's Nano Banana set, Dec 2026) ──
+// The header wears the trophy everywhere but a consolation tab; the AFL's NIT
+// tab gets its own quiet silver bracket (never the trophy: the NIT is modest),
+// and TheLeague's Toilet Bowl keeps the plain header.
+const isNitTab = tabView === 'toilet' && brackets.some(b => /\bNIT\b/.test(b.name ?? ''));
+const heroArt = tabView === 'toilet'
+  ? (isNitTab ? '/assets/playoffs/nit-banner.webp' : null)
+  : (customView ? null : '/assets/playoffs/title-banner.webp');
+// The champion moment: only once the title game is FINAL (a pennant is for a
+// title won, never one in play — championship-mark rule).
+const champion = (() => {
+  if (customView) return null;
+  const title = brackets.find(b => b.emphasis && b.roundsView.length > 0);
+  const last = title?.roundsView[title.roundsView.length - 1];
+  const game = last?.length === 1 ? last[0] : undefined;
+  if (!title || !game || game.status !== 'final') return null;
+  const { home: h, away: a } = game.scores;
+  if (typeof h !== 'number' || typeof a !== 'number' || h === a) return null;
+  const [win, lose, ws, ls] = h > a ? [game.home, game.away, h, a] : [game.away, game.home, a, h];
+  if (!win.team?.id) return null;
+  return { title: title.name || 'Champion', win, lose, ws, ls, mine: win.team.id === myTeamId };
+})();
 const isMine = (game: MatchupView) =>
   Boolean(myTeamId) && (game.home.team?.id === myTeamId || game.away.team?.id === myTeamId);
 ---
 
 <TheLeagueLayout title="Playoff Brackets">
   <section class="playoff-page playoff-accent" data-league={leagueSlug}>
-    <header class="playoff-hero">
+    <header
+      class:list={['playoff-hero', { 'playoff-hero--art': heroArt, 'playoff-hero--nit': isNitTab }]}
+      style={heroArt ? `--playoff-hero-art: url('${heroArt}')` : undefined}
+    >
       <div>
         <h1 class="hero-title">Playoff Brackets</h1>
         {usedReconstructedBracket && (
@@ -160,6 +185,21 @@ const isMine = (game: MatchupView) =>
         title="No brackets yet"
         body="This season's brackets appear once playoff seeds are set."
       />
+    )}
+
+    {champion && (
+      <section class="champion-moment" aria-label={`${selectedYear} ${champion.title}`}>
+        <div class="champion-moment__body">
+          <p class="champion-moment__kicker">{selectedYear} {champion.title}</p>
+          <div class="champion-moment__team">
+            {champion.win.icon && <img class="champion-moment__logo" src={champion.win.icon} alt="" />}
+            <h2 class="champion-moment__name">{champion.win.label}</h2>
+          </div>
+          <p class="champion-moment__score">
+            Beat {champion.lose.label} {champion.ws.toFixed(2)} to {champion.ls.toFixed(2)}
+          </p>
+        </div>
+      </section>
     )}
 
     {customView ? (
@@ -1273,6 +1313,120 @@ const isMine = (game: MatchupView) =>
 
     .section-heading {
       font-size: 1.5rem;
+    }
+  }
+
+  /* ── Header art: dark in both themes, so its text is set light here ── */
+  /* Title over tabs on the left, so the art's subject owns the right side. */
+  .playoff-hero--art {
+    position: relative;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 220px;
+    color: #f6f1e6;
+    border-color: var(--playoff-gold-line);
+    background:
+      linear-gradient(90deg, rgba(6, 12, 10, 0.94) 0%, rgba(6, 12, 10, 0.78) 42%, rgba(6, 12, 10, 0.05) 78%),
+      var(--playoff-hero-art) center 20% / cover no-repeat,
+      #0b1411;
+  }
+  .playoff-hero--nit {
+    border-color: rgba(203, 213, 225, 0.35);
+    background:
+      linear-gradient(90deg, rgba(30, 38, 48, 0.9) 0%, rgba(30, 38, 48, 0.55) 40%, rgba(30, 38, 48, 0) 70%),
+      var(--playoff-hero-art) center / cover no-repeat,
+      #4b5563;
+  }
+  .playoff-hero--art .hero-title {
+    color: #f6f1e6;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.45);
+  }
+  .playoff-hero--art .hero-note {
+    color: rgba(246, 241, 230, 0.8);
+  }
+  .playoff-hero--art .view-tab {
+    background: rgba(255, 255, 255, 0.08);
+    --icon-btn-default-text-color: #f6f1e6;
+    --icon-btn-default-focus-color: #f6f1e6;
+  }
+  .playoff-hero--art .view-tab:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+  .playoff-hero--art .view-tab.active {
+    background: rgba(212, 178, 106, 0.22);
+    border-color: #d4b26a;
+  }
+
+  /* ── Champion moment: the title game is final ── */
+  .champion-moment {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 260px;
+    margin-bottom: 1rem;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--playoff-gold-line);
+    box-shadow: var(--box-shadow-lg);
+    background:
+      linear-gradient(0deg, rgba(5, 5, 6, 0.92) 0%, rgba(5, 5, 6, 0.55) 45%, rgba(5, 5, 6, 0.1) 100%),
+      url('/assets/playoffs/champion-moment.webp') center 35% / cover no-repeat,
+      #050506;
+    color: #f6f1e6;
+  }
+  .champion-moment__body {
+    padding: 1.25rem 1.4rem;
+  }
+  .champion-moment__kicker {
+    margin: 0 0 0.4rem;
+    font-size: var(--font-size-xs, 0.75rem);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #e5c158;
+  }
+  .champion-moment__team {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .champion-moment__logo {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .champion-moment__name {
+    margin: 0;
+    font-size: clamp(1.5rem, 4vw, 2.2rem);
+    line-height: 1.1;
+    color: #fff;
+  }
+  .champion-moment__score {
+    margin: 0.45rem 0 0;
+    color: rgba(246, 241, 230, 0.82);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 640px) {
+    /* Phone: title and tabs move left so the art's subject sits clear of them on the right. */
+    .playoff-hero--art {
+      align-items: flex-start;
+      background:
+        linear-gradient(90deg, rgba(6, 12, 10, 0.9) 0%, rgba(6, 12, 10, 0.55) 45%, rgba(6, 12, 10, 0) 75%),
+        linear-gradient(180deg, #07090b 0%, #07090b 22%, rgba(7, 9, 11, 0) 50%),
+        var(--playoff-hero-art) 56% bottom / auto 78% no-repeat,
+        #07090b;
+    }
+    .playoff-hero--nit {
+      background:
+        linear-gradient(90deg, rgba(30, 38, 48, 0.9) 0%, rgba(30, 38, 48, 0.5) 50%, rgba(30, 38, 48, 0) 75%),
+        var(--playoff-hero-art) 20% center / cover no-repeat,
+        #4b5563;
+    }
+    .champion-moment {
+      min-height: 220px;
     }
   }
 </style>
