@@ -373,7 +373,7 @@ const playoffArticleDay = slot === 'article' && !!playoffRoundView;
 
 {/* Defensive empty-state: ensures the section landmark is never silently empty.
     Excludes breaking-story (a slot-less, fallback-less P0 that renders above). */}
-{!slot && !state.auctionProps && !state.draftProps && !fallback && phase !== 'breaking-story' && (
+{!slot && !state.auctionProps && !state.draftProps && !fallback && phase !== 'breaking-story' && !(phase === 'champion-crowned' && (champion || state.championProps)) && (
   <div class="hero-stub">
     <div class="hero-stub__body">
       <p class="hero-stub__desc">League updates coming soon.</p>
