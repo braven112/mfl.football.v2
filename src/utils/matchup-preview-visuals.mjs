@@ -20,6 +20,7 @@
 import { rivalryIntensity, MIN_RIVALRY_MEETINGS } from './rivalry-intensity.mjs';
 import { headToHeadMeetings } from './league-history/rivalry.mjs';
 import { allPlayWeek, weekEntries, weekGames } from './game-results.mjs';
+import { gauntletApplies } from './gauntlet-window.mjs';
 
 /** Results a form strip shows, newest last. */
 export const FORM_GAMES = 10;
@@ -288,11 +289,16 @@ export function oddsGamesByPair(odds) {
  * @param {object | undefined} args.history  recordBook(...).ix
  * @param {any | null} args.odds    a playoff-odds derived file (compute-playoff-odds.mjs)
  * @param {any | null} args.gauntlet a schedule-strength derived file
+ * @param {number | null} [args.lastRegularWeek] the league export's lastRegularSeasonWeek
+ *   (falls back to the odds file's). With fewer than two regular-season weeks
+ *   left The Gauntlet is dropped: no strips, no race-board Sked rank
+ *   (gauntlet-window.mjs).
  */
-export function addPreviewExtras(visuals, { weeklyResultsRaw, history, odds, gauntlet }) {
+export function addPreviewExtras(visuals, { weeklyResultsRaw, history, odds, gauntlet: gauntletFile, lastRegularWeek = null }) {
   const season = seasonGames(weeklyResultsRaw, visuals.week);
   const pairKey = (a, b) => [a, b].sort().join('-');
   const gamesByPair = oddsGamesByPair(odds);
+  const gauntlet = gauntletApplies(visuals.week, lastRegularWeek ?? odds?.lastWeek ?? null) ? gauntletFile : null;
   const runInRank = new Map((gauntlet?.runIn ?? []).map((r) => [r.franchiseId, r.rank]));
   const heat = new Map((gauntlet?.heatMap?.franchises ?? []).map((f) => [f.franchiseId, f.cells]));
   const lastWeek = odds?.lastWeek ?? Infinity;

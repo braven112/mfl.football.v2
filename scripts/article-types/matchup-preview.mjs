@@ -50,6 +50,7 @@ import {
  */
 const nflCode = (code) => (code ? NFL_CODE_ALIASES[String(code).toUpperCase()] ?? code : code);
 import { resolveDataDir } from '../article-utils/data-loaders.mjs';
+import { lastRegularSeasonWeekOf } from '../../src/utils/gauntlet-window.mjs';
 
 /**
  * The column is short because the visuals carry the numbers (owner's call,
@@ -229,7 +230,7 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
   // The snapshot the page renders: race board, cards in stakes order. The fact
   // sheet below keeps reading `visuals` (pairing order) so its MATCHUP numbers
   // line up with `pairings`.
-  const extras = addPreviewExtras(slate ? { ...visuals, gameOfWeek: null } : visuals, { weeklyResultsRaw: data['weekly-results-raw'], history, odds, gauntlet });
+  const extras = addPreviewExtras(slate ? { ...visuals, gameOfWeek: null } : visuals, { weeklyResultsRaw: data['weekly-results-raw'], history, odds, gauntlet, lastRegularWeek: lastRegularSeasonWeekOf(data.league) });
   const rendered = slate ? playoffEdition(extras, slate, { history, year, week, feed: data.playoffBrackets, nameOf, records: standingsMap }) : extras;
   const stakesByPair = new Map(rendered.matchups.map((m) => [[m.a.franchiseId, m.b.franchiseId].sort().join('-'), m.stakes]));
   // Owner Map hometowns (Redis): the same cities and miles the cards' mini
