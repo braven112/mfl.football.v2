@@ -19,6 +19,7 @@ import { isRegularSeasonOrPlayoffs } from '../article-utils/season-guards.mjs';
 import { resolveMainRepo } from '../article-utils/data-loaders.mjs';
 import { LEAGUES, leagueUrl, DEFAULT_LEAGUE_SLUG } from '../../src/config/leagues-data.mjs';
 import { primaryLink, featureLink, linkList } from '../article-utils/article-links.mjs';
+import { gauntletApplies, lastRegularSeasonWeekOf, MIN_GAUNTLET_WEEKS } from '../../src/utils/gauntlet-window.mjs';
 
 function leagueMeta(league) {
   const reg = LEAGUES[league];
@@ -50,7 +51,8 @@ export const config = {
   // third league ever appears (a hardcoded binary suffix would collide).
   id: (year, week, league = 'theleague') =>
     `sf_${year}_gauntlet_w${String(gauntletWeek(week)).padStart(2, '0')}_${LEAGUES[league]?.navSlug ?? league}`,
-  requiredData: [],
+  // league.json for lastRegularSeasonWeek (the final-week skip below).
+  requiredData: ['league'],
   postType: 'article',
   tier: 'analysis',
   maxTokens: 1200,
@@ -85,6 +87,14 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = '
   }
   if (!derived.runIn?.length) {
     console.log(`  [skip] ${league} ${year} w${gauntletWeek(week)} has no remaining schedule (season complete).`);
+    return null;
+  }
+  // One regular-season week left (or the postseason): a schedule-strength
+  // column would only spotlight each team's single remaining game, so it is
+  // skipped in every league (Brandon, 2026-12-11; gauntlet-window.mjs).
+  const lastRegular = lastRegularSeasonWeekOf(data?.league);
+  if (!gauntletApplies(gauntletWeek(week), lastRegular)) {
+    console.log(`  [skip] ${league} ${year} w${gauntletWeek(week)}: fewer than ${MIN_GAUNTLET_WEEKS} regular-season weeks left (regular season ends week ${lastRegular}).`);
     return null;
   }
 
