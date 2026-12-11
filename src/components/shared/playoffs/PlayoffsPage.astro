@@ -30,7 +30,6 @@ import type { BracketView, MatchupView } from '../../../utils/playoff-bracket-vi
 import { roundName, type Outlook, type OutlookSpec } from '../../../utils/playoff-outlook';
 import PlayoffWinChance from './PlayoffWinChance.astro';
 import PlayoffTitleOdds from './PlayoffTitleOdds.astro';
-import PlayoffYourGame from './PlayoffYourGame.astro';
 import PlayoffOutlookLive from './PlayoffOutlookLive.astro';
 import '../../../styles/playoff-accent.css';
 
@@ -105,21 +104,6 @@ for (const b of outlook?.allBrackets ?? brackets) {
 // winners tab, the first consolation bracket on the other.
 const oddsBracket = currentWeek !== null && !customView ? brackets.find(b => b.rounds.length > 0) : undefined;
 const oddsForTab = oddsBracket ? outlook?.initial.titleOdds[oddsBracket.id] : undefined;
-// The viewer's game this week, in any bracket (a team on the Toilet Bowl tab
-// still has a game on the winners tab's week and vice versa).
-const yourGame = (() => {
-  if (!myTeamId || currentWeek === null) return undefined;
-  for (const b of outlook?.allBrackets ?? []) {
-    for (let r = 0; r < b.roundsView.length; r++) {
-      for (const g of b.roundsView[r]) {
-        if (g.week !== currentWeek) continue;
-        if (g.home.team?.id !== myTeamId && g.away.team?.id !== myTeamId) continue;
-        return { bracket: b, game: g, roundIdx: r };
-      }
-    }
-  }
-  return undefined;
-})();
 // ── Art (Brandon's Nano Banana set, Dec 2026) ──
 // The header wears the trophy everywhere but a consolation tab; the AFL's NIT
 // tab gets its own quiet silver bracket (never the trophy: the NIT is modest),
@@ -142,8 +126,11 @@ const champion = (() => {
   if (!win.team?.id) return null;
   return { title: title.name || 'Champion', win, lose, ws, ls, mine: win.team.id === myTeamId };
 })();
+// The viewer's game THIS week, marked where it sits in its own bracket (Brandon,
+// 2026-12-11: no separate "Your game" panel, and never on a tab you aren't in).
 const isMine = (game: MatchupView) =>
-  Boolean(myTeamId) && (game.home.team?.id === myTeamId || game.away.team?.id === myTeamId);
+  Boolean(myTeamId) && currentWeek !== null && game.week === currentWeek &&
+  (game.home.team?.id === myTeamId || game.away.team?.id === myTeamId);
 ---
 
 <TheLeagueLayout title="Playoff Brackets">
@@ -207,20 +194,8 @@ const isMine = (game: MatchupView) =>
       <slot />
     ) : hasBrackets && (
       <>
-      {(yourGame || oddsForTab) && (
+      {oddsBracket && oddsForTab && (
         <div class="outlook-row">
-          {yourGame && (
-            <PlayoffYourGame
-              game={yourGame.game}
-              gameKey={`${yourGame.bracket.id}-${yourGame.game.id}`}
-              bracketId={yourGame.bracket.id}
-              bracketName={yourGame.bracket.name || `Bracket ${yourGame.bracket.id}`}
-              roundName={roundName(yourGame.bracket, yourGame.roundIdx)}
-              homeWin={outlook?.initial.games[`${yourGame.bracket.id}-${yourGame.game.id}`]?.homeWin ?? null}
-              myTeamId={myTeamId!}
-              titleOdds={outlook?.initial.titleOdds[yourGame.bracket.id]?.[myTeamId!]}
-            />
-          )}
           {oddsBracket && oddsForTab && (
             <PlayoffTitleOdds
               bracketId={oddsBracket.id}
@@ -280,6 +255,7 @@ const isMine = (game: MatchupView) =>
                         class="matchup-card-link"
                       >
                         <div class="ui-card matchup-card" data-status={game.status} data-game-key={`${bracket.id}-${game.id}`} data-mine={isMine(game) ? '' : undefined}>
+                          {isMine(game) && <span class="mine-tag">Your game</span>}
                         <div class="team-row">
                           <div class="team-info">
                             <span class="ui-badge seed-badge">{game.home.seedLabel || '—'}</span>
@@ -413,6 +389,7 @@ const isMine = (game: MatchupView) =>
                         class="matchup-card-link"
                       >
                         <div class="ui-card matchup-card" data-status={game.status} data-game-key={`${bracket.id}-${game.id}`} data-mine={isMine(game) ? '' : undefined}>
+                          {isMine(game) && <span class="mine-tag">Your game</span>}
                           <div class="team-row">
                           <div class="team-info">
                             <span class="ui-badge seed-badge">{game.home.seedLabel || '—'}</span>
@@ -809,6 +786,22 @@ const isMine = (game: MatchupView) =>
   }
 
   /* The viewer's own game: a soft gold wash, never a hard stripe. */
+  .mine-tag {
+    display: inline-block;
+    align-self: flex-start;
+    width: fit-content;
+    margin-bottom: 0.45rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    font-size: var(--font-size-2xs, 0.65rem);
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--playoff-gold);
+    background: var(--playoff-gold-soft);
+    border: 1px solid var(--playoff-gold-line);
+  }
+
   .matchup-card[data-mine] {
     background: linear-gradient(var(--playoff-mine), var(--playoff-mine)), var(--card-bg, #fff);
     border-color: var(--playoff-gold-line);
@@ -1487,32 +1480,11 @@ const isMine = (game: MatchupView) =>
 </script>
 
 <script>
-  // Mobile snap scrolling and auto-scroll to current week
+  // Round indicators for the bracket scroller (no scroll on load)
   function setupMobileScrolling() {
     const bracketScrolls = document.querySelectorAll('.bracket-scroll');
     if (!bracketScrolls.length) return;
 
-    // Get current week (you can adjust this logic based on your needs)
-    const getCurrentWeek = () => {
-      // Simple logic: return current NFL week (roughly December = week 15-17)
-      const now = new Date();
-      const month = now.getMonth(); // 0-11
-      const day = now.getDate();
-
-      // Rough estimate: September = week 1, increase ~1 week per week
-      // This is a simple approximation
-      let estimatedWeek = 1;
-      if (month === 11) { // December
-        if (day < 8) estimatedWeek = 14;
-        else if (day < 15) estimatedWeek = 15;
-        else if (day < 22) estimatedWeek = 16;
-        else estimatedWeek = 17;
-      }
-
-      return estimatedWeek;
-    };
-
-    const currentWeek = getCurrentWeek();
 
     bracketScrolls.forEach(scrollContainer => {
       const rounds = Array.from(scrollContainer.querySelectorAll('.bracket-round')) as HTMLElement[];
@@ -1525,18 +1497,6 @@ const isMine = (game: MatchupView) =>
 
       if (!rounds.length) return;
 
-      // Find the round to scroll to
-      let targetRoundIndex = 0;
-      const firstWeek = parseInt(rounds[0]?.dataset.week || '1') || 1;
-
-      // If current week is >= first playoff week, find the matching week
-      if (currentWeek >= firstWeek) {
-        const matchingRound = rounds.findIndex(
-          round => parseInt(round.dataset.week || '0') === currentWeek
-        );
-        targetRoundIndex = matchingRound >= 0 ? matchingRound : 0;
-      }
-      // Otherwise default to first week (index 0)
 
       // Update indicators
       const updateIndicators = () => {
@@ -1549,14 +1509,10 @@ const isMine = (game: MatchupView) =>
         });
       };
 
-      // Scroll to target round on load
-      setTimeout(() => {
-        const targetRound = rounds[targetRoundIndex];
-        if (targetRound) {
-          targetRound.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
-        }
-        updateIndicators();
-      }, 100);
+      // No scroll on load (Brandon, 2026-12-11): with the rounds stacked on
+      // phones, scrolling the current round into view moved the whole PAGE
+      // down to somewhere unremarkable. The page opens at the top.
+      updateIndicators();
 
       // Update indicators on scroll
       scrollContainer.addEventListener('scroll', updateIndicators, { passive: true });
@@ -1683,10 +1639,11 @@ const isMine = (game: MatchupView) =>
                 return teamId && teamId in scores && typeof scores[teamId] === 'number';
               });
 
-              // A week that has not kicked off reads as 0.00 / 0.00 with no
-              // time remaining, which is NOT a final: it showed "Final" on
-              // every unplayed playoff game. Leave those cards as scheduled.
-              const notStarted = !hasTimeRemaining && cardScores.every(scoreNode => {
+              // A week that has not kicked off reads as 0.00 / 0.00 (with or
+              // without time remaining), which is neither Live nor Final: it
+              // showed "Final" or "Live" on every unplayed playoff game. Leave
+              // those cards as scheduled until a point is scored.
+              const notStarted = cardScores.every(scoreNode => {
                 const teamId = scoreNode.getAttribute('data-live-team');
                 return !teamId || !scores[teamId];
               });
