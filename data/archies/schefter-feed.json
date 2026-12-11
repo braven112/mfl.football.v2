@@ -2,14 +2,69 @@
   "$comment": "Archie's Fantasy Football League news feed. Starts empty; the weekly Gauntlet column is the first thing written here.",
   "posts": [
     {
+      "id": "sf_notebook_archies_20261211",
+      "timestamp": "2026-12-11T22:46:56.000Z",
+      "type": "transaction",
+      "transactionSubType": "NOTEBOOK",
+      "format": "notebook",
+      "tier": "minor",
+      "headline": "Around the league: Dec 11 notebook",
+      "body": "Notes from around the league today:\n- Veterans sign RB, Dylan Sampson\n- SnakeEyes add RB, Dylan Sampson\n- SnakeEyes pick up RB, J.K. Dobbins",
+      "franchiseIds": [
+        "0063",
+        "0038"
+      ],
+      "playerIds": [
+        "17047",
+        "14800"
+      ],
+      "sourceTimestamp": "1797029216",
+      "items": [
+        {
+          "sourceTimestamp": "1797025748",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Veterans sign RB, Dylan Sampson",
+          "franchiseIds": [
+            "0063"
+          ],
+          "playerIds": [
+            "17047"
+          ]
+        },
+        {
+          "sourceTimestamp": "1797026800",
+          "transactionSubType": "FREE_AGENT",
+          "line": "SnakeEyes add RB, Dylan Sampson",
+          "franchiseIds": [
+            "0038"
+          ],
+          "playerIds": [
+            "17047"
+          ]
+        },
+        {
+          "sourceTimestamp": "1797029216",
+          "transactionSubType": "FREE_AGENT",
+          "line": "SnakeEyes pick up RB, J.K. Dobbins",
+          "franchiseIds": [
+            "0038"
+          ],
+          "playerIds": [
+            "14800"
+          ]
+        }
+      ],
+      "league": "archies"
+    },
+    {
       "id": "sf_notebook_archies_20261210",
-      "timestamp": "2026-12-10T21:27:37.000Z",
+      "timestamp": "2026-12-11T03:27:55.000Z",
       "type": "transaction",
       "transactionSubType": "NOTEBOOK",
       "format": "notebook",
       "tier": "minor",
       "headline": "Around the league: Dec 10 notebook",
-      "body": "Notes from around the league today:\n- Sioux pick up RB, Dylan Sampson\n- Monsters add TE, Tyler Higbee\n- Kraken grab the Cleveland Browns defense\n- Bears sign TE, Dalton Schultz\n- Goats grab WR, Marvin Harrison Jr.\n- Lions claim RB, Woody Marks\n- Eagles claim WR, Tre Tucker\n- Battalion add RB, Audric Estime\n- Beasts pick up TE, AJ Barner",
+      "body": "Notes from around the league today:\n- Sioux pick up RB, Dylan Sampson\n- Monsters add TE, Tyler Higbee\n- Kraken grab the Cleveland Browns defense\n- Bears sign TE, Dalton Schultz\n- Goats grab WR, Marvin Harrison Jr.\n- Lions claim RB, Woody Marks\n- Eagles claim WR, Tre Tucker\n- Battalion add RB, Audric Estime\n- Beasts pick up TE, AJ Barner\n- Rafters pick up the Baltimore Ravens defense\n- Snappers sign QB, Tommy DeVito\n- KitKats pick up RB, Dylan Sampson\n- Admirals pick up TE, Dalton Schultz\n- Bruisers pick up TE, Eli Raridon\n- Waves grab WR, Pat Bryant",
       "franchiseIds": [
         "0017",
         "0058",
@@ -19,7 +74,13 @@
         "0005",
         "0010",
         "0072",
-        "0082"
+        "0082",
+        "0098",
+        "0053",
+        "0097",
+        "0070",
+        "0088",
+        "0004"
       ],
       "playerIds": [
         "17047",
@@ -30,9 +91,13 @@
         "17053",
         "16287",
         "16595",
-        "16723"
+        "16723",
+        "0531",
+        "16441",
+        "17607",
+        "17082"
       ],
-      "sourceTimestamp": "1796938057",
+      "sourceTimestamp": "1796959675",
       "items": [
         {
           "sourceTimestamp": "1796907366",
@@ -131,6 +196,72 @@
           ],
           "playerIds": [
             "16723"
+          ]
+        },
+        {
+          "sourceTimestamp": "1796942386",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Rafters pick up the Baltimore Ravens defense",
+          "franchiseIds": [
+            "0098"
+          ],
+          "playerIds": [
+            "0531"
+          ]
+        },
+        {
+          "sourceTimestamp": "1796943636",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Snappers sign QB, Tommy DeVito",
+          "franchiseIds": [
+            "0053"
+          ],
+          "playerIds": [
+            "16441"
+          ]
+        },
+        {
+          "sourceTimestamp": "1796946966",
+          "transactionSubType": "FREE_AGENT",
+          "line": "KitKats pick up RB, Dylan Sampson",
+          "franchiseIds": [
+            "0097"
+          ],
+          "playerIds": [
+            "17047"
+          ]
+        },
+        {
+          "sourceTimestamp": "1796949238",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Admirals pick up TE, Dalton Schultz",
+          "franchiseIds": [
+            "0070"
+          ],
+          "playerIds": [
+            "13772"
+          ]
+        },
+        {
+          "sourceTimestamp": "1796951518",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Bruisers pick up TE, Eli Raridon",
+          "franchiseIds": [
+            "0088"
+          ],
+          "playerIds": [
+            "17607"
+          ]
+        },
+        {
+          "sourceTimestamp": "1796959675",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Waves grab WR, Pat Bryant",
+          "franchiseIds": [
+            "0004"
+          ],
+          "playerIds": [
+            "17082"
           ]
         }
       ],
@@ -25364,6 +25495,6 @@
       }
     }
   ],
-  "lastScanTimestamp": "2026-12-10T22:08:01.826Z",
-  "lastProcessedMflTimestamp": "1796938057"
+  "lastScanTimestamp": "2026-12-11T23:05:36.055Z",
+  "lastProcessedMflTimestamp": "1797029216"
 }
