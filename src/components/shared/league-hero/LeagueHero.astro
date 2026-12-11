@@ -44,6 +44,7 @@ import { getLeagueBySlug, ensureLeaguePrefix, type CanonicalLeagueSlug } from '.
 import AflPlayoffsHero from '../AflPlayoffsHero.astro';
 import AflChampionshipHero from '../AflChampionshipHero.astro';
 import PlayoffChampionHero from '../playoffs/PlayoffChampionHero.astro';
+import PlayoffRoundHero from '../playoff-heroes/PlayoffRoundHero.astro';
 import AflEventHero from '../AflEventHero.astro';
 import LeagueCompositeHero from '../LeagueCompositeHero.astro';
 import LiveScoringHero from '../LiveScoringHero';
@@ -104,9 +105,17 @@ interface Props {
    * whatever the hero state (review only, `?championPreview`).
    */
   champion?: { data: import('../../../utils/homepage-playoffs').HomepageChampion; href: string; force?: boolean } | null;
+  /** The playoff round hero (Wild Card / Semifinals / Title Game look, shared with TheLeague). */
+  playoffRound?: PlayoffRoundProp | null;
 }
 
-const { league, state, config, standings, userFranchiseId, backdrop = null, liveScoring, mondaySpotlight, breaking = null, playoffOdds = null, champion = null } = Astro.props;
+export interface PlayoffRoundProp {
+  view: import('../../../utils/hero-data/playoff-round-data').PlayoffRoundView;
+  brand: import('../playoff-heroes/round-hero-brand').RoundHeroBrand;
+  r: (path: string) => string;
+}
+
+const { league, state, config, standings, userFranchiseId, backdrop = null, liveScoring, mondaySpotlight, breaking = null, playoffOdds = null, champion = null, playoffRound = null } = Astro.props;
 const showChampion = !!champion && (champion.force || (state.kind === 'calendar-event' && state.role === 'champion-crowned'));
 
 const profile = getLeagueHeroProfile(league);
@@ -169,6 +178,8 @@ const clampsSummary = state.kind === 'feature' || slot === 'article' || slot ===
   />
 ) : showChampion ? (
   <PlayoffChampionHero champion={champion!.data} href={champion!.href} myTeamId={userFranchiseId} />
+) : (state.kind === 'playoffs' || state.kind === 'championship') && !view && playoffRound ? (
+  <PlayoffRoundHero view={playoffRound.view} r={playoffRound.r} brand={playoffRound.brand} odds={playoffOdds} myTeamId={userFranchiseId} />
 ) : state.kind === 'playoffs' && !view && config && standings ? (
   <AflPlayoffsHero
     teams={config.teams}

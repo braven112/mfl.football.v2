@@ -68,6 +68,8 @@ interface Props {
     playoffOdds?: import('../../../utils/homepage-playoffs').PlayoffHeroOdds | null;
     /** The champion hero's data, once the title game is final. */
     champion?: { data: import('../../../utils/homepage-playoffs').HomepageChampion; href: string; force?: boolean } | null;
+    /** The playoff round hero (the same one TheLeague shows). */
+    playoffRound?: import('../league-hero/LeagueHero.astro').PlayoffRoundProp | null;
   };
   /** Passed to QuickLinks; undefined leaves its default. */
   quickLinksAuthenticated?: boolean;
@@ -133,6 +135,7 @@ const {
           breaking={hero.breaking}
           playoffOdds={hero.playoffOdds}
           champion={hero.champion}
+          playoffRound={hero.playoffRound}
         />
       )}
     </section>

@@ -1,4 +1,4 @@
-import WildCardHero from '../../src/components/theleague/playoff-heroes/WildCardHero.astro';
+import WildCardHero from '../../src/components/shared/playoff-heroes/WildCardHero.astro';
 import { wildCardView, resolvePath } from '../fixtures/playoff-round';
 
 /**

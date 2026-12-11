@@ -9,6 +9,7 @@
  * Styles: src/styles/playoff-round-hero.css (.psf).
  */
 import type { PlayoffRoundView } from '../../../utils/hero-data/playoff-round-data';
+import { THELEAGUE_ROUND_BRAND, type RoundHeroBrand } from './round-hero-brand';
 import { franchiseGradient, franchiseGlow } from '../../../utils/franchise-brand';
 import type { PlayoffHeroOdds } from '../../../utils/homepage-playoffs';
 import { formatPair } from '../../../utils/playoff-outlook';
@@ -18,16 +19,17 @@ export interface Props {
   view: PlayoffRoundView;
   r: (path: string) => string;
   odds?: PlayoffHeroOdds | null;
+  brand?: RoundHeroBrand;
   myTeamId?: string;
 }
 
-const { view, r, odds, myTeamId } = Astro.props;
+const { view, r, odds, myTeamId, brand = THELEAGUE_ROUND_BRAND } = Astro.props;
 ---
 
 <section class="psf" aria-label="Playoffs — semifinals">
   <header class="prh-head">
-    <img class="prh-head__lg prh-head__lg--light" src="/assets/logos/theleague-logo.svg" alt="" aria-hidden="true" />
-    <img class="prh-head__lg prh-head__lg--dark" src="/assets/logos/theleague-logo-dark.svg" alt="" aria-hidden="true" />
+    <img class="prh-head__lg prh-head__lg--light" src={brand.logo} alt="" aria-hidden="true" />
+    <img class="prh-head__lg prh-head__lg--dark" src={brand.logoDark} alt="" aria-hidden="true" />
     <div>
       <h2 class="prh-head__t">{view.label}</h2>
       <p class="prh-head__sub">Final four. Two spots in the title game.</p>
@@ -80,6 +82,6 @@ const { view, r, odds, myTeamId } = Astro.props;
     })}
   </div>
   {odds?.title && (
-    <div class="prh-odds"><PlayoffHeroOddsStrip rows={odds.title.rows} myTeamId={myTeamId} href={r('/theleague/playoffs')} /></div>
+    <div class="prh-odds"><PlayoffHeroOddsStrip rows={odds.title.rows} myTeamId={myTeamId} href={r(brand.playoffsPath)} /></div>
   )}
 </section>

@@ -1,4 +1,4 @@
-import ChampionshipHero from '../../src/components/theleague/playoff-heroes/ChampionshipHero.astro';
+import ChampionshipHero from '../../src/components/shared/playoff-heroes/ChampionshipHero.astro';
 import {
   championshipView,
   championshipPreGameView,

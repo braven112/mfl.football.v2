@@ -15,6 +15,8 @@ import type { BracketView, MatchupView } from './playoff-bracket-views';
 import { loadTheLeagueSeasonBrackets } from './theleague-playoff-brackets';
 import { loadAflSeasonBrackets } from './afl-playoff-brackets';
 import { getLeagueBySlug } from '../config/leagues';
+import { summaryFromBracketViews } from './hero-data/playoff-round-data';
+import type { PlayoffBracketSummaryGame } from '../types/hero-state';
 
 export interface HomepagePlayoffGame {
   /** The viewer's franchise. */
@@ -64,6 +66,8 @@ export interface HomepagePlayoffs {
    * hero, never in it (Brandon, 2026-12-11). Null when it is not being played.
    */
   side: HomepageSideStrip | null;
+  /** The title path's games (AFL: AL, NL and the title game), for a round hero built from these views. */
+  titlePath: PlayoffBracketSummaryGame[];
 }
 
 export interface HomepageSideStrip {
@@ -109,10 +113,12 @@ export function homepagePlayoffsFrom(args: {
   stakesFor?: (bracket: BracketView) => string | undefined;
   /** Brackets that make up the side strip (e.g. every NIT bracket), with its name and tab. */
   side?: { is: (b: BracketView) => boolean; name: string; view: string };
+  /** The brackets on the title path (the round hero's games). */
+  titlePath?: (b: BracketView) => boolean;
   /** Ignore the "playoffs under way" gate (tests, `?testDate`). */
   force?: boolean;
 }): HomepagePlayoffs | null {
-  const { leagueSlug, year, views, weeklyResultsFeed, myTeamId, titleBracketId, stakesFor, force, side } = args;
+  const { leagueSlug, year, views, weeklyResultsFeed, myTeamId, titleBracketId, stakesFor, force, side, titlePath } = args;
   const league = getLeagueBySlug(leagueSlug);
   if (!league || views.every((b) => b.rounds.length === 0)) return null;
   const spec = buildOutlookSpec(views, weeklyResultsFeed);
@@ -210,6 +216,7 @@ export function homepagePlayoffsFrom(args: {
   }
 
   return {
+    titlePath: titlePath ? summaryFromBracketViews(views.filter(titlePath)) : [],
     side: sideStrip,
     heroOdds,
     leagueId: league.id,
@@ -260,6 +267,7 @@ export async function loadAflHomepagePlayoffs(year: number, myTeamId?: string | 
     titleBracketId: season.bracketViews.find((b) => season.bracketKind(b.id) === 'championship')?.id ?? '1',
     stakesFor: (b) => (season.bracketKind(b.id) === 'nit' && nit ? nitStakesLine(nit) : undefined),
     side: { is: (b) => season.bracketKind(b.id) === 'nit', name: 'The NIT', view: 'toilet' },
+    titlePath: (b) => ['al', 'nl', 'championship'].includes(season.bracketKind(b.id)),
     force,
   });
 }
@@ -305,4 +313,11 @@ export async function loadAflChampion(year: number): Promise<HomepageChampion | 
   if (!season) return null;
   const titleId = season.bracketViews.find((b) => season.bracketKind(b.id) === 'championship')?.id ?? '1';
   return championFrom(season.bracketViews, titleId, year);
+}
+
+/** TheLeague's champion for `year`, once its title game is final. */
+export async function loadTheLeagueChampion(year: number): Promise<HomepageChampion | null> {
+  const season = await loadTheLeagueSeasonBrackets(year);
+  if (!season) return null;
+  return championFrom(season.bracketViews, '1', year);
 }

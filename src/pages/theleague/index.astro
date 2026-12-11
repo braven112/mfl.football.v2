@@ -21,7 +21,7 @@ import { showTestDriveHero } from '../../utils/live-scoring-test-drive';
 import WhatsNext from '../../components/shared/WhatsNext.astro';
 import HpTeamSnapshot from '../../components/theleague/hp-sections/HpTeamSnapshot.astro';
 import PlayoffOutlookLive from '../../components/shared/playoffs/PlayoffOutlookLive.astro';
-import { loadTheLeagueHomepagePlayoffs } from '../../utils/homepage-playoffs';
+import { loadTheLeagueHomepagePlayoffs, loadTheLeagueChampion } from '../../utils/homepage-playoffs';
 import HpStandingsCompact from '../../components/theleague/hp-sections/HpStandingsCompact.astro';
 import HpUnsignedFaCard from '../../components/theleague/hp-sections/HpUnsignedFaCard.astro';
 import HpAuctionsCard from '../../components/theleague/hp-sections/HpAuctionsCard.astro';
@@ -302,6 +302,25 @@ const rawHeroState = resolveHeroState(
   tlTradeCheck.mfl,
 );
 const heroState = await enrichHeroState(rawHeroState);
+
+// The champion hero, the week after the title game — the same one the AFL
+// shows (Brandon, 2026-12-11). `?championPreview` shows it now, with the two
+// title favorites and placeholder scores until a title game is final (review only).
+const championPreview = Astro.url.searchParams.has('championPreview');
+let tlChampion = heroState.phase === 'champion-crowned' || championPreview
+  ? await loadTheLeagueChampion(getCurrentSeasonYear(heroReferenceDate)).catch(() => null)
+  : null;
+if (!tlChampion && championPreview && homepagePlayoffs?.heroOdds.title && homepagePlayoffs.heroOdds.title.rows.length > 1) {
+  const [w, l] = homepagePlayoffs.heroOdds.title.rows;
+  tlChampion = { year: homepagePlayoffs.year, title: 'TheLeague Championship', winner: w, loser: l, winnerScore: 156.4, loserScore: 131.25 };
+}
+if (championPreview && tlChampion) {
+  heroState.phase = 'champion-crowned';
+  heroState.slot = undefined;
+}
+const tlChampionHero = tlChampion
+  ? { data: tlChampion, href: resolveLeaguePath('/theleague/playoffs', Astro.locals.hideLeaguePrefix ?? false) }
+  : null;
 
 // "NEW since last visit" badges for the What's New section (same cookie the
 // full listing page uses).
@@ -979,6 +998,7 @@ const labels = await getPersonaLabels('theleague');
         heroBackdrop={heroBackdrop}
         waiver={tlWaiverCopy}
         playoffOdds={homepagePlayoffs?.heroOdds ?? null}
+        champion={tlChampionHero}
       />
       )}
     </section>

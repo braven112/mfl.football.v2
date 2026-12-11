@@ -9,6 +9,7 @@
  * Styles: src/styles/playoff-round-hero.css (.pwc), loaded once by SeasonDailyHero.
  */
 import type { PlayoffRoundView } from '../../../utils/hero-data/playoff-round-data';
+import { THELEAGUE_ROUND_BRAND, type RoundHeroBrand } from './round-hero-brand';
 import type { PlayoffHeroOdds } from '../../../utils/homepage-playoffs';
 import { formatPair } from '../../../utils/playoff-outlook';
 import PlayoffHeroOddsStrip from '../../shared/playoffs/PlayoffHeroOdds.astro';
@@ -17,10 +18,11 @@ export interface Props {
   view: PlayoffRoundView;
   r: (path: string) => string;
   odds?: PlayoffHeroOdds | null;
+  brand?: RoundHeroBrand;
   myTeamId?: string;
 }
 
-const { view, r, odds, myTeamId } = Astro.props;
+const { view, r, odds, myTeamId, brand = THELEAGUE_ROUND_BRAND } = Astro.props;
 const winOf = (id: string) => odds?.win[id];
 /** Each side's chance as whole percentages that add to 100, or null. */
 function pairOf(ids: string[]): string[] | null {
@@ -52,8 +54,8 @@ const teamCount = view.games.length * 2;
 
   <div class="pwc__body">
     <header class="prh-head">
-      <img class="prh-head__lg prh-head__lg--light" src="/assets/logos/theleague-logo.svg" alt="" aria-hidden="true" />
-      <img class="prh-head__lg prh-head__lg--dark" src="/assets/logos/theleague-logo-dark.svg" alt="" aria-hidden="true" />
+      <img class="prh-head__lg prh-head__lg--light" src={brand.logo} alt="" aria-hidden="true" />
+      <img class="prh-head__lg prh-head__lg--dark" src={brand.logoDark} alt="" aria-hidden="true" />
       <div>
         <h2 class="prh-head__t">{view.label}</h2>
         <p class="prh-head__sub">{teamCount} teams. {view.games.length} games. Win or go home.</p>
@@ -64,7 +66,7 @@ const teamCount = view.games.length * 2;
       {view.games.map((g) => {
         const hot = !!featured && g.teams.some((t) => t.franchiseId === featured.franchiseId);
         return (
-          <a class={`pwc__card${hot ? ' pwc__card--hot' : ''}`} href={r('/theleague/playoffs')}>
+          <a class={`pwc__card${hot ? ' pwc__card--hot' : ''}`} href={r(brand.playoffsPath)}>
             {g.teams.map((t, ti) => (
               <div class={`pwc__team${featured && t.franchiseId === featured.franchiseId ? ' pwc__team--hot' : ''}`}>
                 {t.seed != null && <span class="pwc__seed">{t.seed}</span>}
@@ -84,7 +86,7 @@ const teamCount = view.games.length * 2;
     </div>
     {Object.keys(odds?.win ?? {}).length > 0 && <p class="prh-winkey">Projected points, then chance to win this game</p>}
     {odds?.title && (
-      <div class="prh-odds"><PlayoffHeroOddsStrip rows={odds.title.rows} myTeamId={myTeamId} href={r('/theleague/playoffs')} /></div>
+      <div class="prh-odds"><PlayoffHeroOddsStrip rows={odds.title.rows} myTeamId={myTeamId} href={r(brand.playoffsPath)} /></div>
     )}
   </div>
 

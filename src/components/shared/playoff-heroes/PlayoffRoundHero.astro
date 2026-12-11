@@ -10,6 +10,8 @@ import WildCardHero from './WildCardHero.astro';
 import SemifinalHero from './SemifinalHero.astro';
 import ChampionshipHero from './ChampionshipHero.astro';
 import type { PlayoffHeroOdds } from '../../../utils/homepage-playoffs';
+import { THELEAGUE_ROUND_BRAND, type RoundHeroBrand } from './round-hero-brand';
+import '../../../styles/playoff-round-hero.css';
 
 export interface Props {
   view: PlayoffRoundView;
@@ -17,15 +19,17 @@ export interface Props {
   /** Title odds + this week's win chances (homepage-playoffs.ts); absent → no odds shown. */
   odds?: PlayoffHeroOdds | null;
   myTeamId?: string;
+  /** The league's own marks and Playoffs page (both leagues render these heroes). */
+  brand?: RoundHeroBrand;
 }
 
-const { view, r, odds, myTeamId } = Astro.props;
+const { view, r, odds, myTeamId, brand = THELEAGUE_ROUND_BRAND } = Astro.props;
 ---
 
 {view.kind === 'championship' ? (
-  <ChampionshipHero view={view} r={r} odds={odds} />
+  <ChampionshipHero view={view} r={r} brand={brand} odds={odds} />
 ) : view.kind === 'semifinals' ? (
-  <SemifinalHero view={view} r={r} odds={odds} myTeamId={myTeamId} />
+  <SemifinalHero view={view} r={r} brand={brand} odds={odds} myTeamId={myTeamId} />
 ) : (
-  <WildCardHero view={view} r={r} odds={odds} myTeamId={myTeamId} />
+  <WildCardHero view={view} r={r} brand={brand} odds={odds} myTeamId={myTeamId} />
 )}

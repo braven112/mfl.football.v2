@@ -35,6 +35,8 @@ import { resolveLeaguePath } from '../../utils/nav-utils';
 import PlayoffOutlookLive from '../../components/shared/playoffs/PlayoffOutlookLive.astro';
 import PlayoffSideStrip from '../../components/shared/playoffs/PlayoffSideStrip.astro';
 import { loadAflHomepagePlayoffs, loadAflChampion } from '../../utils/homepage-playoffs';
+import { buildPlayoffRoundView } from '../../utils/hero-data/playoff-round-data';
+import { AFL_ROUND_BRAND } from '../../components/shared/playoff-heroes/round-hero-brand';
 import { getTeamCompetition } from '../../utils/afl-competition';
 import AflStandingsCompact from '../../components/afl/hp-sections/AflStandingsCompact.astro';
 import AflConferencePlayoffPreview from '../../components/afl/hp-sections/AflConferencePlayoffPreview.astro';
@@ -392,6 +394,36 @@ if (!aflChampion && championPreview && homepagePlayoffs?.heroOdds.title && homep
 const aflChampionHero = aflChampion
   ? { data: aflChampion, href: resolveLeaguePath('/afl-fantasy/playoffs', Astro.locals.hideLeaguePrefix ?? false), force: championPreview }
   : null;
+// The AFL's playoff hero is TheLeague's round hero (Brandon, 2026-12-11:
+// "the same hero type"): conference round, conference championships, then
+// the title game, with the AFL's own brands, headliners and projections.
+let aflRoundView: ReturnType<typeof buildPlayoffRoundView> = null;
+if (homepagePlayoffs?.titlePath.length) {
+  const teamById = new Map(aflConfig.teams.map((t: any) => [t.franchiseId, t]));
+  try {
+    aflRoundView = buildPlayoffRoundView({
+      seasonYear: homepagePlayoffs.year,
+      league: 'afl-fantasy',
+      bracketSummary: homepagePlayoffs.titlePath,
+      standingsFranchises,
+      teamAssets: new Map(aflConfig.teams.map((t: any) => [t.franchiseId, { name: t.name, nameMedium: t.nameMedium, nameShort: t.nameShort, abbrev: t.abbrev }])),
+      userFranchiseId,
+      currentWeek: homepagePlayoffs.spec.currentWeek ?? undefined,
+      brandOf: (fid) => {
+        const t: any = teamById.get(fid) ?? {};
+        return {
+          name: t.name ?? '',
+          color: t.colorPrimary ?? '#1c497c',
+          colorPrimary: t.colorPrimary ?? '#1c497c',
+          colorSecondary: t.colorSecondary ?? '#0e2440',
+          crest: t.groupMe ?? t.icon ?? '',
+          icon: t.icon ?? '',
+        };
+      },
+      labels: { 'wild-card': 'Conference Playoffs', semifinals: 'Conference Championships' },
+    });
+  } catch { aflRoundView = null; }
+}
 const myTeamWeekWithPlayoff =
   myTeamWeek && homepagePlayoffs?.mine ? { ...myTeamWeek, playoff: homepagePlayoffs.mine } : myTeamWeek;
 
@@ -511,6 +543,9 @@ const aflTopPlayers = await loadLeagueData<TopPlayersFile>(`${AFL.dataPath}/deri
     breaking: aflBreaking,
     playoffOdds: homepagePlayoffs?.heroOdds ?? null,
     champion: aflChampionHero,
+    playoffRound: aflRoundView
+      ? { view: aflRoundView, brand: AFL_ROUND_BRAND, r: (path: string) => resolveLeaguePath(path, Astro.locals.hideLeaguePrefix ?? false) }
+      : null,
   }}
   whatsNew={{
     entries: aflWhatsNew,

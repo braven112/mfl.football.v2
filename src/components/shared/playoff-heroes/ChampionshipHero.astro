@@ -8,6 +8,7 @@
  * Styles: src/styles/playoff-round-hero.css (.pch).
  */
 import type { PlayoffRoundView } from '../../../utils/hero-data/playoff-round-data';
+import { THELEAGUE_ROUND_BRAND, type RoundHeroBrand } from './round-hero-brand';
 import type { PlayoffHeroOdds } from '../../../utils/homepage-playoffs';
 import { formatPair } from '../../../utils/playoff-outlook';
 
@@ -15,9 +16,10 @@ export interface Props {
   view: PlayoffRoundView;
   r: (path: string) => string;
   odds?: PlayoffHeroOdds | null;
+  brand?: RoundHeroBrand;
 }
 
-const { view, odds } = Astro.props;
+const { view, odds, brand = THELEAGUE_ROUND_BRAND } = Astro.props;
 const game = view.games[0];
 const a = game?.teams[0];
 const b = game?.teams[1];
