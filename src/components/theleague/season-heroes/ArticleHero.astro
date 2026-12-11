@@ -30,7 +30,7 @@ import { getAuthor, getAuthorAvatar } from '../../../types/schefter';
 import { getCurrentSeasonYear } from '../../../utils/league-year';
 import { getPlayerMap } from '../../../utils/player-map';
 import { castArticleModel } from '../../../utils/hero-casting';
-import { articleDateLabel, articleHeroView, pickLatestArticle } from '../../../utils/article-hero-view';
+import { articleDateLabel, articleHeroView, articleSlotKicker, pickLatestArticle } from '../../../utils/article-hero-view';
 import type { EventHeroView } from '../../../utils/league-hero/types';
 import LeagueCompositeHero from '../../shared/LeagueCompositeHero.astro';
 import { LEAGUES, leagueClock } from '../../../config/leagues';
@@ -80,6 +80,13 @@ const article = pickLatestArticle(feed.posts, {
   within: SEVEN_DAYS,
 });
 
+// The slot's label only when the preferred story is the one picked; a
+// fallback article wears its own name (article-hero-view.ts#articleSlotKicker).
+const kicker = article
+  ? articleSlotKicker(article, { prefer: PREFERRED[articleType], preferredLabel: KICKERS[articleType] ?? '', fallback: '' })
+  : null;
+const slotType = kicker?.preferredMatched ? articleType : 'generic';
+
 const author = article ? getAuthor(article.authorId) : null;
 // Persona byline and masthead (src/utils/persona.mjs).
 const labels = await getPersonaLabels('theleague');
@@ -91,14 +98,14 @@ const seasonYear = getCurrentSeasonYear(referenceDate);
 // Only load the player map when there's an id to resolve — old posts without
 // a heroPlayerId shouldn't pay the players.json parse on cold starts.
 const model = article?.heroPlayerId
-  ? castArticleModel(article.heroPlayerId, getPlayerMap(seasonYear), DESCRIPTORS[articleType] ?? 'In the Spotlight')
+  ? castArticleModel(article.heroPlayerId, getPlayerMap(seasonYear), DESCRIPTORS[slotType] ?? 'In the Spotlight')
   : null;
 
 const view: EventHeroView | null =
   article && author
     ? {
         ...articleHeroView(article, {
-          pill: kickerFor(articleType),
+          pill: kicker?.label || kickerFor(slotType),
           // TheLeague's blue, the news wordmark. A story about the league is a
           // league event — the card never wears one club's colours, even when
           // the cast player is rostered.
@@ -116,7 +123,7 @@ const view: EventHeroView | null =
 {view ? (
   <LeagueCompositeHero
     view={view}
-    regionLabel={kickerFor(articleType)}
+    regionLabel={kicker?.label || kickerFor(slotType)}
     league="theleague"
     clampSummary
   />

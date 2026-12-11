@@ -5,6 +5,7 @@ import {
   articleDateLabel,
   articleExcerpt,
   articleHeroView,
+  articleSlotKicker,
   emptyArticleHeroView,
   pickLatestArticle,
   stripHeadlineKicker,
@@ -218,5 +219,22 @@ describe('both leagues render the ONE shared card', () => {
     // the slot must go through the shared builder to decide.
     expect(slot).toMatch(/articleHeroView\(/);
     expect(slot).toMatch(/emptyArticleHeroView\(/);
+  });
+});
+
+describe('articleSlotKicker — a fallback article wears its own name', () => {
+  const WAIVER = { prefer: /waiver|pickup|claim/i, preferredLabel: 'Waiver Report', fallback: 'Schefter Report' };
+
+  it("uses the slot's label only when the preferred story was picked", () => {
+    expect(articleSlotKicker(post({ headline: 'Waiver Pickups: Cowboy Up Loads Up' }), WAIVER)).toEqual({ label: 'Waiver Report', preferredMatched: true });
+  });
+
+  it('never labels The Gauntlet a waiver report (prod, 2026-12-11)', () => {
+    const gauntlet = { ...post({ headline: 'Wascawy Wabbits Face the Gauntlet of Gauntlets at 96' }), scheduleStrength: {} };
+    expect(articleSlotKicker(gauntlet, WAIVER)).toEqual({ label: 'The Gauntlet', preferredMatched: false });
+  });
+
+  it('falls back to the generic label for any other article', () => {
+    expect(articleSlotKicker(post({ headline: 'Week 13 Preview: Geeks and Pigskins Collide' }), WAIVER).label).toBe('Schefter Report');
   });
 });
