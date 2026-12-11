@@ -1,0 +1,145 @@
+---
+/**
+ * "Your game": the signed-in (or chosen) team's game this week, pinned above
+ * the brackets so an owner on a phone does not scroll a whole bracket to find
+ * it. Its score nodes carry the same `data-live-week` / `data-live-team` hooks
+ * as the bracket cards, so the page's live-score poll fills them too; the win
+ * chance and title odds refresh through PlayoffOutlookLive.
+ */
+import PlayoffWinChance from './PlayoffWinChance.astro';
+import { formatOdds } from '../../../utils/playoff-outlook';
+import type { MatchupView } from '../../../utils/playoff-bracket-views';
+
+interface Props {
+  game: MatchupView;
+  gameKey: string;
+  bracketId: string;
+  bracketName: string;
+  roundName: string;
+  homeWin: number | null;
+  myTeamId: string;
+  /** The team's odds of winning this bracket, when known. */
+  titleOdds?: number;
+  /** One line on what the bracket is for (a team out of the title race). */
+  stakes?: string;
+  /** Kicker override (the homepage says "This week · …"). */
+  kicker?: string;
+  /** Where the bracket name links (defaults to the bracket on this page). */
+  bracketHref?: string;
+}
+
+const { game, gameKey, bracketId, bracketName, roundName, homeWin, myTeamId, titleOdds, stakes, kicker, bracketHref } = Astro.props;
+const sides = [
+  { side: game.home, score: game.scores.home },
+  { side: game.away, score: game.scores.away },
+];
+---
+
+<section class="pyg" aria-label="Your game">
+  <header class="pyg__head">
+    <p class="pyg__kicker">{kicker ?? 'Your game'} · {roundName}</p>
+    <a class="pyg__bracket" href={bracketHref ?? `#bracket-${bracketId}`}>{bracketName}</a>
+  </header>
+  <div class="pyg__teams">
+    {sides.map(({ side, score }) => (
+      <div class:list={['pyg__team', { 'pyg__team--mine': side.team?.id === myTeamId }]}>
+        <span class="ui-badge pyg__seed">{side.seedLabel || '—'}</span>
+        {side.icon ? (
+          <img class="pyg__logo" src={side.icon} alt="" loading="lazy" />
+        ) : (
+          <span class="pyg__logo" aria-hidden="true"></span>
+        )}
+        <span class="pyg__name">{side.label}</span>
+        <span class="pyg__score" data-live-week={game.week} data-live-team={side.team?.id || ''}>
+          {typeof score === 'number' && score > 0 ? score.toFixed(2) : '—'}
+        </span>
+      </div>
+    ))}
+  </div>
+  <PlayoffWinChance gameKey={gameKey} homeWin={homeWin} homeLabel={game.home.label} awayLabel={game.away.label} />
+  {typeof titleOdds === 'number' && (
+    <p class="pyg__odds" data-odds-bracket={bracketId}>
+      <span data-odds-team={myTeamId}><strong data-odds-pct>{formatOdds(titleOdds)}</strong></span> chance to win {bracketName}
+    </p>
+  )}
+  {stakes && <p class="pyg__stakes">{stakes}</p>}
+</section>
+
+<style>
+  .pyg {
+    background: var(--card-bg, #fff);
+    border: 1px solid var(--playoff-gold-line);
+    border-radius: var(--radius-lg, 0.75rem);
+    padding: 0.9rem 1rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .pyg__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 0.6rem;
+  }
+  .pyg__kicker {
+    margin: 0;
+    font-size: var(--font-size-2xs, 0.65rem);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--playoff-gold);
+  }
+  .pyg__bracket {
+    font-size: var(--font-size-xs, 0.75rem);
+    color: var(--content-text-muted, #64748b);
+    text-decoration: none;
+    text-align: right;
+  }
+  .pyg__teams {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .pyg__team {
+    display: grid;
+    grid-template-columns: auto 2rem 1fr auto;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  .pyg__seed {
+    min-width: 1.9rem;
+    justify-content: center;
+  }
+  .pyg__logo {
+    width: 2rem;
+    height: 2rem;
+    object-fit: contain;
+  }
+  .pyg__name {
+    font-weight: 700;
+    font-size: var(--font-size-base, 1rem);
+    line-height: 1.2;
+    color: var(--page-text, inherit);
+  }
+  .pyg__team--mine .pyg__name {
+    color: var(--playoff-gold);
+  }
+  .pyg__score {
+    font-weight: 800;
+    font-size: var(--font-size-lg, 1.125rem);
+    font-variant-numeric: tabular-nums;
+    color: var(--page-text, inherit);
+  }
+  .pyg__odds {
+    margin: 0.6rem 0 0;
+    font-size: var(--font-size-sm, 0.875rem);
+    color: var(--content-text-muted, #64748b);
+  }
+  .pyg__stakes {
+    margin: 0.45rem 0 0;
+    font-size: var(--font-size-xs, 0.75rem);
+    color: var(--content-text-muted, #64748b);
+  }
+  .pyg__odds strong {
+    color: var(--playoff-gold);
+  }
+</style>

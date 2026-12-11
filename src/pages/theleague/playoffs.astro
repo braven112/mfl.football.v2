@@ -12,24 +12,16 @@
  */
 import PlayoffsPage from '../../components/shared/playoffs/PlayoffsPage.astro';
 import TheLeaguePlayoffPrizes from '../../components/theleague/TheLeaguePlayoffPrizes.astro';
-import { getLeagueStandings } from '../../utils/standings';
-import { buildSeedMaps, formatRecord, type SeededTeam } from '../../utils/playoffs';
-import {
-  bracketWeeks,
-  buildBracketViews,
-  loadSeasonBrackets,
-  weeklyScoresFor,
-  type BracketMode,
-  type TeamResolver,
-} from '../../utils/playoff-bracket-views';
-import { chooseTeamName, resolveConfigForYear, resolvePreferredTeamIdForYear } from '../../utils/team-names';
-import { applyHistoricalDivisions } from '../../utils/historical-divisions';
+import type { BracketMode } from '../../utils/playoff-bracket-views';
+import { loadTheLeagueSeasonBrackets } from '../../utils/theleague-playoff-brackets';
+import { resolvePreferredTeamIdForYear } from '../../utils/team-names';
 import leagueConfigRaw from '../../data/theleague.config.json';
 import { getAuthUser, franchiseIdForLeague } from '../../utils/auth';
 import { getTheLeaguePreference, setTheLeaguePreference, resolveTeamSelection } from '../../utils/team-preferences';
 import { getCurrentSeasonYear } from '../../utils/league-year';
 import { getLeagueBySlug } from '../../config/leagues';
-import { listLeagueData, loadLeagueData } from '../../utils/league-data';
+import { buildOutlookSpec, computeOutlook } from '../../utils/playoff-outlook';
+import { listLeagueData } from '../../utils/league-data';
 
 export const prerender = false;
 
@@ -63,48 +55,16 @@ if (!availableYears.includes(selectedYear)) {
   return Astro.redirect(`/theleague/playoffs?year=${defaultYear}`);
 }
 
-const [standingsFile, bracketFeed, weeklyResultsFeed, seasonLeagueFeed] = await Promise.all([
-  loadLeagueData<any>(feedPath(selectedYear, 'standings.json')),
-  loadLeagueData<any>(feedPath(selectedYear, 'playoff-brackets.json')),
-  loadLeagueData<any>(feedPath(selectedYear, 'weekly-results.json')),
-  loadLeagueData<any>(feedPath(selectedYear, 'league.json')),
-]);
+const availableModes: BracketMode[] = ['projected', 'clean'];
+const bracketMode: BracketMode = availableModes.includes(requestedMode as BracketMode)
+  ? (requestedMode as BracketMode)
+  : 'projected';
 
-const selectedFeed = (standingsFile ?? undefined) as
-  | { version: string; leagueStandings?: { franchise: any[] }; error?: any }
-  | undefined;
-
-if (!selectedFeed || !selectedFeed.leagueStandings || selectedFeed.error) {
+const season = await loadTheLeagueSeasonBrackets(selectedYear, bracketMode);
+if (!season) {
   return Astro.redirect(`/theleague/playoffs?year=${defaultYear}`);
 }
-
-const franchises = selectedFeed.leagueStandings.franchise;
-
-// Era-correct team identities for the selected year, re-aligned to that
-// season's own divisions — seeds 1-4 go to division winners, so an archived
-// year grouped by today's map assigns the wrong seeds entirely.
-const leagueConfig = applyHistoricalDivisions(resolveConfigForYear(leagueConfigRaw, selectedYear), seasonLeagueFeed);
-
-// preserveFeedOrder: MFL's row order is the league's official standings order,
-// tiebreakers already applied. Never re-sort locally.
-const leagueStandings = getLeagueStandings(franchises, leagueConfig, { preserveFeedOrder: true });
-
-const assetMap = new Map(
-  (leagueConfig?.teams ?? []).map(team => [
-    team.franchiseId,
-    {
-      icon: team.icon,
-      banner: team.banner,
-      aliases: team.aliases || [],
-      name: team.name,
-      nameMedium: team.nameMedium,
-      nameShort: team.nameShort,
-      abbrev: team.abbrev,
-    },
-  ])
-);
-
-const seedMaps = buildSeedMaps(leagueStandings, assetMap);
+const { franchises, leagueConfig, seedMaps, weeksNeeded, weeklyResultsFeed, bracketViews, winnersSet, toiletSet } = season;
 
 const authUser = getAuthUser(Astro.request);
 const myTeamParam = Astro.url.searchParams.get('myteam');
@@ -130,76 +90,27 @@ if (yearPreferredTeamId) {
   if (isInToilet) defaultView = 'toilet';
 }
 
-const { brackets: sortedBrackets } = loadSeasonBrackets(bracketFeed);
-
 const availableViews: TabView[] = ['winners', 'toilet', 'prizes'];
 const tabView: TabView = availableViews.includes(requestedView as TabView)
   ? (requestedView as TabView)
   : defaultView;
 
-const availableModes: BracketMode[] = ['projected', 'clean'];
-const bracketMode: BracketMode = availableModes.includes(requestedMode as BracketMode)
-  ? (requestedMode as BracketMode)
-  : 'projected';
-
-const winnersSet = new Set(['1', '2', '3']);
-const toiletSet = new Set(['5', '6', '7']);
-
-const weeksNeeded = bracketWeeks(sortedBrackets);
-const weeklyScores = weeklyScoresFor(weeklyResultsFeed, weeksNeeded);
-
-const getSeedMapForBracket = (bracketId: string) => {
-  if (bracketId === '3') return seedMaps.playInSeeds;
-  if (toiletSet.has(bracketId)) return seedMaps.toiletSeeds;
-  return seedMaps.championshipSeeds;
-};
-
-// TheLeague's seeding: a resolved franchise is looked up in the standings; a
-// bare seed comes from the bracket's own seed map (championship, play-in or
-// Toilet Bowl); a winner/loser ref follows the game already walked.
-const resolveTeam: TeamResolver = (ref, bracketId, resolvedGames): SeededTeam | undefined => {
-  if (ref?.franchise_id) {
-    const franchiseId = String(ref.franchise_id).padStart(4, '0');
-    const team = leagueStandings.find(t => t.id === franchiseId);
-    if (team) {
-      const assets = assetMap.get(franchiseId);
-      return {
-        ...team,
-        bracketSeed: ref.seed || 0,
-        originalSeed: team.seed || 0,
-        record: formatRecord(team.h2hwlt),
-        icon: assets?.icon || '',
-        banner: assets?.banner || '',
-        displayName: chooseTeamName({
-          fullName: assets?.name || team.teamName,
-          nameMedium: assets?.nameMedium,
-          nameShort: assets?.nameShort,
-          abbrev: assets?.abbrev,
-          mflTeamName: team.teamName,
-          aliases: assets?.aliases,
-        }),
-      } as SeededTeam;
-    }
-  }
-
-  const sourceBracket = ref?.bracket ? String(ref.bracket) : bracketId;
-  const seedMap = getSeedMapForBracket(sourceBracket);
-  if (ref?.seed && seedMap.has(ref.seed)) return seedMap.get(ref.seed);
-  if (ref?.seed && seedMaps.playInSeeds.has(ref.seed)) return seedMaps.playInSeeds.get(ref.seed);
-
-  if (ref?.winner_of_game || ref?.loser_of_game) {
-    const result = resolvedGames.get(`${sourceBracket}-${ref.winner_of_game || ref.loser_of_game}`);
-    return ref.winner_of_game ? result?.winner : result?.loser;
-  }
-  return undefined;
-};
-
-const bracketViews = buildBracketViews({ brackets: sortedBrackets, mode: bracketMode, resolveTeam, weeklyScores });
 const filteredBrackets = bracketViews.filter(bracket => {
   if (tabView === 'prizes') return false;
   if (tabView === 'winners') return winnersSet.has(bracket.id);
   return toiletSet.has(bracket.id) || (!winnersSet.has(bracket.id) && bracket.id !== '2');
 });
+
+// The live outlook (win chance + title odds) — only for the season being
+// played, and only over the projected bracket (a "clean" bracket has no teams).
+const outlookSpec =
+  selectedYear === currentSeasonYear && bracketMode === 'projected'
+    ? buildOutlookSpec(bracketViews, weeklyResultsFeed)
+    : null;
+const outlook =
+  outlookSpec && outlookSpec.currentWeek !== null
+    ? { spec: outlookSpec, initial: computeOutlook(outlookSpec), allBrackets: bracketViews }
+    : undefined;
 
 const tabs = [
   { view: 'winners', title: 'Winners', icon: 'icon-trophy' },
@@ -217,6 +128,8 @@ const tabs = [
   tabs={tabs}
   tabView={tabView}
   customView={tabView === 'prizes'}
+  outlook={outlook}
+  myTeamId={yearPreferredTeamId || undefined}
 >
   {tabView === 'prizes' && (
     <TheLeaguePlayoffPrizes

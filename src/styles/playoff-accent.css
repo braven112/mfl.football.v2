@@ -1,0 +1,42 @@
+/**
+ * The playoff accent layer (Dec 2026, owner's call): a trophy-gold accent worn
+ * ONLY by playoff surfaces — the bracket page, the title odds, each game's win
+ * chance, the homepage playoff cards. It is never a site skin: the seasonal
+ * skin (Christmas Week falls in playoff week 16) stays the site's base, and
+ * this layer takes its gold from it when one is open, so the two never fight.
+ *
+ * Gold is literal per theme because it has to clear contrast as text on the
+ * card in both: #8a6d12 on a light card, #e5c158 on a dark one (the same pair
+ * the Matchup Preview's playoff edition uses, playoff-edition.css).
+ */
+.playoff-accent {
+  --playoff-gold: #8a6d12;
+  --playoff-gold-fill: #c9a227;
+  --playoff-gold-soft: rgba(201, 162, 39, 0.1);
+  --playoff-gold-line: rgba(201, 162, 39, 0.45);
+  --playoff-track: var(--content-bg-muted, #eef0f3);
+  --playoff-mine: rgba(201, 162, 39, 0.08);
+  --playoff-track-strong: #94a3b8;
+}
+
+html.dark .playoff-accent {
+  --playoff-gold: #e5c158;
+  --playoff-gold-fill: #d4b26a;
+  --playoff-gold-soft: rgba(229, 193, 88, 0.08);
+  --playoff-gold-line: rgba(229, 193, 88, 0.38);
+  --playoff-track: rgba(255, 255, 255, 0.08);
+  --playoff-mine: rgba(229, 193, 88, 0.07);
+  --playoff-track-strong: #64748b;
+}
+
+/* Christmas Week's own gold (src/themes/christmas.json): the accent becomes
+   the skin's, rather than a second gold beside it. */
+html[data-season='christmas'] .playoff-accent {
+  --playoff-gold: #7d6328;
+  --playoff-gold-fill: #c4a15a;
+}
+
+html.dark[data-season='christmas'] .playoff-accent {
+  --playoff-gold: #d4b26a;
+  --playoff-gold-fill: #d4b26a;
+}

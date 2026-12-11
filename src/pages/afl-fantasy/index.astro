@@ -31,6 +31,9 @@ import { getPersonaLabels } from '../../utils/persona-server';
 // src/utils/live-scoring-test-drive.ts.
 import { showTestDriveHero } from '../../utils/live-scoring-test-drive';
 import AflTeamSnapshot from '../../components/afl/hp-sections/AflTeamSnapshot.astro';
+import { resolveLeaguePath } from '../../utils/nav-utils';
+import PlayoffRaceCard from '../../components/shared/playoffs/PlayoffRaceCard.astro';
+import { loadAflHomepagePlayoffs } from '../../utils/homepage-playoffs';
 import { getTeamCompetition } from '../../utils/afl-competition';
 import AflStandingsCompact from '../../components/afl/hp-sections/AflStandingsCompact.astro';
 import AflConferencePlayoffPreview from '../../components/afl/hp-sections/AflConferencePlayoffPreview.astro';
@@ -363,6 +366,19 @@ const myTeamWeek = inSeasonVariant && userFranchiseId
     })
   : null;
 
+// The playoffs on the homepage (Dec 2026): title odds for everyone, and the
+// browsed team's own playoff game leading the My Team card — the same
+// brackets and outlook as the Playoffs page (src/utils/homepage-playoffs.ts).
+const homepagePlayoffs = (
+  await loadAflHomepagePlayoffs(
+      getCurrentSeasonYear(effectiveDate),
+      userFranchiseId,
+      Astro.url.searchParams.has('playoffPreview'),
+    ).catch(() => null)
+);
+const myTeamWeekWithPlayoff =
+  myTeamWeek && homepagePlayoffs?.mine ? { ...myTeamWeek, playoff: homepagePlayoffs.mine } : myTeamWeek;
+
 // ── Team snapshot spotlight (offseason fourth tile) ─────────────────────────
 // Replaces the old "Keepers — X of 7 protected" tile, which could only ever
 // render "—": AFL has no MFL keeper construct, so there was no count to pass.
@@ -517,8 +533,17 @@ const aflTopPlayers = await loadLeagueData<TopPlayersFile>(`${AFL.dataPath}/deri
     rosterLimit={28}
     spotlight={spotlight}
     variant={inSeasonVariant ? 'in-season' : 'offseason'}
-    thisWeek={myTeamWeek}
+    thisWeek={myTeamWeekWithPlayoff}
   />
+
+  {homepagePlayoffs?.title && (
+    <PlayoffRaceCard
+      slot="snapshot"
+      data={homepagePlayoffs}
+      bracketHref={resolveLeaguePath('/afl-fantasy/playoffs', Astro.locals.hideLeaguePrefix ?? false)}
+      myTeamId={userFranchiseId}
+    />
+  )}
 
   <AflWhatsNext
     slot="whats-next"

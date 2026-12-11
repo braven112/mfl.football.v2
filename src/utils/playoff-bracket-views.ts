@@ -101,6 +101,41 @@ export const formatPlaceholder = (ref: any, slot: 'home' | 'away') => {
 };
 
 /**
+ * A slot that names no team yet, read as a person would say it: "Semifinals
+ * winner", "AL Championship winner", "The League Championship Semifinals
+ * loser" — rather than MFL's "Winner of Game 3 (Bracket 2)". Falls back to
+ * `formatPlaceholder` for a ref it cannot place.
+ */
+export function slotPlaceholder(ref: any, slot: 'home' | 'away', bracketId: string, brackets: NormalizedBracket[]): string {
+  const gameId = ref?.winner_of_game || ref?.loser_of_game;
+  if (!gameId) return formatPlaceholder(ref, slot);
+  const sourceId = ref?.bracket ? String(ref.bracket) : bracketId;
+  const source = brackets.find((b) => b.id === sourceId);
+  const roundIdx = source?.rounds.findIndex((r) => r.games.some((g) => String(g.id) === String(gameId))) ?? -1;
+  if (!source || roundIdx < 0) return formatPlaceholder(ref, slot);
+  const outcome = ref.winner_of_game ? 'winner' : 'loser';
+  const round = roundName({ ...source, emphasis: source.id === '1' }, roundIdx);
+  if (sourceId === bracketId) return `${round} ${outcome}`;
+  const name = source.name || `Bracket ${source.id}`;
+  return roundIdx === source.rounds.length - 1 ? `${name} ${outcome}` : `${name} ${round} ${outcome}`;
+}
+
+/**
+ * A slot fed by a game whose two teams are known but which is not decided
+ * yet: name both ("Gridiron Geeks / Pigskins", "Winner") instead of "Winner of
+ * Game 1" — the owner reads a bracket by team, not by MFL's game numbers.
+ */
+function feederLabel(ref: any, bracketId: string, resolvedGames: ResolvedGames) {
+  if (!ref?.winner_of_game && !ref?.loser_of_game) return undefined;
+  const key = `${ref?.bracket ? String(ref.bracket) : bracketId}-${ref.winner_of_game || ref.loser_of_game}`;
+  const game = resolvedGames.get(key);
+  const a = game?.home?.displayName || game?.home?.teamName;
+  const b = game?.away?.displayName || game?.away?.teamName;
+  if (!a || !b) return undefined;
+  return { label: `${a} / ${b}`, note: ref.winner_of_game ? 'Winner' : 'Loser' };
+}
+
+/**
  * Walk every bracket in order, resolving each slot through the league's
  * resolver and recording winners as it goes, so a later round's
  * `winner_of_game` ref finds the team that won the earlier one.
@@ -126,13 +161,20 @@ export function buildBracketViews({
   const homeRemaining = 0;
   const awayRemaining = 0;
 
-  return brackets.map((bracket) => {
+  // Two passes: a bracket can be fed by one listed AFTER it (the AFL
+  // Championship by the two conference brackets), so the first pass fills
+  // `resolvedGames` and the second builds every view with it complete.
+  const walk = () => brackets.map((bracket) => {
     const roundsView: MatchupView[][] = bracket.rounds.map((round) =>
       round.games.map((game) => {
         const homeTeam = mode === 'projected' ? resolveTeam(game.home, bracket.id, resolvedGames) : undefined;
         const awayTeam = mode === 'projected' ? resolveTeam(game.away, bracket.id, resolvedGames) : undefined;
-        const homeLabel = homeTeam?.displayName || homeTeam?.teamName || formatPlaceholder(game.home, 'home');
-        const awayLabel = awayTeam?.displayName || awayTeam?.teamName || formatPlaceholder(game.away, 'away');
+        const homeFeed = homeTeam ? undefined : feederLabel(game.home, bracket.id, resolvedGames);
+        const awayFeed = awayTeam ? undefined : feederLabel(game.away, bracket.id, resolvedGames);
+        const homeLabel =
+          homeTeam?.displayName || homeTeam?.teamName || homeFeed?.label || slotPlaceholder(game.home, 'home', bracket.id, brackets);
+        const awayLabel =
+          awayTeam?.displayName || awayTeam?.teamName || awayFeed?.label || slotPlaceholder(game.away, 'away', bracket.id, brackets);
         // Dual-source scores: the bracket's own points, else the week's committed result.
         const bracketHomeScore = game.home?.points ? Number(game.home.points) : undefined;
         const bracketAwayScore = game.away?.points ? Number(game.away.points) : undefined;
@@ -170,14 +212,14 @@ export function buildBracketViews({
           home: {
             team: homeTeam,
             label: homeLabel,
-            record: homeTeam?.record || (homeTeam ? formatRecord(homeTeam.h2hwlt) : undefined),
+            record: homeTeam?.record || (homeTeam ? formatRecord(homeTeam.h2hwlt) : homeFeed?.note),
             seedLabel: homeTeam?.originalSeed ? `#${homeTeam.originalSeed}` : undefined,
             icon: homeTeam?.teamIcon || homeTeam?.icon,
           },
           away: {
             team: awayTeam,
             label: awayLabel,
-            record: awayTeam?.record || (awayTeam ? formatRecord(awayTeam.h2hwlt) : undefined),
+            record: awayTeam?.record || (awayTeam ? formatRecord(awayTeam.h2hwlt) : awayFeed?.note),
             seedLabel: awayTeam?.originalSeed ? `#${awayTeam.originalSeed}` : undefined,
             icon: awayTeam?.teamIcon || awayTeam?.icon,
           },
@@ -188,6 +230,8 @@ export function buildBracketViews({
     );
     return { ...bracket, emphasis: bracket.id === '1', roundsView };
   });
+  walk();
+  return walk();
 }
 
 /** A bracket's last game and who won and lost it, once decided. */
@@ -253,4 +297,28 @@ export function franchiseResolver({
     if (ref?.winner_of_game || ref?.loser_of_game) return fromGame();
     return undefined;
   };
+}
+/**
+ * A round's name, from its place in the bracket and how many games it holds —
+ * never from a week number (bracket weeks differ by league and era) and never
+ * from the bracket's title.
+ *   last round                → "Championship" (the league's lead bracket) / "Final"
+ *   1 game, not the last      → "Play-in"
+ *   2 games                   → "Semifinals"
+ *   3 games (a bye round)     → "Wild Card"
+ *   4 games                   → "Quarterfinals"
+ *   otherwise                 → "Round of N"
+ */
+export function roundName(
+  bracket: { rounds: Array<{ games: unknown[] }>; emphasis?: boolean },
+  roundIdx: number,
+): string {
+  const n = bracket.rounds.length;
+  const games = bracket.rounds[roundIdx]?.games.length ?? 0;
+  if (roundIdx === n - 1) return bracket.emphasis ? 'Championship' : 'Final';
+  if (games === 1) return 'Play-in';
+  if (games === 2) return 'Semifinals';
+  if (games === 3) return 'Wild Card';
+  if (games === 4) return 'Quarterfinals';
+  return `Round of ${games * 2}`;
 }

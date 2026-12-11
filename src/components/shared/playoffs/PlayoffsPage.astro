@@ -26,7 +26,13 @@ import '../../../styles/loading.css';
 import { spriteUrlFor } from '../../../utils/sprite-url';
 const spriteUrl = spriteUrlFor(Astro.url);
 import { getLeagueBySlug } from '../../../config/leagues';
-import type { BracketView } from '../../../utils/playoff-bracket-views';
+import type { BracketView, MatchupView } from '../../../utils/playoff-bracket-views';
+import { roundName, type Outlook, type OutlookSpec } from '../../../utils/playoff-outlook';
+import PlayoffWinChance from './PlayoffWinChance.astro';
+import PlayoffTitleOdds from './PlayoffTitleOdds.astro';
+import PlayoffYourGame from './PlayoffYourGame.astro';
+import PlayoffOutlookLive from './PlayoffOutlookLive.astro';
+import '../../../styles/playoff-accent.css';
 
 export interface PlayoffTab {
   view: string;
@@ -48,6 +54,14 @@ interface Props {
   /** True when the current tab is the league's own view, passed as the default slot. */
   customView?: boolean;
   usedReconstructedBracket?: boolean;
+  /**
+   * The live outlook (src/utils/playoff-outlook.ts), for a season still being
+   * played: `spec` built from EVERY bracket (not just this tab's), `initial`
+   * computed from it on the server, `allBrackets` the views it came from.
+   */
+  outlook?: { spec: OutlookSpec; initial: Outlook; allBrackets: BracketView[] };
+  /** The viewer's team (already league- and year-resolved by the route), for "Your game". */
+  myTeamId?: string;
 }
 
 const {
@@ -60,6 +74,8 @@ const {
   tabView,
   customView = false,
   usedReconstructedBracket = false,
+  outlook,
+  myTeamId,
 } = Astro.props;
 
 // The league's own MFL host and id — never TheLeague's env-scoped globals
@@ -68,10 +84,48 @@ const league = getLeagueBySlug(leagueSlug)!;
 const envHost = `https://${league.mflHost}`;
 const envLeagueId = league.id;
 const hasBrackets = brackets.length > 0;
+
+// ── Live outlook: win chance per game, title odds, "Your game" ──
+const currentWeek = outlook?.spec.currentWeek ?? null;
+const gameOutlook = (bracketId: string, game: MatchupView) =>
+  currentWeek !== null && game.week === currentWeek && game.status !== 'final'
+    ? outlook?.initial.games[`${bracketId}-${game.id}`]
+    : undefined;
+const teamsById: Record<string, { name: string; icon?: string }> = {};
+for (const b of outlook?.allBrackets ?? brackets) {
+  for (const round of b.roundsView) {
+    for (const g of round) {
+      for (const side of [g.home, g.away]) {
+        if (side.team?.id && !teamsById[side.team.id]) teamsById[side.team.id] = { name: side.label, icon: side.icon };
+      }
+    }
+  }
+}
+// The tab's lead bracket carries the title-odds card: the championship on the
+// winners tab, the first consolation bracket on the other.
+const oddsBracket = currentWeek !== null && !customView ? brackets.find(b => b.rounds.length > 0) : undefined;
+const oddsForTab = oddsBracket ? outlook?.initial.titleOdds[oddsBracket.id] : undefined;
+// The viewer's game this week, in any bracket (a team on the Toilet Bowl tab
+// still has a game on the winners tab's week and vice versa).
+const yourGame = (() => {
+  if (!myTeamId || currentWeek === null) return undefined;
+  for (const b of outlook?.allBrackets ?? []) {
+    for (let r = 0; r < b.roundsView.length; r++) {
+      for (const g of b.roundsView[r]) {
+        if (g.week !== currentWeek) continue;
+        if (g.home.team?.id !== myTeamId && g.away.team?.id !== myTeamId) continue;
+        return { bracket: b, game: g, roundIdx: r };
+      }
+    }
+  }
+  return undefined;
+})();
+const isMine = (game: MatchupView) =>
+  Boolean(myTeamId) && (game.home.team?.id === myTeamId || game.away.team?.id === myTeamId);
 ---
 
 <TheLeagueLayout title="Playoff Brackets">
-  <section class="playoff-page" data-league={leagueSlug}>
+  <section class="playoff-page playoff-accent" data-league={leagueSlug}>
     <header class="playoff-hero">
       <div>
         <h1 class="hero-title">Playoff Brackets</h1>
@@ -111,6 +165,33 @@ const hasBrackets = brackets.length > 0;
     {customView ? (
       <slot />
     ) : hasBrackets && (
+      <>
+      {(yourGame || oddsForTab) && (
+        <div class="outlook-row">
+          {yourGame && (
+            <PlayoffYourGame
+              game={yourGame.game}
+              gameKey={`${yourGame.bracket.id}-${yourGame.game.id}`}
+              bracketId={yourGame.bracket.id}
+              bracketName={yourGame.bracket.name || `Bracket ${yourGame.bracket.id}`}
+              roundName={roundName(yourGame.bracket, yourGame.roundIdx)}
+              homeWin={outlook?.initial.games[`${yourGame.bracket.id}-${yourGame.game.id}`]?.homeWin ?? null}
+              myTeamId={myTeamId!}
+              titleOdds={outlook?.initial.titleOdds[yourGame.bracket.id]?.[myTeamId!]}
+            />
+          )}
+          {oddsBracket && oddsForTab && (
+            <PlayoffTitleOdds
+              bracketId={oddsBracket.id}
+              title={oddsBracket.name || `Bracket ${oddsBracket.id}`}
+              odds={oddsForTab}
+              isTitle={Boolean(oddsBracket.emphasis)}
+              teams={teamsById}
+              myTeamId={myTeamId}
+            />
+          )}
+        </div>
+      )}
       <div class="brackets-grid">
         {brackets.map(bracket => (
           <article
@@ -141,7 +222,10 @@ const hasBrackets = brackets.length > 0;
                     : bracket.roundsView
                   ).map((round, roundIdx) => (
                     <div class="bracket-round" data-week={bracket.rounds[roundIdx]?.week ?? roundIdx + 1}>
-                      <p class="round-label">Week {bracket.rounds[roundIdx]?.week ?? roundIdx + 1}</p>
+                      <p class="round-label">
+                        <span class="round-label__name">{roundName(bracket, roundIdx)}</span>
+                        <span class="round-label__week">Week {bracket.rounds[roundIdx]?.week ?? roundIdx + 1}</span>
+                      </p>
                       {round.map(game => {
                       const homeId = game.home.team?.id || '';
                       const liveScoreUrl = homeId
@@ -154,7 +238,7 @@ const hasBrackets = brackets.length > 0;
                         rel="noopener noreferrer"
                         class="matchup-card-link"
                       >
-                        <div class="ui-card matchup-card" data-status={game.status}>
+                        <div class="ui-card matchup-card" data-status={game.status} data-game-key={`${bracket.id}-${game.id}`} data-mine={isMine(game) ? '' : undefined}>
                         <div class="team-row">
                           <div class="team-info">
                             <span class="ui-badge seed-badge">{game.home.seedLabel || '—'}</span>
@@ -231,6 +315,14 @@ const hasBrackets = brackets.length > 0;
                             </span>
                           )}
                         </div>
+                        {gameOutlook(bracket.id, game) && (
+                          <PlayoffWinChance
+                            gameKey={`${bracket.id}-${game.id}`}
+                            homeWin={gameOutlook(bracket.id, game)!.homeWin}
+                            homeLabel={game.home.label}
+                            awayLabel={game.away.label}
+                          />
+                        )}
                       </div>
                       </a>
                       );
@@ -261,7 +353,8 @@ const hasBrackets = brackets.length > 0;
                       (their finals are week 17). */}
                   <h2 class="bracket-title">{bracket.name || `Bracket ${bracket.id}`}</h2>
                   <p class="round-label">
-                    Week {bracket.rounds[bracket.rounds.length - 1]?.week ?? '?'}
+                    <span class="round-label__name">{roundName(bracket, bracket.rounds.length - 1)}</span>
+                    <span class="round-label__week">Week {bracket.rounds[bracket.rounds.length - 1]?.week ?? '?'}</span>
                   </p>
                   <div class="championship-game">
                     {bracket.roundsView[bracket.roundsView.length - 1].map(game => {
@@ -276,7 +369,7 @@ const hasBrackets = brackets.length > 0;
                         rel="noopener noreferrer"
                         class="matchup-card-link"
                       >
-                        <div class="ui-card matchup-card" data-status={game.status}>
+                        <div class="ui-card matchup-card" data-status={game.status} data-game-key={`${bracket.id}-${game.id}`} data-mine={isMine(game) ? '' : undefined}>
                           <div class="team-row">
                           <div class="team-info">
                             <span class="ui-badge seed-badge">{game.home.seedLabel || '—'}</span>
@@ -353,6 +446,14 @@ const hasBrackets = brackets.length > 0;
                             </span>
                           )}
                         </div>
+                        {gameOutlook(bracket.id, game) && (
+                          <PlayoffWinChance
+                            gameKey={`${bracket.id}-${game.id}`}
+                            homeWin={gameOutlook(bracket.id, game)!.homeWin}
+                            homeLabel={game.home.label}
+                            awayLabel={game.away.label}
+                          />
+                        )}
                       </div>
                       </a>
                       );
@@ -365,6 +466,11 @@ const hasBrackets = brackets.length > 0;
           </article>
         ))}
       </div>
+      </>
+    )}
+
+    {outlook && outlook.spec.currentWeek !== null && (
+      <PlayoffOutlookLive spec={outlook.spec} leagueId={envLeagueId} year={selectedYear} />
     )}
 
     <div class="mfl-link-footer">
@@ -610,26 +716,55 @@ const hasBrackets = brackets.length > 0;
     padding-bottom: 0.25rem;
   }
 
-  /* Mobile snap scrolling */
+  /* Phones: every round stacked top to bottom, full width — no sideways
+     swiping and no next round peeking in clipped at the edge (owner, Dec
+     2026: no sideways scrolling on a ~400px phone). The round dots go. */
   @media (max-width: 768px) {
     .bracket-scroll {
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none; /* Firefox */
-      gap: 0;
-      grid-auto-columns: 100%;
-      padding-bottom: 3rem; /* Space for scroll indicators */
+      grid-auto-flow: row;
+      grid-auto-columns: auto;
+      grid-template-columns: minmax(0, 1fr);
+      overflow-x: visible;
+      gap: 1.25rem;
+      padding-bottom: 0;
     }
 
-    .bracket-scroll::-webkit-scrollbar {
-      display: none; /* Chrome, Safari */
+    .scroll-indicators {
+      display: none !important;
     }
+  }
 
-    .bracket-round {
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-      margin: 0 0.5rem;
-    }
+  .outlook-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    align-items: start;
+  }
+
+  .round-label__name {
+    display: block;
+    font-size: var(--font-size-2xs, 0.65rem);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--playoff-gold);
+  }
+
+  .round-label__week {
+    display: block;
+    font-weight: 600;
+    font-size: var(--font-size-xs, 0.75rem);
+    color: var(--content-text-muted, #64748b);
+  }
+
+  /* The viewer's own game: a soft gold wash, never a hard stripe. */
+  .matchup-card[data-mine] {
+    background: linear-gradient(var(--playoff-mine), var(--playoff-mine)), var(--card-bg, #fff);
+    border-color: var(--playoff-gold-line);
+  }
+
+  .bracket-card--championship {
+    border-top: 3px solid var(--playoff-gold-fill);
   }
 
   .bracket-round {
@@ -717,9 +852,9 @@ const hasBrackets = brackets.length > 0;
     font-weight: 800;
     font-size: var(--font-size-xs);
     color: var(--page-text, #0f172a);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    /* Wrap, never an ellipsis (owner's rule for matchup cards). */
+    line-height: 1.2;
+    overflow-wrap: anywhere;
   }
 
   .team-record {
@@ -1026,8 +1161,7 @@ const hasBrackets = brackets.length > 0;
     }
 
     .team-name {
-      font-size: 0.85rem;
-      max-width: 120px;
+      font-size: var(--font-size-sm, 0.875rem);
     }
 
     .team-record {

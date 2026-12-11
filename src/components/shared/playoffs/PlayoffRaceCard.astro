@@ -1,0 +1,49 @@
+---
+/**
+ * The homepage's playoff race: the league title's odds for the teams still
+ * alive (top four, the rest behind "Show all") and a link to the bracket.
+ * Rendered by both homepages once the playoffs are under way
+ * (src/utils/homepage-playoffs.ts), and the one place on the homepage that
+ * mounts PlayoffOutlookLive — which also keeps the My Team card's playoff
+ * game live, since it updates every win-chance node on the page.
+ */
+import PlayoffTitleOdds from './PlayoffTitleOdds.astro';
+import PlayoffOutlookLive from './PlayoffOutlookLive.astro';
+import type { HomepagePlayoffs } from '../../../utils/homepage-playoffs';
+import '../../../styles/playoff-accent.css';
+
+interface Props {
+  data: HomepagePlayoffs;
+  /** League-resolved link to the bracket page. */
+  bracketHref: string;
+  myTeamId?: string | null;
+}
+const { data, bracketHref, myTeamId } = Astro.props;
+---
+
+<div class="playoff-accent prace">
+  {data.title && (
+    <PlayoffTitleOdds
+      bracketId={data.title.bracketId}
+      title={data.title.name}
+      odds={data.title.odds}
+      teams={data.teams}
+      myTeamId={myTeamId ?? undefined}
+      isTitle
+      limit={4}
+    />
+  )}
+  <a class="cta cta--ghost prace__link" href={bracketHref}>See the full bracket</a>
+  <PlayoffOutlookLive spec={data.spec} leagueId={data.leagueId} year={data.year} />
+</div>
+
+<style>
+  .prace {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .prace__link {
+    align-self: flex-start;
+  }
+</style>

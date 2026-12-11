@@ -1,0 +1,99 @@
+---
+/**
+ * One bracket game's win chance: a split bar with each side's percentage,
+ * the leader in playoff gold. Rendered from the server outlook and refreshed
+ * in place by PlayoffOutlookLive (it rewrites the `data-wp-*` nodes).
+ */
+import { formatPair } from '../../../utils/playoff-outlook';
+
+interface Props {
+  gameKey: string;
+  /** P(home wins), or null when a side is not known yet. */
+  homeWin: number | null;
+  homeLabel: string;
+  awayLabel: string;
+}
+const { gameKey, homeWin, homeLabel, awayLabel } = Astro.props;
+const p = homeWin ?? 0.5;
+const [homePct, awayPct] = formatPair(p);
+---
+
+{homeWin !== null && (
+  <div
+    class="pwin"
+    data-wp-key={gameKey}
+    data-leader={p > 0.5 ? 'home' : p < 0.5 ? 'away' : 'even'}
+    role="img"
+    aria-label={`Win chance: ${homeLabel} ${homePct}, ${awayLabel} ${awayPct}`}
+  >
+    <span class="pwin__pct pwin__pct--home" data-wp-home>{homePct}</span>
+    <span class="pwin__track" aria-hidden="true">
+      <span class="pwin__fill" data-wp-fill style={`width:${(p * 100).toFixed(1)}%`}></span>
+    </span>
+    <span class="pwin__pct pwin__pct--away" data-wp-away>{awayPct}</span>
+    <span class="pwin__label">Win chance</span>
+  </div>
+)}
+
+<style>
+  .pwin {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    column-gap: 0.5rem;
+    row-gap: 0.15rem;
+    margin-top: 0.55rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--content-border, rgba(127, 127, 127, 0.18));
+  }
+  .pwin__track {
+    position: relative;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--playoff-track);
+    overflow: hidden;
+  }
+  .pwin__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 999px;
+    background: var(--content-text-muted, #94a3b8);
+    opacity: 0.45;
+    transition: width var(--transition-slow, 0.4s ease);
+  }
+  .pwin[data-leader='home'] .pwin__fill {
+    background: var(--playoff-gold-fill);
+    opacity: 1;
+  }
+  /* Away leads: its share (the track past the fill) wears the gold. */
+  .pwin[data-leader='away'] .pwin__track {
+    background: var(--playoff-gold-fill);
+  }
+  .pwin[data-leader='away'] .pwin__fill {
+    background: var(--playoff-track-strong, #94a3b8);
+    opacity: 0.55;
+  }
+  .pwin__pct {
+    font-size: var(--font-size-xs, 0.75rem);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--content-text-muted, #64748b);
+    min-width: 2.6rem;
+  }
+  .pwin__pct--away {
+    text-align: right;
+  }
+  .pwin[data-leader='home'] .pwin__pct--home,
+  .pwin[data-leader='away'] .pwin__pct--away {
+    color: var(--playoff-gold);
+  }
+  .pwin__label {
+    grid-column: 1 / -1;
+    text-align: center;
+    font-size: var(--font-size-2xs, 0.65rem);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--content-text-muted, #64748b);
+  }
+</style>

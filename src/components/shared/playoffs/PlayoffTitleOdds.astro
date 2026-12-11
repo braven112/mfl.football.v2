@@ -1,0 +1,176 @@
+---
+/**
+ * "Chance to win it all": each team still alive in a bracket, with its odds
+ * of winning it (src/utils/playoff-outlook.ts). Rendered from the server
+ * outlook and refreshed in place by PlayoffOutlookLive.
+ *
+ * Odds, never a mark: no pennant or title badge appears here — those belong
+ * only to a title a team has WON (championship-mark rule).
+ */
+import { formatOdds } from '../../../utils/playoff-outlook';
+
+interface TeamInfo { name: string; icon?: string }
+
+interface Props {
+  bracketId: string;
+  /** What winning this bracket means, e.g. the bracket's name. */
+  title: string;
+  odds: Record<string, number>;
+  teams: Record<string, TeamInfo>;
+  myTeamId?: string;
+  /** "Chance to win it all" only for the league's title; a side bracket just says "Chance to win". */
+  isTitle?: boolean;
+  /** Rows shown before "Show all". */
+  limit?: number;
+}
+
+const { bracketId, title, odds, teams, myTeamId, isTitle = false, limit = 8 } = Astro.props;
+const rows = Object.entries(odds)
+  .filter(([id]) => teams[id])
+  .sort((a, b) => b[1] - a[1]);
+const top = rows[0]?.[1] ?? 1;
+---
+
+{rows.length > 1 && (
+  <section class="pto" data-odds-bracket={bracketId} data-odds-limit={limit} aria-labelledby={`pto-h-${bracketId}`}>
+    <header class="pto__head">
+      <p class="pto__kicker">{isTitle ? 'Chance to win it all' : 'Chance to win'}</p>
+      <h2 class="pto__title" id={`pto-h-${bracketId}`}>{title}</h2>
+    </header>
+    <ol class="pto__list">
+      {rows.map(([id, p], i) => (
+        <li
+          class:list={['pto__row', { 'pto__row--mine': id === myTeamId, 'pto__row--more': i >= limit }]}
+          data-odds-team={id}
+        >
+          {teams[id].icon ? (
+            <img class="pto__logo" src={teams[id].icon} alt="" loading="lazy" />
+          ) : (
+            <span class="pto__logo pto__logo--blank" aria-hidden="true"></span>
+          )}
+          <span class="pto__name">{teams[id].name}</span>
+          <span class="pto__pct" data-odds-pct>{formatOdds(p)}</span>
+          <span class="pto__bar" aria-hidden="true">
+            <span class="pto__fill" data-odds-fill style={`width:${Math.max(2, (p / top) * 100).toFixed(1)}%`}></span>
+          </span>
+        </li>
+      ))}
+    </ol>
+    {rows.length > limit && (
+      <button type="button" class="pto__more" data-odds-more aria-expanded="false">
+        Show all {rows.length}
+      </button>
+    )}
+    <p class="pto__note">Season scoring blended with this week's projections, updated live during games.</p>
+  </section>
+)}
+
+<style>
+  .pto {
+    background: var(--card-bg, #fff);
+    border: 1px solid var(--card-border, var(--content-border, #e2e8f0));
+    border-top: 3px solid var(--playoff-gold-fill);
+    border-radius: var(--radius-lg, 0.75rem);
+    padding: 1rem 1rem 0.85rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .pto__head {
+    margin-bottom: 0.65rem;
+  }
+  .pto__kicker {
+    margin: 0;
+    font-size: var(--font-size-2xs, 0.65rem);
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--playoff-gold);
+  }
+  .pto__title {
+    margin: 0.1rem 0 0;
+    font-size: var(--font-size-lg, 1.125rem);
+    color: var(--page-text, inherit);
+  }
+  .pto__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .pto__row {
+    display: grid;
+    grid-template-columns: 1.75rem 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: 0.6rem;
+    row-gap: 0.3rem;
+    align-items: center;
+    padding: 0.45rem 0.5rem;
+    border-radius: var(--radius-md, 0.5rem);
+  }
+  .pto__row--mine {
+    background: var(--playoff-mine);
+  }
+  .pto__row--more {
+    display: none;
+  }
+  .pto[data-expanded] .pto__row--more {
+    display: grid;
+  }
+  .pto__logo {
+    grid-row: 1 / span 2;
+    width: 1.75rem;
+    height: 1.75rem;
+    object-fit: contain;
+  }
+  .pto__logo--blank {
+    border-radius: 50%;
+    background: var(--playoff-track);
+  }
+  .pto__name {
+    font-weight: 700;
+    font-size: var(--font-size-sm, 0.875rem);
+    color: var(--page-text, inherit);
+    line-height: 1.25;
+  }
+  .pto__pct {
+    font-weight: 800;
+    font-size: var(--font-size-sm, 0.875rem);
+    font-variant-numeric: tabular-nums;
+    color: var(--page-text, inherit);
+  }
+  .pto__row:first-child .pto__pct {
+    color: var(--playoff-gold);
+  }
+  .pto__bar {
+    grid-column: 2 / -1;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--playoff-track);
+    overflow: hidden;
+  }
+  .pto__fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--playoff-gold-fill);
+    transition: width var(--transition-slow, 0.4s ease);
+  }
+  .pto__more {
+    margin-top: 0.5rem;
+    width: 100%;
+    padding: 0.55rem;
+    border: 1px solid var(--content-border, #e2e8f0);
+    border-radius: var(--radius-md, 0.5rem);
+    background: transparent;
+    color: var(--page-text, inherit);
+    font-weight: 700;
+    font-size: var(--font-size-sm, 0.875rem);
+    cursor: pointer;
+  }
+  .pto__note {
+    margin: 0.6rem 0 0;
+    font-size: var(--font-size-xs, 0.75rem);
+    color: var(--content-text-muted, #64748b);
+  }
+</style>

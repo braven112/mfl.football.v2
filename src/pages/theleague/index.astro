@@ -20,6 +20,8 @@ import LiveScoringTestDrive from '../../components/shared/LiveScoringTestDrive.a
 import { showTestDriveHero } from '../../utils/live-scoring-test-drive';
 import WhatsNext from '../../components/shared/WhatsNext.astro';
 import HpTeamSnapshot from '../../components/theleague/hp-sections/HpTeamSnapshot.astro';
+import PlayoffRaceCard from '../../components/shared/playoffs/PlayoffRaceCard.astro';
+import { loadTheLeagueHomepagePlayoffs } from '../../utils/homepage-playoffs';
 import HpStandingsCompact from '../../components/theleague/hp-sections/HpStandingsCompact.astro';
 import HpUnsignedFaCard from '../../components/theleague/hp-sections/HpUnsignedFaCard.astro';
 import HpAuctionsCard from '../../components/theleague/hp-sections/HpAuctionsCard.astro';
@@ -266,6 +268,19 @@ const myTeamWeek = myTeamFranchiseId
       now: heroReferenceDate,
     })
   : null;
+
+// The playoffs on the homepage (Dec 2026): the league's title odds for
+// everyone, and the owner's own playoff game leading the My Team card. Same
+// brackets and outlook as the Playoffs page (src/utils/homepage-playoffs.ts);
+// null until the playoffs are under way.
+const homepagePlayoffs = await loadTheLeagueHomepagePlayoffs(
+  getCurrentSeasonYear(heroReferenceDate),
+  myTeamFranchiseId,
+  // `?playoffPreview` shows the cards before the playoffs start (review only).
+  Astro.url.searchParams.has('playoffPreview'),
+).catch(() => null);
+const myTeamWeekWithPlayoff =
+  myTeamWeek && homepagePlayoffs?.mine ? { ...myTeamWeek, playoff: homepagePlayoffs.mine } : myTeamWeek;
 
 // Whether this season's reveal is already locked — read here rather than in
 // the resolver so that stays synchronous and side-effect free. Reads
@@ -986,8 +1001,16 @@ const labels = await getPersonaLabels('theleague');
         userTeamName={userTeamName}
         userTeamIcon={userTeamIcon}
         activeRosterCount={activeRosterCount}
-        thisWeek={myTeamWeek}
+        thisWeek={myTeamWeekWithPlayoff}
       />
+
+      {homepagePlayoffs?.title && (
+        <PlayoffRaceCard
+          data={homepagePlayoffs}
+          bracketHref={resolveLeaguePath('/theleague/playoffs', Astro.locals.hideLeaguePrefix ?? false)}
+          myTeamId={myTeamFranchiseId}
+        />
+      )}
 
       <HpStandingsCompact
         userFranchiseId={userFranchiseId}

@@ -1,0 +1,166 @@
+/**
+ * The homepage's playoff surfaces (Dec 2026, both leagues): the viewer's own
+ * playoff game for the My Team card, and the league's title odds. Built from
+ * the SAME season brackets and outlook the Playoffs page renders
+ * (theleague-playoff-brackets.ts / afl-playoff-brackets.ts →
+ * playoff-outlook.ts), so the homepage and the bracket can never disagree.
+ *
+ * Shown only once the playoffs are under way — the last regular-season week
+ * is in the committed weekly results — and only while a game is left. Before
+ * that the bracket's seeds are projections, which belong on the Playoffs page
+ * (and the Playoff Odds page), not the homepage.
+ */
+import { buildOutlookSpec, computeOutlook, roundName, type Outlook, type OutlookSpec } from './playoff-outlook';
+import type { BracketView, MatchupView } from './playoff-bracket-views';
+import { loadTheLeagueSeasonBrackets } from './theleague-playoff-brackets';
+import { loadAflSeasonBrackets } from './afl-playoff-brackets';
+import { getLeagueBySlug } from '../config/leagues';
+
+export interface HomepagePlayoffGame {
+  /** The viewer's franchise. */
+  myTeamId: string;
+  game: MatchupView;
+  gameKey: string;
+  bracketId: string;
+  bracketName: string;
+  roundName: string;
+  homeWin: number | null;
+  /** The viewer's odds of winning this bracket. */
+  titleOdds?: number;
+  /** One line on what this bracket is for, for a team out of the title race. */
+  stakes?: string;
+}
+
+export interface HomepagePlayoffs {
+  leagueId: string;
+  year: number;
+  spec: OutlookSpec;
+  initial: Outlook;
+  /** The league title bracket and its odds. */
+  title: { bracketId: string; name: string; odds: Record<string, number> } | null;
+  teams: Record<string, { name: string; icon?: string }>;
+  /** The viewer's game this week, when they have one. */
+  mine: HomepagePlayoffGame | null;
+  /** Link to the bracket page (league-relative). */
+  bracketPath: string;
+}
+
+function teamsOf(views: BracketView[]) {
+  const out: Record<string, { name: string; icon?: string }> = {};
+  for (const b of views)
+    for (const round of b.roundsView)
+      for (const g of round)
+        for (const side of [g.home, g.away])
+          if (side.team?.id && !out[side.team.id]) out[side.team.id] = { name: side.label, icon: side.icon };
+  return out;
+}
+
+function lastRegularWeekPlayed(weeklyResultsFeed: any, firstBracketWeek: number): boolean {
+  const weeks = ((weeklyResultsFeed?.default ?? weeklyResultsFeed)?.weeks ?? []) as Array<{ week: number; scores?: Record<string, number> }>;
+  const last = weeks.find((w) => w.week === firstBracketWeek - 1);
+  return Boolean(last?.scores && Object.values(last.scores).some((s) => Number(s) > 0));
+}
+
+/**
+ * @param stakesFor  a league's one-liner for a bracket outside the title race
+ *   (the AFL's NIT note, TheLeague's Toilet Bowl pick), or undefined.
+ */
+export function homepagePlayoffsFrom(args: {
+  leagueSlug: string;
+  year: number;
+  views: BracketView[];
+  weeklyResultsFeed: any;
+  myTeamId?: string | null;
+  titleBracketId: string;
+  stakesFor?: (bracket: BracketView) => string | undefined;
+  /** Ignore the "playoffs under way" gate (tests, `?testDate`). */
+  force?: boolean;
+}): HomepagePlayoffs | null {
+  const { leagueSlug, year, views, weeklyResultsFeed, myTeamId, titleBracketId, stakesFor, force } = args;
+  const league = getLeagueBySlug(leagueSlug);
+  if (!league || views.every((b) => b.rounds.length === 0)) return null;
+  const spec = buildOutlookSpec(views, weeklyResultsFeed);
+  if (spec.currentWeek === null) return null;
+  const firstWeek = Math.min(...views.flatMap((b) => b.rounds.map((r) => r.week)).filter(Boolean));
+  if (!force && !lastRegularWeekPlayed(weeklyResultsFeed, firstWeek)) return null;
+
+  const initial = computeOutlook(spec);
+  const titleBracket = views.find((b) => b.id === titleBracketId);
+  const odds = initial.titleOdds[titleBracketId];
+
+  let mine: HomepagePlayoffGame | null = null;
+  if (myTeamId) {
+    outer: for (const b of views) {
+      for (let r = 0; r < b.roundsView.length; r++) {
+        for (const g of b.roundsView[r]) {
+          if (g.week !== spec.currentWeek) continue;
+          if (g.home.team?.id !== myTeamId && g.away.team?.id !== myTeamId) continue;
+          const key = `${b.id}-${g.id}`;
+          mine = {
+            myTeamId,
+            game: g,
+            gameKey: key,
+            bracketId: b.id,
+            bracketName: b.name || `Bracket ${b.id}`,
+            roundName: roundName(b, r),
+            homeWin: initial.games[key]?.homeWin ?? null,
+            titleOdds: initial.titleOdds[b.id]?.[myTeamId],
+            stakes: stakesFor?.(b),
+          };
+          break outer;
+        }
+      }
+    }
+  }
+
+  return {
+    leagueId: league.id,
+    year,
+    spec,
+    initial,
+    title: titleBracket && odds ? { bracketId: titleBracketId, name: titleBracket.name || 'Championship', odds } : null,
+    teams: teamsOf(views),
+    mine,
+    bracketPath: '/playoffs',
+  };
+}
+
+/** TheLeague's homepage playoffs. */
+export async function loadTheLeagueHomepagePlayoffs(year: number, myTeamId?: string | null, force = false) {
+  const season = await loadTheLeagueSeasonBrackets(year);
+  if (!season) return null;
+  return homepagePlayoffsFrom({
+    leagueSlug: 'theleague',
+    year,
+    views: season.bracketViews,
+    weeklyResultsFeed: season.weeklyResultsFeed,
+    myTeamId,
+    titleBracketId: '1',
+    force,
+  });
+}
+
+/**
+ * The NIT in one line, stated the careful way (owner's rule: never overstate
+ * it; the long form is playoff-preview.mjs#nitDraftNote).
+ */
+export function nitStakesLine(nit: { topFinishers: number }): string {
+  return `A top-${nit.topFinishers} NIT finish can move a team up one spot in round 1 at most, and may not move it at all.`;
+}
+
+/** The AFL's homepage playoffs. */
+export async function loadAflHomepagePlayoffs(year: number, myTeamId?: string | null, force = false) {
+  const season = await loadAflSeasonBrackets(year);
+  if (!season) return null;
+  const nit = (getLeagueBySlug('afl-fantasy') as any)?.playoffPreview?.nit;
+  return homepagePlayoffsFrom({
+    leagueSlug: 'afl-fantasy',
+    year,
+    views: season.bracketViews,
+    weeklyResultsFeed: season.weeklyResultsFeed,
+    myTeamId,
+    titleBracketId: season.bracketViews.find((b) => season.bracketKind(b.id) === 'championship')?.id ?? '1',
+    stakesFor: (b) => (season.bracketKind(b.id) === 'nit' && nit ? nitStakesLine(nit) : undefined),
+    force,
+  });
+}

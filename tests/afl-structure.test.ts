@@ -495,7 +495,8 @@ describe('AFL pages overlay the season structure', () => {
     // The standings page body is the AFL-family component (shared with the demo's keeper slot).
     const files: Record<string, string> = {
       standings: 'src/components/shared/standings/AflFamilyStandingsPage.astro',
-      playoffs: 'src/pages/afl-fantasy/playoffs.astro',
+      // The playoffs route's bracket loading lives in a util since Dec 2026.
+      playoffs: 'src/utils/afl-playoff-brackets.ts',
     };
     for (const page of ['standings', 'playoffs']) {
       const src = readFileSync(path.join(ROOT, files[page]), 'utf8');
