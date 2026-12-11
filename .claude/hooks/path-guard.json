@@ -455,13 +455,15 @@
         "src/utils/article-hero-view.ts",
         "src/components/theleague/season-heroes/ArticleHero.astro",
         "src/pages/theleague/index.astro",
-        "src/pages/afl-fantasy/index.astro"
+        "src/pages/afl-fantasy/index.astro",
+        "src/data/afl-fantasy/league-events.json"
       ],
       "tests": [
         "tests/hero-casting.test.ts",
         "tests/afl-hero-casting.test.ts",
         "tests/league-hero.test.ts",
         "tests/league-hero-package-profile.test.ts",
+        "tests/afl-competition-timing-copy.test.ts",
         "tests/hero-resolver.test.ts",
         "tests/offseason-hero-data.test.ts",
         "tests/afl-hero-lead-event-flip.test.ts",

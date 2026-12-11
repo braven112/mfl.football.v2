@@ -262,6 +262,21 @@ export function tradeDeadlineView(event: ResolvedLeagueEvent, env: ViewEnv): Eve
   };
 }
 
+/**
+ * The regular season ending is NOT the end of a side competition that runs
+ * longer (the AFL's Premier League / D-League, through Week 17). Its sentence
+ * is built from the profile's `competition` fact, so the hero can never again
+ * say that split locks with the seeds.
+ */
+function withCompetitionStillRunning(description: string, env: ViewEnv): string {
+  const { competition, weeks } = env.profile.facts;
+  if (!competition) return description;
+  const lastWeek = competition.lastWeek(env.now);
+  if (lastWeek <= weeks.finalRegular) return description;
+  const names = competition.names.join(' and ');
+  return `${description} ${names} places aren't final until Week ${lastWeek}.`;
+}
+
 export function regularSeasonEndsView(event: ResolvedLeagueEvent, env: ViewEnv): EventHeroView {
   const { now, profile, p } = env;
   const days = Math.max(0, daysBetween(event.startDate, now));
@@ -269,7 +284,7 @@ export function regularSeasonEndsView(event: ResolvedLeagueEvent, env: ViewEnv):
     pill: 'Season Finale',
     headline: 'Seeds are',
     accentWord: 'locking.',
-    summary: event.definition.description,
+    summary: withCompetitionStillRunning(event.definition.description, env),
     link: p('/standings'),
     linkLabel: 'View Standings',
     icon: 'gavel',
