@@ -27,6 +27,7 @@ import type { LeagueSlug } from '../../types/whats-new';
 import { getAllResolvedAflEvents } from '../league-event-resolver';
 import { MFL_EMAIL_DRAFT_OPTION, MFL_LINEUP_OPTION, buildMflLiveDraftUrl, buildMflOptionUrl } from '../mfl-url';
 import { randomHeroPlayer } from '../hero-players';
+import { resolveCompetitionCutoffWeek } from '../all-play.mjs';
 import { tradeDeadlineCutoffISO, tradeDeadlineTimeLabel } from '../trade-deadline.mjs';
 import {
   getDraftStartFormatted,
@@ -177,6 +178,15 @@ export interface LeagueHeroProfile {
      * league has no Top Players page (the default destination) to send them to.
      */
     recapPage?: { path: string; label: string };
+    /**
+     * A side competition that keeps scoring PAST the regular season (the
+     * AFL's Premier League / D-League, all-play through Week 17). Read from
+     * the league config's `competitionSettings`, never typed into copy: in
+     * Dec 2026 a hand-typed hero line claimed the split was settled with the
+     * conference seeds while the competition still had three weeks to run
+     * (tests/afl-competition-timing-copy.test.ts).
+     */
+    competition?: { names: string[]; lastWeek: (now: Date) => number };
   };
   copy: {
     /** "AFL" — the league's short name in running copy. */
@@ -269,6 +279,25 @@ const CALENDAR_LADDER: HeroStepId[] = [
   'timeline',
   'default',
 ];
+
+/**
+ * The AFL's Premier League / D-League, as its config declares it. The season a
+ * date belongs to is the year its September falls in (Week 17 lands in
+ * January), which matters only for a year the config records its own week.
+ */
+function aflCompetitionFact(): LeagueHeroProfile['facts']['competition'] {
+  const settings = getLeagueConfig(AFL.slug)?.competitionSettings as
+    | { names?: string[]; cutoffWeek?: number; cutoffWeekByYear?: Record<string, number> }
+    | undefined;
+  if (!settings) return undefined;
+  return {
+    names: settings.names?.length ? settings.names : ['Premier League', 'D-League'],
+    lastWeek: (now) => {
+      const y = now.getFullYear();
+      return resolveCompetitionCutoffWeek(settings, now.getMonth() < 6 ? y - 1 : y);
+    },
+  };
+}
 
 const aflProfile: LeagueHeroProfile = {
   league: 'afl-fantasy',
@@ -387,6 +416,7 @@ const aflProfile: LeagueHeroProfile = {
     draftBoardPath: '/draft/broadcast',
     draftOrderPath: '/draft/order',
     sundayTicket: true,
+    competition: aflCompetitionFact(),
   },
   copy: {
     shortName: 'AFL',
