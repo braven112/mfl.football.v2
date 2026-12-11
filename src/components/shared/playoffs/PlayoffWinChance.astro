@@ -12,8 +12,11 @@ interface Props {
   homeWin: number | null;
   homeLabel: string;
   awayLabel: string;
+  /** Each side's logo, so a percentage is never read as the wrong team's. */
+  homeIcon?: string;
+  awayIcon?: string;
 }
-const { gameKey, homeWin, homeLabel, awayLabel } = Astro.props;
+const { gameKey, homeWin, homeLabel, awayLabel, homeIcon, awayIcon } = Astro.props;
 const p = homeWin ?? 0.5;
 const [homePct, awayPct] = formatPair(p);
 ---
@@ -26,12 +29,18 @@ const [homePct, awayPct] = formatPair(p);
     role="img"
     aria-label={`Win chance: ${homeLabel} ${homePct}, ${awayLabel} ${awayPct}`}
   >
-    <span class="pwin__pct pwin__pct--home" data-wp-home>{homePct}</span>
+    <span class="pwin__label">Chance to win this game</span>
+    <span class="pwin__side pwin__side--home" title={homeLabel}>
+      {homeIcon ? <img class="pwin__logo" src={homeIcon} alt={homeLabel} loading="lazy" /> : <span class="pwin__abbr">{homeLabel}</span>}
+      <span class="pwin__pct pwin__pct--home" data-wp-home>{homePct}</span>
+    </span>
     <span class="pwin__track" aria-hidden="true">
       <span class="pwin__fill" data-wp-fill style={`width:${(p * 100).toFixed(1)}%`}></span>
     </span>
-    <span class="pwin__pct pwin__pct--away" data-wp-away>{awayPct}</span>
-    <span class="pwin__label">Win chance</span>
+    <span class="pwin__side pwin__side--away" title={awayLabel}>
+      <span class="pwin__pct pwin__pct--away" data-wp-away>{awayPct}</span>
+      {awayIcon ? <img class="pwin__logo" src={awayIcon} alt={awayLabel} loading="lazy" /> : <span class="pwin__abbr">{awayLabel}</span>}
+    </span>
   </div>
 )}
 
@@ -41,8 +50,8 @@ const [homePct, awayPct] = formatPair(p);
     grid-template-columns: auto 1fr auto;
     grid-template-rows: auto auto;
     align-items: center;
-    column-gap: 0.5rem;
-    row-gap: 0.15rem;
+    column-gap: 0.6rem;
+    row-gap: 0.3rem;
     margin-top: 0.55rem;
     padding-top: 0.55rem;
     border-top: 1px solid var(--content-border, rgba(127, 127, 127, 0.18));
@@ -74,12 +83,33 @@ const [homePct, awayPct] = formatPair(p);
     background: var(--playoff-track-strong, #94a3b8);
     opacity: 0.55;
   }
-  .pwin__pct {
-    font-size: var(--font-size-xs, 0.75rem);
+  .pwin__side {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .pwin__logo {
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .pwin__abbr {
+    max-width: 5.5rem;
+    font-size: var(--font-size-2xs, 0.65rem);
     font-weight: 700;
+    line-height: 1.15;
+    color: var(--content-text-muted, #64748b);
+  }
+  .pwin__side--away .pwin__abbr {
+    text-align: right;
+  }
+  .pwin__pct {
+    font-size: var(--font-size-sm, 0.875rem);
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
     color: var(--content-text-muted, #64748b);
-    min-width: 2.6rem;
+    min-width: 2.4rem;
   }
   .pwin__pct--away {
     text-align: right;
@@ -90,7 +120,7 @@ const [homePct, awayPct] = formatPair(p);
   }
   .pwin__label {
     grid-column: 1 / -1;
-    text-align: center;
+    margin-bottom: 0.15rem;
     font-size: var(--font-size-2xs, 0.65rem);
     letter-spacing: 0.08em;
     text-transform: uppercase;

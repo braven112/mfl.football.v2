@@ -362,6 +362,8 @@ const isMine = (game: MatchupView) =>
                             homeWin={gameOutlook(bracket.id, game)!.homeWin}
                             homeLabel={game.home.label}
                             awayLabel={game.away.label}
+                            homeIcon={game.home.icon}
+                            awayIcon={game.away.icon}
                           />
                         )}
                       </div>
@@ -493,6 +495,8 @@ const isMine = (game: MatchupView) =>
                             homeWin={gameOutlook(bracket.id, game)!.homeWin}
                             homeLabel={game.home.label}
                             awayLabel={game.away.label}
+                            homeIcon={game.home.icon}
+                            awayIcon={game.away.icon}
                           />
                         )}
                       </div>
@@ -691,11 +695,17 @@ const isMine = (game: MatchupView) =>
      champion subtitle. --afl-gold-text carries the light/dark pair — amber on
      the white card, trophy gold on the navy one — so this needs one line. */
   .bracket-label {
-    margin: 0;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: var(--afl-gold-text, #b45309);
-    letter-spacing: 0.04em;
+    margin: 0 0 0.2rem;
+    font-size: var(--font-size-xs, 0.75rem);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--content-text-muted, #475569);
+  }
+  /* The championship's label wears the playoff gold, which is set per theme
+     to clear contrast as text (playoff-accent.css). */
+  .bracket-card--championship .bracket-label {
+    color: var(--playoff-gold);
   }
 
   .bracket-title {
@@ -806,6 +816,7 @@ const isMine = (game: MatchupView) =>
 
   .bracket-card--championship {
     border-top: 3px solid var(--playoff-gold-fill);
+    padding-top: 0.9rem;
   }
 
   .bracket-round {
@@ -1671,6 +1682,15 @@ const isMine = (game: MatchupView) =>
                 const teamId = scoreNode.getAttribute('data-live-team');
                 return teamId && teamId in scores && typeof scores[teamId] === 'number';
               });
+
+              // A week that has not kicked off reads as 0.00 / 0.00 with no
+              // time remaining, which is NOT a final: it showed "Final" on
+              // every unplayed playoff game. Leave those cards as scheduled.
+              const notStarted = !hasTimeRemaining && cardScores.every(scoreNode => {
+                const teamId = scoreNode.getAttribute('data-live-team');
+                return !teamId || !scores[teamId];
+              });
+              if (notStarted) return;
 
               // Update status
               const statusPill = card.querySelector('.status-pill');

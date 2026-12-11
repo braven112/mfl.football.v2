@@ -56,7 +56,7 @@ const sides = [
       </div>
     ))}
   </div>
-  <PlayoffWinChance gameKey={gameKey} homeWin={homeWin} homeLabel={game.home.label} awayLabel={game.away.label} />
+  <PlayoffWinChance gameKey={gameKey} homeWin={homeWin} homeLabel={game.home.label} awayLabel={game.away.label} homeIcon={game.home.icon} awayIcon={game.away.icon} />
   {typeof titleOdds === 'number' && (
     <p class="pyg__odds" data-odds-bracket={bracketId}>
       <span data-odds-team={myTeamId}><strong data-odds-pct>{formatOdds(titleOdds)}</strong></span> chance to win {bracketName}
