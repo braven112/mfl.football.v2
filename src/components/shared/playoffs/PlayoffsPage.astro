@@ -189,6 +189,7 @@ const isMine = (game: MatchupView) =>
 
     {champion && (
       <section class="champion-moment" aria-label={`${selectedYear} ${champion.title}`}>
+        <div class="champion-moment__art" aria-hidden="true"></div>
         <div class="champion-moment__body">
           <p class="champion-moment__kicker">{selectedYear} {champion.title}</p>
           <div class="champion-moment__team">
@@ -1359,25 +1360,30 @@ const isMine = (game: MatchupView) =>
     border-color: #d4b26a;
   }
 
-  /* ── Champion moment: the title game is final ── */
+  /* ── Champion moment: the title game is final ──
+     The art stands alone (confetti is too busy to carry text); the champion
+     sits on a solid panel beside it (desktop) or under it (phone). */
   .champion-moment {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    min-height: 260px;
+    display: grid;
+    grid-template-columns: minmax(220px, 34%) 1fr;
     margin-bottom: 1rem;
     border-radius: 20px;
     overflow: hidden;
     border: 1px solid var(--playoff-gold-line);
     box-shadow: var(--box-shadow-lg);
-    background:
-      linear-gradient(0deg, rgba(5, 5, 6, 0.92) 0%, rgba(5, 5, 6, 0.55) 45%, rgba(5, 5, 6, 0.1) 100%),
-      url('/assets/playoffs/champion-moment.webp') center 35% / cover no-repeat,
-      #050506;
+    background: #0b0b0d;
     color: #f6f1e6;
   }
+  .champion-moment__art {
+    min-height: 220px;
+    background: url('/assets/playoffs/champion-moment.webp') center 62% / cover no-repeat;
+  }
   .champion-moment__body {
-    padding: 1.25rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.4rem 1.5rem;
+    border-left: 1px solid var(--playoff-gold-line);
   }
   .champion-moment__kicker {
     margin: 0 0 0.4rem;
@@ -1426,7 +1432,20 @@ const isMine = (game: MatchupView) =>
         #4b5563;
     }
     .champion-moment {
-      min-height: 220px;
+      grid-template-columns: 1fr;
+    }
+    .champion-moment__art {
+      min-height: 0;
+      aspect-ratio: 16 / 9;
+    }
+    .champion-moment__body {
+      align-items: center;
+      text-align: center;
+      border-left: 0;
+      border-top: 1px solid var(--playoff-gold-line);
+    }
+    .champion-moment__team {
+      justify-content: center;
     }
   }
 </style>
