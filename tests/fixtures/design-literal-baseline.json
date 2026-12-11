@@ -1,10 +1,10 @@
 {
   "$comment": "Ratchet baseline for hand-typed design values the tokens replace: literal transition durations, literal font-size, literal box-shadow, per file under src/ (src/assets/, the MFL-hosted skin, excluded). Totals per kind may only SHRINK (the per-file map is for diagnosis, so moving CSS between files is free): tests/design-polish.test.ts fails when a total rises (use --transition-*, --font-size-*, --shadow-*) and when it falls (retighten with node scripts/ratchet.mjs --write). Rule: docs/claude/rules/theming-and-assets.md, The polish layer.",
-  "recordedAt": "2026-12-08",
+  "recordedAt": "2026-12-11",
   "totals": {
-    "transition": 169,
-    "fontSize": 1790,
-    "shadow": 204
+    "transition": 168,
+    "fontSize": 1769,
+    "shadow": 202
   },
   "files": {
     "src/components/afl-fantasy/AflFranchiseCardBadges.astro": {
@@ -601,6 +601,9 @@
     "src/components/theleague/TeamIdentityCard.astro": {
       "fontSize": 2
     },
+    "src/components/theleague/TheLeaguePlayoffPrizes.astro": {
+      "fontSize": 7
+    },
     "src/components/theleague/trade-builder/CapImpactCard.tsx": {
       "fontSize": 2
     },
@@ -820,11 +823,6 @@
     },
     "src/pages/theleague/playoff-performance.astro": {
       "fontSize": 5
-    },
-    "src/pages/theleague/playoffs.astro": {
-      "transition": 1,
-      "fontSize": 28,
-      "shadow": 2
     },
     "src/pages/theleague/rosters.astro": {
       "transition": 3,

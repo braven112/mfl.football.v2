@@ -42,8 +42,7 @@
     "src/pages/theleague/design-system.astro::ds-badge": "Fork: shares no property with the kit. Its own look for this page; adopt the kit only if the owner wants it to change.",
     "src/pages/theleague/design-system.astro::ds-type-badge": "Fork: shares no property with the kit. Its own look for this page; adopt the kit only if the owner wants it to change.",
     "src/pages/theleague/front-office/salary-analytics.astro::position-card__badge": "Not a badge: a text label with no padding and no rounded ground.",
-    "src/pages/theleague/playoffs.astro::status-pill": "Backlog: font-size set by another rule; not migrated mechanically yet.",
-    "src/pages/theleague/playoffs.astro::week-badge": "Backlog: no markup sites; not migrated mechanically yet.",
+    "src/components/theleague/TheLeaguePlayoffPrizes.astro::week-badge": "Fork: the Prizes tab's W1-W14 week marker, a square label tile rather than a badge (moved with the tab, Dec 2026).",
     "src/pages/theleague/rosters.astro::autocut-badge": "Backlog: 2 base rules; not migrated mechanically yet.",
     "src/pages/theleague/rosters.astro::contract-action-badge": "Backlog: unhandled sites; not migrated mechanically yet.",
     "src/pages/theleague/rosters.astro::rank-badge": "Backlog: 2 base rules; not migrated mechanically yet.",
@@ -107,7 +106,6 @@
     "src/pages/theleague/front-office/salary-analytics.astro::metric-card": "Backlog: 3 base rules; not migrated mechanically yet.",
     "src/pages/theleague/front-office/salary-history.astro::chart-card": "Backlog: 5 base rules; not migrated mechanically yet.",
     "src/pages/theleague/icons.astro::icon-card": "Fork: shares no property with the kit. Its own look for this page; adopt the kit only if the owner wants it to change.",
-    "src/pages/theleague/playoffs.astro::bracket-card": "Fork: shares no property with the kit. Its own look for this page; adopt the kit only if the owner wants it to change.",
     "src/pages/theleague/rosters.astro::chart-card": "Backlog: 5 base rules; not migrated mechanically yet.",
     "src/pages/theleague/rosters.astro::roster-table-card": "Fork: shares no property with the kit. Its own look for this page; adopt the kit only if the owner wants it to change.",
     "src/pages/theleague/stats.astro::stats-card": "Fork: would need 2 resets to keep 1 shared. Its own look for this page; adopt the kit only if the owner wants it to change.",
@@ -139,8 +137,7 @@
     "src/components/shared/StandingsViewSelector.astro::view-tab": "An icon-tile view picker (Standings, Playoffs, Draft), its own component by the owner's call (2026-10-22): not a tab and not a pill.",
     "src/components/shared/playoffs/PlayoffsPage.astro::view-tab": "An icon-tile view picker (Standings, Playoffs, Draft), its own component by the owner's call (2026-10-22): not a tab and not a pill.",
     "src/components/theleague/DraftViewSelector.astro::view-tab": "An icon-tile view picker (Standings, Playoffs, Draft), its own component by the owner's call (2026-10-22): not a tab and not a pill.",
-    "src/components/theleague/hp-sections/HpContractIntel.astro::hp-intel__tab": "Backlog: component is not rendered by any page; migrate if it returns",
-    "src/pages/theleague/playoffs.astro::view-tab": "An icon-tile view picker (Standings, Playoffs, Draft), its own component by the owner's call (2026-10-22): not a tab and not a pill."
+    "src/components/theleague/hp-sections/HpContractIntel.astro::hp-intel__tab": "Backlog: component is not rendered by any page; migrate if it returns"
   },
   "table": {
     "src/components/shared/SchedulePlanner.tsx::sched__compare": "A schedule grid, one column per week: headers are week numbers styled as cells, not a data-table header.",
