@@ -70,17 +70,19 @@ const teamCount = view.games.length * 2;
                 {t.seed != null && <span class="pwc__seed">{t.seed}</span>}
                 {t.icon && <img class="pwc__ic" src={t.icon} alt="" loading="lazy" />}
                 <span class="pwc__nm">{t.short}</span>
-                {t.proj > 0 && <span class="pwc__proj">{t.proj.toFixed(1)}</span>}
-                {pairOf(g.teams.map((x) => x.franchiseId)) && (
-                  <span class={`pwc__win${winOf(t.franchiseId)! >= 0.5 ? ' pwc__win--fav' : ''}`} title="Chance to win this game">{pairOf(g.teams.map((x) => x.franchiseId))![ti]}</span>
-                )}
+                <span class="pwc__nums">
+                  {t.proj > 0 && <span class="pwc__proj">{t.proj.toFixed(1)}</span>}
+                  {pairOf(g.teams.map((x) => x.franchiseId)) && (
+                    <span class={`pwc__win${winOf(t.franchiseId)! >= 0.5 ? ' pwc__win--fav' : ''}`} title="Chance to win this game">{pairOf(g.teams.map((x) => x.franchiseId))![ti]}</span>
+                  )}
+                </span>
               </div>
             ))}
           </a>
         );
       })}
     </div>
-    {Object.keys(odds?.win ?? {}).length > 0 && <p class="prh-winkey">Proj · chance to win this game</p>}
+    {Object.keys(odds?.win ?? {}).length > 0 && <p class="prh-winkey">Projected points, then chance to win this game</p>}
     {odds?.title && (
       <div class="prh-odds"><PlayoffHeroOddsStrip rows={odds.title.rows} myTeamId={myTeamId} href={r('/theleague/playoffs')} /></div>
     )}

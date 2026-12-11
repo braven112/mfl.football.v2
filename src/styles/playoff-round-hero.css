@@ -771,9 +771,15 @@ html.dark .pch {
 /* ── Odds in the hero (Brandon, 2026-12-11: the playoff race lives IN the
    hero). Each team's chance to win this week's game, and the title race
    strip (PlayoffHeroOdds) under the games. ───────────────────────────── */
-.pwc__win {
+.pwc__nums {
   flex: none;
-  min-width: 2.6rem;
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+}
+.pwc__win {
   text-align: right;
   font-size: var(--font-size-xs);
   font-weight: 700;
@@ -798,4 +804,11 @@ html.dark .pch {
 }
 .psf > .prh-odds {
   padding: 0 0.25rem;
+}
+/* A phone has no room for a name beside the seed, logo and both numbers:
+   logos only (a clipped name would read as an ellipsis — never ship one). */
+@media (max-width: 520px) {
+  .pwc__nm {
+    display: none;
+  }
 }
