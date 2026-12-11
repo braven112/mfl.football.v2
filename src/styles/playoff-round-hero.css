@@ -767,3 +767,35 @@ html.dark .pch {
     gap: 1rem;
   }
 }
+
+/* ── Odds in the hero (Brandon, 2026-12-11: the playoff race lives IN the
+   hero). Each team's chance to win this week's game, and the title race
+   strip (PlayoffHeroOdds) under the games. ───────────────────────────── */
+.pwc__win {
+  flex: none;
+  min-width: 2.6rem;
+  text-align: right;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--prh-faint);
+}
+.pwc__win--fav {
+  color: var(--prh-ink);
+  font-weight: 800;
+}
+.prh-winkey {
+  margin: 0.35rem 0 0;
+  text-align: right;
+  font-size: var(--font-size-xs);
+  color: var(--prh-faint);
+}
+.prh-odds {
+  position: relative;
+  z-index: 1;
+  margin-top: 0.75rem;
+  color: var(--prh-ink);
+}
+.psf > .prh-odds {
+  padding: 0 0.25rem;
+}

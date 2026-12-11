@@ -7,6 +7,9 @@
  * those override the seeds.
  */
 import { chooseTeamName } from '../../utils/team-names';
+import type { PlayoffHeroOdds } from '../../utils/homepage-playoffs';
+import { formatOdds } from '../../utils/playoff-outlook';
+import PlayoffHeroOddsStrip from './playoffs/PlayoffHeroOdds.astro';
 import { getConferenceStandings } from '../../utils/standings';
 
 interface Team {
@@ -24,9 +27,13 @@ interface Props {
   standings: any[];
   config: any;
   userFranchiseId?: string;
+  /** Title odds (homepage-playoffs.ts): once only the two finalists are alive, they replace the #1 seeds. */
+  odds?: PlayoffHeroOdds | null;
 }
 
-const { teams, standings, config, userFranchiseId } = Astro.props;
+const { teams, standings, config, userFranchiseId, odds = null } = Astro.props;
+const finalists = odds?.title && odds.title.rows.length === 2 ? odds.title.rows : null;
+const chanceOf = (id: string) => finalists?.find((r) => r.id === id)?.p;
 const teamMap = new Map(teams.map(t => [t.franchiseId, t]));
 
 interface ChampionEntry {
@@ -42,7 +49,9 @@ interface ChampionEntry {
 function topSeed(code: '00' | '01'): ChampionEntry | null {
   try {
     const result = getConferenceStandings(standings, config, code, { preserveFeedOrder: true });
-    const top = (result.allTeams ?? [])[0];
+    const all = result.allTeams ?? [];
+    const finalist = finalists?.find((f) => all.some((t: any) => t.id === f.id));
+    const top = (finalist && all.find((t: any) => t.id === finalist.id)) ?? all[0];
     if (!top) return null;
     const team = teamMap.get(top.id);
     return {
@@ -89,6 +98,7 @@ function formatRecord(wlt: string): string {
         {al.icon && <img src={al.icon} alt="" class="afl-champ-hero__icon" loading="lazy" />}
         <span class="afl-champ-hero__name">{al.name}</span>
         <span class="afl-champ-hero__record">{formatRecord(al.record)}</span>
+        {chanceOf(al.franchiseId) != null && <span class="afl-champ-hero__win">{formatOdds(chanceOf(al.franchiseId)!)} to win it all</span>}
       </div>
     ) : (
       <div class="afl-champ-hero__side afl-champ-hero__side--tbd">
@@ -105,6 +115,7 @@ function formatRecord(wlt: string): string {
         {nl.icon && <img src={nl.icon} alt="" class="afl-champ-hero__icon" loading="lazy" />}
         <span class="afl-champ-hero__name">{nl.name}</span>
         <span class="afl-champ-hero__record">{formatRecord(nl.record)}</span>
+        {chanceOf(nl.franchiseId) != null && <span class="afl-champ-hero__win">{formatOdds(chanceOf(nl.franchiseId)!)} to win it all</span>}
       </div>
     ) : (
       <div class="afl-champ-hero__side afl-champ-hero__side--tbd">
@@ -120,6 +131,13 @@ function formatRecord(wlt: string): string {
 </section>
 
 <style>
+  .afl-champ-hero__win {
+    font-size: var(--font-size-xs);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--afl-gold);
+  }
+
   .afl-champ-hero {
     --afl-accent: var(--league-accent, #c41e3a);
     /* Brand trophy gold, shared with the franchise trophy wall (badge art). */

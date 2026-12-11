@@ -9,13 +9,24 @@
  * Styles: src/styles/playoff-round-hero.css (.pwc), loaded once by SeasonDailyHero.
  */
 import type { PlayoffRoundView } from '../../../utils/hero-data/playoff-round-data';
+import type { PlayoffHeroOdds } from '../../../utils/homepage-playoffs';
+import { formatPair } from '../../../utils/playoff-outlook';
+import PlayoffHeroOddsStrip from '../../shared/playoffs/PlayoffHeroOdds.astro';
 
 export interface Props {
   view: PlayoffRoundView;
   r: (path: string) => string;
+  odds?: PlayoffHeroOdds | null;
+  myTeamId?: string;
 }
 
-const { view, r } = Astro.props;
+const { view, r, odds, myTeamId } = Astro.props;
+const winOf = (id: string) => odds?.win[id];
+/** Each side's chance as whole percentages that add to 100, or null. */
+function pairOf(ids: string[]): string[] | null {
+  const p = winOf(ids[0]);
+  return ids.length === 2 && p != null && winOf(ids[1]) != null ? formatPair(p) : null;
+}
 const featured = view.featured;
 const accent = featured?.colorPrimary ?? '#1c497c';
 const teamCount = view.games.length * 2;
@@ -54,18 +65,25 @@ const teamCount = view.games.length * 2;
         const hot = !!featured && g.teams.some((t) => t.franchiseId === featured.franchiseId);
         return (
           <a class={`pwc__card${hot ? ' pwc__card--hot' : ''}`} href={r('/theleague/playoffs')}>
-            {g.teams.map((t) => (
+            {g.teams.map((t, ti) => (
               <div class={`pwc__team${featured && t.franchiseId === featured.franchiseId ? ' pwc__team--hot' : ''}`}>
                 {t.seed != null && <span class="pwc__seed">{t.seed}</span>}
                 {t.icon && <img class="pwc__ic" src={t.icon} alt="" loading="lazy" />}
                 <span class="pwc__nm">{t.short}</span>
                 {t.proj > 0 && <span class="pwc__proj">{t.proj.toFixed(1)}</span>}
+                {pairOf(g.teams.map((x) => x.franchiseId)) && (
+                  <span class={`pwc__win${winOf(t.franchiseId)! >= 0.5 ? ' pwc__win--fav' : ''}`} title="Chance to win this game">{pairOf(g.teams.map((x) => x.franchiseId))![ti]}</span>
+                )}
               </div>
             ))}
           </a>
         );
       })}
     </div>
+    {Object.keys(odds?.win ?? {}).length > 0 && <p class="prh-winkey">Proj · chance to win this game</p>}
+    {odds?.title && (
+      <div class="prh-odds"><PlayoffHeroOddsStrip rows={odds.title.rows} myTeamId={myTeamId} href={r('/theleague/playoffs')} /></div>
+    )}
   </div>
 
   {featured?.player && (

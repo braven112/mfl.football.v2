@@ -20,7 +20,7 @@ import LiveScoringTestDrive from '../../components/shared/LiveScoringTestDrive.a
 import { showTestDriveHero } from '../../utils/live-scoring-test-drive';
 import WhatsNext from '../../components/shared/WhatsNext.astro';
 import HpTeamSnapshot from '../../components/theleague/hp-sections/HpTeamSnapshot.astro';
-import PlayoffRaceCard from '../../components/shared/playoffs/PlayoffRaceCard.astro';
+import PlayoffOutlookLive from '../../components/shared/playoffs/PlayoffOutlookLive.astro';
 import { loadTheLeagueHomepagePlayoffs } from '../../utils/homepage-playoffs';
 import HpStandingsCompact from '../../components/theleague/hp-sections/HpStandingsCompact.astro';
 import HpUnsignedFaCard from '../../components/theleague/hp-sections/HpUnsignedFaCard.astro';
@@ -843,7 +843,7 @@ if (liveScoring && heroState.metadata.gameWindow === 'mnf' && heroState.metadata
 // Fetch playoff bracket data when slot is 'standings' during the playoff rounds
 // (Weeks 15-16) or championship week (Week 17). The round hero picks the live
 // round from bracket completion; the legacy bracket list is the fallback.
-if ((heroState.phase === 'playoffs' || heroState.phase === 'championship') && heroState.slot === 'standings') {
+if ((heroState.phase === 'playoffs' || heroState.phase === 'championship') && (heroState.slot === 'standings' || heroState.slot === 'article')) {
   try {
     const seasonYear = getCurrentSeasonYear();
     // Through the league-data loader (not `await import`), so the feeds stay
@@ -883,6 +883,19 @@ if ((heroState.phase === 'playoffs' || heroState.phase === 'championship') && he
         }
 
         const bracketSummary = buildBracketSummary(champBracket, seedMaps, allTeamsMap);
+        // A slot MFL still holds as a bare seed takes the team the Playoffs
+        // page seeds there (homepage-playoffs.ts), so the hero names it.
+        const seedFid = homepagePlayoffs?.heroOdds.seeds ?? {};
+        for (const g of bracketSummary) {
+          for (const side of [g.home, g.away]) {
+            if (side && !side.franchiseId && side.seed && seedFid[side.seed]) {
+              const fid = seedFid[side.seed];
+              side.franchiseId = fid;
+              side.displayName = allTeamsMap.get(fid)?.name ?? side.displayName;
+              side.icon = allTeamsMap.get(fid)?.icon ?? side.icon;
+            }
+          }
+        }
         const userEliminated = heroFranchiseId
           ? isEliminated(heroFranchiseId, champBracket)
           : undefined;
@@ -965,6 +978,7 @@ const labels = await getPersonaLabels('theleague');
         breakingStory={breakingStory}
         heroBackdrop={heroBackdrop}
         waiver={tlWaiverCopy}
+        playoffOdds={homepagePlayoffs?.heroOdds ?? null}
       />
       )}
     </section>
@@ -1004,12 +1018,8 @@ const labels = await getPersonaLabels('theleague');
         thisWeek={myTeamWeekWithPlayoff}
       />
 
-      {homepagePlayoffs?.title && (
-        <PlayoffRaceCard
-          data={homepagePlayoffs}
-          bracketHref={resolveLeaguePath('/theleague/playoffs', Astro.locals.hideLeaguePrefix ?? false)}
-          myTeamId={myTeamFranchiseId}
-        />
+      {homepagePlayoffs && (
+        <PlayoffOutlookLive spec={homepagePlayoffs.spec} leagueId={homepagePlayoffs.leagueId} year={homepagePlayoffs.year} />
       )}
 
       <HpStandingsCompact

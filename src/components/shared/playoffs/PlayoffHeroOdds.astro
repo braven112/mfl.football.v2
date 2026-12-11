@@ -1,0 +1,107 @@
+---
+/**
+ * The title race as a strip INSIDE a homepage playoff hero (Brandon,
+ * 2026-12-11: "in the hero is better"). One row of logo + chance, best first,
+ * under a "Chance to win it all" kicker; the viewer's own team gets a soft
+ * ring. Takes its colors from the hero around it (currentColor), so it sits on
+ * TheLeague's light/dark round heroes and the AFL's dark bracket hero alike.
+ *
+ * Odds, never a mark: no pennant here (championship-mark rule).
+ */
+import { formatOdds } from '../../../utils/playoff-outlook';
+import '../../../styles/playoff-accent.css';
+
+interface Row { id: string; name: string; icon?: string; p: number }
+
+interface Props {
+  rows: Row[];
+  myTeamId?: string;
+  /** Chips shown; the viewer's team takes the last one if it is alive but outside the top. */
+  limit?: number;
+  href?: string;
+}
+
+const { rows, myTeamId, limit = 4, href } = Astro.props;
+// One row on a phone: when the viewer's team is outside the top `limit`, it
+// takes the last chip rather than wrapping a fifth onto its own line.
+const mine = myTeamId ? rows.find((r) => r.id === myTeamId) : undefined;
+const mineOutside = !!mine && rows.indexOf(mine) >= limit;
+const shown = mineOutside ? [...rows.slice(0, limit - 1), mine!] : rows.slice(0, limit);
+const Tag = href ? 'a' : 'div';
+---
+
+{shown.length > 1 && (
+  <Tag class="pho playoff-accent" href={href} aria-label="Chance to win it all">
+    <span class="pho__kicker">Chance to win it all</span>
+    <ol class="pho__list">
+      {shown.map((r) => (
+        <li class:list={['pho__chip', { 'pho__chip--mine': r.id === myTeamId }]} title={`${r.name}: ${formatOdds(r.p)}`}>
+          {r.icon ? (
+            <img class="pho__logo" src={r.icon} alt={r.name} loading="lazy" />
+          ) : (
+            <span class="pho__name">{r.name}</span>
+          )}
+          <span class="pho__pct">{formatOdds(r.p)}</span>
+        </li>
+      ))}
+    </ol>
+  </Tag>
+)}
+
+<style>
+  .pho {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  a.pho:hover {
+    color: inherit;
+    text-decoration: none;
+  }
+  .pho__kicker {
+    font-size: var(--font-size-xs, 0.75rem);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.72;
+  }
+  .pho__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pho__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.15rem 0.5rem 0.15rem 0.2rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  }
+  .pho__chip--mine {
+    border-color: color-mix(in srgb, var(--playoff-gold-fill) 80%, transparent);
+    background: color-mix(in srgb, var(--playoff-gold-fill) 18%, transparent);
+  }
+  .pho__logo {
+    width: 1.45rem;
+    height: 1.45rem;
+    border-radius: 50%;
+    object-fit: contain;
+  }
+  .pho__name {
+    font-size: var(--font-size-xs, 0.75rem);
+    font-weight: 700;
+    padding-left: 0.3rem;
+  }
+  .pho__pct {
+    font-size: var(--font-size-sm, 0.875rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+</style>

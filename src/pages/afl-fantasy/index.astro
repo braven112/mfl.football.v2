@@ -32,7 +32,7 @@ import { getPersonaLabels } from '../../utils/persona-server';
 import { showTestDriveHero } from '../../utils/live-scoring-test-drive';
 import AflTeamSnapshot from '../../components/afl/hp-sections/AflTeamSnapshot.astro';
 import { resolveLeaguePath } from '../../utils/nav-utils';
-import PlayoffRaceCard from '../../components/shared/playoffs/PlayoffRaceCard.astro';
+import PlayoffOutlookLive from '../../components/shared/playoffs/PlayoffOutlookLive.astro';
 import { loadAflHomepagePlayoffs } from '../../utils/homepage-playoffs';
 import { getTeamCompetition } from '../../utils/afl-competition';
 import AflStandingsCompact from '../../components/afl/hp-sections/AflStandingsCompact.astro';
@@ -493,6 +493,7 @@ const aflTopPlayers = await loadLeagueData<TopPlayersFile>(`${AFL.dataPath}/deri
     userFranchiseId,
     backdrop: heroBackdrop,
     breaking: aflBreaking,
+    playoffOdds: homepagePlayoffs?.heroOdds ?? null,
   }}
   whatsNew={{
     entries: aflWhatsNew,
@@ -536,13 +537,8 @@ const aflTopPlayers = await loadLeagueData<TopPlayersFile>(`${AFL.dataPath}/deri
     thisWeek={myTeamWeekWithPlayoff}
   />
 
-  {homepagePlayoffs?.title && (
-    <PlayoffRaceCard
-      slot="snapshot"
-      data={homepagePlayoffs}
-      bracketHref={resolveLeaguePath('/afl-fantasy/playoffs', Astro.locals.hideLeaguePrefix ?? false)}
-      myTeamId={userFranchiseId}
-    />
+  {homepagePlayoffs && (
+    <PlayoffOutlookLive slot="snapshot" spec={homepagePlayoffs.spec} leagueId={homepagePlayoffs.leagueId} year={homepagePlayoffs.year} />
   )}
 
   <AflWhatsNext

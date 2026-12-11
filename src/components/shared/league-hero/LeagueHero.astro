@@ -95,9 +95,11 @@ interface Props {
    * when the page found one. The resolver reaches `breaking-story` only then.
    */
   breaking?: ViewerBreakingStory | null;
+  /** Title odds + this week's win chances for the playoff heroes (homepage-playoffs.ts). */
+  playoffOdds?: import('../../../utils/homepage-playoffs').PlayoffHeroOdds | null;
 }
 
-const { league, state, config, standings, userFranchiseId, backdrop = null, liveScoring, mondaySpotlight, breaking = null } = Astro.props;
+const { league, state, config, standings, userFranchiseId, backdrop = null, liveScoring, mondaySpotlight, breaking = null, playoffOdds = null } = Astro.props;
 
 const profile = getLeagueHeroProfile(league);
 // Built from the registry, never written as a literal — the path belongs to
@@ -163,6 +165,7 @@ const clampsSummary = state.kind === 'feature' || slot === 'article' || slot ===
     standings={standings}
     config={config}
     userFranchiseId={userFranchiseId}
+    odds={playoffOdds}
   />
 ) : state.kind === 'championship' && !view && config && standings ? (
   <AflChampionshipHero
@@ -170,6 +173,7 @@ const clampsSummary = state.kind === 'feature' || slot === 'article' || slot ===
     standings={standings}
     config={config}
     userFranchiseId={userFranchiseId}
+    odds={playoffOdds}
   />
 ) : view && view.composite && (view.model || view.screenshot) ? (
   <LeagueCompositeHero

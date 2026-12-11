@@ -31,6 +31,20 @@ export interface HomepagePlayoffGame {
   stakes?: string;
 }
 
+/**
+ * The odds the homepage HERO carries (Brandon, 2026-12-11: the playoff race
+ * lives in the hero, not in a card under it). Static per page load; the
+ * bracket page is where they refresh live.
+ */
+export interface PlayoffHeroOdds {
+  /** Franchise id → chance to win THIS week's game (current-week games only). */
+  win: Record<string, number>;
+  /** The title race: the bracket's name and the teams still alive, best first. */
+  title: { name: string; rows: Array<{ id: string; name: string; icon?: string; p: number }> } | null;
+  /** Title bracket seed → franchise id, for a hero whose own bracket feed still says "Seed N". */
+  seeds: Record<number, string>;
+}
+
 export interface HomepagePlayoffs {
   leagueId: string;
   year: number;
@@ -43,6 +57,8 @@ export interface HomepagePlayoffs {
   mine: HomepagePlayoffGame | null;
   /** Link to the bracket page (league-relative). */
   bracketPath: string;
+  /** What the hero shows. */
+  heroOdds: PlayoffHeroOdds;
 }
 
 function teamsOf(views: BracketView[]) {
@@ -113,13 +129,53 @@ export function homepagePlayoffsFrom(args: {
     }
   }
 
+  const teams = teamsOf(views);
+  const win: Record<string, number> = {};
+  for (const b of views) {
+    for (const round of b.roundsView) {
+      for (const g of round) {
+        if (g.week !== spec.currentWeek || g.status === 'final') continue;
+        const homeId = g.home.team?.id;
+        const awayId = g.away.team?.id;
+        const p = initial.games[`${b.id}-${g.id}`]?.homeWin;
+        if (!homeId || !awayId || typeof p !== 'number') continue;
+        win[homeId] = p;
+        win[awayId] = 1 - p;
+      }
+    }
+  }
+  const seeds: Record<number, string> = {};
+  for (const b of views) {
+    if (b.id !== titleBracketId) continue;
+    for (const round of b.roundsView)
+      for (const g of round)
+        for (const side of [g.home, g.away]) {
+          const t = side.team as { id?: string; originalSeed?: number } | undefined;
+          if (t?.id && t.originalSeed && !seeds[t.originalSeed]) seeds[t.originalSeed] = t.id;
+        }
+  }
+  const heroOdds: PlayoffHeroOdds = {
+    win,
+    seeds,
+    title: titleBracket && odds
+      ? {
+          name: titleBracket.name || 'Championship',
+          rows: Object.entries(odds)
+            .filter(([id, p]) => teams[id] && p > 0)
+            .sort((a, b) => b[1] - a[1])
+            .map(([id, p]) => ({ id, name: teams[id].name, icon: teams[id].icon, p })),
+        }
+      : null,
+  };
+
   return {
+    heroOdds,
     leagueId: league.id,
     year,
     spec,
     initial,
     title: titleBracket && odds ? { bracketId: titleBracketId, name: titleBracket.name || 'Championship', odds } : null,
-    teams: teamsOf(views),
+    teams,
     mine,
     bracketPath: '/playoffs',
   };
