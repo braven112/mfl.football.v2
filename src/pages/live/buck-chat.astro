@@ -1,0 +1,262 @@
+---
+/**
+ * Buck in the chat — Brandon's approval desk and tuning view.
+ *
+ * scripts/buck-chat-listen.ts reads each league's GroupMe and, for every
+ * history question or checkable claim it spots, has Buck Archives look it up.
+ * While the lane is in its trial (`buckChat: 'approve'` in the registry), each
+ * answer waits here: Approve posts it to that league's chat as Schefter,
+ * threaded under the message that asked; Skip records WHY, and the tally at
+ * the top is what the detector and judge get tuned against (Brandon,
+ * 2026-12-12: "my goal with the silent launch is to tune the system").
+ *
+ * Also listed, for tuning: near misses (the detector's maybes, no lookup
+ * spent), lookups that did not clearly answer, and data gaps handed to a
+ * build session.
+ *
+ * Gated like the other /live owner pages (`canViewSiteInsights`): one viewer.
+ * Not in the page directory, for the same reason. Rows hold chat text and
+ * GroupMe names, so they live in Redis only (src/utils/buck-chat/store.ts).
+ */
+import MflAppLayout from '../../layouts/MflAppLayout.astro';
+import { getAuthUser } from '../../utils/auth';
+import { mflLoginUrl } from '../../utils/mfl-login-redirect';
+import { canViewSiteInsights } from '../../utils/site-insights';
+import { getLeagueBySlug } from '../../config/leagues';
+import { MAX_POSTS_PER_DAY } from '../../utils/buck-chat/detect.mjs';
+import { SKIP_REASONS, getRow, listRows, postsTodayKey, ptDayKey, readCount, saveRow, tally, type BuckChatRow, type SkipReason } from '../../utils/buck-chat/store';
+import { postBuckAnswer } from '../../utils/buck-chat/post';
+import { getRedis } from '../../utils/redis-client';
+import '../../styles/mfl-live.css';
+
+export const prerender = false;
+
+const authUser = getAuthUser(Astro.request);
+if (!authUser) return Astro.redirect(mflLoginUrl('/live/buck-chat'));
+if (!canViewSiteInsights(authUser)) return Astro.redirect('/live');
+
+let flash = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData().catch(() => null);
+  const id = String(form?.get('id') ?? '');
+  const action = String(form?.get('action') ?? '');
+  const row = id ? await getRow(id).catch(() => null) : null;
+  if (!row) flash = 'That draft is gone (drafts are kept 30 days).';
+  else if (row.status !== 'pending') flash = 'Already decided.';
+  else if (action === 'approve') {
+    const outcome = await postBuckAnswer(row, { force: true });
+    row.decidedAt = Date.now();
+    row.status = outcome.posted ? 'posted' : 'failed';
+    if (!outcome.posted) row.error = outcome.reason;
+    await saveRow(row).catch(() => {});
+    flash = outcome.posted ? 'Posted to the chat.' : `Not posted: ${outcome.reason}`;
+  } else if (action === 'skip') {
+    const reason = String(form?.get('reason') ?? '');
+    row.status = 'skipped';
+    row.skipReason = reason in SKIP_REASONS ? (reason as SkipReason) : undefined;
+    row.note = String(form?.get('note') ?? '').slice(0, 500) || undefined;
+    row.decidedAt = Date.now();
+    await saveRow(row).catch(() => {});
+    flash = 'Skipped. Thanks, that goes into the tuning tally.';
+  }
+}
+
+const rows = await listRows(200).catch(() => null);
+const pending = (rows ?? []).filter((r) => r.status === 'pending');
+const rest = (rows ?? []).filter((r) => r.status !== 'pending');
+const counts = tally(rows ?? []);
+
+const redis = await getRedis().catch(() => null);
+const leagues = ['theleague', 'afl-fantasy'].map((slug) => getLeagueBySlug(slug)).filter((l) => l?.schefter?.lanes?.buckChat);
+const postedToday = await Promise.all(
+  leagues.map(async (l) => ({ name: l!.name, mode: l!.schefter!.lanes.buckChat, n: redis ? await readCount(redis, postsTodayKey(l!.navSlug, ptDayKey())).catch(() => 0) : 0 })),
+);
+
+const leagueName = (slug: string) => getLeagueBySlug(slug)?.name ?? slug;
+const when = (ms: number) =>
+  new Date(ms).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' PT';
+
+const STATUS_LABEL: Record<string, string> = {
+  posted: 'Posted',
+  skipped: 'Skipped',
+  failed: 'Approved, not posted',
+  'near-miss': 'Near miss (no lookup)',
+  unclear: 'Buck unsure',
+  'data-gap': 'Data gap',
+};
+const subline = (r: BuckChatRow) =>
+  [leagueName(r.league), r.author, when(r.sentAt), `${r.kind}, ${Math.round(r.confidence * 100)}% sure`].filter(Boolean).join(' · ');
+---
+
+<MflAppLayout title="Buck in the chat — MFL Football" description="Approve Buck's answers to history questions in the league chats">
+  <section class="mls">
+    <a class="mls__back" href="/live">&larr; Live board</a>
+    <h1 class="mls__title">Buck in the chat</h1>
+    <p class="mls__lede">
+      History questions and claims caught in the league chats, with Buck&rsquo;s answer. Approve posts it as Schefter, as a reply to
+      the message. Skip tells the tuning why.
+    </p>
+
+    {flash && <p class="ui-card bc__flash" role="status">{flash}</p>}
+
+    <div class="bc__stats">
+      {postedToday.map((l) => (
+        <p class="mls__sub">
+          {`${l.name}:`} {l.n} of {MAX_POSTS_PER_DAY} posted today · {l.mode === 'approve' ? 'trial, waits for you' : 'posts on its own'}
+        </p>
+      ))}
+      {rows && rows.length > 0 && (
+        <p class="mls__sub">
+          Last 30 days: {Object.entries(counts.byStatus).map(([s, n]) => `${n} ${(STATUS_LABEL[s] ?? 'waiting').toLowerCase()}`).join(' · ')}
+          {Object.keys(counts.bySkipReason).length > 0 && (
+            <>
+              <br />
+              Skipped because: {Object.entries(counts.bySkipReason).map(([r, n]) => `${SKIP_REASONS[r as SkipReason]} (${n})`).join(' · ')}
+            </>
+          )}
+        </p>
+      )}
+    </div>
+
+    <h2 class="bc__h">Waiting for you ({pending.length})</h2>
+    {rows === null && <p class="mls__lede">Couldn&rsquo;t read the drafts just now.</p>}
+    {rows && pending.length === 0 && <p class="mls__lede">Nothing waiting. Buck speaks up when the chat asks.</p>}
+    <ul class="mls-fix__list">
+      {pending.map((r) => (
+        <li class="mls-fix__item bc__item" id={r.id}>
+          <span class="mls__sub">{subline(r)}</span>
+          <blockquote class="bc__chat">{r.chatText}</blockquote>
+          <p class="bc__q">Buck was asked: {r.question}</p>
+          <p class="bc__label">Schefter would post:</p>
+          <p class="bc__post">{r.post}</p>
+          <div class="bc__actions">
+            <form method="post">
+              <input type="hidden" name="id" value={r.id} />
+              <input type="hidden" name="action" value="approve" />
+              <button type="submit" class="cta cta--primary">Approve and post</button>
+            </form>
+            <details class="bc__skip">
+              <summary class="cta cta--ghost">Skip</summary>
+              <form method="post" class="bc__skipform">
+                <input type="hidden" name="id" value={r.id} />
+                <input type="hidden" name="action" value="skip" />
+                {Object.entries(SKIP_REASONS).map(([value, label], i) => (
+                  <label class="bc__reason">
+                    <input type="radio" name="reason" value={value} required={i === 0} /> {label}
+                  </label>
+                ))}
+                <input class="bc__note" name="note" maxlength="500" placeholder="Anything else? (optional)" aria-label="Note" />
+                <button type="submit" class="cta cta--ghost">Skip it</button>
+              </form>
+            </details>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    {rest.length > 0 && (
+      <>
+        <h2 class="bc__h">Everything else, newest first</h2>
+        <ul class="mls-fix__list">
+          {rest.map((r) => (
+            <li class="mls-fix__item bc__item" id={r.id}>
+              <details>
+                <summary>
+                  <span class="mls__name">{STATUS_LABEL[r.status] ?? r.status}: {r.question}</span>
+                  <span class="mls__sub">{subline(r)}</span>
+                </summary>
+                <blockquote class="bc__chat">{r.chatText}</blockquote>
+                {r.answer && <p class="bc__post">{r.answer}</p>}
+                {r.answerUrl && <p class="mls__sub"><a href={r.answerUrl}>Full answer</a></p>}
+                {r.missing && <p class="mls__sub">Missing: {r.missing}</p>}
+                {r.issueUrl && <p class="mls__sub"><a href={r.issueUrl}>Build issue</a></p>}
+                {r.skipReason && <p class="mls__sub">Skipped: {SKIP_REASONS[r.skipReason]}{r.note ? `. ${r.note}` : ''}</p>}
+                {r.error && <p class="mls__sub">{r.error}</p>}
+              </details>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+  </section>
+</MflAppLayout>
+
+<style>
+  .bc__flash {
+    padding: 0.75rem 1rem;
+    margin: 0 0 1rem;
+  }
+  .bc__stats {
+    display: grid;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+  }
+  .bc__stats > p {
+    margin: 0;
+    display: block;
+  }
+  .bc__h {
+    margin: 1.25rem 0 0.5rem;
+    font-size: var(--font-size-base);
+  }
+  .bc__item {
+    display: grid;
+    gap: 0.5rem;
+  }
+  .bc__item summary {
+    cursor: pointer;
+    display: grid;
+    gap: 0.2rem;
+  }
+  .bc__chat {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-left: 3px solid var(--color-border-subtle);
+    color: var(--color-text-secondary);
+    white-space: pre-wrap;
+  }
+  .bc__q {
+    margin: 0;
+    font-weight: 600;
+  }
+  .bc__label {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+  .bc__post {
+    margin: 0;
+    padding: 0.75rem;
+    border-radius: 10px;
+    background: var(--color-surface-3);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .bc__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+  .bc__skip > summary {
+    list-style: none;
+  }
+  .bc__skipform {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+  }
+  .bc__reason {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+  .bc__note {
+    font: inherit;
+    padding: 0.55rem 0.7rem;
+    border-radius: 10px;
+    border: 1px solid var(--color-border-subtle);
+    background: var(--color-surface-3);
+    color: var(--page-text);
+  }
+</style>

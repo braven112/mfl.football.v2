@@ -69,7 +69,13 @@ export async function claimDay({ navSlug, kind, now = new Date(), log = console 
  * @param {string} args.kind   What this post IS — see groupme-day-plan.mjs.
  * @param {string} args.botId
  * @param {string} args.text
- * @returns {{ posted: boolean, refused?: string }}
+ * @param {Array<object>|null} [args.attachments] GroupMe attachments (a native reply, mentions).
+ * @param {boolean} [args.dryRun]
+ * @param {boolean} [args.checkStatus] Treat a non-2xx GroupMe answer as not posted.
+ * @param {Date} [args.now]
+ * @param {object} [args.log]
+ * @param {Function} [args.send]
+ * @returns {Promise<{ posted: boolean, refused?: string, reason?: string }>}
  */
 export async function postToGroupMeCapped({
   league,

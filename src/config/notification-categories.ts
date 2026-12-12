@@ -356,6 +356,16 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
     live: true,
   },
   {
+    id: 'ops-buck-chat',
+    group: 'ops',
+    label: 'Buck answers to approve',
+    description: 'Buck caught a history question or claim in a league chat and drafted an answer for you to approve.',
+    cadence: 'When the chat asks one',
+    defaultOn: true,
+    adminOnly: true,
+    live: true,
+  },
+  {
     id: 'ops-league-setup',
     group: 'ops',
     label: 'League setup drift',
