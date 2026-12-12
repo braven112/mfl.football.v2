@@ -203,6 +203,15 @@ describe('both leagues render the ONE shared card', () => {
     expect(src).not.toMatch(/article-hero__/);
   });
 
+  it('TheLeague’s news slot IS the shared slot view (Brandon, 2026-12-11)', () => {
+    const src = readFileSync(join(ROOT, 'src/components/theleague/season-heroes/ArticleHero.astro'), 'utf8');
+    // Its own "Waiver Report" slot labeled The Gauntlet a waiver report on prod.
+    expect(src).toMatch(/articleSlotView\(/);
+    // …and skips a Gauntlet issue for a week the column no longer runs.
+    expect(src).toMatch(/isOffWindowGauntletPost\(/);
+    expect(src).not.toMatch(/['"]Waiver Report['"]/);
+  });
+
   it('the AFL news slot no longer hardcodes the listing page as its CTA', () => {
     const src = readFileSync(join(ROOT, 'src/utils/league-hero/views.ts'), 'utf8');
     const start = src.indexOf('export function articleSlotView(');

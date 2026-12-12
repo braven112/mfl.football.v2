@@ -36,3 +36,14 @@ export function gauntletApplies(week, lastRegularWeek) {
   if (lastRegularWeek == null || !Number.isFinite(lastRegularWeek)) return true;
   return regularSeasonWeeksLeft(week, lastRegularWeek) >= MIN_GAUNTLET_WEEKS;
 }
+
+/**
+ * A Gauntlet issue the homepage must not promote: one for a week the column
+ * no longer runs (Brandon, 2026-12-11 — the final-week issue posted before the
+ * skip shipped, and the hero kept leading with it). Any other post: false.
+ */
+export function isOffWindowGauntletPost(post, lastRegularWeek) {
+  const week = Number(post?.scheduleStrength?.week);
+  if (!Number.isFinite(week)) return false;
+  return !gauntletApplies(week, lastRegularWeek);
+}

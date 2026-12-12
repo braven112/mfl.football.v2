@@ -39,6 +39,9 @@ import { resolveLeagueHeroState } from './resolver';
 import { getLeagueHeroProfile, heroPath } from './profiles';
 import type { LeagueHeroState, PeckingOrderHeroIssue } from './types';
 
+import { loadLeagueData, leagueFeedPath } from '../league-data';
+import { isOffWindowGauntletPost, lastRegularSeasonWeekOf } from '../gauntlet-window.mjs';
+
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface LeagueHomeHeroInput {
@@ -175,12 +178,17 @@ export async function resolveLeagueHomeHero(input: LeagueHomeHeroInput): Promise
   // The story the news slot promotes — bounded to the last week, so the slot
   // cannot promote a three-month-old article as this week's news. The byline
   // is the POST's own author; the house desk wears the league's persona.
-  const latestPost = pickLatestArticle(input.posts, { now: effectiveDate, within: WEEK_MS });
+  // Never a Gauntlet issue for a week the column no longer runs (the final
+  // regular-season week posted one before the skip shipped; gauntlet-window.mjs).
+  const leagueJson = await loadLeagueData(leagueFeedPath(league.dataPath, input.leagueYear, 'league.json'));
+  const lastRegularWeek = lastRegularSeasonWeekOf(leagueJson);
+  const heroPosts = input.posts.filter((p) => !isOffWindowGauntletPost(p, lastRegularWeek));
+  const latestPost = pickLatestArticle(heroPosts, { now: effectiveDate, within: WEEK_MS });
   const article = latestPost ? await bylined(league, latestPost) : undefined;
 
   // The league's weekly column, when it runs one — the newest, this week.
   const columnPost = input.isColumn
-    ? pickLatestArticle(input.posts.filter(input.isColumn), { now: effectiveDate, within: WEEK_MS })
+    ? pickLatestArticle(heroPosts.filter(input.isColumn), { now: effectiveDate, within: WEEK_MS })
     : null;
   const column = columnPost ? await bylined(league, columnPost) : undefined;
 

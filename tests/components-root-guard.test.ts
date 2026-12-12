@@ -90,7 +90,9 @@ describe('src/components layout', () => {
       }
     }
     // Guards the guard: a resolver that matched nothing would pass vacuously.
-    expect(edges, 'the import scan resolved no league-folder imports at all').toBeGreaterThan(100);
+    // A floor, not a count: it sat at exactly 100 when a dead stub's import was
+    // deleted (2026-12-11), so it only has to prove the scan resolves imports.
+    expect(edges, 'the import scan resolved no league-folder imports at all').toBeGreaterThan(50);
     expect(
       offenders,
       'these are rendered by more than one league — move them to src/components/shared/ in this change',

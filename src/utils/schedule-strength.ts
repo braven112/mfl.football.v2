@@ -9,6 +9,9 @@ import { chooseTeamName } from './team-names';
 import { getAuthUser, franchiseIdForLeague } from './auth';
 import { getLeaguePreference, resolveFranchiseSelection } from './team-preferences';
 import { getLeagueBySlug } from '../config/leagues';
+import { loadLeagueData, leagueFeedPath } from './league-data';
+import { getCurrentSeasonYear } from './league-year';
+import { gauntletApplies, lastRegularSeasonWeekOf } from './gauntlet-window.mjs';
 import type { StrengthRow } from '../components/shared/schedule-strength/StrengthTable.astro';
 import type { LuckRow } from '../components/shared/schedule-strength/ScheduleLuckCallout.astro';
 import type { HeatFranchise } from '../components/shared/schedule-strength/GauntletHeatMap.astro';
@@ -136,12 +139,21 @@ export async function resolveGauntletViewLazy({
 }: Omit<ResolveOptions, 'files'> & {
   files: Record<string, () => Promise<GauntletDerived>>;
 }): Promise<GauntletView> {
+  // No issue for the final regular-season week or later of the season being
+  // played (Brandon, 2026-12-11): the page shows the last issue that ran.
+  // The league's data path is the key's own prefix (`<dataPath>/derived/…`).
+  const seasonYear = getCurrentSeasonYear();
+  const dataPath = Object.keys(files)[0]?.replace(/\/derived\/[^/]+$/, '');
+  const lastRegular = dataPath
+    ? lastRegularSeasonWeekOf(await loadLeagueData(leagueFeedPath(dataPath, seasonYear, 'league.json')).catch(() => null))
+    : null;
   const latestKeyByYear = new Map<number, { key: string; week: number }>();
   for (const key of Object.keys(files)) {
     const m = key.match(/schedule-strength-(\d{4})-w(\d{1,2})\.json$/);
     if (!m) continue;
     const year = parseInt(m[1], 10);
     const week = parseInt(m[2], 10);
+    if (year === seasonYear && !gauntletApplies(week, lastRegular)) continue;
     const existing = latestKeyByYear.get(year);
     if (!existing || week > existing.week) latestKeyByYear.set(year, { key, week });
   }

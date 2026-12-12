@@ -15,6 +15,7 @@ import type { WhatsNewEntry } from '../../types/whats-new';
 import type { WhatsNextTimeline } from '../../types/league-events';
 import type { LeagueHeroState } from './types';
 import { resolveLeagueHeroState } from './resolver';
+import { getAllResolvedEvents } from '../league-event-resolver';
 
 export function toSeasonHeroState(
   state: LeagueHeroState,
@@ -77,9 +78,14 @@ export function toSeasonHeroState(
         return { phase: 'schedule-release', priority: state.priority, metadata: base, fallbackHero: state.content };
       }
       return fallbackState(state, base);
+    case 'calendar-event':
+      // The Season Finale card: the shared view, rendered as the AFL renders it.
+      if (state.role === 'regular-season-ends') {
+        return { phase: 'season-finale', priority: state.priority, metadata: base, calendarView: state.view };
+      }
+      return fallbackState(state, base);
     case 'feature':
     case 'default':
-    case 'calendar-event':
     default:
       return fallbackState(state, base);
   }
@@ -133,8 +139,9 @@ export function resolveHeroState(
     rng,
     scheduleReleaseRevealed,
     tradeDeadline,
-    // TheLeague's calendar is its constitution (profile `clock`), not events.
-    events: [],
+    // TheLeague's calendar is its constitution (profile `clock`); its one
+    // calendar role is the Season Finale (profile `roleOf`).
+    events: getAllResolvedEvents({ referenceDate: now }),
   });
   return toSeasonHeroState(state, { referenceDate: now, testMode });
 }

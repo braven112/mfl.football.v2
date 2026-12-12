@@ -1,0 +1,55 @@
+---
+/**
+ * SeasonFinaleHero — TheLeague's homepage card for the final regular-season
+ * week (phase 'season-finale': the seven days before Week 15 opens).
+ *
+ * It is the AFL's Season Finale card, not a look-alike (Brandon, 2026-12-11:
+ * the two leagues show the same hero). The shared resolver picks it through
+ * TheLeague's 'calendar-lead' rung, the view is the shared
+ * `regularSeasonEndsView`, and the model is cast by the shared casting, which
+ * gives this role a franchise headliner.
+ */
+import type { HeroState } from '../../../types/hero-state';
+import type { LeagueHeroState } from '../../../utils/league-hero/types';
+import { castLeagueHeroModel } from '../../../utils/league-hero/casting';
+import { HERO_CASTING_FEEDS, getOwnersByPlayer, preloadOffseasonHeroData } from '../../../utils/offseason-hero-data';
+import { resolveHeroFranchiseAccent } from '../../../utils/hero-franchise-accent';
+import { getCurrentLeagueYear } from '../../../utils/league-year';
+import LeagueCompositeHero from '../../shared/LeagueCompositeHero.astro';
+import { LEAGUES } from '../../../config/leagues';
+
+export interface Props {
+  state: HeroState;
+  /** The signed-in owner's TheLeague franchise, for the cast. */
+  userFranchiseId?: string;
+}
+
+const { state, userFranchiseId } = Astro.props;
+const league = LEAGUES.theleague.slug;
+const now = state.metadata.referenceDate;
+const leagueYear = getCurrentLeagueYear(now);
+const view = state.calendarView ? { ...state.calendarView } : null;
+
+if (view) {
+  await preloadOffseasonHeroData(league, [leagueYear], HERO_CASTING_FEEDS);
+  view.model = castLeagueHeroModel(
+    { kind: 'calendar-event', role: 'regular-season-ends', priority: state.priority, view } as unknown as LeagueHeroState,
+    { league, referenceDate: now, leagueYear, userFranchiseId },
+  );
+  // As on the AFL (league-hero/page.ts): signed in, the card wears the club
+  // that rosters the cast player — its colour on the glow, its crest behind
+  // him. TheLeague is one pool, so every franchise shares the viewer's.
+  const accent = resolveHeroFranchiseAccent({
+    playerId: view.model?.mflId,
+    ownersByPlayer: view.model ? getOwnersByPlayer(leagueYear, league, { activeOnly: false }) : null,
+    viewerConferenceId: userFranchiseId ? league : null,
+    conferenceOf: () => league,
+    league,
+    fallback: '',
+  });
+  view.modelAccent = accent.color || null;
+  view.modelFranchiseId = accent.franchiseId;
+}
+---
+
+{view && <LeagueCompositeHero view={view} regionLabel="Featured league event" league="theleague" />}
