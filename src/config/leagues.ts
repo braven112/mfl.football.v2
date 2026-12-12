@@ -300,6 +300,8 @@ export interface LeagueDefinition {
       directGroupMe: boolean;
       groupmeListen: boolean;
       rogerReplies: boolean;
+      /** Buck's history answers in the chat: drafts for approval, on its own, or off. Absent = off. */
+      buckChat?: 'approve' | 'auto' | false;
     };
   };
   /** Opts the league into the schedule planner and reveal. Absent = no planner. */

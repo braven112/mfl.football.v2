@@ -94,6 +94,11 @@ export const LEAGUES = {
         // are the ones currently taking shots at Roger's countdowns. Flip this
         // on here once the AFL has run a season's worth of replies.
         rogerReplies: false,
+        // Buck answers league-history questions and claims spotted in the chat
+        // (scripts/buck-chat-listen.ts). 'approve' = every answer is a draft
+        // Brandon approves on /live/buck-chat (the tuning trial he asked for,
+        // 2026-12-12); 'auto' = posts on its own; false = off.
+        buckChat: 'approve',
       },
     },
     schedulePolicy: {
@@ -359,6 +364,9 @@ export const LEAGUES = {
         // Roger answers the AFL first; independent of groupmeListen, since
         // Roger's lane keys off its own league-scoped prefix.
         rogerReplies: true,
+        // Buck's history answers — see TheLeague's entry. Both leagues trial
+        // together (Brandon, 2026-12-12).
+        buckChat: 'approve',
       },
     },
     /** Schedule planner policy (src/utils/schedule-plan.mjs). */

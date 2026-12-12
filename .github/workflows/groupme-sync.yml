@@ -31,6 +31,12 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    # Buck's lane (the second step) files a GitHub issue for a data gap and
+    # starts the Buck data gap workflow; nothing here writes repo contents.
+    permissions:
+      contents: read
+      issues: write
+      actions: write
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -47,3 +53,39 @@ jobs:
           KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
           KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
         run: pnpm exec tsx scripts/groupme-sync.ts
+
+      # Buck in the chat (Brandon, 2026-12-12): history questions and claims in
+      # either league's GroupMe get a Buck answer. During the trial every
+      # answer is a draft Brandon approves on mfl.football/live/buck-chat, so
+      # this step posts nothing to a chat by itself. Reads both groups with its
+      # own watermarks; commits nothing. vite-node, not tsx: Buck's engine
+      # reads league data through `import.meta.glob` (src/utils/league-data.ts).
+      #
+      # continue-on-error: a model or GroupMe hiccup here must not mark the
+      # chat mirror above as failed. The lane's watermark only moves after a
+      # batch is handled, so a failed run is retried on the next tick.
+      - name: Buck answers history questions (drafts for approval)
+        continue-on-error: true
+        env:
+          GROUPME_SERVICE_TOKEN: ${{ secrets.GROUPME_SERVICE_TOKEN }}
+          GROUPME_GROUP_ID: ${{ secrets.GROUPME_GROUP_ID }}
+          GROUPME_AFL_GROUP_ID: ${{ secrets.GROUPME_AFL_GROUP_ID }}
+          # Group ids are optional: a league's group is derived from its Roger
+          # bot id when unset (scripts/lib/groupme-groups.mjs).
+          GROUPME_ROGER_BOT_ID: ${{ secrets.GROUPME_ROGER_BOT_ID }}
+          GROUPME_AFL_ROGER_BOT_ID: ${{ secrets.GROUPME_AFL_ROGER_BOT_ID }}
+          GROUPME_SCHEFTER_BOT_ID: ${{ secrets.GROUPME_SCHEFTER_BOT_ID }}
+          GROUPME_AFL_SCHEFTER_BOT_ID: ${{ secrets.GROUPME_AFL_SCHEFTER_BOT_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          # The push that asks Brandon to approve goes through the fan-out route.
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          # A data gap: the issue (GH_TOKEN) and the build session (GH_PAT).
+          # This run's own token can do both, and a workflow_dispatch is one of
+          # the events GITHUB_TOKEN is allowed to start.
+          GH_TOKEN: ${{ github.token }}
+          GH_PAT: ${{ github.token }}
+          UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
+          UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
+          KV_REST_API_URL: ${{ secrets.KV_REST_API_URL }}
+          KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
+        run: pnpm exec vite-node scripts/buck-chat-listen.ts

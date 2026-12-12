@@ -123,15 +123,22 @@ export const PUSH_ONLY_KINDS = new Set([
  * Kinds that skip the day cap because they already have a STRICTER budget of
  * their own — not because they are urgent.
  *
- * Empty since Oct 2026: its only members were the trade lanes, which are now
- * push-only (see PUSH_ONLY_KINDS). Kept as the one place such a kind would be
- * declared, so the gates in groupme-capped.mjs keep their shape.
+ * Its first members were the trade lanes, which went push-only in Oct 2026
+ * (see PUSH_ONLY_KINDS). Since Dec 2026 it holds Buck's chat answers, whose
+ * budget is enforced in src/utils/buck-chat/post.ts.
  *
  * The bar for adding a kind here is a real, enforced budget somewhere else.
  * Absent that, this set is just a hole in the cap.
  */
 /** @type {Set<string>} — declared, or an empty literal infers Set<never>. */
-export const OWN_BUDGET_KINDS = new Set();
+export const OWN_BUDGET_KINDS = new Set([
+  // Buck answering a history question an owner asked in the chat
+  // (src/utils/buck-chat/post.ts). Its budget: MAX_POSTS_PER_DAY (3) per
+  // league per Pacific day, enforced in that sender before this wrapper runs,
+  // and every post today is one Brandon approved by hand. An answer held for
+  // "its day" would reply to a conversation that ended hours ago.
+  'buck-answer',
+]);
 
 /** Does this kind skip the one-post-a-day cap, and why does it get to? */
 export function bypassesDayCap(kind) {
