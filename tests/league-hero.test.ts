@@ -15,6 +15,7 @@
  *
  * Pinned against Archie's real 2026 feeds.
  */
+import { resolveHeroState } from '../src/utils/league-hero/season-state';
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { getLeagueBySlug, leagueHasFeature } from '../src/config/leagues';
@@ -232,13 +233,25 @@ describe('TheLeague climbs the same ladder', () => {
       'auction',
       'rookie-draft',
       'breaking-story',
-      'regular-season',
       'playoffs',
+      'calendar-lead',
+      'regular-season',
       'schedule-release',
       'roster-deadlines',
       'offseason-ambient',
       'whats-new-fallback',
     ]);
+  });
+
+  it('shows the AFL Season Finale card the week before Week 15, and only then (Brandon, 2026-12-11)', () => {
+    const at = (iso: string) => resolveHeroState(new Date(iso), true, [], undefined, false, false, () => 0);
+    for (const iso of ['2026-12-11T15:00:00-08:00', '2026-12-13T10:30:00-08:00', '2026-12-15T12:00:00-08:00']) {
+      const s = at(iso);
+      expect(s.phase, iso).toBe('season-finale');
+      expect(s.calendarView?.pill, iso).toBe('Season Finale');
+    }
+    expect(at('2026-12-09T12:00:00-08:00').phase).toBe('regular-season');
+    expect(at('2026-12-17T19:00:00-08:00').phase).toBe('playoffs');
   });
 
   it('has no state machine of its own any more — resolveHeroState is the shared resolver, mapped', () => {

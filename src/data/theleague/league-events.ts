@@ -225,6 +225,19 @@ export const THE_LEAGUE_EVENTS: LeagueEventDefinition[] = [
     sortOrder: 14,
   },
   {
+    // The Season Finale hero (league-hero/profiles.ts, role
+    // 'regular-season-ends'): the AFL's card, in TheLeague too (Brandon,
+    // 2026-12-11). Dated like the AFL's: the moment the bracket opens.
+    id: 'regular-season-ends',
+    name: 'Regular Season Ends',
+    description: 'Week 14 closes the regular season and locks the playoff seeds.',
+    icon: 'gavel',
+    category: 'regular-season',
+    startDate: { type: 'computed', rule: 'playoffs-start' },
+    urgencyDays: 7,
+    sortOrder: 14.5,
+  },
+  {
     id: 'playoffs-start',
     name: 'Playoffs Begin',
     description: 'Fantasy playoff brackets start — top 7 teams compete',

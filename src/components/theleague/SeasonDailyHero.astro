@@ -13,6 +13,7 @@ import DraftHero from './DraftHero.astro';
 import FeatureCompositeHero from './FeatureCompositeHero.astro';
 import HeroBanner from '../shared/HeroBanner.astro';
 import LeagueEventHero from './LeagueEventHero.astro';
+import SeasonFinaleHero from './season-heroes/SeasonFinaleHero.astro';
 import type { HeroModel } from '../../utils/hero-casting';
 import LiveScoringHero from '../shared/LiveScoringHero';
 import TradeDeadlineHero from '../shared/TradeDeadlineHero';
@@ -253,6 +254,8 @@ const playoffArticleDay = slot === 'article' && !!playoffRoundView;
 {slot === 'game-day-preview' && <MatchupSplitHero state={state} resolveLeaguePath={resolveLeaguePath} userFranchiseId={userFranchiseId} lineupSubmitted={lineupSubmitted} country={country} />}
 
 {/* Off-season heroes: dedicated components */}
+{phase === 'season-finale' && <SeasonFinaleHero state={state} userFranchiseId={userFranchiseId} />}
+
 {phase === 'champion-crowned' && champion ? (
   <PlayoffChampionHero champion={champion.data} href={champion.href} myTeamId={userFranchiseId} />
 ) : phase === 'champion-crowned' && state.championProps && (
@@ -373,7 +376,7 @@ const playoffArticleDay = slot === 'article' && !!playoffRoundView;
 
 {/* Defensive empty-state: ensures the section landmark is never silently empty.
     Excludes breaking-story (a slot-less, fallback-less P0 that renders above). */}
-{!slot && !state.auctionProps && !state.draftProps && !fallback && phase !== 'breaking-story' && !(phase === 'champion-crowned' && (champion || state.championProps)) && (
+{!slot && !state.auctionProps && !state.draftProps && !fallback && phase !== 'breaking-story' && phase !== 'season-finale' && !(phase === 'champion-crowned' && (champion || state.championProps)) && (
   <div class="hero-stub">
     <div class="hero-stub__body">
       <p class="hero-stub__desc">League updates coming soon.</p>

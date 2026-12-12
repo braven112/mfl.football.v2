@@ -638,8 +638,15 @@ const theleagueProfile: LeagueHeroProfile = {
     'auction',
     'rookie-draft',
     'breaking-story',
-    'regular-season',
+    // Playoffs sits above the Season Finale and the slot rotation, as on the
+    // AFL. It never overlaps the regular season (Week 14 Monday night vs the
+    // Week 15 open), so the order between those two changes nothing.
     'playoffs',
+    // The AFL's Season Finale card for the final regular-season week (Brandon,
+    // 2026-12-11: "the same hero" in both leagues). TheLeague's only calendar
+    // role is that one (`roleOf` below).
+    'calendar-lead',
+    'regular-season',
     'schedule-release',
     'roster-deadlines',
     'offseason-ambient',
@@ -701,6 +708,7 @@ const theleagueProfile: LeagueHeroProfile = {
   whatsNewTag: 'theleague',
   featureSeed: 'theleague-feature',
   eventIdPrefix: 'theleague',
+  roleOf: (event) => (event.definition.id === 'regular-season-ends' ? { role: 'regular-season-ends' } : null),
   urgency: {},
   capabilities: {
     liveScoring: leagueHasFeature('theleague', 'liveScoring'),

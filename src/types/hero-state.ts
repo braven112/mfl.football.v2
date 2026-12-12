@@ -29,6 +29,7 @@ export type SeasonPhase =
   | 'trade-deadline'      // Friday before Week 11 (24h override)
   | 'schedule-release'    // countdown to, and the week after, Schedule Release Day
   | 'playoffs'            // Week 15 → Week 16
+  | 'season-finale'       // The week before Week 15 opens: the shared Season Finale card
   | 'offseason-fallback'; // Any gap not covered by above
 
 /** Daily rotation slots for regular-season and playoff phases */
@@ -67,6 +68,8 @@ export interface HeroState {
   fallbackHero?: HeroContent;
   /** Branded LeagueEventHero view — set on offseason-fallback states. */
   eventView?: LeagueEventView;
+  /** The shared Season Finale card (league-hero/views.ts `regularSeasonEndsView`), on 'season-finale'. */
+  calendarView?: import('../utils/league-hero/types').EventHeroView;
   /** Whether the branded event hero draws its accent border (calendar events only). */
   eventBordered?: boolean;
   /** Auction-specific props (only when phase is 'auction-preview' or 'auction-live') */
