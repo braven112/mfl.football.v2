@@ -285,8 +285,9 @@ export function regularSeasonEndsView(event: ResolvedLeagueEvent, env: ViewEnv):
     headline: 'Seeds are',
     accentWord: 'locking.',
     summary: withCompetitionStillRunning(event.definition.description, env),
-    link: p('/standings'),
-    linkLabel: 'View Standings',
+    // Final week: who's in, who's out, every scenario (Brandon, 2026-12-11).
+    link: p('/playoff-odds'),
+    linkLabel: 'View Playoff Odds',
     icon: 'gavel',
     // Seeds locking is the whole league's week, not one club's.
     composite: { wordmark: 'FINALE', accent: 'navy', tone: null, scope: 'league' },
