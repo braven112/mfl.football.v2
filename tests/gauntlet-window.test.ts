@@ -7,6 +7,7 @@ import {
   lastRegularSeasonWeekOf,
   regularSeasonWeeksLeft,
   MIN_GAUNTLET_WEEKS,
+  isOffWindowGauntletPost,
 } from '../src/utils/gauntlet-window.mjs';
 import { addPreviewExtras } from '../src/utils/matchup-preview-visuals.mjs';
 import { buildFactSheet, config as gauntletConfig } from '../scripts/article-types/schedule-strength.mjs';
@@ -105,5 +106,18 @@ describe('Wednesday Gauntlet column skips the final week', () => {
 
   it('skips the column for the final regular-season week', async () => {
     expect(await buildFactSheet(data, 13, 2026, root, { league })).toBeNull();
+  });
+});
+
+describe('the homepage never promotes an off-window Gauntlet issue', () => {
+  it('drops the final-week and postseason issues, keeps the rest', () => {
+    expect(isOffWindowGauntletPost({ scheduleStrength: { year: 2026, week: 14 } }, 14)).toBe(true);
+    expect(isOffWindowGauntletPost({ scheduleStrength: { year: 2026, week: 15 } }, 14)).toBe(true);
+    expect(isOffWindowGauntletPost({ scheduleStrength: { year: 2026, week: 13 } }, 14)).toBe(false);
+  });
+
+  it('leaves every other post alone', () => {
+    expect(isOffWindowGauntletPost({ headline: 'Week 14 Preview' }, 14)).toBe(false);
+    expect(isOffWindowGauntletPost(undefined, 14)).toBe(false);
   });
 });

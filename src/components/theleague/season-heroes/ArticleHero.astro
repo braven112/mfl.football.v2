@@ -22,7 +22,9 @@
 import { postByline } from '../../../utils/persona-server';
 import type { HeroState } from '../../../types/hero-state';
 import { getAuthor, getAuthorAvatar } from '../../../types/schefter';
-import { getCurrentSeasonYear } from '../../../utils/league-year';
+import { getCurrentLeagueYear, getCurrentSeasonYear } from '../../../utils/league-year';
+import { loadLeagueData, leagueFeedPath } from '../../../utils/league-data';
+import { isOffWindowGauntletPost, lastRegularSeasonWeekOf } from '../../../utils/gauntlet-window.mjs';
 import { getPlayerMap } from '../../../utils/player-map';
 import { castArticleModel } from '../../../utils/hero-casting';
 import { pickLatestArticle, type LatestArticle } from '../../../utils/article-hero-view';
@@ -45,7 +47,13 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const feed = await getSchefterFeedBySlug(league);
 // Same pick as the shared homepage (league-hero/page.ts): the newest article
 // of the last week, so the slot never promotes an old story as this week's.
-const post = pickLatestArticle(feed.posts, { now, within: WEEK_MS });
+// Never a Gauntlet issue for a week the column no longer runs (gauntlet-window.mjs).
+const leagueJson = await loadLeagueData(leagueFeedPath(LEAGUES.theleague.dataPath, getCurrentLeagueYear(now), 'league.json'));
+const lastRegularWeek = lastRegularSeasonWeekOf(leagueJson);
+const post = pickLatestArticle(
+  feed.posts.filter((p) => !isOffWindowGauntletPost(p, lastRegularWeek)),
+  { now, within: WEEK_MS },
+);
 
 let article: LatestArticle | undefined;
 if (post) {

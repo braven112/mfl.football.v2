@@ -207,6 +207,8 @@ describe('both leagues render the ONE shared card', () => {
     const src = readFileSync(join(ROOT, 'src/components/theleague/season-heroes/ArticleHero.astro'), 'utf8');
     // Its own "Waiver Report" slot labeled The Gauntlet a waiver report on prod.
     expect(src).toMatch(/articleSlotView\(/);
+    // …and skips a Gauntlet issue for a week the column no longer runs.
+    expect(src).toMatch(/isOffWindowGauntletPost\(/);
     expect(src).not.toMatch(/['"]Waiver Report['"]/);
   });
 
