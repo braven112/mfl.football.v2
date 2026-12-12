@@ -25,7 +25,7 @@ import { getRedis } from './redis-client';
 import { schefterFeedKey } from '../../scripts/lib/schefter-keys.mjs';
 import { mergeFeed } from '../../scripts/lib/merge-schefter-feed.mjs';
 import { applyPostCorrections } from '../../scripts/lib/schefter-post-corrections.mjs';
-import { loadLeagueData, leagueFeedPath } from './league-data';
+import { loadLeagueData, leagueFeedPath, onLeagueDataChange } from './league-data';
 import { isOffWindowGauntletPost, lastRegularSeasonWeekOf } from './gauntlet-window.mjs';
 
 export interface LeagueTeamConfig {
@@ -84,6 +84,9 @@ const EMPTY_FEED: SchefterFeed = { lastScanTimestamp: '', lastProcessedMflTimest
 export const LIVE_FEED_TTL_MS = 30_000;
 
 const liveFeedMemo = new Map<string, { at: number; feed: Promise<SchefterFeed> }>();
+// The served feed depends on league.json (the off-window Gauntlet filter), so a
+// new league-data pointer drops the memo too.
+onLeagueDataChange(() => liveFeedMemo.clear());
 
 async function readLiveFeed(league: LeagueDefinition, bundled: SchefterFeed): Promise<SchefterFeed> {
   // Hand corrections to published posts (scripts/lib/schefter-post-corrections.mjs)
