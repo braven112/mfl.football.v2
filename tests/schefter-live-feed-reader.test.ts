@@ -23,6 +23,11 @@ const {
 const { getLeagueBySlug } = await import('../src/config/leagues');
 
 const theleague = getLeagueBySlug('theleague')!;
+// The served feed never carries a Gauntlet issue for a week the column no
+// longer runs (gauntlet-window.mjs) — the 2026 Week 14 issue is in the snapshot.
+const offWindow = (p: { id: string }) => p.id === 'sf_2026_gauntlet_w14_theleague';
+const served = <T extends { posts: { id: string }[] }>(f: T): T => ({ ...f, posts: f.posts.filter((p) => !offWindow(p)) });
+
 const livePost = { id: 'sf_live_test_post', timestamp: '2099-01-01T00:00:00Z', type: 'external', body: 'x' };
 
 beforeEach(() => {
@@ -38,7 +43,8 @@ describe('getSchefterFeed', () => {
     const feed = await getSchefterFeed(theleague);
     expect(feed.posts[0].id).toBe(livePost.id);
     // Nothing that reached only git is lost.
-    expect(feed.posts.length).toBe(bundled.posts.length + 1);
+    expect(feed.posts.length).toBe(served(bundled).posts.length + 1);
+    expect(feed.posts.some(offWindow)).toBe(false);
   });
 
   it('accepts the feed as a JSON string too', async () => {
@@ -49,7 +55,7 @@ describe('getSchefterFeed', () => {
   it('serves the snapshot when Redis is empty, unreachable or throws', async () => {
     // The snapshot as served: hand corrections to published posts apply to it
     // too (scripts/lib/schefter-post-corrections.mjs).
-    const bundled = applyPostCorrections(getBundledSchefterFeed(theleague));
+    const bundled = served(applyPostCorrections(getBundledSchefterFeed(theleague)));
     redisGet.mockResolvedValue(null);
     expect(await getSchefterFeed(theleague)).toEqual(bundled);
 

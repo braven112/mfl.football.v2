@@ -25,6 +25,8 @@ import { getRedis } from './redis-client';
 import { schefterFeedKey } from '../../scripts/lib/schefter-keys.mjs';
 import { mergeFeed } from '../../scripts/lib/merge-schefter-feed.mjs';
 import { applyPostCorrections } from '../../scripts/lib/schefter-post-corrections.mjs';
+import { loadLeagueData, leagueFeedPath } from './league-data';
+import { isOffWindowGauntletPost, lastRegularSeasonWeekOf } from './gauntlet-window.mjs';
 
 export interface LeagueTeamConfig {
   franchiseId: string;
@@ -86,7 +88,35 @@ const liveFeedMemo = new Map<string, { at: number; feed: Promise<SchefterFeed> }
 async function readLiveFeed(league: LeagueDefinition, bundled: SchefterFeed): Promise<SchefterFeed> {
   // Hand corrections to published posts (scripts/lib/schefter-post-corrections.mjs)
   // apply to whichever copy is served — live, or the snapshot fallback.
-  return applyPostCorrections(await readLiveOrBundled(league, bundled));
+  return withoutOffWindowGauntlets(league, applyPostCorrections(await readLiveOrBundled(league, bundled)));
+}
+
+/**
+ * We never talk about The Gauntlet in the final regular-season week, or after
+ * it (Brandon, 2026-12-11). The column now skips those weeks, but an issue
+ * written before that rule (2026 Week 14, in both leagues) is still in the
+ * feed, and every reader — news page, homepage widget, front page, hero —
+ * comes through here, so it is dropped once, here. Keyed on the league's own
+ * `lastRegularSeasonWeek` for the issue's season (gauntlet-window.mjs).
+ */
+async function withoutOffWindowGauntlets(league: LeagueDefinition, feed: SchefterFeed): Promise<SchefterFeed> {
+  const posts = feed.posts ?? [];
+  const years = new Set<number>();
+  for (const p of posts) {
+    const y = Number((p as { scheduleStrength?: { year?: unknown } }).scheduleStrength?.year);
+    if (Number.isFinite(y)) years.add(y);
+  }
+  if (years.size === 0) return feed;
+  const lastRegular = new Map<number, number | null>();
+  await Promise.all([...years].map(async (y) => {
+    const lj = await loadLeagueData(leagueFeedPath(league.dataPath, y, 'league.json')).catch(() => null);
+    lastRegular.set(y, lastRegularSeasonWeekOf(lj));
+  }));
+  const kept = posts.filter((p) => {
+    const ss = (p as { scheduleStrength?: { year?: unknown } }).scheduleStrength;
+    return !ss || !isOffWindowGauntletPost(p, lastRegular.get(Number(ss.year)) ?? null);
+  });
+  return kept.length === posts.length ? feed : { ...feed, posts: kept };
 }
 
 async function readLiveOrBundled(league: LeagueDefinition, bundled: SchefterFeed): Promise<SchefterFeed> {
