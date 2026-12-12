@@ -1,132 +1,69 @@
 ---
 /**
- * ArticleHero — the homepage card that promotes TheLeague's latest Schefter
- * article (waiver report Wed→Thu, weekend preview Fri, generic otherwise).
+ * ArticleHero — TheLeague's homepage news card (the `article` slot: Wednesday
+ * 8 PM through Friday).
  *
- * It renders the SAME component as every other composite on both homepages —
- * `LeagueCompositeHero` — from the SAME builder the AFL's news card uses
- * (`articleHeroView`). Before this it had two bespoke layouts of its own: a
- * composite for posts naming a `heroPlayerId`, and a plain bordered card for
- * everything else. Most Schefter articles name nobody, so the fallback WAS the
- * hero in practice, and the waiver report shipped to the homepage as an
- * unstyled white box beside seven branded cards.
+ * It is the AFL's news card, not a look-alike: the view comes from the shared
+ * `articleSlotView` (league-hero/views.ts) and renders through
+ * `LeagueCompositeHero`, exactly as the shared resolver does for every other
+ * league. Brandon chose this on 2026-12-11.
  *
- * Two things follow from routing through the shared card:
+ * Before that, TheLeague ran its own waiver-report slot: it preferred a
+ * waiver story, fell back to the newest article, and labeled whatever it
+ * picked a waiver report. The waiver wrap had become a feed post rather than
+ * an article, so the fallback was all it ever showed, and on prod it labeled
+ * The Gauntlet a waiver report for a whole Friday. Now the newest article of
+ * the last week leads, under a "Week N" pill, and an empty week shows the
+ * shared desk card, both as on the AFL.
  *
- *  - **A post with no cast player is no longer a different design.** The league
- *    mark takes the flank (`CompositeHero`'s logo layer), exactly as it does
- *    for a waiver card with no castable free agent.
- *  - **The CTA is the ARTICLE's link.** It always was here; it is stated
- *    because the AFL's copy of this card pointed at the news listing instead,
- *    and the shared builder is now the one place that decides.
- *
- * Still falls back to ArticleHeroStub when the feed carries no article at all —
- * a card with no story is not a story.
+ * The model is the story's own `heroPlayerId`, with the same descriptor the
+ * shared casting uses for this slot.
  */
-import { getPersonaLabels, postByline } from '../../../utils/persona-server';
+import { postByline } from '../../../utils/persona-server';
 import type { HeroState } from '../../../types/hero-state';
-import type { SchefterFeed } from '../../../types/schefter';
 import { getAuthor, getAuthorAvatar } from '../../../types/schefter';
 import { getCurrentSeasonYear } from '../../../utils/league-year';
 import { getPlayerMap } from '../../../utils/player-map';
 import { castArticleModel } from '../../../utils/hero-casting';
-import { articleDateLabel, articleHeroView, articleSlotKicker, pickLatestArticle } from '../../../utils/article-hero-view';
-import type { EventHeroView } from '../../../utils/league-hero/types';
+import { pickLatestArticle, type LatestArticle } from '../../../utils/article-hero-view';
+import { articleSlotView } from '../../../utils/league-hero/views';
+import { getLeagueHeroProfile, heroPath } from '../../../utils/league-hero/profiles';
+import { getCurrentNFLWeek } from '../../../utils/current-week';
 import LeagueCompositeHero from '../../shared/LeagueCompositeHero.astro';
-import { LEAGUES, leagueClock } from '../../../config/leagues';
-import ArticleHeroStub from '../hero-stubs/ArticleHeroStub.astro';
+import { LEAGUES } from '../../../config/leagues';
 import { getSchefterFeedBySlug } from '../../../utils/schefter-league-data';
 
 export interface Props {
   state: HeroState;
-  articleType?: 'waiver-pickup' | 'weekend-preview' | 'generic';
 }
 
-const { state, articleType = 'generic' } = Astro.props;
+const { state } = Astro.props;
+const league = LEAGUES.theleague.slug;
+const now = state.metadata.referenceDate;
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-const feed = await getSchefterFeedBySlug('theleague');
+const feed = await getSchefterFeedBySlug(league);
+// Same pick as the shared homepage (league-hero/page.ts): the newest article
+// of the last week, so the slot never promotes an old story as this week's.
+const post = pickLatestArticle(feed.posts, { now, within: WEEK_MS });
 
-/**
- * Which article this slot would rather have. A miss falls through to the
- * newest — the slot is already on the page, and last week's story beats an
- * empty card.
- */
-const PREFERRED: Record<string, RegExp | undefined> = {
-  'waiver-pickup': /waiver|pickup|claim/i,
-  'weekend-preview': /preview|weekend|storyline|watch/i,
-  generic: undefined,
-};
+let article: LatestArticle | undefined;
+if (post) {
+  const author = getAuthor(post.authorId);
+  const byline = await postByline({ league }, author, getAuthorAvatar(author));
+  article = { post, byline: { name: byline.name, avatar: byline.avatar } };
+}
 
-const KICKERS: Record<string, string> = {
-  'waiver-pickup': 'Waiver Report',
-  'weekend-preview': 'Weekend Preview',
-  generic: 'Schefter Report',
-};
-const kickerFor = (type: string) => (type === 'generic' || !KICKERS[type] ? labels.reportShort : KICKERS[type]);
-
-/** Caption qualifier explaining why this player fronts the story. */
-const DESCRIPTORS: Record<string, string> = {
-  'waiver-pickup': 'Top Pickup',
-  'weekend-preview': 'One to Watch',
-  generic: 'In the Spotlight',
-};
-
-const referenceDate = state.metadata.referenceDate;
-const SEVEN_DAYS = 7 * 24 * 60 * 60 * 1000;
-
-const article = pickLatestArticle(feed.posts, {
-  prefer: PREFERRED[articleType],
-  now: referenceDate,
-  within: SEVEN_DAYS,
+const view = articleSlotView({
+  env: { profile: getLeagueHeroProfile(league), now, p: heroPath(league) },
+  week: getCurrentNFLWeek(now) ?? undefined,
+  article,
 });
 
-// The slot's label only when the preferred story is the one picked; a
-// fallback article wears its own name (article-hero-view.ts#articleSlotKicker).
-const kicker = article
-  ? articleSlotKicker(article, { prefer: PREFERRED[articleType], preferredLabel: KICKERS[articleType] ?? '', fallback: '' })
+// Only load the player map when there's an id to resolve.
+view.model = post?.heroPlayerId
+  ? castArticleModel(post.heroPlayerId, getPlayerMap(getCurrentSeasonYear(now)), 'In the Spotlight')
   : null;
-const slotType = kicker?.preferredMatched ? articleType : 'generic';
-
-const author = article ? getAuthor(article.authorId) : null;
-// Persona byline and masthead (src/utils/persona.mjs).
-const labels = await getPersonaLabels('theleague');
-const byline = author ? await postByline({ league: 'theleague' }, author, getAuthorAvatar(author)) : null;
-
-// Cast the player the article features. Deterministic — the post already named
-// its hero. No id, or an unknown one, leaves the flank to the league mark.
-const seasonYear = getCurrentSeasonYear(referenceDate);
-// Only load the player map when there's an id to resolve — old posts without
-// a heroPlayerId shouldn't pay the players.json parse on cold starts.
-const model = article?.heroPlayerId
-  ? castArticleModel(article.heroPlayerId, getPlayerMap(seasonYear), DESCRIPTORS[slotType] ?? 'In the Spotlight')
-  : null;
-
-const view: EventHeroView | null =
-  article && author
-    ? {
-        ...articleHeroView(article, {
-          pill: kicker?.label || kickerFor(slotType),
-          // TheLeague's blue, the news wordmark. A story about the league is a
-          // league event — the card never wears one club's colours, even when
-          // the cast player is rostered.
-          composite: { wordmark: 'NEWS', accent: 'kickoff', tone: null, scope: 'league' },
-          byline: { name: byline!.name, avatar: byline!.avatar },
-          fallbackLink: '/theleague/news',
-          // The LEAGUE's clock, never the host's — see articleDateLabel.
-          dateLabel: articleDateLabel(article.timestamp, leagueClock(LEAGUES.theleague.slug).zone),
-        }),
-        model,
-      }
-    : null;
 ---
 
-{view ? (
-  <LeagueCompositeHero
-    view={view}
-    regionLabel={kicker?.label || kickerFor(slotType)}
-    league="theleague"
-    clampSummary
-  />
-) : (
-  <ArticleHeroStub />
-)}
+<LeagueCompositeHero view={view} regionLabel={view.pill} league="theleague" clampSummary />

@@ -249,7 +249,7 @@ const playoffArticleDay = slot === 'article' && !!playoffRoundView;
 )}
 {shownSlot === 'recap' && <RecapCompositeHero state={state} resolveLeaguePath={resolveLeaguePath} weekFinal={mondayNightQuiet && mondayWeekFinal} />}
 {slot === 'waiver-wire' && <WaiverWireHero state={state} resolveLeaguePath={resolveLeaguePath} waiver={waiver} />}
-{slot === 'article' && !playoffArticleDay && <ArticleHero state={state} articleType="waiver-pickup" />}
+{slot === 'article' && !playoffArticleDay && <ArticleHero state={state} />}
 {slot === 'game-day-preview' && <MatchupSplitHero state={state} resolveLeaguePath={resolveLeaguePath} userFranchiseId={userFranchiseId} lineupSubmitted={lineupSubmitted} country={country} />}
 
 {/* Off-season heroes: dedicated components */}

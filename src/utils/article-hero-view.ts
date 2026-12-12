@@ -160,24 +160,6 @@ export function articleDateLabel(timestamp: string | undefined, timeZone: string
   return at.toLocaleDateString('en-US', { timeZone, weekday: 'short', month: 'short', day: 'numeric' });
 }
 
-/**
- * The pill for a slot that PREFERS one kind of story but falls back to the
- * newest article when that kind is missing. The slot's own label ("Waiver
- * Report") is only true when the preferred story is the one picked: the
- * fallback wears its own name. TheLeague's Wednesday-night slot shipped
- * "WAIVER REPORT" over The Gauntlet for a whole Friday (2026-12-11), because
- * the waiver wrap had become a feed post rather than an article.
- */
-export function articleSlotKicker(
-  post: ArticleHeroSource & { scheduleStrength?: unknown },
-  opts: { prefer?: RegExp; preferredLabel: string; fallback: string },
-): { label: string; preferredMatched: boolean } {
-  const preferredMatched = !!opts.prefer && opts.prefer.test(post.headline);
-  if (preferredMatched) return { label: opts.preferredLabel, preferredMatched };
-  if (post.scheduleStrength) return { label: 'The Gauntlet', preferredMatched };
-  return { label: opts.fallback, preferredMatched };
-}
-
 /** Everything the composite hero needs that is not the cast player. */
 export type ArticleHeroView = Pick<
   EventHeroView,
