@@ -128,7 +128,7 @@ async function loadPage(href: string): Promise<WarmResponse | null> {
 /** Mirror of the router's own stylesheet preload, so the swap never flashes unstyled. */
 function preloadNewStyles(newDocument: Document): Promise<unknown> {
   const pending: Promise<unknown>[] = [];
-  for (const el of newDocument.querySelectorAll<HTMLLinkElement>('head link[rel=stylesheet]')) {
+  for (const el of Array.from(newDocument.querySelectorAll<HTMLLinkElement>('head link[rel=stylesheet]'))) {
     const href = el.getAttribute('href');
     if (!href) continue;
     if (document.querySelector(`[rel=stylesheet][href="${CSS.escape(href)}"], [rel=preload][href="${CSS.escape(href)}"]`)) continue;
