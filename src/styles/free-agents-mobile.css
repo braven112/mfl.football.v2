@@ -85,6 +85,13 @@
     margin: 0 0 0.75rem;
   }
 
+  /* The pills are drawn client-side into an empty row. Hold the row at its
+     drawn height (the touch floor; the row adds its own 3px padding) so the table under it
+     does not drop when they arrive. */
+  .rr-chips.fa-sort-chips > .rr-chips__row:empty {
+    min-height: var(--touch-target-min, 44px);
+  }
+
   /* Sorting by a column the phone hides swaps it into the Proj spot
      (free-agents-sort-chips.ts): the header names the sort instead. */
   .players-table th[data-fa-slot] > .th-content {

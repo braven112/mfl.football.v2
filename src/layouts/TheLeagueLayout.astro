@@ -16,6 +16,7 @@
  */
 
 import { ClientRouter } from 'astro:transitions';
+import InstantNav from '../components/shared/InstantNav.astro';
 import TransitionNoiseGuard from '../components/shared/TransitionNoiseGuard.astro';
 import { Font } from 'astro:assets';
 import SpeedInsights from '@vercel/speed-insights/astro';
@@ -516,6 +517,7 @@ const siteStyle = resolveSiteTheme(leagueContext.slug, Astro.locals.siteThemePre
 		    the `defaultPrevented` it sets. */}
 		<TransitionNoiseGuard />
 		<ClientRouter />
+		<InstantNav />
 	</head>
 	<body>
 		<StagingBanner />
