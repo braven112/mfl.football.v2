@@ -26,8 +26,8 @@
  *   node scripts/optimize-png-assets.mjs --dry-run  # report only
  *   node scripts/optimize-png-assets.mjs public/assets/afl/icons
  *
- * Re-running it is safe: an already-optimized file fails MIN_SAVING and is
- * left as it is. Run it after adding new crest art (see /publish-assets).
+ * Re-running it is safe: a file that is already a palette PNG is skipped, so
+ * nothing is ever quantized twice. Run it after adding new crest art (see /publish-assets).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -70,6 +70,9 @@ export async function compositePsnr(original, candidate) {
 
 export async function optimizePng(buf) {
   const meta = await sharp(buf).metadata();
+  // Already a palette PNG: leave it. Re-quantizing would measure PSNR against
+  // an already-lossy copy, so repeated runs could compound the loss unseen.
+  if (meta.paletteBitDepth) return { keep: true, reason: 'saving too small (already palette)' };
   const candidate = await sharp(buf)
     .png({ palette: true, quality: 95, effort: 10, dither: 1.0, compressionLevel: 9 })
     .toBuffer();
@@ -91,10 +94,14 @@ async function main() {
   const kept = [];
   for (const dir of dirs.length ? dirs : DEFAULT_DIRS) {
     if (!fs.existsSync(dir)) continue;
-    for (const name of fs.readdirSync(dir).sort()) {
-      if (!name.endsWith('.png')) continue;
-      const file = path.join(dir, name);
-      if (!fs.statSync(file).isFile()) continue;
+    // Dirent type comes with the listing, so there is no separate stat to go
+    // stale between the check and the read/write (CodeQL js/file-system-race).
+    const entries = fs
+      .readdirSync(dir, { withFileTypes: true })
+      .filter((e) => e.isFile() && e.name.endsWith('.png'))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    for (const entry of entries) {
+      const file = path.join(dir, entry.name);
       const buf = fs.readFileSync(file);
       before += buf.length;
       const result = await optimizePng(buf);
