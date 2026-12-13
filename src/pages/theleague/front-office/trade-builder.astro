@@ -508,7 +508,11 @@ const pageData = {
 ---
 
 <TheLeagueLayout title="Trade Builder | The League">
-  <FrontOfficeNav leagueSlug="theleague" current="trade-builder" crumb="Trade Builder" />
+  {/* Same column as the island's .trade-builder (1200px, 1rem gutter), so the
+      crumb lines up with the builder's own header. */}
+  <div class="tb-crumbs">
+    <FrontOfficeNav leagueSlug="theleague" current="trade-builder" crumb="Trade Builder" />
+  </div>
   <TradeBuilderIsland
     client:load
     pageData={JSON.stringify(pageData)}
@@ -517,3 +521,11 @@ const pageData = {
     authUser={user ? JSON.stringify({ name: user.name, franchiseId: user.franchiseId, leagueId: user.leagueId, role: user.role }) : undefined}
   />
 </TheLeagueLayout>
+
+<style>
+  .tb-crumbs {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-inline: 1rem;
+  }
+</style>

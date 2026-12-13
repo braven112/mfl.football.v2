@@ -28,10 +28,6 @@ const r = (path: string) => resolveLeaguePath(path, Astro.locals.hideLeaguePrefi
 ---
 
 <TheLeagueLayout title={`Playoff Odds · ${league.name}`}>
-  <Breadcrumbs items={[
-    { label: league.name, href: '/theleague' },
-    { label: 'Playoff Odds' },
-  ]} />
   <PlayoffOddsPage
     leagueName={league.name}
     files={files}
@@ -39,5 +35,10 @@ const r = (path: string) => resolveLeaguePath(path, Astro.locals.hideLeaguePrefi
     myTeamId={myTeamId}
     standingsHref={r('/theleague/standings')}
     gauntletHref={r('/theleague/schedule-strength')}
-  />
+  >
+    <Breadcrumbs slot="breadcrumbs" items={[
+      { label: league.name, href: '/theleague' },
+      { label: 'Playoff Odds' },
+    ]} />
+  </PlayoffOddsPage>
 </TheLeagueLayout>
