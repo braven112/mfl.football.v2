@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { cacheKey, isFresh, isWarmableLink, ENTRY_TTL_MS } from '../src/scripts/instant-nav';
+import { cacheKey, isFresh, isWarmableLink, isWriteRequest, ENTRY_TTL_MS } from '../src/scripts/instant-nav';
 
 /**
  * Instant navigation warms the next page on touchstart/hover and hands it to
@@ -72,6 +72,24 @@ describe('freshness', () => {
 
   it('keeps the window short, so a warmed page cannot go stale', () => {
     expect(ENTRY_TTL_MS).toBeLessThanOrEqual(30_000);
+  });
+});
+
+describe('isWriteRequest', () => {
+  const origin = 'https://theleague.us';
+  it('counts an owner action as a write', () => {
+    expect(isWriteRequest('/api/lineup', { method: 'POST' }, origin)).toBe(true);
+    expect(isWriteRequest('/api/watch-list', { method: 'DELETE' }, origin)).toBe(true);
+  });
+  it('ignores reads', () => {
+    expect(isWriteRequest('/api/default-ranks', undefined, origin)).toBe(false);
+    expect(isWriteRequest('/theleague/rosters', { method: 'GET' }, origin)).toBe(false);
+  });
+  it('ignores telemetry, which posts on its own clock', () => {
+    expect(isWriteRequest('/_vercel/speed-insights/vitals', { method: 'POST' }, origin)).toBe(false);
+    expect(isWriteRequest('https://theleague.us/_vercel/insights/view', { method: 'POST' }, origin)).toBe(false);
+    expect(isWriteRequest('/api/track-visit?page=%2F', { method: 'POST' }, origin)).toBe(false);
+    expect(isWriteRequest('/api/anything', { method: 'POST', keepalive: true }, origin)).toBe(false);
   });
 });
 

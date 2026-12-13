@@ -15,7 +15,7 @@
  * `astro:before-preparation` loader hook.
  *
  * FRESHNESS. An entry is used at most once and only within ENTRY_TTL_MS of
- * when its request started. Any non-GET `fetch` on the page (a lineup save,
+ * when its request started. Any write `fetch` on the page (`isWriteRequest`) (a lineup save,
  * a claim, a watch toggle) empties the store, so a page warmed before an
  * owner changed something is never shown after it. The store is also emptied
  * after every swap.
@@ -82,6 +82,29 @@ export function isFresh(entry: WarmEntry | undefined, now: number): entry is War
   return !!entry && now - entry.startedAt < ENTRY_TTL_MS;
 }
 
+/**
+ * Does this request change something an owner could then see on another
+ * page? Telemetry does not: Vercel's analytics scripts post to `/_vercel/*`
+ * and the visit beacon to `/api/track-visit` on their own clock, and counting
+ * them as writes would throw away a warmed page for nothing. Fire-and-forget
+ * `keepalive` posts are telemetry by construction.
+ */
+export function isWriteRequest(input: RequestInfo | URL, init: RequestInit | undefined, origin: string): boolean {
+  const req = typeof Request !== 'undefined' && input instanceof Request ? input : null;
+  const method = (init?.method || req?.method || 'GET').toUpperCase();
+  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return false;
+  if (init?.keepalive || req?.keepalive) return false;
+  let path = '';
+  try {
+    path = new URL(req ? req.url : String(input), origin).pathname;
+  } catch {
+    return true;
+  }
+  if (path.startsWith('/_vercel/')) return false;
+  if (path === '/api/track-visit') return false;
+  return true;
+}
+
 function slowConnection(): boolean {
   const conn = (navigator as unknown as { connection?: { saveData?: boolean; effectiveType?: string } })
     .connection;
@@ -143,11 +166,19 @@ export function initInstantNav(): void {
   const anchorFrom = (t: EventTarget | null) =>
     (t instanceof Element ? t.closest('a[href]') : null) as HTMLAnchorElement | null;
 
-  // Phones: touchstart lands 100-300 ms before the click fires.
-  document.addEventListener('touchstart', (e) => warm(anchorFrom(e.target)), { passive: true, capture: true });
-  // Desktop: mousedown is ~100 ms ahead of click; a resting hover is further ahead.
-  document.addEventListener('mousedown', (e) => warm(anchorFrom(e.target)), { passive: true, capture: true });
+  // The hover timer must die the moment a press starts: a tap (and a quick
+  // click) emits mouseover right before mousedown, and a timer left running
+  // fired AFTER the router had taken the warmed entry, fetching the page a
+  // second time (seen on the preview, 2026-12-13).
   let hoverTimer = 0;
+  const press = (e: Event) => {
+    window.clearTimeout(hoverTimer);
+    warm(anchorFrom(e.target));
+  };
+  // Phones: touchstart lands 100-300 ms before the click fires.
+  document.addEventListener('touchstart', press, { passive: true, capture: true });
+  // Desktop: mousedown is ~100 ms ahead of click; a resting hover is further ahead.
+  document.addEventListener('mousedown', press, { passive: true, capture: true });
   document.addEventListener(
     'mouseover',
     (e) => {
@@ -165,13 +196,13 @@ export function initInstantNav(): void {
   // Any write empties the store, so nothing warmed before it can be shown after it.
   const originalFetch = window.fetch.bind(window);
   window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
-    const method = (init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
-    if (method !== 'GET' && method !== 'HEAD') clear();
+    if (isWriteRequest(input, init, window.location.origin)) clear();
     return originalFetch(input, init);
   };
   document.addEventListener('submit', clear, { capture: true });
 
   document.addEventListener('astro:before-preparation', (event) => {
+    window.clearTimeout(hoverTimer);
     const ev = event as Event & {
       to: URL;
       from: URL;
