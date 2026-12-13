@@ -13,11 +13,8 @@
  * nothing else — measured, not assumed. A player outside the set degrades to a
  * hidden Season Results section rather than an error.
  *
- * TheLeague's copy is deliberately NOT scoped this way, and this file pins
- * that too: its page switches team IN PLACE from a payload holding all sixteen
- * rosters, so its reachable set is every club's players rather than the
- * markup's. Scoping it to what the server rendered would blank the Season
- * Results table for every club the viewer switched to.
+ * TheLeague's page switches team IN PLACE, so its reachable set is every
+ * club's players; it ships NO island and the sheet asks the per-player API.
  */
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -51,15 +48,20 @@ describe('the AFL rosters page ships only its own players’ weekly results', ()
   });
 });
 
-describe('TheLeague’s copy stays league-wide, because its page switches in place', () => {
-  it('does not filter by the rendered franchise', () => {
-    const island = TL.slice(TL.indexOf('id="weekly-player-results"'));
-    const tag = island.slice(0, island.indexOf('</script>'));
-    expect(tag).toContain('JSON.stringify(weeklyPlayerResults)');
-    // If someone ever scopes this one, the switcher below must stop switching
-    // in place first — otherwise the modal goes blank on every club but the
-    // one the server rendered.
-    expect(TL, 'the in-place switcher is what makes the wide payload necessary')
-      .toContain('const applyRosterHeader = (teamId: string) => {');
+describe('TheLeague’s rosters page ships no island at all', () => {
+  // Its page switches team IN PLACE from a payload holding all sixteen
+  // rosters, so a scoped island would blank the sheet for every club but the
+  // one the server rendered, and the league-wide one was 1.2 MB of a 5.5 MB
+  // page. With no island the player sheet fetches the one player it shows
+  // from /api/player-season-results, which works for any club.
+  it('does not emit #weekly-player-results', () => {
+    expect(TL).not.toContain('id="weekly-player-results"');
+    expect(TL).not.toMatch(/buildWeeklyPlayerResults\(/);
+  });
+
+  it('the player sheet falls back to the per-player API when no island exists', () => {
+    const modal = read('src/components/shared/PlayerDetailsModal.astro');
+    expect(modal).toMatch(/if \(!weeklyDataEl && playerData\.id\)/);
+    expect(modal).toContain('/api/player-season-results?league=');
   });
 });

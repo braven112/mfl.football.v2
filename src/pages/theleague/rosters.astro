@@ -104,8 +104,6 @@ import {
 import { getCurrentLeagueYear, getCurrentSeasonYear } from '../../utils/league-year';
 import { getPlayerMap, preloadPlayerIdentity } from '../../utils/player-map';
 import { getCachedRosters } from '../../utils/mfl-roster-cache';
-import { buildWeeklyPlayerResults } from '../../utils/weekly-player-results';
-import { parsePlayerWeekScores } from '../../utils/player-week-scores.mjs';
 import {
   getWeatherIcon,
   loadLiveOddsData,
@@ -348,45 +346,12 @@ const ytdPointsByPlayer = parseYtdPlayerScores(
   await loadFeedJson(statsSeasonYearStr, 'playerScores-ytd.json'),
 );
 
-// Build weekly player results for the modal's Season Results table.
-//
-// Pinned to currentSeasonYear, NOT the stats season the columns above use.
-// Every other input here — schedule, league, players, points-allowed — is
-// already loaded for that year, and pairing one season's results with another
-// season's schedule is what stamped BYE on all 17 weeks once before
-// (tests/weekly-player-results-schedule.test.ts). The two answers differ only
-// between Labor Day and kickoff, where this table has no games to show either
-// way; moving it is a change to a surface this PR is not otherwise touching.
-const modalWeeklyResultsRaw = weeklyResultsRawBySeason[currentSeasonYearStr] ?? {};
-// nflSchedule-full.json (MFL's W=ALL export) first: from week 1 onward the
-// plain nflSchedule.json carries only the CURRENT week, and a schedule missing
-// every other week made this table render all 17 as "Bye". Older seasons were
-// synced in the offseason and have the full shape in nflSchedule.json, so the
-// fallback is what keeps them working.
-const nflScheduleData =
-  (await loadFeedJson(currentSeasonYearStr, 'nflSchedule-full.json')) ??
-  (await loadFeedJson(currentSeasonYearStr, 'nflSchedule.json'));
-const leagueJsonData = await loadFeedJson(currentSeasonYearStr, 'league.json');
-const playersJsonData = await loadFeedJson(currentSeasonYearStr, 'players.json');
-// Per-week points for the WHOLE player pool. `modalWeeklyResultsRaw` is MFL's
-// weeklyResults export, which lists a franchise's ACTIVE LINEUP — so a
-// practice-squad, injured-reserve or free-agent player has no row in it at all
-// and the modal hid its Season Results table for them entirely. Same season as
-// everything else feeding this table, for the reason above.
-const playerWeekScores = parsePlayerWeekScores(
-  await loadFeedJson(currentSeasonYearStr, 'playerScores-by-week.json'),
-);
-const weeklyPlayerResults = (nflScheduleData && modalWeeklyResultsRaw && Array.isArray(modalWeeklyResultsRaw))
-  ? buildWeeklyPlayerResults(
-      modalWeeklyResultsRaw,
-      nflScheduleData,
-      fantasyPointsAllowedBySeason[currentSeasonYearStr] ?? null,
-      playersJsonData,
-      leagueJsonData,
-      17,
-      playerWeekScores,
-    )
-  : {};
+// The player sheet's Season Results table is NOT shipped with this page. It
+// used to ride along as a league-wide `#weekly-player-results` island — 1.2 MB
+// of a 5.5 MB document, built on every request, to serve a sheet that shows ONE
+// player. With no island the sheet asks `/api/player-season-results` for that
+// player's weeks when it opens (same feeds, same builder, CDN-cached), exactly
+// as Top Players and Front Office do (tests/roster-weekly-results-scope.test.ts).
 
 const divisionOrder = sharedDivisionOrder;
 
@@ -2535,10 +2500,10 @@ const frontOfficeCrumb = frontOfficeCurrent === 'league-planner' ? 'League Plann
           <h2 class="planner-section__title">Extensions</h2>
           <div class="chart-grid">
             <ChartCard title={`Franchise Tag Options (${currentLeagueYear + 1})`} subtitle="Potential franchise tag candidates">
-              <FranchiseOptions players={initialAllPlayers} salaryAverages={salaryAveragesBySeason} season={extensionSeason} franchiseId={defaultTeamId} />
+              <FranchiseOptions players={initialAllPlayers} salaryAverages={salaryAveragesBySeason} season={extensionSeason} franchiseId={defaultTeamId} embedPlayers={false} />
             </ChartCard>
             <ChartCard title="Veteran Extension Candidates" subtitle="Potential contract extension candidates">
-              <VeteranExtensionCandidates players={initialAllPlayers} salaryAverages={salaryAveragesBySeason} season={extensionSeason} franchiseId={defaultTeamId} />
+              <VeteranExtensionCandidates players={initialAllPlayers} salaryAverages={salaryAveragesBySeason} season={extensionSeason} franchiseId={defaultTeamId} embedPlayers={false} />
             </ChartCard>
           </div>
         </div>
@@ -4642,12 +4607,6 @@ const frontOfficeCrumb = frontOfficeCurrent === 'league-planner' ? 'League Plann
   type="application/json"
   id="roster-config"
   set:html={serializedConfig}
-></script>
-
-<script
-  type="application/json"
-  id="weekly-player-results"
-  set:html={JSON.stringify(weeklyPlayerResults)}
 ></script>
 
 <script>

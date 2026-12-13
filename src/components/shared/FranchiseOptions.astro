@@ -36,6 +36,14 @@ export interface Props {
   /** Render a "Tag" button per row. OFF by default — see the same prop on
    *  VeteranExtensionCandidates for why rosters.astro must stay unaffected. */
   showActions?: boolean;
+  /**
+   * Embed `players` in the markup for the client re-render (default). The
+   * TheLeague Rosters page passes false: its planner script writes the list
+   * itself before the tab can be seen, and embedding it here cost 1 MB of HTML
+   * per component on every Rosters load (measured 2026-12-13). Without the
+   * attribute the client script keeps the server-rendered rows.
+   */
+  embedPlayers?: boolean;
 }
 
 // NFL team code to full name mapping
@@ -51,7 +59,7 @@ const NFL_TEAM_NAMES: Record<string, string> = {
 };
 
 import { getCurrentLeagueYear } from '../../utils/league-year';
-const { players = [], salaryAverages = {}, season = String(getCurrentLeagueYear()), showTeamLogo = true, franchiseId, showActions = false } = Astro.props;
+const { players = [], salaryAverages = {}, season = String(getCurrentLeagueYear()), showTeamLogo = true, franchiseId, showActions = false, embedPlayers = true } = Astro.props;
 
 // Franchise tag thresholds by position
 const TAG_THRESHOLDS: Record<string, number> = {
@@ -146,7 +154,7 @@ const getPlayerDisplayName = (player: typeof players[0]): string => {
 
 ---
 
-<div class="franchise-tag-eligibility" data-all-players={JSON.stringify(players)} data-salary-averages={JSON.stringify(salaryAverages)} data-season={season} data-current-team={franchiseId ?? ''} data-show-actions={showActions ? 'true' : 'false'}>
+<div class="franchise-tag-eligibility" data-all-players={embedPlayers ? JSON.stringify(players) : undefined} data-salary-averages={JSON.stringify(salaryAverages)} data-season={season} data-current-team={franchiseId ?? ''} data-show-actions={showActions ? 'true' : 'false'}>
   {withRanks.length === 0 ? (
     <div class="no-results">
       <p>No players on their last year currently meet franchise tag criteria (top at position by rank, points, or salary).</p>
