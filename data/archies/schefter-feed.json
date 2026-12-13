@@ -2,6 +2,4409 @@
   "$comment": "Archie's Fantasy Football League news feed. Starts empty; the weekly Gauntlet column is the first thing written here.",
   "posts": [
     {
+      "id": "sf_notebook_archies_20261212",
+      "timestamp": "2026-12-12T21:08:55.000Z",
+      "type": "transaction",
+      "transactionSubType": "NOTEBOOK",
+      "format": "notebook",
+      "tier": "minor",
+      "headline": "Around the league: Dec 12 notebook",
+      "body": "Notes from around the league today:\n- Twisters sign QB, Andy Dalton\n- Rhinos add QB, Anthony Richardson\n- Chargers claim WR, Harrison Wallace",
+      "franchiseIds": [
+        "0007",
+        "0001",
+        "0035"
+      ],
+      "playerIds": [
+        "10313",
+        "16152",
+        "17538"
+      ],
+      "sourceTimestamp": "1797109735",
+      "items": [
+        {
+          "sourceTimestamp": "1797102196",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Twisters sign QB, Andy Dalton",
+          "franchiseIds": [
+            "0007"
+          ],
+          "playerIds": [
+            "10313"
+          ]
+        },
+        {
+          "sourceTimestamp": "1797108149",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Rhinos add QB, Anthony Richardson",
+          "franchiseIds": [
+            "0001"
+          ],
+          "playerIds": [
+            "16152"
+          ]
+        },
+        {
+          "sourceTimestamp": "1797109735",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Chargers claim WR, Harrison Wallace",
+          "franchiseIds": [
+            "0035"
+          ],
+          "playerIds": [
+            "17538"
+          ]
+        }
+      ],
+      "league": "archies"
+    },
+    {
+      "id": "sf_2026_matchup_preview_w14",
+      "timestamp": "2026-12-12T19:04:54.856Z",
+      "type": "article",
+      "category": "articles",
+      "tier": "standard",
+      "headline": "Week 14 Doubleheader: Chargers vs Terminators Leads a Wild Saturday",
+      "body": "Doubleheader week means every franchise plays twice. The Chargers and Terminators headline the rivalry watch, and the bubble games could reshape the playoff picture.",
+      "franchiseIds": [],
+      "link": "/archies/news/sf_2026_matchup_preview_w14",
+      "linkLabel": "Read matchup preview",
+      "league": "archies",
+      "authorId": "claude",
+      "content": [
+        "<p>Doubleheader week, folks. Every franchise plays two games, and each one counts on its own.</p>",
+        "<p>Start with <a href=\"/archies/live-scoring\">the live scoreboard</a> and check where your starters stand. Then check <a href=\"/archies/lineup\">your lineup</a> before the first kickoff.</p>",
+        "<p>The Jockeys, at 19-6-1, are the only team with a real cushion. The other 19 playoff contenders are still fighting for every spot.</p>"
+      ],
+      "matchupVisuals": {
+        "year": 2026,
+        "week": 14,
+        "gameOfWeek": 0,
+        "matchups": [
+          {
+            "a": {
+              "franchiseId": "0035",
+              "wins": 16,
+              "losses": 10,
+              "ties": 0,
+              "streak": "W1",
+              "form": [
+                "W",
+                "W",
+                "L",
+                "W",
+                "L",
+                "L",
+                "W",
+                "W",
+                "L",
+                "W"
+              ],
+              "weekly": [
+                106.6,
+                103.3,
+                133.3,
+                163.8,
+                169.6,
+                155.7,
+                167.8,
+                161.6,
+                126.3,
+                203.3,
+                103.6,
+                151.2,
+                145.1
+              ],
+              "ppg": 145.5,
+              "allPlay": {
+                "wins": 748,
+                "losses": 526,
+                "ties": 0
+              },
+              "luck": 0.7
+            },
+            "b": {
+              "franchiseId": "0089",
+              "wins": 8,
+              "losses": 18,
+              "ties": 0,
+              "streak": "L3",
+              "form": [
+                "L",
+                "L",
+                "L",
+                "L",
+                "L",
+                "L",
+                "W",
+                "L",
+                "L",
+                "L"
+              ],
+              "weekly": [
+                109.2,
+                98.8,
+                145.8,
+                173,
+                143.5,
+                126.9,
+                114.7,
+                167.6,
+                120,
+                124.1,
+                116.2,
+                146.4,
+                83
+              ],
+              "ppg": 128.4,
+              "allPlay": {
+                "wins": 516,
+                "losses": 757,
+                "ties": 1
+              },
+              "luck": -2.5
+            },
+            "series": {
+              "disputed": false,
+              "games": 7,
+              "aWins": 4,
+              "bWins": 3,
+              "ties": 0,
+              "since": 2024,
+              "streak": {
+                "franchiseId": "0035",
+                "count": 2
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0035",
+                "score": 167.75,
+                "opp": 114.65
+              },
+              "closest": {
+                "year": 2024,
+                "week": 16,
+                "winnerId": "0089",
+                "score": 154.11,
+                "opp": 152.77
+              },
+              "meetings": [
+                {
+                  "year": 2024,
+                  "week": 1,
+                  "score": 122.31,
+                  "opp": 112.61,
+                  "playoff": false
+                },
+                {
+                  "year": 2024,
+                  "week": 4,
+                  "score": 134.87,
+                  "opp": 129.3,
+                  "playoff": false
+                },
+                {
+                  "year": 2024,
+                  "week": 15,
+                  "score": 129.45,
+                  "opp": 159.93,
+                  "playoff": false
+                },
+                {
+                  "year": 2024,
+                  "week": 16,
+                  "score": 152.77,
+                  "opp": 154.11,
+                  "playoff": false
+                },
+                {
+                  "year": 2024,
+                  "week": 17,
+                  "score": 161.94,
+                  "opp": 177.45,
+                  "playoff": false
+                },
+                {
+                  "year": 2024,
+                  "week": 18,
+                  "score": 140.19,
+                  "opp": 116.25,
+                  "playoff": false
+                },
+                {
+                  "year": 2026,
+                  "week": 7,
+                  "score": 167.75,
+                  "opp": 114.65,
+                  "playoff": false
+                }
+              ]
+            },
+            "recent": [
+              {
+                "year": 2024,
+                "week": 15,
+                "score": 129.45,
+                "opp": 159.93
+              },
+              {
+                "year": 2024,
+                "week": 16,
+                "score": 152.77,
+                "opp": 154.11
+              },
+              {
+                "year": 2024,
+                "week": 17,
+                "score": 161.94,
+                "opp": 177.45
+              },
+              {
+                "year": 2024,
+                "week": 18,
+                "score": 140.19,
+                "opp": 116.25
+              },
+              {
+                "year": 2026,
+                "week": 7,
+                "score": 167.75,
+                "opp": 114.65
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 9,
+                  "score": 126.3,
+                  "result": "W"
+                },
+                {
+                  "week": 10,
+                  "score": 203.3,
+                  "result": "S"
+                },
+                {
+                  "week": 11,
+                  "score": 103.6,
+                  "result": "L"
+                },
+                {
+                  "week": 12,
+                  "score": 151.2,
+                  "result": "W"
+                },
+                {
+                  "week": 13,
+                  "score": 145.1,
+                  "result": "S"
+                }
+              ],
+              "b": [
+                {
+                  "week": 9,
+                  "score": 120,
+                  "result": "L"
+                },
+                {
+                  "week": 10,
+                  "score": 124.1,
+                  "result": "L"
+                },
+                {
+                  "week": 11,
+                  "score": 116.2,
+                  "result": "L"
+                },
+                {
+                  "week": 12,
+                  "score": 146.4,
+                  "result": "S"
+                },
+                {
+                  "week": 13,
+                  "score": 83,
+                  "result": "L"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "playoff",
+              "swing": 0.2797,
+              "a": {
+                "franchiseId": "0035",
+                "now": {
+                  "playoff": 0.7649,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.8649,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0.5852,
+                  "bye": 0
+                },
+                "winChance": 0.6425
+              },
+              "b": {
+                "franchiseId": "0089",
+                "now": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "winChance": 0.3575
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 55,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "WIZAR",
+                      "TERMI"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "GEESE"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "GEESE"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "GEESE"
+                    ],
+                    "step": 3
+                  }
+                ]
+              },
+              "b": {
+                "rank": 72,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "BEAST",
+                      "CHARG"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "DRAGO"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "DRAGO"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "DRAGO"
+                    ],
+                    "step": 3
+                  }
+                ]
+              }
+            },
+            "keyGame": {
+              "away": "NOS",
+              "home": "CAR",
+              "kickoff": 1797184800,
+              "projTotal": 50.9,
+              "players": [
+                {
+                  "franchiseId": "0089",
+                  "name": "Chuba Hubbard",
+                  "position": "RB",
+                  "nflTeam": "CAR",
+                  "proj": 19.02
+                },
+                {
+                  "franchiseId": "0089",
+                  "name": "Chris Olave",
+                  "position": "WR",
+                  "nflTeam": "NOS",
+                  "proj": 14.84
+                },
+                {
+                  "franchiseId": "0089",
+                  "name": "Jalen Coker",
+                  "position": "WR",
+                  "nflTeam": "CAR",
+                  "proj": 9.23
+                },
+                {
+                  "franchiseId": "0089",
+                  "name": "Juwan Johnson",
+                  "position": "TE",
+                  "nflTeam": "NOS",
+                  "proj": 7.78
+                }
+              ]
+            },
+            "story": [
+              "This is the one to watch. The Chargers and Terminators have met seven times since 2024, and the Chargers lead the series 4-3.",
+              "The Chargers have won the last two meetings. Their 167.75-114.65 win this season was the biggest blowout in the series.",
+              "The Terminators are 8-18 and on a three-game losing streak. They are not in the playoff hunt, so this is about pride and a rivalry that has gotten close.",
+              "The Chargers sit at a roughly 76% chance to make the playoffs. A win pushes that toward 86%, and a loss drops it to about 59%.",
+              "The NFL game to watch is NO at CAR. Chuba Hubbard, Chris Olave and Jalen Coker are the Terminators' biggest weapons in that game.",
+              "The Chargers have Fernando Mendoza, James Cook and Christian McCaffrey, and that depth is hard to match.",
+              "My pick: Chargers, 152-119."
+            ]
+          },
+          {
+            "a": {
+              "franchiseId": "0004",
+              "wins": 14,
+              "losses": 12,
+              "ties": 0,
+              "streak": "W3",
+              "form": [
+                "W",
+                "W",
+                "L",
+                "W",
+                "W",
+                "W",
+                "L",
+                "W",
+                "W",
+                "W"
+              ],
+              "weekly": [
+                136.7,
+                183,
+                163.9,
+                155.6,
+                131.2,
+                75.5,
+                121.4,
+                146.4,
+                205.8,
+                196.2,
+                146.2,
+                130.7,
+                182.7
+              ],
+              "ppg": 151.9,
+              "allPlay": {
+                "wins": 796,
+                "losses": 478,
+                "ties": 0
+              },
+              "luck": -2.2
+            },
+            "b": {
+              "franchiseId": "0063",
+              "wins": 8,
+              "losses": 18,
+              "ties": 0,
+              "streak": "L3",
+              "form": [
+                "L",
+                "L",
+                "L",
+                "L",
+                "L",
+                "L",
+                "W",
+                "L",
+                "L",
+                "L"
+              ],
+              "weekly": [
+                146.7,
+                128.9,
+                91.4,
+                135.6,
+                137.4,
+                108.4,
+                142.4,
+                114.5,
+                111.7,
+                87.7,
+                96,
+                190.5,
+                80.9
+              ],
+              "ppg": 120.9,
+              "allPlay": {
+                "wins": 412,
+                "losses": 862,
+                "ties": 0
+              },
+              "luck": -0.4
+            },
+            "series": {
+              "disputed": false,
+              "games": 1,
+              "aWins": 0,
+              "bWins": 1,
+              "ties": 0,
+              "since": 2026,
+              "streak": {
+                "franchiseId": "0063",
+                "count": 1
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0063",
+                "score": 142.4,
+                "opp": 121.4
+              },
+              "closest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0063",
+                "score": 142.4,
+                "opp": 121.4
+              }
+            },
+            "recent": [
+              {
+                "year": 2026,
+                "week": 7,
+                "score": 121.4,
+                "opp": 142.4
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 9,
+                  "score": 205.8,
+                  "result": "W"
+                },
+                {
+                  "week": 10,
+                  "score": 196.2,
+                  "result": "S"
+                },
+                {
+                  "week": 11,
+                  "score": 146.2,
+                  "result": "W"
+                },
+                {
+                  "week": 12,
+                  "score": 130.7,
+                  "result": "S"
+                },
+                {
+                  "week": 13,
+                  "score": 182.7,
+                  "result": "W"
+                }
+              ],
+              "b": [
+                {
+                  "week": 9,
+                  "score": 111.7,
+                  "result": "L"
+                },
+                {
+                  "week": 10,
+                  "score": 87.7,
+                  "result": "L"
+                },
+                {
+                  "week": 11,
+                  "score": 96,
+                  "result": "L"
+                },
+                {
+                  "week": 12,
+                  "score": 190.5,
+                  "result": "S"
+                },
+                {
+                  "week": 13,
+                  "score": 80.9,
+                  "result": "L"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "playoff",
+              "swing": 0.3964,
+              "a": {
+                "franchiseId": "0004",
+                "now": {
+                  "playoff": 0.4717,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.5714,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0.175,
+                  "bye": 0
+                },
+                "winChance": 0.7485
+              },
+              "b": {
+                "franchiseId": "0063",
+                "now": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "winChance": 0.2515
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 82,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "WOLVE",
+                      "VETER"
+                    ],
+                    "step": 2
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "STONE"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "STONE"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "STONE"
+                    ],
+                    "step": 3
+                  }
+                ]
+              },
+              "b": {
+                "rank": 10,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "WAVES",
+                      "PIRAT"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "GLADI"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "GLADI"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "GLADI"
+                    ],
+                    "step": 4
+                  }
+                ]
+              }
+            },
+            "keyGame": {
+              "away": "ATL",
+              "home": "CLE",
+              "kickoff": 1797184800,
+              "projTotal": 41,
+              "players": [
+                {
+                  "franchiseId": "0063",
+                  "name": "Dylan Sampson",
+                  "position": "RB",
+                  "nflTeam": "CLE",
+                  "proj": 11.19
+                },
+                {
+                  "franchiseId": "0063",
+                  "name": "Harold Fannin",
+                  "position": "TE",
+                  "nflTeam": "CLE",
+                  "proj": 10.73
+                },
+                {
+                  "franchiseId": "0063",
+                  "name": "the Cleveland Browns defense",
+                  "position": "Def",
+                  "nflTeam": "CLE",
+                  "proj": 9.92
+                },
+                {
+                  "franchiseId": "0004",
+                  "name": "KC Concepcion",
+                  "position": "WR",
+                  "nflTeam": "CLE",
+                  "proj": 9.15
+                }
+              ]
+            },
+            "story": [
+              "The Waves are 14-12 and need a win. Their playoff odds are roughly 47%.",
+              "The Veterans are 8-18 and on a three-game losing streak. Amon-Ra St. Brown is their biggest name.",
+              "My pick: Waves, 127-123."
+            ]
+          },
+          {
+            "a": {
+              "franchiseId": "0083",
+              "wins": 15,
+              "losses": 11,
+              "ties": 0,
+              "streak": "L2",
+              "form": [
+                "L",
+                "W",
+                "L",
+                "L",
+                "W",
+                "W",
+                "W",
+                "W",
+                "L",
+                "L"
+              ],
+              "weekly": [
+                139.4,
+                130,
+                94.4,
+                197,
+                225.3,
+                139.1,
+                177.5,
+                178.2,
+                147.8,
+                100.8,
+                156.9,
+                169.2,
+                136.7
+              ],
+              "ppg": 153.2,
+              "allPlay": {
+                "wins": 818,
+                "losses": 456,
+                "ties": 0
+              },
+              "luck": -1.7
+            },
+            "b": {
+              "franchiseId": "0032",
+              "wins": 8,
+              "losses": 18,
+              "ties": 0,
+              "streak": "W2",
+              "form": [
+                "L",
+                "W",
+                "W",
+                "L",
+                "L",
+                "L",
+                "W",
+                "L",
+                "W",
+                "W"
+              ],
+              "weekly": [
+                128.2,
+                107.3,
+                112.4,
+                84.3,
+                92.6,
+                111,
+                135.7,
+                149,
+                129.9,
+                105.5,
+                114.7,
+                104.1,
+                158.9
+              ],
+              "ppg": 118,
+              "allPlay": {
+                "wins": 382,
+                "losses": 892,
+                "ties": 0
+              },
+              "luck": 0.2
+            },
+            "series": {
+              "disputed": false,
+              "games": 1,
+              "aWins": 1,
+              "bWins": 0,
+              "ties": 0,
+              "since": 2026,
+              "streak": {
+                "franchiseId": "0083",
+                "count": 1
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0083",
+                "score": 177.46,
+                "opp": 135.68
+              },
+              "closest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0083",
+                "score": 177.46,
+                "opp": 135.68
+              }
+            },
+            "recent": [
+              {
+                "year": 2026,
+                "week": 7,
+                "score": 177.46,
+                "opp": 135.68
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 9,
+                  "score": 147.8,
+                  "result": "S"
+                },
+                {
+                  "week": 10,
+                  "score": 100.8,
+                  "result": "L"
+                },
+                {
+                  "week": 11,
+                  "score": 156.9,
+                  "result": "W"
+                },
+                {
+                  "week": 12,
+                  "score": 169.2,
+                  "result": "W"
+                },
+                {
+                  "week": 13,
+                  "score": 136.7,
+                  "result": "L"
+                }
+              ],
+              "b": [
+                {
+                  "week": 9,
+                  "score": 129.9,
+                  "result": "S"
+                },
+                {
+                  "week": 10,
+                  "score": 105.5,
+                  "result": "S"
+                },
+                {
+                  "week": 11,
+                  "score": 114.7,
+                  "result": "L"
+                },
+                {
+                  "week": 12,
+                  "score": 104.1,
+                  "result": "S"
+                },
+                {
+                  "week": 13,
+                  "score": 158.9,
+                  "result": "W"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "playoff",
+              "swing": 0.3861,
+              "a": {
+                "franchiseId": "0083",
+                "now": {
+                  "playoff": 0.7446,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.8301,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0.444,
+                  "bye": 0
+                },
+                "winChance": 0.7786
+              },
+              "b": {
+                "franchiseId": "0032",
+                "now": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "winChance": 0.2214
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 16,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "BEARS",
+                      "BADGE"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "NEMES"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "NEMES"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "NEMES"
+                    ],
+                    "step": 4
+                  }
+                ]
+              },
+              "b": {
+                "rank": 40,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "KRAKE",
+                      "APACH"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "HYDRA"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "HYDRA"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "HYDRA"
+                    ],
+                    "step": 3
+                  }
+                ]
+              }
+            },
+            "keyGame": {
+              "away": "HOU",
+              "home": "WAS",
+              "kickoff": 1797184800,
+              "projTotal": 53.4,
+              "players": [
+                {
+                  "franchiseId": "0083",
+                  "name": "C.J. Stroud",
+                  "position": "QB",
+                  "nflTeam": "HOU",
+                  "proj": 23.48
+                },
+                {
+                  "franchiseId": "0083",
+                  "name": "Jayden Daniels",
+                  "position": "QB",
+                  "nflTeam": "WAS",
+                  "proj": 20.74
+                },
+                {
+                  "franchiseId": "0032",
+                  "name": "Dalton Schultz",
+                  "position": "TE",
+                  "nflTeam": "HOU",
+                  "proj": 9.19
+                }
+              ]
+            },
+            "story": [
+              "The Kraken are 15-11 and on a two-game losing streak. They have roughly a 74% chance to make the playoffs and need a win to protect that.",
+              "The Bears are out of the race at 8-18. C.J. Stroud and Jayden Daniels give the Kraken a big ceiling.",
+              "My pick: Kraken, 142-124."
+            ]
+          },
+          {
+            "a": {
+              "franchiseId": "0022",
+              "wins": 13,
+              "losses": 13,
+              "ties": 0,
+              "streak": "L6",
+              "form": [
+                "W",
+                "L",
+                "W",
+                "W",
+                "L",
+                "L",
+                "L",
+                "L",
+                "L",
+                "L"
+              ],
+              "weekly": [
+                121.1,
+                116.3,
+                191.2,
+                117.9,
+                164.2,
+                110.9,
+                126.2,
+                179.4,
+                147.7,
+                176.6,
+                120.3,
+                106.7,
+                52.6
+              ],
+              "ppg": 133.2,
+              "allPlay": {
+                "wins": 578,
+                "losses": 696,
+                "ties": 0
+              },
+              "luck": 1.2
+            },
+            "b": {
+              "franchiseId": "0004",
+              "wins": 14,
+              "losses": 12,
+              "ties": 0,
+              "streak": "W3",
+              "form": [
+                "W",
+                "W",
+                "L",
+                "W",
+                "W",
+                "W",
+                "L",
+                "W",
+                "W",
+                "W"
+              ],
+              "weekly": [
+                136.7,
+                183,
+                163.9,
+                155.6,
+                131.2,
+                75.5,
+                121.4,
+                146.4,
+                205.8,
+                196.2,
+                146.2,
+                130.7,
+                182.7
+              ],
+              "ppg": 151.9,
+              "allPlay": {
+                "wins": 796,
+                "losses": 478,
+                "ties": 0
+              },
+              "luck": -2.2
+            },
+            "series": {
+              "disputed": false,
+              "games": 1,
+              "aWins": 1,
+              "bWins": 0,
+              "ties": 0,
+              "since": 2026,
+              "streak": {
+                "franchiseId": "0022",
+                "count": 1
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0022",
+                "score": 126.18,
+                "opp": 121.4
+              },
+              "closest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0022",
+                "score": 126.18,
+                "opp": 121.4
+              }
+            },
+            "recent": [
+              {
+                "year": 2026,
+                "week": 7,
+                "score": 126.18,
+                "opp": 121.4
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 9,
+                  "score": 147.7,
+                  "result": "S"
+                },
+                {
+                  "week": 10,
+                  "score": 176.6,
+                  "result": "W"
+                },
+                {
+                  "week": 11,
+                  "score": 120.3,
+                  "result": "L"
+                },
+                {
+                  "week": 12,
+                  "score": 106.7,
+                  "result": "L"
+                },
+                {
+                  "week": 13,
+                  "score": 52.6,
+                  "result": "L"
+                }
+              ],
+              "b": [
+                {
+                  "week": 9,
+                  "score": 205.8,
+                  "result": "W"
+                },
+                {
+                  "week": 10,
+                  "score": 196.2,
+                  "result": "S"
+                },
+                {
+                  "week": 11,
+                  "score": 146.2,
+                  "result": "W"
+                },
+                {
+                  "week": 12,
+                  "score": 130.7,
+                  "result": "S"
+                },
+                {
+                  "week": 13,
+                  "score": 182.7,
+                  "result": "W"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "playoff",
+              "swing": 0.3838,
+              "a": {
+                "franchiseId": "0022",
+                "now": {
+                  "playoff": 0.001,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.0029,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "winChance": 0.3458
+              },
+              "b": {
+                "franchiseId": "0004",
+                "now": {
+                  "playoff": 0.4717,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.6044,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0.2206,
+                  "bye": 0
+                },
+                "winChance": 0.6542
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 70,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "WAVES",
+                      "BANDI"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "TWIST"
+                    ],
+                    "step": 2
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "TWIST"
+                    ],
+                    "step": 2
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "TWIST"
+                    ],
+                    "step": 2
+                  }
+                ]
+              },
+              "b": {
+                "rank": 82,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "WOLVE",
+                      "VETER"
+                    ],
+                    "step": 2
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "STONE"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "STONE"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "STONE"
+                    ],
+                    "step": 3
+                  }
+                ]
+              }
+            },
+            "keyGame": {
+              "away": "KCC",
+              "home": "CIN",
+              "kickoff": 1797184800,
+              "projTotal": 50.8,
+              "players": [
+                {
+                  "franchiseId": "0022",
+                  "name": "Joe Burrow",
+                  "position": "QB",
+                  "nflTeam": "CIN",
+                  "proj": 22.83
+                },
+                {
+                  "franchiseId": "0004",
+                  "name": "Ja'Marr Chase",
+                  "position": "WR",
+                  "nflTeam": "CIN",
+                  "proj": 16.75
+                },
+                {
+                  "franchiseId": "0004",
+                  "name": "Chase Brown",
+                  "position": "RB",
+                  "nflTeam": "CIN",
+                  "proj": 11.23
+                }
+              ]
+            },
+            "story": [
+              "The Wolverines are 13-13 but have lost six straight, so they are out of the race.",
+              "The Waves are 14-12 on a three-game streak with a roughly 47% chance to make the playoffs. Ja'Marr Chase and Chase Brown give them a strong foundation.",
+              "My pick: Waves, 128-121."
+            ]
+          },
+          {
+            "a": {
+              "franchiseId": "0070",
+              "wins": 11,
+              "losses": 15,
+              "ties": 0,
+              "streak": "L5",
+              "form": [
+                "W",
+                "L",
+                "W",
+                "W",
+                "W",
+                "L",
+                "L",
+                "L",
+                "L",
+                "L"
+              ],
+              "weekly": [
+                164.3,
+                99,
+                156.7,
+                124.8,
+                120,
+                150.2,
+                143.6,
+                138.9,
+                127.6,
+                161.1,
+                118.2,
+                104.3,
+                89.7
+              ],
+              "ppg": 130.6,
+              "allPlay": {
+                "wins": 572,
+                "losses": 702,
+                "ties": 0
+              },
+              "luck": -0.7
+            },
+            "b": {
+              "franchiseId": "0038",
+              "wins": 15,
+              "losses": 11,
+              "ties": 0,
+              "streak": "W2",
+              "form": [
+                "W",
+                "W",
+                "W",
+                "W",
+                "W",
+                "W",
+                "L",
+                "L",
+                "W",
+                "W"
+              ],
+              "weekly": [
+                123.6,
+                132,
+                147.5,
+                182.8,
+                172.7,
+                157.9,
+                132,
+                103.9,
+                156.3,
+                172.9,
+                157.1,
+                129.9,
+                140.1
+              ],
+              "ppg": 146.8,
+              "allPlay": {
+                "wins": 776,
+                "losses": 498,
+                "ties": 0
+              },
+              "luck": -0.8
+            },
+            "series": {
+              "disputed": false,
+              "games": 1,
+              "aWins": 1,
+              "bWins": 0,
+              "ties": 0,
+              "since": 2026,
+              "streak": {
+                "franchiseId": "0070",
+                "count": 1
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0070",
+                "score": 143.62,
+                "opp": 132.02
+              },
+              "closest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0070",
+                "score": 143.62,
+                "opp": 132.02
+              }
+            },
+            "recent": [
+              {
+                "year": 2026,
+                "week": 7,
+                "score": 143.62,
+                "opp": 132.02
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 9,
+                  "score": 127.6,
+                  "result": "S"
+                },
+                {
+                  "week": 10,
+                  "score": 161.1,
+                  "result": "W"
+                },
+                {
+                  "week": 11,
+                  "score": 118.2,
+                  "result": "S"
+                },
+                {
+                  "week": 12,
+                  "score": 104.3,
+                  "result": "L"
+                },
+                {
+                  "week": 13,
+                  "score": 89.7,
+                  "result": "L"
+                }
+              ],
+              "b": [
+                {
+                  "week": 9,
+                  "score": 156.3,
+                  "result": "W"
+                },
+                {
+                  "week": 10,
+                  "score": 172.9,
+                  "result": "W"
+                },
+                {
+                  "week": 11,
+                  "score": 157.1,
+                  "result": "W"
+                },
+                {
+                  "week": 12,
+                  "score": 129.9,
+                  "result": "L"
+                },
+                {
+                  "week": 13,
+                  "score": 140.1,
+                  "result": "W"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "playoff",
+              "swing": 0.3818,
+              "a": {
+                "franchiseId": "0070",
+                "now": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "winChance": 0.3632
+              },
+              "b": {
+                "franchiseId": "0038",
+                "now": {
+                  "playoff": 0.5526,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.6913,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0.3095,
+                  "bye": 0
+                },
+                "winChance": 0.6368
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 90,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "SNAKE",
+                      "EAGLE"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "SIOUX"
+                    ],
+                    "step": 2
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "SIOUX"
+                    ],
+                    "step": 2
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "SIOUX"
+                    ],
+                    "step": 2
+                  }
+                ]
+              },
+              "b": {
+                "rank": 64,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "ADMIR",
+                      "DUCKS"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "INVAD"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "INVAD"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "INVAD"
+                    ],
+                    "step": 3
+                  }
+                ]
+              }
+            },
+            "keyGame": {
+              "away": "LAR",
+              "home": "SFO",
+              "kickoff": 1797197100,
+              "projTotal": 77,
+              "players": [
+                {
+                  "franchiseId": "0038",
+                  "name": "Brock Purdy",
+                  "position": "QB",
+                  "nflTeam": "SFO",
+                  "proj": 25.09
+                },
+                {
+                  "franchiseId": "0038",
+                  "name": "Christian McCaffrey",
+                  "position": "RB",
+                  "nflTeam": "SFO",
+                  "proj": 19.07
+                },
+                {
+                  "franchiseId": "0038",
+                  "name": "George Kittle",
+                  "position": "TE",
+                  "nflTeam": "SFO",
+                  "proj": 13.65
+                },
+                {
+                  "franchiseId": "0038",
+                  "name": "Mike Evans",
+                  "position": "WR",
+                  "nflTeam": "SFO",
+                  "proj": 11.1
+                }
+              ]
+            },
+            "story": [
+              "SnakeEyes are 15-11 with about a 55% chance to make the playoffs. The Admirals are 11-15 and on a five-game losing streak.",
+              "The LAR at SF game has big names: Brock Purdy, Christian McCaffrey and George Kittle all play for SnakeEyes.",
+              "My pick: SnakeEyes, 146-125."
+            ]
+          },
+          {
+            "a": {
+              "franchiseId": "0030",
+              "wins": 16,
+              "losses": 10,
+              "ties": 0,
+              "streak": "L1",
+              "form": [
+                "W",
+                "W",
+                "L",
+                "L",
+                "L",
+                "W",
+                "W",
+                "W",
+                "W",
+                "L"
+              ],
+              "weekly": [
+                188.7,
+                127.2,
+                154.7,
+                215.2,
+                136,
+                139.5,
+                144.4,
+                112.9,
+                153.3,
+                131.8,
+                146.7,
+                144.3,
+                101.7
+              ],
+              "ppg": 145.9,
+              "allPlay": {
+                "wins": 750,
+                "losses": 524,
+                "ties": 0
+              },
+              "luck": 0.7
+            },
+            "b": {
+              "franchiseId": "0083",
+              "wins": 15,
+              "losses": 11,
+              "ties": 0,
+              "streak": "L2",
+              "form": [
+                "L",
+                "W",
+                "L",
+                "L",
+                "W",
+                "W",
+                "W",
+                "W",
+                "L",
+                "L"
+              ],
+              "weekly": [
+                139.4,
+                130,
+                94.4,
+                197,
+                225.3,
+                139.1,
+                177.5,
+                178.2,
+                147.8,
+                100.8,
+                156.9,
+                169.2,
+                136.7
+              ],
+              "ppg": 153.2,
+              "allPlay": {
+                "wins": 818,
+                "losses": 456,
+                "ties": 0
+              },
+              "luck": -1.7
+            },
+            "series": {
+              "disputed": false,
+              "games": 1,
+              "aWins": 0,
+              "bWins": 1,
+              "ties": 0,
+              "since": 2026,
+              "streak": {
+                "franchiseId": "0083",
+                "count": 1
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0083",
+                "score": 177.46,
+                "opp": 144.37
+              },
+              "closest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0083",
+                "score": 177.46,
+                "opp": 144.37
+              }
+            },
+            "recent": [
+              {
+                "year": 2026,
+                "week": 7,
+                "score": 144.37,
+                "opp": 177.46
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 9,
+                  "score": 153.3,
+                  "result": "W"
+                },
+                {
+                  "week": 10,
+                  "score": 131.8,
+                  "result": "L"
+                },
+                {
+                  "week": 11,
+                  "score": 146.7,
+                  "result": "S"
+                },
+                {
+                  "week": 12,
+                  "score": 144.3,
+                  "result": "W"
+                },
+                {
+                  "week": 13,
+                  "score": 101.7,
+                  "result": "S"
+                }
+              ],
+              "b": [
+                {
+                  "week": 9,
+                  "score": 147.8,
+                  "result": "S"
+                },
+                {
+                  "week": 10,
+                  "score": 100.8,
+                  "result": "L"
+                },
+                {
+                  "week": 11,
+                  "score": 156.9,
+                  "result": "W"
+                },
+                {
+                  "week": 12,
+                  "score": 169.2,
+                  "result": "W"
+                },
+                {
+                  "week": 13,
+                  "score": 136.7,
+                  "result": "L"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "playoff",
+              "swing": 0.3791,
+              "a": {
+                "franchiseId": "0030",
+                "now": {
+                  "playoff": 0.4054,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.6195,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0.2404,
+                  "bye": 0
+                },
+                "winChance": 0.4352
+              },
+              "b": {
+                "franchiseId": "0083",
+                "now": {
+                  "playoff": 0.7446,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.8862,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0.5609,
+                  "bye": 0
+                },
+                "winChance": 0.5648
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 24,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "KF",
+                      "KRAKE"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "HOOSI"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "HOOSI"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "HOOSI"
+                    ],
+                    "step": 4
+                  }
+                ]
+              },
+              "b": {
+                "rank": 16,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "BEARS",
+                      "BADGE"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "NEMES"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "NEMES"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "NEMES"
+                    ],
+                    "step": 4
+                  }
+                ]
+              }
+            },
+            "keyGame": {
+              "away": "HOU",
+              "home": "WAS",
+              "kickoff": 1797184800,
+              "projTotal": 44.2,
+              "players": [
+                {
+                  "franchiseId": "0083",
+                  "name": "C.J. Stroud",
+                  "position": "QB",
+                  "nflTeam": "HOU",
+                  "proj": 23.48
+                },
+                {
+                  "franchiseId": "0083",
+                  "name": "Jayden Daniels",
+                  "position": "QB",
+                  "nflTeam": "WAS",
+                  "proj": 20.74
+                }
+              ]
+            },
+            "story": [
+              "The Badgers are 16-10 but on a one-game losing streak, with about a 41% chance to make the playoffs.",
+              "The Kraken are at roughly 74%. Their HOU at WSH game is the key NFL matchup.",
+              "My pick: Kraken, 145-138."
+            ]
+          },
+          {
+            "a": {
+              "franchiseId": "0038",
+              "wins": 15,
+              "losses": 11,
+              "ties": 0,
+              "streak": "W2",
+              "form": [
+                "W",
+                "W",
+                "W",
+                "W",
+                "W",
+                "W",
+                "L",
+                "L",
+                "W",
+                "W"
+              ],
+              "weekly": [
+                123.6,
+                132,
+                147.5,
+                182.8,
+                172.7,
+                157.9,
+                132,
+                103.9,
+                156.3,
+                172.9,
+                157.1,
+                129.9,
+                140.1
+              ],
+              "ppg": 146.8,
+              "allPlay": {
+                "wins": 776,
+                "losses": 498,
+                "ties": 0
+              },
+              "luck": -0.8
+            },
+            "b": {
+              "franchiseId": "0074",
+              "wins": 8,
+              "losses": 18,
+              "ties": 0,
+              "streak": "L1",
+              "form": [
+                "L",
+                "L",
+                "L",
+                "L",
+                "L",
+                "W",
+                "W",
+                "W",
+                "W",
+                "L"
+              ],
+              "weekly": [
+                138.5,
+                142.7,
+                102.4,
+                197.2,
+                119.7,
+                115.8,
+                132.8,
+                107.6,
+                106.7,
+                114.1,
+                133.6,
+                131,
+                120.3
+              ],
+              "ppg": 127.9,
+              "allPlay": {
+                "wins": 484,
+                "losses": 790,
+                "ties": 0
+              },
+              "luck": -1.9
+            },
+            "series": {
+              "disputed": false,
+              "games": 2,
+              "aWins": 1,
+              "bWins": 1,
+              "ties": 0,
+              "since": 2023,
+              "streak": {
+                "franchiseId": "0074",
+                "count": 1
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2023,
+                "week": 7,
+                "winnerId": "0038",
+                "score": 142,
+                "opp": 103.25
+              },
+              "closest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0074",
+                "score": 132.75,
+                "opp": 132.02
+              }
+            },
+            "recent": [
+              {
+                "year": 2023,
+                "week": 7,
+                "score": 142,
+                "opp": 103.25
+              },
+              {
+                "year": 2026,
+                "week": 7,
+                "score": 132.02,
+                "opp": 132.75
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 9,
+                  "score": 156.3,
+                  "result": "W"
+                },
+                {
+                  "week": 10,
+                  "score": 172.9,
+                  "result": "W"
+                },
+                {
+                  "week": 11,
+                  "score": 157.1,
+                  "result": "W"
+                },
+                {
+                  "week": 12,
+                  "score": 129.9,
+                  "result": "L"
+                },
+                {
+                  "week": 13,
+                  "score": 140.1,
+                  "result": "W"
+                }
+              ],
+              "b": [
+                {
+                  "week": 9,
+                  "score": 106.7,
+                  "result": "L"
+                },
+                {
+                  "week": 10,
+                  "score": 114.1,
+                  "result": "L"
+                },
+                {
+                  "week": 11,
+                  "score": 133.6,
+                  "result": "S"
+                },
+                {
+                  "week": 12,
+                  "score": 131,
+                  "result": "W"
+                },
+                {
+                  "week": 13,
+                  "score": 120.3,
+                  "result": "S"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "playoff",
+              "swing": 0.379,
+              "a": {
+                "franchiseId": "0038",
+                "now": {
+                  "playoff": 0.5526,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.6809,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0.3019,
+                  "bye": 0
+                },
+                "winChance": 0.6615
+              },
+              "b": {
+                "franchiseId": "0074",
+                "now": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "winChance": 0.3385
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 64,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "ADMIR",
+                      "DUCKS"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "INVAD"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "INVAD"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "INVAD"
+                    ],
+                    "step": 3
+                  }
+                ]
+              },
+              "b": {
+                "rank": 22,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "SNAKE",
+                      "ISLAN"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "BATTA"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "BATTA"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "BATTA"
+                    ],
+                    "step": 4
+                  }
+                ]
+              }
+            },
+            "keyGame": {
+              "away": "LAR",
+              "home": "SFO",
+              "kickoff": 1797197100,
+              "projTotal": 77,
+              "players": [
+                {
+                  "franchiseId": "0038",
+                  "name": "Brock Purdy",
+                  "position": "QB",
+                  "nflTeam": "SFO",
+                  "proj": 25.09
+                },
+                {
+                  "franchiseId": "0038",
+                  "name": "Christian McCaffrey",
+                  "position": "RB",
+                  "nflTeam": "SFO",
+                  "proj": 19.07
+                },
+                {
+                  "franchiseId": "0038",
+                  "name": "George Kittle",
+                  "position": "TE",
+                  "nflTeam": "SFO",
+                  "proj": 13.65
+                },
+                {
+                  "franchiseId": "0038",
+                  "name": "Mike Evans",
+                  "position": "WR",
+                  "nflTeam": "SFO",
+                  "proj": 11.1
+                }
+              ]
+            },
+            "story": [
+              "SnakeEyes lead nothing here, but they have the stronger roster against the 8-18 Ducks.",
+              "Brock Purdy and Christian McCaffrey lead a deep SnakeEyes lineup.",
+              "My pick: SnakeEyes, 149-122."
+            ]
+          },
+          {
+            "a": {
+              "franchiseId": "0084",
+              "wins": 16,
+              "losses": 10,
+              "ties": 0,
+              "streak": "W6",
+              "form": [
+                "W",
+                "W",
+                "L",
+                "L",
+                "W",
+                "W",
+                "W",
+                "W",
+                "W",
+                "W"
+              ],
+              "weekly": [
+                155.8,
+                126.5,
+                134.6,
+                162.6,
+                138.9,
+                109,
+                149.5,
+                125.5,
+                151.8,
+                138.9,
+                139.4,
+                174.8,
+                153.8
+              ],
+              "ppg": 143.1,
+              "allPlay": {
+                "wins": 715,
+                "losses": 559,
+                "ties": 0
+              },
+              "luck": 1.4
+            },
+            "b": {
+              "franchiseId": "0046",
+              "wins": 9,
+              "losses": 17,
+              "ties": 0,
+              "streak": "L10",
+              "form": [
+                "L",
+                "L",
+                "L",
+                "L",
+                "L",
+                "L",
+                "L",
+                "L",
+                "L",
+                "L"
+              ],
+              "weekly": [
+                105.9,
+                135.3,
+                178.7,
+                103.6,
+                168.9,
+                95.9,
+                171.7,
+                165.1,
+                76.6,
+                104.3,
+                112.5,
+                102.5,
+                85.6
+              ],
+              "ppg": 123.6,
+              "allPlay": {
+                "wins": 448,
+                "losses": 826,
+                "ties": 0
+              },
+              "luck": -0.1
+            },
+            "series": {
+              "disputed": false,
+              "games": 1,
+              "aWins": 0,
+              "bWins": 1,
+              "ties": 0,
+              "since": 2026,
+              "streak": {
+                "franchiseId": "0046",
+                "count": 1
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0046",
+                "score": 171.7,
+                "opp": 149.48
+              },
+              "closest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0046",
+                "score": 171.7,
+                "opp": 149.48
+              }
+            },
+            "recent": [
+              {
+                "year": 2026,
+                "week": 7,
+                "score": 149.48,
+                "opp": 171.7
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 9,
+                  "score": 151.8,
+                  "result": "W"
+                },
+                {
+                  "week": 10,
+                  "score": 138.9,
+                  "result": "L"
+                },
+                {
+                  "week": 11,
+                  "score": 139.4,
+                  "result": "W"
+                },
+                {
+                  "week": 12,
+                  "score": 174.8,
+                  "result": "W"
+                },
+                {
+                  "week": 13,
+                  "score": 153.8,
+                  "result": "W"
+                }
+              ],
+              "b": [
+                {
+                  "week": 9,
+                  "score": 76.6,
+                  "result": "L"
+                },
+                {
+                  "week": 10,
+                  "score": 104.3,
+                  "result": "L"
+                },
+                {
+                  "week": 11,
+                  "score": 112.5,
+                  "result": "L"
+                },
+                {
+                  "week": 12,
+                  "score": 102.5,
+                  "result": "L"
+                },
+                {
+                  "week": 13,
+                  "score": 85.6,
+                  "result": "L"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "playoff",
+              "swing": 0.3782,
+              "a": {
+                "franchiseId": "0084",
+                "now": {
+                  "playoff": 0.5008,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.6269,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0.2487,
+                  "bye": 0
+                },
+                "winChance": 0.6666
+              },
+              "b": {
+                "franchiseId": "0046",
+                "now": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "winChance": 0.3334
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 39,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "STING",
+                      "PHANT"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "TROOP"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "TROOP"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "TROOP"
+                    ],
+                    "step": 3
+                  }
+                ]
+              },
+              "b": {
+                "rank": 96,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "MADDO",
+                      "HIPPO"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "NORDI"
+                    ],
+                    "step": 2
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "NORDI"
+                    ],
+                    "step": 2
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "NORDI"
+                    ],
+                    "step": 2
+                  }
+                ]
+              }
+            },
+            "keyGame": {
+              "away": "NOS",
+              "home": "CAR",
+              "kickoff": 1797184800,
+              "projTotal": 33.4,
+              "players": [
+                {
+                  "franchiseId": "0046",
+                  "name": "Spencer Rattler",
+                  "position": "QB",
+                  "nflTeam": "NOS",
+                  "proj": 20.24
+                },
+                {
+                  "franchiseId": "0084",
+                  "name": "Tetairoa McMillan",
+                  "position": "WR",
+                  "nflTeam": "CAR",
+                  "proj": 13.13
+                }
+              ]
+            },
+            "story": [
+              "The Maddogs are 16-10 on a six-game streak with roughly a 50% chance to make the playoffs. The Stingers are 9-17 and on a ten-game losing streak.",
+              "The NO at CAR game is the one that matters for the Stingers, with Spencer Rattler on the field.",
+              "My pick: Maddogs, 150-131."
+            ]
+          },
+          {
+            "a": {
+              "franchiseId": "0002",
+              "wins": 16,
+              "losses": 10,
+              "ties": 0,
+              "streak": "W1",
+              "form": [
+                "L",
+                "W",
+                "W",
+                "W",
+                "W",
+                "W",
+                "W",
+                "L",
+                "L",
+                "W"
+              ],
+              "weekly": [
+                128.4,
+                132.1,
+                124.1,
+                112.9,
+                167.8,
+                145.6,
+                159.5,
+                134.6,
+                138,
+                202.4,
+                174.2,
+                166.9,
+                103.1
+              ],
+              "ppg": 145.3,
+              "allPlay": {
+                "wins": 746,
+                "losses": 528,
+                "ties": 0
+              },
+              "luck": 0.8
+            },
+            "b": {
+              "franchiseId": "0003",
+              "wins": 17,
+              "losses": 9,
+              "ties": 0,
+              "streak": "W3",
+              "form": [
+                "W",
+                "W",
+                "L",
+                "W",
+                "L",
+                "W",
+                "L",
+                "W",
+                "W",
+                "W"
+              ],
+              "weekly": [
+                133.5,
+                164.2,
+                158.9,
+                176.4,
+                110.7,
+                105.5,
+                167.5,
+                147.4,
+                154,
+                134.1,
+                113.9,
+                152.9,
+                176.4
+              ],
+              "ppg": 145.8,
+              "allPlay": {
+                "wins": 761,
+                "losses": 513,
+                "ties": 0
+              },
+              "luck": 1.5
+            },
+            "series": {
+              "disputed": false,
+              "games": 1,
+              "aWins": 0,
+              "bWins": 1,
+              "ties": 0,
+              "since": 2026,
+              "streak": {
+                "franchiseId": "0003",
+                "count": 1
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0003",
+                "score": 167.52,
+                "opp": 159.52
+              },
+              "closest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0003",
+                "score": 167.52,
+                "opp": 159.52
+              }
+            },
+            "recent": [
+              {
+                "year": 2026,
+                "week": 7,
+                "score": 159.52,
+                "opp": 167.52
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 9,
+                  "score": 138,
+                  "result": "S"
+                },
+                {
+                  "week": 10,
+                  "score": 202.4,
+                  "result": "W"
+                },
+                {
+                  "week": 11,
+                  "score": 174.2,
+                  "result": "W"
+                },
+                {
+                  "week": 12,
+                  "score": 166.9,
+                  "result": "S"
+                },
+                {
+                  "week": 13,
+                  "score": 103.1,
+                  "result": "S"
+                }
+              ],
+              "b": [
+                {
+                  "week": 9,
+                  "score": 154,
+                  "result": "W"
+                },
+                {
+                  "week": 10,
+                  "score": 134.1,
+                  "result": "S"
+                },
+                {
+                  "week": 11,
+                  "score": 113.9,
+                  "result": "S"
+                },
+                {
+                  "week": 12,
+                  "score": 152.9,
+                  "result": "S"
+                },
+                {
+                  "week": 13,
+                  "score": 176.4,
+                  "result": "W"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "playoff",
+              "swing": 0.3756,
+              "a": {
+                "franchiseId": "0002",
+                "now": {
+                  "playoff": 0.5318,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.7201,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0.3445,
+                  "bye": 0
+                },
+                "winChance": 0.4987
+              },
+              "b": {
+                "franchiseId": "0003",
+                "now": {
+                  "playoff": 0.7689,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.912,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0.625,
+                  "bye": 0
+                },
+                "winChance": 0.5013
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 63,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "SCORP",
+                      "GOATS"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "BANDI"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "BANDI"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "BANDI"
+                    ],
+                    "step": 3
+                  }
+                ]
+              },
+              "b": {
+                "rank": 20,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "FREEZ",
+                      "CELTI"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "RAZOR"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "RAZOR"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "RAZOR"
+                    ],
+                    "step": 4
+                  }
+                ]
+              }
+            },
+            "keyGame": {
+              "away": "LAR",
+              "home": "SFO",
+              "kickoff": 1797197100,
+              "projTotal": 55.4,
+              "players": [
+                {
+                  "franchiseId": "0003",
+                  "name": "Brock Purdy",
+                  "position": "QB",
+                  "nflTeam": "SFO",
+                  "proj": 25.09
+                },
+                {
+                  "franchiseId": "0002",
+                  "name": "Christian McCaffrey",
+                  "position": "RB",
+                  "nflTeam": "SFO",
+                  "proj": 19.07
+                },
+                {
+                  "franchiseId": "0003",
+                  "name": "Kyren Williams",
+                  "position": "RB",
+                  "nflTeam": "LAR",
+                  "proj": 11.28
+                }
+              ]
+            },
+            "story": [
+              "The Goats are 17-9, on a three-game streak, and have a roughly 77% chance to make the playoffs. A win moves that to about 91%.",
+              "Freeze are at about 53% and need this game badly. Christian McCaffrey and Bucky Irving are their key players.",
+              "The NFL game is LAR at SF, with Brock Purdy and Kyren Williams in the mix for the Goats.",
+              "My pick: Goats, 139-134."
+            ]
+          },
+          {
+            "a": {
+              "franchiseId": "0090",
+              "wins": 17,
+              "losses": 9,
+              "ties": 0,
+              "streak": "W6",
+              "form": [
+                "W",
+                "W",
+                "L",
+                "L",
+                "W",
+                "W",
+                "W",
+                "W",
+                "W",
+                "W"
+              ],
+              "weekly": [
+                153.6,
+                155.5,
+                141.8,
+                141.6,
+                132.8,
+                138.4,
+                122.9,
+                79.1,
+                131.4,
+                161.2,
+                167.3,
+                224.7,
+                155.7
+              ],
+              "ppg": 146.6,
+              "allPlay": {
+                "wins": 765,
+                "losses": 509,
+                "ties": 0
+              },
+              "luck": 1.4
+            },
+            "b": {
+              "franchiseId": "0084",
+              "wins": 16,
+              "losses": 10,
+              "ties": 0,
+              "streak": "W6",
+              "form": [
+                "W",
+                "W",
+                "L",
+                "L",
+                "W",
+                "W",
+                "W",
+                "W",
+                "W",
+                "W"
+              ],
+              "weekly": [
+                155.8,
+                126.5,
+                134.6,
+                162.6,
+                138.9,
+                109,
+                149.5,
+                125.5,
+                151.8,
+                138.9,
+                139.4,
+                174.8,
+                153.8
+              ],
+              "ppg": 143.1,
+              "allPlay": {
+                "wins": 715,
+                "losses": 559,
+                "ties": 0
+              },
+              "luck": 1.4
+            },
+            "series": {
+              "disputed": false,
+              "games": 1,
+              "aWins": 0,
+              "bWins": 1,
+              "ties": 0,
+              "since": 2026,
+              "streak": {
+                "franchiseId": "0084",
+                "count": 1
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0084",
+                "score": 149.48,
+                "opp": 122.88
+              },
+              "closest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0084",
+                "score": 149.48,
+                "opp": 122.88
+              }
+            },
+            "recent": [
+              {
+                "year": 2026,
+                "week": 7,
+                "score": 122.88,
+                "opp": 149.48
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 9,
+                  "score": 131.4,
+                  "result": "W"
+                },
+                {
+                  "week": 10,
+                  "score": 161.2,
+                  "result": "L"
+                },
+                {
+                  "week": 11,
+                  "score": 167.3,
+                  "result": "W"
+                },
+                {
+                  "week": 12,
+                  "score": 224.7,
+                  "result": "W"
+                },
+                {
+                  "week": 13,
+                  "score": 155.7,
+                  "result": "W"
+                }
+              ],
+              "b": [
+                {
+                  "week": 9,
+                  "score": 151.8,
+                  "result": "W"
+                },
+                {
+                  "week": 10,
+                  "score": 138.9,
+                  "result": "L"
+                },
+                {
+                  "week": 11,
+                  "score": 139.4,
+                  "result": "W"
+                },
+                {
+                  "week": 12,
+                  "score": 174.8,
+                  "result": "W"
+                },
+                {
+                  "week": 13,
+                  "score": 153.8,
+                  "result": "W"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "playoff",
+              "swing": 0.3747,
+              "a": {
+                "franchiseId": "0090",
+                "now": {
+                  "playoff": 0.8964,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.9703,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0.8124,
+                  "bye": 0
+                },
+                "winChance": 0.5319
+              },
+              "b": {
+                "franchiseId": "0084",
+                "now": {
+                  "playoff": 0.5008,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.7001,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0.3254,
+                  "bye": 0
+                },
+                "winChance": 0.4681
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 86,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "MADDO",
+                      "MAGNU"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "TIKIS"
+                    ],
+                    "step": 2
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "TIKIS"
+                    ],
+                    "step": 2
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "TIKIS"
+                    ],
+                    "step": 2
+                  }
+                ]
+              },
+              "b": {
+                "rank": 39,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "STING",
+                      "PHANT"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "TROOP"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "TROOP"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "TROOP"
+                    ],
+                    "step": 3
+                  }
+                ]
+              }
+            },
+            "keyGame": {
+              "away": "LAR",
+              "home": "SFO",
+              "kickoff": 1797197100,
+              "projTotal": 44.2,
+              "players": [
+                {
+                  "franchiseId": "0084",
+                  "name": "Brock Purdy",
+                  "position": "QB",
+                  "nflTeam": "SFO",
+                  "proj": 25.09
+                },
+                {
+                  "franchiseId": "0090",
+                  "name": "Christian McCaffrey",
+                  "position": "RB",
+                  "nflTeam": "SFO",
+                  "proj": 19.07
+                }
+              ]
+            },
+            "story": [
+              "The Phantoms are 17-9 on a six-game streak with about a 90% chance to make the playoffs.",
+              "The Maddogs are at roughly 50%, so this game matters more to them.",
+              "My pick: Maddogs, 152-141."
+            ]
+          },
+          {
+            "a": {
+              "franchiseId": "0067",
+              "wins": 13,
+              "losses": 13,
+              "ties": 0,
+              "streak": "W1",
+              "form": [
+                "W",
+                "L",
+                "W",
+                "W",
+                "W",
+                "L",
+                "L",
+                "L",
+                "L",
+                "W"
+              ],
+              "weekly": [
+                118.2,
+                145.9,
+                112.7,
+                171,
+                119.2,
+                151.1,
+                112.7,
+                152.9,
+                119.1,
+                173,
+                140.7,
+                138.1,
+                133.7
+              ],
+              "ppg": 137.6,
+              "allPlay": {
+                "wins": 635,
+                "losses": 639,
+                "ties": 0
+              },
+              "luck": 0
+            },
+            "b": {
+              "franchiseId": "0002",
+              "wins": 16,
+              "losses": 10,
+              "ties": 0,
+              "streak": "W1",
+              "form": [
+                "L",
+                "W",
+                "W",
+                "W",
+                "W",
+                "W",
+                "W",
+                "L",
+                "L",
+                "W"
+              ],
+              "weekly": [
+                128.4,
+                132.1,
+                124.1,
+                112.9,
+                167.8,
+                145.6,
+                159.5,
+                134.6,
+                138,
+                202.4,
+                174.2,
+                166.9,
+                103.1
+              ],
+              "ppg": 145.3,
+              "allPlay": {
+                "wins": 746,
+                "losses": 528,
+                "ties": 0
+              },
+              "luck": 0.8
+            },
+            "series": {
+              "disputed": false,
+              "games": 1,
+              "aWins": 0,
+              "bWins": 1,
+              "ties": 0,
+              "since": 2026,
+              "streak": {
+                "franchiseId": "0002",
+                "count": 1
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0002",
+                "score": 159.52,
+                "opp": 112.73
+              },
+              "closest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0002",
+                "score": 159.52,
+                "opp": 112.73
+              }
+            },
+            "recent": [
+              {
+                "year": 2026,
+                "week": 7,
+                "score": 112.73,
+                "opp": 159.52
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 9,
+                  "score": 119.1,
+                  "result": "S"
+                },
+                {
+                  "week": 10,
+                  "score": 173,
+                  "result": "W"
+                },
+                {
+                  "week": 11,
+                  "score": 140.7,
+                  "result": "S"
+                },
+                {
+                  "week": 12,
+                  "score": 138.1,
+                  "result": "L"
+                },
+                {
+                  "week": 13,
+                  "score": 133.7,
+                  "result": "S"
+                }
+              ],
+              "b": [
+                {
+                  "week": 9,
+                  "score": 138,
+                  "result": "S"
+                },
+                {
+                  "week": 10,
+                  "score": 202.4,
+                  "result": "W"
+                },
+                {
+                  "week": 11,
+                  "score": 174.2,
+                  "result": "W"
+                },
+                {
+                  "week": 12,
+                  "score": 166.9,
+                  "result": "S"
+                },
+                {
+                  "week": 13,
+                  "score": 103.1,
+                  "result": "S"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "playoff",
+              "swing": 0.3742,
+              "a": {
+                "franchiseId": "0067",
+                "now": {
+                  "playoff": 0.003,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.0068,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "winChance": 0.4386
+              },
+              "b": {
+                "franchiseId": "0002",
+                "now": {
+                  "playoff": 0.5318,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.6959,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0.3217,
+                  "bye": 0
+                },
+                "winChance": 0.5614
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 42,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "FREEZ",
+                      "SNAPP"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "HAWKS"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "HAWKS"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "HAWKS"
+                    ],
+                    "step": 3
+                  }
+                ]
+              },
+              "b": {
+                "rank": 63,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "SCORP",
+                      "GOATS"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "BANDI"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "BANDI"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "BANDI"
+                    ],
+                    "step": 3
+                  }
+                ]
+              }
+            },
+            "keyGame": {
+              "away": "KCC",
+              "home": "CIN",
+              "kickoff": 1797184800,
+              "projTotal": 53.1,
+              "players": [
+                {
+                  "franchiseId": "0067",
+                  "name": "Patrick Mahomes",
+                  "position": "QB",
+                  "nflTeam": "KCC",
+                  "proj": 25.05
+                },
+                {
+                  "franchiseId": "0067",
+                  "name": "Rashee Rice",
+                  "position": "WR",
+                  "nflTeam": "KCC",
+                  "proj": 12.7
+                },
+                {
+                  "franchiseId": "0067",
+                  "name": "Chase Brown",
+                  "position": "RB",
+                  "nflTeam": "CIN",
+                  "proj": 11.23
+                },
+                {
+                  "franchiseId": "0002",
+                  "name": "the Cincinnati Bengals defense",
+                  "position": "Def",
+                  "nflTeam": "CIN",
+                  "proj": 4.15
+                }
+              ]
+            },
+            "story": [
+              "Freeze lead the all-time series 1-0 over the Scorpions. The Scorpions are 13-13 and have almost no path to the playoffs.",
+              "The NFL game that swings this is KC at CIN, with Patrick Mahomes and Rashee Rice on the Scorpions side.",
+              "My pick: Freeze, 141-132."
+            ]
+          },
+          {
+            "a": {
+              "franchiseId": "0045",
+              "wins": 15,
+              "losses": 11,
+              "ties": 0,
+              "streak": "L3",
+              "form": [
+                "W",
+                "L",
+                "W",
+                "W",
+                "W",
+                "W",
+                "W",
+                "L",
+                "L",
+                "L"
+              ],
+              "weekly": [
+                141.5,
+                104.2,
+                192.7,
+                168.7,
+                142.4,
+                98.1,
+                141.9,
+                164.9,
+                157.8,
+                175.5,
+                168,
+                160.5,
+                97.9
+              ],
+              "ppg": 147.2,
+              "allPlay": {
+                "wins": 768,
+                "losses": 506,
+                "ties": 0
+              },
+              "luck": -0.7
+            },
+            "b": {
+              "franchiseId": "0055",
+              "wins": 5,
+              "losses": 21,
+              "ties": 0,
+              "streak": "W1",
+              "form": [
+                "W",
+                "L",
+                "L",
+                "L",
+                "L",
+                "L",
+                "L",
+                "L",
+                "L",
+                "W"
+              ],
+              "weekly": [
+                154.4,
+                141.2,
+                137,
+                121.5,
+                123.4,
+                107,
+                99.8,
+                105.7,
+                115.8,
+                98.6,
+                83.1,
+                69.7,
+                153
+              ],
+              "ppg": 116.2,
+              "allPlay": {
+                "wins": 365,
+                "losses": 909,
+                "ties": 0
+              },
+              "luck": -2.4
+            },
+            "series": {
+              "disputed": false,
+              "games": 1,
+              "aWins": 1,
+              "bWins": 0,
+              "ties": 0,
+              "since": 2026,
+              "streak": {
+                "franchiseId": "0045",
+                "count": 1
+              },
+              "playoffGames": 0,
+              "playoffWins": 0,
+              "playoffLosses": 0,
+              "biggest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0045",
+                "score": 141.85,
+                "opp": 99.78
+              },
+              "closest": {
+                "year": 2026,
+                "week": 7,
+                "winnerId": "0045",
+                "score": 141.85,
+                "opp": 99.78
+              }
+            },
+            "recent": [
+              {
+                "year": 2026,
+                "week": 7,
+                "score": 141.85,
+                "opp": 99.78
+              }
+            ],
+            "lastFive": {
+              "a": [
+                {
+                  "week": 9,
+                  "score": 157.8,
+                  "result": "S"
+                },
+                {
+                  "week": 10,
+                  "score": 175.5,
+                  "result": "W"
+                },
+                {
+                  "week": 11,
+                  "score": 168,
+                  "result": "W"
+                },
+                {
+                  "week": 12,
+                  "score": 160.5,
+                  "result": "S"
+                },
+                {
+                  "week": 13,
+                  "score": 97.9,
+                  "result": "L"
+                }
+              ],
+              "b": [
+                {
+                  "week": 9,
+                  "score": 115.8,
+                  "result": "S"
+                },
+                {
+                  "week": 10,
+                  "score": 98.6,
+                  "result": "L"
+                },
+                {
+                  "week": 11,
+                  "score": 83.1,
+                  "result": "L"
+                },
+                {
+                  "week": 12,
+                  "score": 69.7,
+                  "result": "L"
+                },
+                {
+                  "week": 13,
+                  "score": 153,
+                  "result": "S"
+                }
+              ]
+            },
+            "stakes": {
+              "kind": "playoff",
+              "swing": 0.3728,
+              "a": {
+                "franchiseId": "0045",
+                "now": {
+                  "playoff": 0.5211,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0.6122,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0.2394,
+                  "bye": 0
+                },
+                "winChance": 0.7556
+              },
+              "b": {
+                "franchiseId": "0055",
+                "now": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "win": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "loss": {
+                  "playoff": 0,
+                  "bye": 0
+                },
+                "winChance": 0.2444
+              }
+            },
+            "gauntlet": {
+              "a": {
+                "rank": 44,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "APACH",
+                      "MAMMO"
+                    ],
+                    "step": 2
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "CELLM"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "CELLM"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "CELLM"
+                    ],
+                    "step": 4
+                  }
+                ]
+              },
+              "b": {
+                "rank": 56,
+                "cells": [
+                  {
+                    "week": 14,
+                    "bye": false,
+                    "opps": [
+                      "ROOS",
+                      "CRUSH"
+                    ],
+                    "step": 4
+                  },
+                  {
+                    "week": 15,
+                    "bye": false,
+                    "opps": [
+                      "KF"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 16,
+                    "bye": false,
+                    "opps": [
+                      "KF"
+                    ],
+                    "step": 3
+                  },
+                  {
+                    "week": 17,
+                    "bye": false,
+                    "opps": [
+                      "KF"
+                    ],
+                    "step": 3
+                  }
+                ]
+              }
+            },
+            "keyGame": {
+              "away": "ATL",
+              "home": "CLE",
+              "kickoff": 1797184800,
+              "projTotal": 52.3,
+              "players": [
+                {
+                  "franchiseId": "0045",
+                  "name": "Shedeur Sanders",
+                  "position": "QB",
+                  "nflTeam": "CLE",
+                  "proj": 22.04
+                },
+                {
+                  "franchiseId": "0045",
+                  "name": "Bijan Robinson",
+                  "position": "RB",
+                  "nflTeam": "ATL",
+                  "proj": 21.7
+                },
+                {
+                  "franchiseId": "0055",
+                  "name": "Denzel Boston",
+                  "position": "WR",
+                  "nflTeam": "CLE",
+                  "proj": 8.53
+                }
+              ]
+            },
+            "story": [
+              "Roos are 15-11 with about a 52% chance to make the playoffs, but they have lost three straight.",
+              "The Mammoth are 5-21 and out of the race. Shedeur Sanders and Bijan Robinson give the Roos plenty of firepower in the ATL at CLE game.",
+              "My pick: Roos, 145-128."
+            ]
+          }
+        ],
+        "moreGames": 87,
+        "race": {
+          "week": 14,
+          "lastWeek": 18,
+          "spots": 30,
+          "hasByes": false,
+          "teams": [
+            {
+              "franchiseId": "0069",
+              "wins": 16,
+              "losses": 9,
+              "ties": 1,
+              "playoff": 0.8288,
+              "bye": 0,
+              "low": 0.6392,
+              "high": 0.9398,
+              "sked": 32
+            },
+            {
+              "franchiseId": "0008",
+              "wins": 18,
+              "losses": 8,
+              "ties": 0,
+              "playoff": 0.8187,
+              "bye": 0,
+              "low": 0.6551,
+              "high": 0.916,
+              "sked": 21
+            },
+            {
+              "franchiseId": "0080",
+              "wins": 17,
+              "losses": 9,
+              "ties": 0,
+              "playoff": 0.7938,
+              "bye": 0,
+              "low": 0.6261,
+              "high": 0.9255,
+              "sked": 19
+            },
+            {
+              "franchiseId": "0003",
+              "wins": 17,
+              "losses": 9,
+              "ties": 0,
+              "playoff": 0.7689,
+              "bye": 0,
+              "low": 0.5468,
+              "high": 0.912,
+              "sked": 20
+            },
+            {
+              "franchiseId": "0035",
+              "wins": 16,
+              "losses": 10,
+              "ties": 0,
+              "playoff": 0.7649,
+              "bye": 0,
+              "low": 0.5852,
+              "high": 0.8893,
+              "sked": 55
+            },
+            {
+              "franchiseId": "0083",
+              "wins": 15,
+              "losses": 11,
+              "ties": 0,
+              "playoff": 0.7446,
+              "bye": 0,
+              "low": 0.444,
+              "high": 0.8862,
+              "sked": 16
+            },
+            {
+              "franchiseId": "0033",
+              "wins": 16,
+              "losses": 10,
+              "ties": 0,
+              "playoff": 0.6574,
+              "bye": 0,
+              "low": 0.4162,
+              "high": 0.79,
+              "sked": 31
+            },
+            {
+              "franchiseId": "0038",
+              "wins": 15,
+              "losses": 11,
+              "ties": 0,
+              "playoff": 0.5526,
+              "bye": 0,
+              "low": 0.3019,
+              "high": 0.6913,
+              "sked": 64
+            },
+            {
+              "franchiseId": "0002",
+              "wins": 16,
+              "losses": 10,
+              "ties": 0,
+              "playoff": 0.5318,
+              "bye": 0,
+              "low": 0.3217,
+              "high": 0.7201,
+              "sked": 63
+            },
+            {
+              "franchiseId": "0045",
+              "wins": 15,
+              "losses": 11,
+              "ties": 0,
+              "playoff": 0.5211,
+              "bye": 0,
+              "low": 0.2394,
+              "high": 0.6545,
+              "sked": 44
+            },
+            {
+              "franchiseId": "0084",
+              "wins": 16,
+              "losses": 10,
+              "ties": 0,
+              "playoff": 0.5008,
+              "bye": 0,
+              "low": 0.2487,
+              "high": 0.7001,
+              "sked": 39
+            },
+            {
+              "franchiseId": "0075",
+              "wins": 16,
+              "losses": 10,
+              "ties": 0,
+              "playoff": 0.493,
+              "bye": 0,
+              "low": 0.2859,
+              "high": 0.6781,
+              "sked": 46
+            },
+            {
+              "franchiseId": "0004",
+              "wins": 14,
+              "losses": 12,
+              "ties": 0,
+              "playoff": 0.4717,
+              "bye": 0,
+              "low": 0.175,
+              "high": 0.6044,
+              "sked": 82
+            },
+            {
+              "franchiseId": "0030",
+              "wins": 16,
+              "losses": 10,
+              "ties": 0,
+              "playoff": 0.4054,
+              "bye": 0,
+              "low": 0.188,
+              "high": 0.6195,
+              "sked": 24
+            },
+            {
+              "franchiseId": "0086",
+              "wins": 14,
+              "losses": 12,
+              "ties": 0,
+              "playoff": 0.3928,
+              "bye": 0,
+              "low": 0.1314,
+              "high": 0.5246,
+              "sked": 62
+            },
+            {
+              "franchiseId": "0078",
+              "wins": 14,
+              "losses": 12,
+              "ties": 0,
+              "playoff": 0.3089,
+              "bye": 0,
+              "low": 0.0785,
+              "high": 0.3917,
+              "sked": 65
+            },
+            {
+              "franchiseId": "0042",
+              "wins": 14,
+              "losses": 12,
+              "ties": 0,
+              "playoff": 0.3062,
+              "bye": 0,
+              "low": 0.1394,
+              "high": 0.4751,
+              "sked": 14
+            },
+            {
+              "franchiseId": "0072",
+              "wins": 15,
+              "losses": 11,
+              "ties": 0,
+              "playoff": 0.275,
+              "bye": 0,
+              "low": 0.0791,
+              "high": 0.4959,
+              "sked": 69
+            },
+            {
+              "franchiseId": "0060",
+              "wins": 16,
+              "losses": 10,
+              "ties": 0,
+              "playoff": 0.2403,
+              "bye": 0,
+              "low": 0.0882,
+              "high": 0.4071,
+              "sked": 41
+            },
+            {
+              "franchiseId": "0099",
+              "wins": 19,
+              "losses": 6,
+              "ties": 1,
+              "playoff": 0.1246,
+              "bye": 0,
+              "low": 0.0008,
+              "high": 0.2347,
+              "sked": 28
+            }
+          ],
+          "aboveCount": 20,
+          "lineAt": 10,
+          "lockedIds": [
+            "0091",
+            "0014",
+            "0087",
+            "0006",
+            "0058",
+            "0039",
+            "0077",
+            "0056",
+            "0020",
+            "0057",
+            "0012",
+            "0044",
+            "0071",
+            "0018",
+            "0040",
+            "0043",
+            "0051",
+            "0027",
+            "0090",
+            "0073"
+          ],
+          "outIds": [
+            "0088",
+            "0024",
+            "0092",
+            "0068",
+            "0049",
+            "0029",
+            "0062",
+            "0054",
+            "0093",
+            "0067",
+            "0022",
+            "0050",
+            "0036",
+            "0041",
+            "0095",
+            "0097",
+            "0098",
+            "0052",
+            "0007",
+            "0031",
+            "0001",
+            "0026",
+            "0025",
+            "0053",
+            "0019",
+            "0009",
+            "0070",
+            "0059",
+            "0005",
+            "0079",
+            "0023",
+            "0021",
+            "0010",
+            "0011",
+            "0013",
+            "0034",
+            "0066",
+            "0016",
+            "0046",
+            "0017",
+            "0064",
+            "0076",
+            "0082",
+            "0089",
+            "0074",
+            "0063",
+            "0037",
+            "0032",
+            "0085",
+            "0081",
+            "0047",
+            "0065",
+            "0015",
+            "0094",
+            "0048",
+            "0096",
+            "0061",
+            "0055",
+            "0028"
+          ],
+          "teamCount": 99
+        },
+        "scenarios": null,
+        "closing": [
+          "Watch NO at CAR and LAR at SF. These are the NFL games still to be played that will swing the most fantasy results.",
+          "Check the standings after the final game to see how this doubleheader shakes out."
+        ]
+      }
+    },
+    {
       "id": "sf_notebook_archies_20261211",
       "timestamp": "2026-12-11T22:46:56.000Z",
       "type": "transaction",
@@ -25495,6 +29898,6 @@
       }
     }
   ],
-  "lastScanTimestamp": "2026-12-11T23:05:36.055Z",
-  "lastProcessedMflTimestamp": "1797029216"
+  "lastScanTimestamp": "2026-12-12T22:04:21.641Z",
+  "lastProcessedMflTimestamp": "1797109735"
 }
