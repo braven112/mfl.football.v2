@@ -901,7 +901,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
         <span class="showing-count" aria-live="polite">
           <strong id="showing-count">50</strong> of <strong id="total-players">0</strong>
         </span>
-        <div class="col-group-toggles" id="col-group-toggles" role="group" aria-label="Show columns" style="display: none;">
+        <div class="col-group-toggles" id="col-group-toggles" role="group" aria-label="Show columns">
           <span class="col-group-toggles__label">View:</span>
           <button class="col-group-btn active" data-group="stats" type="button" aria-pressed="true">Stats</button>
           <button class="col-group-btn" data-group="rankings" id="col-group-btn-rankings" type="button" aria-pressed="false">Rankings</button>
@@ -1299,6 +1299,12 @@ const spriteUrl = spriteUrlFor(Astro.url);
   let activeView = isAuctionSeason ? 'auction' : 'stats';
   let hasRankingColumns = false;
   let hasExplicitViewPref = false;
+  // The Rankings pill renders visible and is hidden only when a board that
+  // WAS showing goes away. Every owner has one (FantasySharks by default), but
+  // the lookup answers "no columns" first, while the board is still loading;
+  // hiding the pill on that answer and showing it again moved the whole
+  // toolbar twice during load (measured 2026-12-13).
+  let rankingsHadColumns = false;
 
   function loadViewPref() {
     try {
@@ -1422,7 +1428,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
 
     // Hide unavailable toggle buttons
     const rankingsBtn = document.getElementById('col-group-btn-rankings');
-    if (rankingsBtn) rankingsBtn.style.display = canShowRankingsView ? '' : 'none';
+    if (rankingsBtn) rankingsBtn.style.display = (canShowRankingsView || !rankingsHadColumns) ? '' : 'none';
     const auctionBtn = document.getElementById('col-group-btn-auction');
     if (auctionBtn) auctionBtn.style.display = canShowAuctionView ? '' : 'none';
 
@@ -2400,6 +2406,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
     if (!isLivePage()) return;
     rankingLookup = e.detail.lookup;
     hasRankingColumns = e.detail.hasColumns;
+    if (e.detail.hasColumns) rankingsHadColumns = true;
     if (e.detail.hasColumns && !hasExplicitViewPref && !isAuctionSeason) {
       // Default to rankings view when available and user hasn't explicitly chosen
       // (auction season defaults to auction view instead)
@@ -3804,6 +3811,15 @@ const spriteUrl = spriteUrlFor(Astro.url);
   }
 
   /* Dark mode: raised-card ring (light stays borderless) */
+  /* The rows are rendered client-side into an empty <tbody>. Until they
+     arrive, hold the wrapper open to the bottom of the screen so the Load
+     More button and Related Pages card start below the fold instead of
+     sitting on screen and being shoved away (layout shift 0.5 on a phone,
+     measured 2026-12-13). */
+  .table-wrapper:has(#player-table-body:empty) {
+    min-height: 100vh;
+  }
+
   :global(html.dark) .table-wrapper {
     box-shadow:
       0 0 0 1px var(--style-card-ring, var(--content-border, #555555)),

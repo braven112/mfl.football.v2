@@ -64,6 +64,7 @@ import { Font } from 'astro:assets';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import { mflLoginUrl } from '../utils/mfl-login-redirect';
 import { ClientRouter } from 'astro:transitions';
+import InstantNav from '../components/shared/InstantNav.astro';
 import ThemeScript from '../components/shared/ThemeScript.astro';
 import MflAppMenu from '../components/shared/mfl-live/MflAppMenu.astro';
 import NavProgress from '../components/shared/NavProgress.astro';
@@ -233,6 +234,7 @@ const pageSpriteUrl = spriteUrlFor(Astro.url);
 		<NflLogoDarkStyles />
 		<TeamIconDarkStyles />
 		<ClientRouter />
+		<InstantNav />
 		<title>{title}</title>
 	</head>
 	<body>

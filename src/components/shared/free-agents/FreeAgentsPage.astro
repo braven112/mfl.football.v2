@@ -731,7 +731,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
         </span>
       </div>
       <div class="toolbar-right">
-        <div class="col-group-toggles" id="col-group-toggles" role="group" aria-label="Show columns" style="display: none;">
+        <div class="col-group-toggles" id="col-group-toggles" role="group" aria-label="Show columns">
           <span class="col-group-toggles__label">View:</span>
           <button class="col-group-btn active" data-group="stats" type="button" aria-pressed="true">Stats</button>
           <button class="col-group-btn" data-group="rankings" id="col-group-btn-rankings" type="button" aria-pressed="false">Rankings</button>
@@ -1043,6 +1043,12 @@ const spriteUrl = spriteUrlFor(Astro.url);
   let rankingLookup = { byImport: new Map(), columns: [] };
   let hasRankingColumns = false;
   let hasExplicitSortPref = false;
+  // The Rankings pill renders visible and is hidden only when a board that
+  // WAS showing goes away. Every owner has one (FantasySharks by default), but
+  // the lookup answers "no columns" first, while the board is still loading;
+  // hiding the pill on that answer and showing it again moved the whole
+  // toolbar twice during load (measured 2026-12-13).
+  let rankingsHadColumns = false;
 
   // Column view: 'stats' (the traditional columns) or 'rankings' (the owner's
   // imported boards). Mutually exclusive, like TheLeague's Free Agents page.
@@ -1355,7 +1361,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
     const toggleBar = document.getElementById('col-group-toggles');
     if (toggleBar) toggleBar.style.display = '';
     const rankingsBtn = document.getElementById('col-group-btn-rankings');
-    if (rankingsBtn) rankingsBtn.style.display = hasRankingColumns ? '' : 'none';
+    if (rankingsBtn) rankingsBtn.style.display = (hasRankingColumns || !rankingsHadColumns) ? '' : 'none';
     const scopeBar = document.getElementById('watch-scope');
     if (scopeBar) scopeBar.style.display = activeView === 'watchlist' ? '' : 'none';
   }
@@ -2001,6 +2007,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
     rankingLookup = e.detail.lookup;
     const hadColumns = hasRankingColumns;
     hasRankingColumns = e.detail.hasColumns;
+    if (e.detail.hasColumns) rankingsHadColumns = true;
 
     // First board to arrive opens the Rankings view for the owner — that is
     // the whole point of importing one. An explicit choice is never overridden.
@@ -2785,6 +2792,14 @@ const spriteUrl = spriteUrlFor(Astro.url);
     box-shadow: var(--shadow-sm);
     margin-top: 0.5rem;
   }
+  /* The rows are rendered client-side into an empty <tbody>. Until they
+     arrive, hold the wrapper open to the bottom of the screen so the Load
+     More button and Related Pages card start below the fold instead of
+     being shoved away (layout shift 0.5 on a phone, measured 2026-12-13). */
+  .table-wrapper:has(#player-table-body:empty) {
+    min-height: 100vh;
+  }
+
   :global(html.dark) .table-wrapper {
     box-shadow: 0 0 0 1px var(--style-card-ring, var(--content-border, #555555)), var(--shadow-lg);
   }

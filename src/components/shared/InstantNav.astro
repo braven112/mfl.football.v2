@@ -1,0 +1,17 @@
+---
+/**
+ * InstantNav — starts loading the next page on touchstart / mousedown /
+ * resting hover and hands the response to the ClientRouter on click, so a tap
+ * between pages skips most of the server round trip. Logic and the reason
+ * Astro's built-in prefetch could not do this: src/scripts/instant-nav.ts.
+ *
+ * Shared by every layout that renders <ClientRouter />. Place it after the
+ * router so its `astro:before-preparation` listener runs after the router has
+ * built the event.
+ */
+---
+
+<script>
+  import { initInstantNav } from '../../scripts/instant-nav';
+  initInstantNav();
+</script>
