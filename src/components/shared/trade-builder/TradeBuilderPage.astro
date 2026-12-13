@@ -342,8 +342,8 @@ const pageConfig = {
 ---
 
 <TheLeagueLayout title={`${leagueLabel} Trade Builder`}>
+  <slot name="breadcrumbs" />
   <div class="trade-builder">
-    <slot name="breadcrumbs" />
     {!isAflOwner ? (
       <section class="tb-gate">
         <h1>Trade Builder</h1>
