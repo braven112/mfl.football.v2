@@ -50,8 +50,12 @@ const trail = [
 </div>
 
 <style>
+  /* No side gutter of its own: the trail shares the left edge of whatever
+     column holds it. A page whose content sits in its own padded column
+     renders this inside that column (contracts, league comparison, the trade
+     builders), so the crumb lines up with the title below it. */
   .fonav-chrome {
-    padding: 0.75rem 1rem 0;
+    padding: 0.75rem 0 0;
   }
 
   .fonav-chrome--bare {
