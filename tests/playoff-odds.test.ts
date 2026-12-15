@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildOddsInput, playoffOddsReport, seedSeason, simulateOdds, rankByChain, playedStats, tiebreakChain } from '../src/utils/playoff-odds.mjs';
+import { buildOddsInput, finalOddsReport, playoffOddsReport, seedSeason, simulateOdds, rankByChain, playedStats, tiebreakChain } from '../src/utils/playoff-odds.mjs';
 import { raceBoard, raceBoards, oddsGamesByPair, addPreviewExtras } from '../src/utils/matchup-preview-visuals.mjs';
 import { buildGroupMePromo } from '../scripts/article-types/matchup-preview.mjs';
 
@@ -182,5 +182,35 @@ describe('preview extras and the chat promo', () => {
     expect(text).toMatch(/^🔭 Week 4 Matchup Preview: /);
     // GroupMe autolinks a trailing period into the URL and 404s it.
     expect(text).toMatch(/▸ https:\/\/\S+\/news\/matchup-preview-2026-w04$/);
+  });
+});
+
+describe('after the regular season', () => {
+  // Brandon, 2026-12-14: with the season over, the standings tab still showed
+  // the last week's pre-game estimates (38% for a team that had clinched).
+  it('settles every team to in or out, filed as the week after the last', () => {
+    const lg = league();
+    const sched = structuredClone(lg.schedule);
+    for (const w of sched.schedule.weeklySchedule) {
+      for (const m of w.matchup) {
+        const [a, b] = m.franchise as Array<{ id: string; score?: string }>;
+        a.score = String(100 + Number(a.id));
+        b.score = String(95 + Number(b.id));
+      }
+    }
+    const input = buildOddsInput({ ...lg, schedule: sched, format: AFL_LIKE });
+    expect(input.remaining).toHaveLength(0);
+    const rep = finalOddsReport(input)!;
+    expect(rep.final).toBe(true);
+    expect(rep.week).toBe(6);
+    expect(rep.games).toHaveLength(0);
+    for (const t of rep.teams) expect([0, 1]).toContain(t.playoff);
+    // Per conference: two division winners and one wild card.
+    expect(rep.teams.filter((t) => t.playoff === 1)).toHaveLength(6);
+  });
+
+  it('writes nothing while a regular-season game is unplayed', () => {
+    const lg = league();
+    expect(finalOddsReport(buildOddsInput({ ...lg, format: AFL_LIKE }))).toBeNull();
   });
 });

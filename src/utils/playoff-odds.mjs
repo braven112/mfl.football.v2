@@ -597,6 +597,19 @@ export function playoffOddsReport(input, { week, iterations = 10000, seed = 2026
   };
 }
 
+/**
+ * The regular season is over: every team's odds settled to what happened
+ * (1 = in, 0 = out), filed as the week after the last one and marked `final`.
+ * Nothing is left to draw, so one pass of the seeder is the whole answer.
+ * Null while any regular-season game is unplayed.
+ *
+ * @param {ReturnType<typeof buildOddsInput>} input
+ */
+export function finalOddsReport(input) {
+  if (input.remaining.length > 0 || input.completedWeek < input.lastWeek) return null;
+  return { ...playoffOddsReport(input, { iterations: 1 }), week: input.lastWeek + 1, final: true };
+}
+
 /** Four decimals: plenty for a percentage, and a stable diff for a committed file. */
 const round = (x) => Math.round(x * 10000) / 10000;
 

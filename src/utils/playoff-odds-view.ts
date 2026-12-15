@@ -22,6 +22,8 @@ export interface PlayoffOddsFile {
   completedWeek: number;
   week: number;
   lastWeek: number;
+  /** The regular season is over: odds are settled (1 or 0), `week` is lastWeek + 1. */
+  final?: boolean;
   iterations: number;
   /** Conference id → name (empty for a league without conferences). */
   conferenceNames?: Record<string, string>;

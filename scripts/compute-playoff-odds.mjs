@@ -11,6 +11,9 @@
  * files. One file feeds every surface — the Playoff Odds page, the standings
  * Playoff tab and the Saturday Matchup Preview — so they never disagree.
  *
+ * Once the regular season is over it writes one last file, w<lastWeek + 1>,
+ * marked `final`, with the odds settled to the real outcome (100% or 0%).
+ *
  * The draw is seeded and the file carries no clock, so a re-run over unchanged
  * feeds writes nothing (writeJsonIfChanged).
  *
@@ -25,7 +28,7 @@ import { LEAGUES } from '../src/config/leagues-data.mjs';
 import { writeJsonIfChanged } from './lib/canonical-json.mjs';
 import { tryLoadJSON } from './article-utils/data-loaders.mjs';
 import { getSeasonYear } from './article-utils/week-resolver.mjs';
-import { buildOddsInput, playoffOddsReport } from '../src/utils/playoff-odds.mjs';
+import { buildOddsInput, finalOddsReport, playoffOddsReport } from '../src/utils/playoff-odds.mjs';
 import { playoffScenarios } from '../src/utils/playoff-scenarios.mjs';
 
 const projectRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -66,13 +69,18 @@ export async function runLeague(slug, { year = getSeasonYear(), dryRun = false }
     console.log(`  [${slug}] ${year}: no completed week yet — skipping`);
     return null;
   }
-  if (input.remaining.length === 0) {
-    // The regular season is over: the last week's file stays as the final word.
-    console.log(`  [${slug}] ${year}: regular season complete — keeping the last file`);
+  // The regular season is over: one more file, for the week after the last
+  // one, with every team's odds settled to what actually happened (in = 100%,
+  // out = 0%). Keeping the last week's file instead left its pre-week
+  // estimates — a 38% for a team that had since clinched — beside final
+  // records on every surface (Brandon, 2026-12-14). Nothing is left to draw,
+  // so one pass of the seeder IS the final word; `final` tells the pages.
+  const final = input.remaining.length === 0;
+  const report = final ? finalOddsReport(input) : playoffOddsReport(input);
+  if (!report) {
+    console.log(`  [${slug}] ${year}: no games left to play but Week ${input.lastWeek} has no scores — skipping`);
     return null;
   }
-
-  const report = playoffOddsReport(input);
   // The last week of the regular season: every outcome checked, exactly
   // (src/utils/playoff-scenarios.mjs). Null any earlier week.
   const scenarios = playoffScenarios(input);
