@@ -9,6 +9,7 @@ import { formatCompactNumber, formatPoints } from '../../../utils/formatters';
 import { getStandingsSeasonYear } from '../../../utils/league-year';
 import { getContextualRows } from '../../../utils/homepage-dashboard';
 import { getLeagueStandings } from '../../../utils/standings';
+import { seedSortOptions } from '../../../utils/standings-seed-options';
 import type { TeamSummary } from '../../../utils/league-summary-utils';
 import TeamIconCell from '../../shared/TeamIconCell.astro';
 import { theleagueDivisionChampionBadge } from '../../../utils/theleague-awards';
@@ -65,9 +66,10 @@ interface StandingRow {
 let rows: StandingRow[] = [];
 
 if (hasGamesPlayed) {
-  // In-season: seed off MFL's official standings order (division winners 1-4).
-  // preserveFeedOrder — MFL applies the constitution's tiebreakers itself.
-  const seeded = getLeagueStandings(franchises, config as any, { preserveFeedOrder: true });
+  // In-season: seed off MFL's official standings order (division winners 1-4),
+  // with cross-division ties on the constitution's Wild Card chain — MFL's own
+  // order applies head-to-head to those too (utils/standings-seed-options.ts).
+  const seeded = getLeagueStandings(franchises, config as any, seedSortOptions('theleague', year, referenceDate));
   rows = seeded.map((t, idx) => {
     const team = teamMap.get(t.id);
     const record = t.h2hwlt ?? '0-0-0';

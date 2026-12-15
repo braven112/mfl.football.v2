@@ -93,6 +93,22 @@
     },
     {
       "date": "2026-12-13",
+      "league": "both",
+      "type": "bug-fix",
+      "area": "navigation",
+      "impact": "user",
+      "summary": "Breadcrumbs now line up with the page title and content on Playoff Odds, the Draft pages and the Front Office pages, on phones and desktop."
+    },
+    {
+      "date": "2026-12-14",
+      "league": "both",
+      "type": "bug-fix",
+      "area": "standings",
+      "impact": "user",
+      "summary": "Once the regular season ends, playoff odds settle to the real result (in or out) instead of showing last week's estimates next to final records."
+    },
+    {
+      "date": "2026-12-13",
       "league": "theleague",
       "type": "enhancement",
       "area": "navigation",

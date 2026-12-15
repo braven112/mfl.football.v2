@@ -92,10 +92,13 @@ const pages = draftPagesFor(leagueSlug);
 </div>
 
 <style>
-  /* The islands below this (broadcast, room) are full-bleed, so the chrome
-     needs its own breathing room rather than inheriting a page's padding. */
+  /* No side gutter of its own: the trail and strip share the left edge of
+     whatever column holds them. Full-bleed islands (broadcast, room) start at
+     the layout's edge, so the strip does too; a page with its own padded
+     column (hub, results, mock lobby) renders this inside that column. A
+     gutter here put the crumb 1rem right of every page's content. */
   .dnav-chrome {
-    padding: 0.75rem 1rem 0;
+    padding: 0.75rem 0 0;
   }
 
   .dnav {

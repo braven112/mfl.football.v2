@@ -226,7 +226,10 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
     `${name}-${year}-w${String(week).padStart(2, '0')}.json`,
   ));
   // The postseason has no race and no schedule left to grade.
-  const [odds, gauntlet] = slate ? [null, null] : await Promise.all([derived('playoff-odds'), derived('schedule-strength')]);
+  const [rawOdds, gauntlet] = slate ? [null, null] : await Promise.all([derived('playoff-odds'), derived('schedule-strength')]);
+  // A `final` file (the week after the regular season) is settled results,
+  // not a race: a postseason preview without a bracket slate has none to chart.
+  const odds = rawOdds?.final ? null : rawOdds;
   // The snapshot the page renders: race board, cards in stakes order. The fact
   // sheet below keeps reading `visuals` (pairing order) so its MATCHUP numbers
   // line up with `pairings`.

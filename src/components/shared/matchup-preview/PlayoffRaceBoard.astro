@@ -27,6 +27,8 @@ const hasSked = showSked && race.teams.some((t) => t.sked != null);
 const lineAt = race.lineAt ?? race.spots;
 const names = (ids: string[]) => ids.map((id) => teamOf(id).short).join(', ');
 const anyRange = race.teams.some((t) => t.low != null && t.high != null && t.high - t.low >= 0.01);
+// After the regular season every team is in (1) or out (0): nothing is estimated.
+const settled = race.teams.every((t) => t.playoff === 0 || t.playoff === 1);
 ---
 
 <div class:list={['prb', { 'prb--sked': hasSked }]}>
@@ -77,5 +79,5 @@ const anyRange = race.teams.some((t) => t.low != null && t.high != null && t.hig
   {hasSked && (
     <p class="prb-legend">Sked = The Gauntlet's rank of the schedule left (1 = hardest). Odds are an estimate from 10,000 simulated seasons.</p>
   )}
-  {!hasSked && <p class="prb-legend">Odds are an estimate from 10,000 simulated seasons.</p>}
+  {!hasSked && !settled && <p class="prb-legend">Odds are an estimate from 10,000 simulated seasons.</p>}
 </div>
