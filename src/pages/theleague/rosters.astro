@@ -35,6 +35,7 @@ import { getPlannerPhase } from '../../utils/planner-phase';
 import { analyzeFreeAgentNeeds } from '../../utils/free-agent-needs';
 import { getAugustCutdownDate, parseTransactions } from '../../utils/contract-eligibility';
 import { getCachedRecentTransactions, mergeTransactionRows } from '../../utils/mfl-transactions-cache';
+import { getCachedTradeBait } from '../../utils/mfl-trade-bait-cache';
 import { buildRookiePriorityFromFeeds } from '../../utils/august-cut-selection-core.mjs';
 import { getDeclarations } from '../../utils/contract-storage';
 import { getCutList, getCredentialCapturedAt } from '../../utils/autocut-storage';
@@ -153,7 +154,28 @@ const isDemoMode = Astro.url?.searchParams?.get('demo') === 'true';
 // Determine last 3 completed weeks
 // League ends week 17, so cap at 17
 const currentWeekNum = getCurrentWeek();
-const liveOddsData = isDemoMode ? generateDemoOddsData() : await loadLiveOddsData(currentWeekNum);
+// Every independent network/Redis read STARTS here, side by side, and is
+// awaited where its result is first needed. Awaited one after another they
+// were ~9 round trips in series (MFL trade bait, the roster and transaction
+// caches — each a live MFL fetch when stale — injuries, declarations, the
+// throwback state, owner presence), which is most of this page's server
+// wait. `settle` attaches a no-op catch so a read that fails before its await
+// is not an unhandled rejection; the await below still throws exactly as the
+// inline await used to (tests/rosters-parallel-reads.test.ts).
+const settle = <T,>(p: Promise<T>): Promise<T> => { p.catch(() => {}); return p; };
+const ioLeagueYearStr = String(getCurrentLeagueYear());
+const liveOddsPromise = isDemoMode ? null : settle(loadLiveOddsData(currentWeekNum));
+const liveTradeBaitPromise = settle(loadTradeBaitIds(ioLeagueYearStr));
+const cachedRosterPlayersPromise = settle(getCachedRosters(ioLeagueYearStr, THELEAGUE_ID));
+const mflInjuryDataPromise = settle(loadLiveInjuryMap(getLeagueBySlug('theleague')!.slug));
+const recentTransactionsPromise = settle(getCachedRecentTransactions(ioLeagueYearStr, THELEAGUE_ID));
+const allDeclarationsPromise = settle(getDeclarations());
+const headerThrowbackPromise = settle(resolveThrowbackRequestState('theleague', Astro.url));
+const ownerSeenForPromise = settle(resolveOwnerPresence(THELEAGUE_ID));
+/** One read of the recent-transactions cache per request, whichever year asks. */
+const recentTransactionsFor = (yr: string) =>
+  yr === ioLeagueYearStr ? recentTransactionsPromise : getCachedRecentTransactions(yr, THELEAGUE_ID);
+const liveOddsData = isDemoMode ? generateDemoOddsData() : await liveOddsPromise!;
 const lastCompletedWeek = Math.min(currentWeekNum > 1 ? currentWeekNum - 1 : 0, 17);
 const trendWeeks = [];
 for (let i = 0; i < 3; i++) {
@@ -274,7 +296,7 @@ const fantasyPointsAllowedBySeason = {};
 
 // Fetch trade bait live from MFL so changes are reflected immediately on refresh
 // (the local JSON cache can't be updated on Vercel's read-only filesystem)
-const fetchLiveTradeBait = async (yr: string): Promise<string[] | null> => {
+async function fetchLiveTradeBait(yr: string): Promise<string[] | null> {
   try {
     const url = `https://api.myfantasyleague.com/${yr}/export?TYPE=tradeBait&L=${THELEAGUE_ID}&JSON=1`;
     const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
@@ -296,10 +318,25 @@ const fetchLiveTradeBait = async (yr: string): Promise<string[] | null> => {
   } catch {
     return null; // Fall back to cached file
   }
-};
+}
+
+// Trade bait through the shared Redis cache first (the AFL page's source, ~2
+// min fresh and overwritten by every trade-block write on this site), so a
+// visit does not wait on MFL every time. A missing Redis or a cold cache with
+// no viewer cookie to fetch with falls back to the live export, as before.
+async function loadTradeBaitIds(yr: string): Promise<string[] | null> {
+  const viewer = getAuthUser(Astro.request);
+  const cached = await getCachedTradeBait(
+    yr,
+    THELEAGUE_ID,
+    viewer?.leagueId === THELEAGUE_ID && viewer.id ? viewer.id : undefined,
+  );
+  if (cached) return Object.values(cached).flatMap((entry) => entry.playerIds ?? []);
+  return fetchLiveTradeBait(yr);
+}
 
 // Fetch live trade bait for the current league year (where writes happen)
-const liveTradeBait = await fetchLiveTradeBait(currentLeagueYearStr);
+const liveTradeBait = await liveTradeBaitPromise;
 
 for (const yr of feedYears) {
   const [tb, ps, wr, fpa] = await Promise.all([
@@ -597,7 +634,7 @@ const liveRosterDataByPlayerId = {};
 // For the current league year, try Redis cache first (stale-while-revalidate).
 // This ensures contract changes on MFL are reflected within ~2 minutes without
 // needing a manual data sync.
-const cachedRosterPlayers = await getCachedRosters(currentLeagueYearStr, THELEAGUE_ID);
+const cachedRosterPlayers = await cachedRosterPlayersPromise;
 if (cachedRosterPlayers) {
   liveRosterDataByPlayerId[currentLeagueYearStr] = cachedRosterPlayers;
 }
@@ -637,7 +674,7 @@ Object.entries(rostersFeeds).forEach(([path, mod]) => {
 // this page's league year, and is shared with the AFL roster page and both
 // lineup pages — see src/utils/mfl-injuries.ts for why the year distinction is
 // load-bearing.
-const mflInjuryData = await loadLiveInjuryMap(getLeagueBySlug('theleague')!.slug);
+const mflInjuryData = await mflInjuryDataPromise;
 
 const recordsBySeason = {};
 Object.entries(standingsFeeds).forEach(([path, mod]) => {
@@ -1021,7 +1058,7 @@ const committedTransactionsData = await loadFeedJson(draftSeasonYear, 'transacti
 const transactionsData = committedTransactionsData && draftSeasonYear === currentLeagueYear
   ? { transactions: { transaction: mergeTransactionRows(
       [committedTransactionsData.transactions?.transaction ?? []].flat(),
-      await getCachedRecentTransactions(currentLeagueYearStr, THELEAGUE_ID),
+      await recentTransactionsFor(currentLeagueYearStr),
     ) } }
   : committedTransactionsData;
 
@@ -1125,7 +1162,7 @@ const { eligibilityByTeam } = resolveEligibility({
   isCurrentLeagueYear: eligIsCurrentLeagueYear,
   staticTransactions: eligStaticTransactions,
   liveTransactions: eligIsCurrentLeagueYear
-    ? await getCachedRecentTransactions(eligibilityYearStr, THELEAGUE_ID)
+    ? await recentTransactionsFor(eligibilityYearStr)
     : null,
   playersFeed: playersFeedBySeason[eligibilityYearStr] ?? {},
   staticFranchises: eligRostersData?.rosters?.franchise ?? [],
@@ -1465,7 +1502,7 @@ if (testEligibility) {
 }
 
 // Load existing declarations for indicator display
-const allDeclarations = await getDeclarations();
+const allDeclarations = await allDeclarationsPromise;
 const declarationsByPlayer: Record<string, { status: string; type: string; requestedYears: number; requestedSalary?: number }> = {};
 // A queued franchise tag stays secret until Feb 15: only its own team and the
 // commissioner see it here (isDeclarationVisible).
@@ -1542,7 +1579,7 @@ if (autocutWindowActive && authUser?.franchiseId && teamLookup[authUser.franchis
   const autocutAcquisitions = parseTransactions(
     mergeTransactionRows(
       Array.isArray(rawTxList) ? rawTxList : [rawTxList],
-      await getCachedRecentTransactions(currentLeagueYearStr, THELEAGUE_ID),
+      await recentTransactionsFor(currentLeagueYearStr),
     ),
   )
     .filter((t) => t.franchise === authUser.franchiseId)
@@ -1707,7 +1744,7 @@ const headerDefaultSchedule = resolveHeaderSchedule(
 /* Throwback Week, resolved ONCE for the whole header — the default club and
    all fifteen swap templates. Without it this header is the one surface still
    in modern art on the week everything else throws back. */
-const headerThrowback = await resolveThrowbackRequestState('theleague', Astro.url);
+const headerThrowback = await headerThrowbackPromise;
 
 /* The switcher's names and crests throw back with the nameplate above them.
    Both are fields the era overlay replaces, and a row of modern crests under
@@ -1813,7 +1850,7 @@ const headerMoney = (n: number) =>
    so a slow store degrades to no chip rather than a hung render, and resolved
    PER CLUB so the chip rides in the swap templates instead of being written
    into one place from JavaScript. */
-const ownerSeenFor = await resolveOwnerPresence(THELEAGUE_ID);
+const ownerSeenFor = await ownerSeenForPromise;
 // Marks which Front Office strip item is current — presentational only,
 // independent of the client-side view-tab switching below.
 const frontOfficeCurrent = Astro.url.searchParams.get('view') === 'planner' ? 'league-planner' : 'rosters';
