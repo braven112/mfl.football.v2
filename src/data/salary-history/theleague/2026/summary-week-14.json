@@ -1,11 +1,11 @@
 {
-  "snapshot": "2026-08-16T19-55-13.296Z",
+  "snapshot": "2026-12-15T05-02-58.041Z",
   "week": 14,
   "metadata": {
     "leagueId": "13522",
     "season": "2026",
     "week": 14,
-    "detectedWeek": 0,
+    "detectedWeek": 14,
     "freezeWeek": 14,
     "frozenWeek": 14,
     "sources": {
@@ -15,1397 +15,21 @@
       "sleeper": "cached",
       "nflverse": "https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_2026.csv.gz"
     },
-    "fetchedAt": "2026-08-16T19:55:13.291Z",
+    "fetchedAt": "2026-12-15T05:02:58.015Z",
     "description": "Top salary averages calculated for franchise tag (top 3) and extension (top 5).",
-    "generatedAt": "2026-08-16T19:55:13.294Z"
+    "generatedAt": "2026-12-15T05:02:58.039Z"
   },
   "positions": {
-    "WR": {
-      "totalPlayers": 134,
-      "top3Average": 9933333.33,
-      "top5Average": 9660000,
-      "top10Average": 8274954.37,
-      "starterAverage": 4024238.15,
-      "starterMedian": 3135500,
-      "starterCount": 48,
-      "averageSalary": 1903284.39,
-      "medianSalary": 839437.5,
-      "topPlayers": [
-        {
-          "id": "15287",
-          "name": "St. Brown, Amon-Ra",
-          "salary": 10000000,
-          "franchiseId": "0011"
-        },
-        {
-          "id": "15281",
-          "name": "Chase, Ja'Marr",
-          "salary": 10000000,
-          "franchiseId": "0013"
-        },
-        {
-          "id": "14836",
-          "name": "Jefferson, Justin",
-          "salary": 9800000,
-          "franchiseId": "0009"
-        },
-        {
-          "id": "14832",
-          "name": "Lamb, CeeDee",
-          "salary": 9500000,
-          "franchiseId": "0002"
-        },
-        {
-          "id": "15290",
-          "name": "Collins, Nico",
-          "salary": 9000000,
-          "franchiseId": "0016"
-        },
-        {
-          "id": "15751",
-          "name": "London, Drake",
-          "salary": 8544543.7,
-          "franchiseId": "0007"
-        },
-        {
-          "id": "14104",
-          "name": "Brown, A.J.",
-          "salary": 8360000,
-          "franchiseId": "0008"
-        },
-        {
-          "id": "15282",
-          "name": "Smith, DeVonta",
-          "salary": 6525000,
-          "franchiseId": "0006"
-        },
-        {
-          "id": "15284",
-          "name": "Waddle, Jaylen",
-          "salary": 5575000,
-          "franchiseId": "0001"
-        },
-        {
-          "id": "13164",
-          "name": "Kupp, Cooper",
-          "salary": 5445000,
-          "franchiseId": "0014"
-        },
-        {
-          "id": "14109",
-          "name": "McLaurin, Terry",
-          "salary": 5142500,
-          "franchiseId": "0015"
-        },
-        {
-          "id": "13630",
-          "name": "Sutton, Courtland",
-          "salary": 5000000,
-          "franchiseId": "0013"
-        },
-        {
-          "id": "15789",
-          "name": "Watson, Christian",
-          "salary": 4750000,
-          "franchiseId": "0013"
-        },
-        {
-          "id": "14835",
-          "name": "Higgins, Tee",
-          "salary": 4525000,
-          "franchiseId": "0002"
-        },
-        {
-          "id": "13163",
-          "name": "Godwin, Chris",
-          "salary": 4325750,
-          "franchiseId": "0010"
-        },
-        {
-          "id": "16614",
-          "name": "Harrison Jr., Marvin",
-          "salary": 4235000,
-          "franchiseId": "0009"
-        },
-        {
-          "id": "11671",
-          "name": "Evans, Mike",
-          "salary": 4000000,
-          "franchiseId": "0007"
-        },
-        {
-          "id": "16615",
-          "name": "Nabers, Malik",
-          "salary": 3872000,
-          "franchiseId": "0010"
-        },
-        {
-          "id": "16185",
-          "name": "Smith-Njigba, Jaxon",
-          "salary": 3859900,
-          "franchiseId": "0016"
-        },
-        {
-          "id": "16186",
-          "name": "Addison, Jordan",
-          "salary": 3460600,
-          "franchiseId": "0004"
-        },
-        {
-          "id": "14136",
-          "name": "Samuel, Deebo",
-          "salary": 3300000,
-          "franchiseId": "0002"
-        },
-        {
-          "id": "13635",
-          "name": "Moore, D.J.",
-          "salary": 3250000,
-          "franchiseId": "0001"
-        },
-        {
-          "id": "17074",
-          "name": "Hunter, Travis",
-          "salary": 3190000,
-          "franchiseId": "0004"
-        },
-        {
-          "id": "16616",
-          "name": "Odunze, Rome",
-          "salary": 3146000,
-          "franchiseId": "0015"
-        },
-        {
-          "id": "11675",
-          "name": "Adams, Davante",
-          "salary": 3125000,
-          "franchiseId": "0001"
-        },
-        {
-          "id": "16190",
-          "name": "Flowers, Zay",
-          "salary": 3061300,
-          "franchiseId": "0015"
-        },
-        {
-          "id": "14860",
-          "name": "Jennings, Jauan",
-          "salary": 3000000,
-          "franchiseId": "0007"
-        },
-        {
-          "id": "17497",
-          "name": "Tate, Carnell",
-          "salary": 2900000,
-          "franchiseId": "0014"
-        },
-        {
-          "id": "17071",
-          "name": "McMillan, Tetairoa",
-          "salary": 2860000,
-          "franchiseId": "0010"
-        },
-        {
-          "id": "15753",
-          "name": "Wilson, Garrett",
-          "salary": 2708585,
-          "franchiseId": "0016"
-        },
-        {
-          "id": "16188",
-          "name": "Johnston, Quentin",
-          "salary": 2462350,
-          "franchiseId": "0004"
-        },
-        {
-          "id": "15754",
-          "name": "Olave, Chris",
-          "salary": 2452367.5,
-          "franchiseId": "0012"
-        },
-        {
-          "id": "16620",
-          "name": "Worthy, Xavier",
-          "salary": 2420000,
-          "franchiseId": "0016"
-        },
-        {
-          "id": "17498",
-          "name": "Tyson, Jordyn",
-          "salary": 2300000,
-          "franchiseId": "0003"
-        },
-        {
-          "id": "14127",
-          "name": "Meyers, Jakobi",
-          "salary": 2227500,
-          "franchiseId": "0010"
-        },
-        {
-          "id": "14840",
-          "name": "Aiyuk, Brandon",
-          "salary": 2147750,
-          "franchiseId": "0014"
-        },
-        {
-          "id": "14105",
-          "name": "Brown, Marquise",
-          "salary": 2117500,
-          "franchiseId": "0006"
-        },
-        {
-          "id": "14102",
-          "name": "Metcalf, DK",
-          "salary": 2050000,
-          "franchiseId": "0009"
-        },
-        {
-          "id": "16618",
-          "name": "Thomas Jr., Brian",
-          "salary": 2026750,
-          "franchiseId": "0003"
-        },
-        {
-          "id": "16192",
-          "name": "Washington, Parker",
-          "salary": 2000000,
-          "franchiseId": "0001"
-        },
-        {
-          "id": "17499",
-          "name": "Lemon, Makai",
-          "salary": 2000000,
-          "franchiseId": "0016"
-        },
-        {
-          "id": "15756",
-          "name": "Williams, Jameson",
-          "salary": 1976535,
-          "franchiseId": "0010"
-        },
-        {
-          "id": "16627",
-          "name": "McConkey, Ladd",
-          "salary": 1875500,
-          "franchiseId": "0005"
-        },
-        {
-          "id": "12186",
-          "name": "Diggs, Stefon",
-          "salary": 1870000,
-          "franchiseId": "0012"
-        },
-        {
-          "id": "14833",
-          "name": "Jeudy, Jerry",
-          "salary": 1815000,
-          "franchiseId": "0003"
-        },
-        {
-          "id": "14842",
-          "name": "Pittman, Michael",
-          "salary": 1677500,
-          "franchiseId": "0010"
-        },
-        {
-          "id": "12801",
-          "name": "Hill, Tyreek",
-          "salary": 1650000,
-          "franchiseId": "0003"
-        },
-        {
-          "id": "16617",
-          "name": "Coleman, Keon",
-          "salary": 1633500,
-          "franchiseId": "0001"
-        },
-        {
-          "id": "15762",
-          "name": "Pickens, George",
-          "salary": 1573907.5,
-          "franchiseId": "0012"
-        },
-        {
-          "id": "17501",
-          "name": "Concepcion, KC",
-          "salary": 1550000,
-          "franchiseId": "0013"
-        },
-        {
-          "id": "17081",
-          "name": "Egbuka, Emeka",
-          "salary": 1540000,
-          "franchiseId": "0008"
-        },
-        {
-          "id": "13629",
-          "name": "Ridley, Calvin",
-          "salary": 1464100,
-          "franchiseId": "0006"
-        },
-        {
-          "id": "17512",
-          "name": "Williams, Antonio",
-          "salary": 1400000,
-          "franchiseId": "0001"
-        },
-        {
-          "id": "17500",
-          "name": "Boston, Denzel",
-          "salary": 1350000,
-          "franchiseId": "0015"
-        },
-        {
-          "id": "17075",
-          "name": "Golden, Matthew",
-          "salary": 1265000,
-          "franchiseId": "0012"
-        },
-        {
-          "id": "17502",
-          "name": "Cooper Jr., Omar",
-          "salary": 1225000,
-          "franchiseId": "0012"
-        },
-        {
-          "id": "16639",
-          "name": "Legette, Xavier",
-          "salary": 1210000,
-          "franchiseId": "0003"
-        },
-        {
-          "id": "17070",
-          "name": "Burden, Luther",
-          "salary": 1182500,
-          "franchiseId": "0005"
-        },
-        {
-          "id": "15768",
-          "name": "Pierce, Alec",
-          "salary": 1171280,
-          "franchiseId": "0003"
-        },
-        {
-          "id": "17503",
-          "name": "Bernard, Germie",
-          "salary": 1150000,
-          "franchiseId": "0002"
-        },
-        {
-          "id": "16622",
-          "name": "Pearsall, Ricky",
-          "salary": 1089000,
-          "franchiseId": "0003"
-        },
-        {
-          "id": "17509",
-          "name": "Brazzell II, Chris",
-          "salary": 1075000,
-          "franchiseId": "0007"
-        },
-        {
-          "id": "17514",
-          "name": "Stribling, De'Zhaun",
-          "salary": 1000000,
-          "franchiseId": "0009"
-        },
-        {
-          "id": "17083",
-          "name": "Higgins, Jayden",
-          "salary": 990000,
-          "franchiseId": "0009"
-        },
-        {
-          "id": "15788",
-          "name": "Tolbert, Jalen",
-          "salary": 951665,
-          "franchiseId": "0016"
-        },
-        {
-          "id": "17078",
-          "name": "Bech, Jack",
-          "salary": 880000,
-          "franchiseId": "0008"
-        },
-        {
-          "id": "16631",
-          "name": "Polk, Ja'Lynn",
-          "salary": 847000,
-          "franchiseId": "0003"
-        },
-        {
-          "id": "16194",
-          "name": "Rice, Rashee",
-          "salary": 831875,
-          "franchiseId": "0009"
-        },
-        {
-          "id": "15761",
-          "name": "Shakir, Khalil",
-          "salary": 768652.5,
-          "franchiseId": "0005"
-        },
-        {
-          "id": "15757",
-          "name": "Robinson, Wan'Dale",
-          "salary": 768652.5,
-          "franchiseId": "0011"
-        },
-        {
-          "id": "16189",
-          "name": "Mims, Marvin",
-          "salary": 765325,
-          "franchiseId": "0015"
-        },
-        {
-          "id": "16619",
-          "name": "Franklin, Troy",
-          "salary": 756250,
-          "franchiseId": "0003"
-        },
-        {
-          "id": "16184",
-          "name": "Reed, Jayden",
-          "salary": 732050,
-          "franchiseId": "0002"
-        },
-        {
-          "id": "14122",
-          "name": "Slayton, Darius",
-          "salary": 725000,
-          "franchiseId": "0004"
-        },
-        {
-          "id": "15786",
-          "name": "Nailor, Jalen",
-          "salary": 725000,
-          "franchiseId": "0008"
-        },
-        {
-          "id": "17086",
-          "name": "Royals, Jalen",
-          "salary": 715000,
-          "franchiseId": "0005"
-        },
-        {
-          "id": "17511",
-          "name": "Fields, Malachi",
-          "salary": 700000,
-          "franchiseId": "0007"
-        },
-        {
-          "id": "16191",
-          "name": "Tillman, Cedric",
-          "salary": 698775,
-          "franchiseId": "0002"
-        },
-        {
-          "id": "16187",
-          "name": "Downs, Josh",
-          "salary": 698775,
-          "franchiseId": "0008"
-        },
-        {
-          "id": "15779",
-          "name": "Doubs, Romeo",
-          "salary": 695447.5,
-          "franchiseId": "0002"
-        },
-        {
-          "id": "15777",
-          "name": "Austin III, Calvin",
-          "salary": 695447.5,
-          "franchiseId": "0008"
-        },
-        {
-          "id": "11222",
-          "name": "Allen, Keenan",
-          "salary": 687500,
-          "franchiseId": "0014"
-        },
-        {
-          "id": "16204",
-          "name": "Dell, Tank",
-          "salary": 665500,
-          "franchiseId": "0015"
-        },
-        {
-          "id": "17072",
-          "name": "Harris, Tre",
-          "salary": 660000,
-          "franchiseId": "0007"
-        },
-        {
-          "id": "17506",
-          "name": "Bell, Chris",
-          "salary": 650000,
-          "franchiseId": "0011"
-        },
-        {
-          "id": "16629",
-          "name": "Wilson, Roman",
-          "salary": 635250,
-          "franchiseId": "0008"
-        },
-        {
-          "id": "17157",
-          "name": "TeSlaa, Isaac",
-          "salary": 632500,
-          "franchiseId": "0007"
-        },
-        {
-          "id": "16206",
-          "name": "Wilson, Michael",
-          "salary": 632225,
-          "franchiseId": "0014"
-        },
-        {
-          "id": "16211",
-          "name": "Nacua, Puka",
-          "salary": 632225,
-          "franchiseId": "0015"
-        },
-        {
-          "id": "17508",
-          "name": "Bell, Skyler",
-          "salary": 625000,
-          "franchiseId": "0014"
-        },
-        {
-          "id": "16635",
-          "name": "McCaffrey, Luke",
-          "salary": 605000,
-          "franchiseId": "0004"
-        },
-        {
-          "id": "15981",
-          "name": "Turpin, KaVontae",
-          "salary": 605000,
-          "franchiseId": "0006"
-        },
-        {
-          "id": "16628",
-          "name": "McMillan, Jalen",
-          "salary": 605000,
-          "franchiseId": "0008"
-        },
-        {
-          "id": "17520",
-          "name": "Hurst, Ted",
-          "salary": 600000,
-          "franchiseId": "0008"
-        },
-        {
-          "id": "13633",
-          "name": "Kirk, Christian",
-          "salary": 600000,
-          "franchiseId": "0014"
-        },
-        {
-          "id": "14974",
-          "name": "Mooney, Darnell",
-          "salary": 577500,
-          "franchiseId": "0001"
-        },
-        {
-          "id": "17134",
-          "name": "Williams, Kyle",
-          "salary": 577500,
-          "franchiseId": "0009"
-        },
-        {
-          "id": "17080",
-          "name": "Noel, Jaylin",
-          "salary": 577500,
-          "franchiseId": "0013"
-        },
-        {
-          "id": "16684",
-          "name": "Washington, Malik",
-          "salary": 574750,
-          "franchiseId": "0005"
-        },
-        {
-          "id": "16809",
-          "name": "Coker, Jalen",
-          "salary": 574750,
-          "franchiseId": "0010"
-        },
-        {
-          "id": "16080",
-          "name": "Shaheed, Rashid",
-          "salary": 565675,
-          "franchiseId": "0001"
-        },
-        {
-          "id": "16207",
-          "name": "Iosivas, Andrei",
-          "salary": 565675,
-          "franchiseId": "0006"
-        },
-        {
-          "id": "16287",
-          "name": "Tucker, Tre",
-          "salary": 565675,
-          "franchiseId": "0013"
-        },
-        {
-          "id": "17096",
-          "name": "Williams, Savion",
-          "salary": 550000,
-          "franchiseId": "0001"
-        },
-        {
-          "id": "16788",
-          "name": "Vele, Devaughn",
-          "salary": 550000,
-          "franchiseId": "0004"
-        },
-        {
-          "id": "17507",
-          "name": "Branch, Zachariah",
-          "salary": 550000,
-          "franchiseId": "0011"
-        },
-        {
-          "id": "17171",
-          "name": "Dike, Chimere",
-          "salary": 550000,
-          "franchiseId": "0013"
-        },
-        {
-          "id": "17505",
-          "name": "Sarratt, Elijah",
-          "salary": 525000,
-          "franchiseId": "0011"
-        },
-        {
-          "id": "17517",
-          "name": "Lane, Ja'Kobi",
-          "salary": 525000,
-          "franchiseId": "0012"
-        },
-        {
-          "id": "17082",
-          "name": "Bryant, Pat",
-          "salary": 522500,
-          "franchiseId": "0003"
-        },
-        {
-          "id": "17098",
-          "name": "Horton, Tory",
-          "salary": 522500,
-          "franchiseId": "0013"
-        },
-        {
-          "id": "17087",
-          "name": "Thornton, Dont'e",
-          "salary": 522500,
-          "franchiseId": "0014"
-        },
-        {
-          "id": "17097",
-          "name": "Felton, Tai",
-          "salary": 522500,
-          "franchiseId": "0016"
-        },
-        {
-          "id": "17184",
-          "name": "Lane, Jaylin",
-          "salary": 522500,
-          "franchiseId": "0016"
-        },
-        {
-          "id": "16193",
-          "name": "Boutte, Kayshon",
-          "salary": 514250,
-          "franchiseId": "0007"
-        },
-        {
-          "id": "17510",
-          "name": "Burks, Deion",
-          "salary": 500000,
-          "franchiseId": "0007"
-        },
-        {
-          "id": "16626",
-          "name": "Mitchell, Adonai",
-          "salary": 495000,
-          "franchiseId": "0008"
-        },
-        {
-          "id": "17073",
-          "name": "Ayomanor, Elic",
-          "salary": 495000,
-          "franchiseId": "0011"
-        },
-        {
-          "id": "17521",
-          "name": "Thomas, Zavion",
-          "salary": 475000,
-          "franchiseId": "0004"
-        },
-        {
-          "id": "17529",
-          "name": "Thompson, Brenen",
-          "salary": 475000,
-          "franchiseId": "0009"
-        },
-        {
-          "id": "17599",
-          "name": "Douglas, Caleb",
-          "salary": 475000,
-          "franchiseId": "0011"
-        },
-        {
-          "id": "17526",
-          "name": "Virgil, Reggie",
-          "salary": 475000,
-          "franchiseId": "0011"
-        },
-        {
-          "id": "17528",
-          "name": "Coleman, Kevin",
-          "salary": 475000,
-          "franchiseId": "0012"
-        },
-        {
-          "id": "17519",
-          "name": "Lance, Bryce",
-          "salary": 475000,
-          "franchiseId": "0013"
-        },
-        {
-          "id": "17504",
-          "name": "Daniels, CJ",
-          "salary": 475000,
-          "franchiseId": "0014"
-        },
-        {
-          "id": "17079",
-          "name": "Johnson, Tez",
-          "salary": 467500,
-          "franchiseId": "0005"
-        },
-        {
-          "id": "17269",
-          "name": "Chism, Efton",
-          "salary": 467500,
-          "franchiseId": "0005"
-        },
-        {
-          "id": "17077",
-          "name": "Restrepo, Xavier",
-          "salary": 467500,
-          "franchiseId": "0006"
-        },
-        {
-          "id": "15109",
-          "name": "Westbrook-Ikhine, Nick",
-          "salary": 467500,
-          "franchiseId": "0007"
-        },
-        {
-          "id": "17076",
-          "name": "Bond, Isaiah",
-          "salary": 467500,
-          "franchiseId": "0008"
-        },
-        {
-          "id": "16633",
-          "name": "Whittington, Jordan",
-          "salary": 467500,
-          "franchiseId": "0014"
-        },
-        {
-          "id": "15759",
-          "name": "Metchie, John",
-          "salary": 425000,
-          "franchiseId": "0003"
-        },
-        {
-          "id": "17518",
-          "name": "Allen, Cyrus",
-          "salary": 425000,
-          "franchiseId": "0008"
-        },
-        {
-          "id": "17523",
-          "name": "Caldwell, Jeff",
-          "salary": 425000,
-          "franchiseId": "0015"
-        }
-      ]
-    },
-    "RB": {
-      "totalPlayers": 91,
-      "top3Average": 9100000,
-      "top5Average": 8198000,
-      "top10Average": 6748956.45,
-      "starterAverage": 4154739.15,
-      "starterMedian": 3773330,
-      "starterCount": 30,
-      "averageSalary": 1773431.09,
-      "medianSalary": 632225,
-      "topPlayers": [
-        {
-          "id": "13130",
-          "name": "McCaffrey, Christian",
-          "salary": 10800000,
-          "franchiseId": "0015"
-        },
-        {
-          "id": "12626",
-          "name": "Henry, Derrick",
-          "salary": 8800000,
-          "franchiseId": "0016"
-        },
-        {
-          "id": "14802",
-          "name": "Taylor, Jonathan",
-          "salary": 7700000,
-          "franchiseId": "0009"
-        },
-        {
-          "id": "13604",
-          "name": "Barkley, Saquon",
-          "salary": 7200000,
-          "franchiseId": "0008"
-        },
-        {
-          "id": "13319",
-          "name": "Jones, Aaron",
-          "salary": 6490000,
-          "franchiseId": "0006"
-        },
-        {
-          "id": "15715",
-          "name": "Cook, James",
-          "salary": 6346224.5,
-          "franchiseId": "0005"
-        },
-        {
-          "id": "13132",
-          "name": "Kamara, Alvin",
-          "salary": 6050000,
-          "franchiseId": "0004"
-        },
-        {
-          "id": "15708",
-          "name": "Hall, Breece",
-          "salary": 4977940,
-          "franchiseId": "0002"
-        },
-        {
-          "id": "15256",
-          "name": "Williams, Javonte",
-          "salary": 4600000,
-          "franchiseId": "0012"
-        },
-        {
-          "id": "16161",
-          "name": "Robinson, Bijan",
-          "salary": 4525400,
-          "franchiseId": "0010"
-        },
-        {
-          "id": "14071",
-          "name": "Montgomery, David",
-          "salary": 4400000,
-          "franchiseId": "0005"
-        },
-        {
-          "id": "13146",
-          "name": "Conner, James",
-          "salary": 4400000,
-          "franchiseId": "0005"
-        },
-        {
-          "id": "16162",
-          "name": "Gibbs, Jahmyr",
-          "salary": 4126100,
-          "franchiseId": "0008"
-        },
-        {
-          "id": "14073",
-          "name": "Jacobs, Josh",
-          "salary": 4025000,
-          "franchiseId": "0014"
-        },
-        {
-          "id": "15711",
-          "name": "Walker III, Kenneth",
-          "salary": 3806660,
-          "franchiseId": "0013"
-        },
-        {
-          "id": "17042",
-          "name": "Jeanty, Ashton",
-          "salary": 3740000,
-          "franchiseId": "0014"
-        },
-        {
-          "id": "17044",
-          "name": "Hampton, Omarion",
-          "salary": 3410000,
-          "franchiseId": "0011"
-        },
-        {
-          "id": "17472",
-          "name": "Love, Jeremiyah",
-          "salary": 3400000,
-          "franchiseId": "0007"
-        },
-        {
-          "id": "15253",
-          "name": "Etienne, Travis",
-          "salary": 3250000,
-          "franchiseId": "0003"
-        },
-        {
-          "id": "15972",
-          "name": "Mason, Jordan",
-          "salary": 3100000,
-          "franchiseId": "0006"
-        },
-        {
-          "id": "14085",
-          "name": "Pollard, Tony",
-          "salary": 2750000,
-          "franchiseId": "0002"
-        },
-        {
-          "id": "16178",
-          "name": "Mitchell, Keaton",
-          "salary": 2450250,
-          "franchiseId": "0010"
-        },
-        {
-          "id": "17473",
-          "name": "Price, Jadarian",
-          "salary": 2200000,
-          "franchiseId": "0006"
-        },
-        {
-          "id": "16169",
-          "name": "Charbonnet, Zach",
-          "salary": 2129600,
-          "franchiseId": "0011"
-        },
-        {
-          "id": "14823",
-          "name": "Dowdle, Rico",
-          "salary": 2125000,
-          "franchiseId": "0001"
-        },
-        {
-          "id": "17068",
-          "name": "Harvey, RJ",
-          "salary": 1980000,
-          "franchiseId": "0003"
-        },
-        {
-          "id": "15259",
-          "name": "Stevenson, Rhamondre",
-          "salary": 1800000,
-          "franchiseId": "0004"
-        },
-        {
-          "id": "17043",
-          "name": "Henderson, TreVeyon",
-          "salary": 1540000,
-          "franchiseId": "0003"
-        },
-        {
-          "id": "17051",
-          "name": "Judkins, Quinshon",
-          "salary": 1320000,
-          "franchiseId": "0003"
-        },
-        {
-          "id": "15742",
-          "name": "Warren, Jaylen",
-          "salary": 1200000,
-          "franchiseId": "0001"
-        },
-        {
-          "id": "15712",
-          "name": "Allgeier, Tyler",
-          "salary": 1171280,
-          "franchiseId": "0012"
-        },
-        {
-          "id": "16167",
-          "name": "Achane, De'Von",
-          "salary": 1131350,
-          "franchiseId": "0013"
-        },
-        {
-          "id": "15721",
-          "name": "White, Rachaad",
-          "salary": 1061472.5,
-          "franchiseId": "0007"
-        },
-        {
-          "id": "17048",
-          "name": "Johnson, Kaleb",
-          "salary": 990000,
-          "franchiseId": "0013"
-        },
-        {
-          "id": "16164",
-          "name": "Bigsby, Tank",
-          "salary": 975000,
-          "franchiseId": "0004"
-        },
-        {
-          "id": "15749",
-          "name": "Pacheco, Isiah",
-          "salary": 951665,
-          "franchiseId": "0008"
-        },
-        {
-          "id": "16165",
-          "name": "Spears, Tyjae",
-          "salary": 931700,
-          "franchiseId": "0006"
-        },
-        {
-          "id": "16594",
-          "name": "Benson, Trey",
-          "salary": 907500,
-          "franchiseId": "0002"
-        },
-        {
-          "id": "14797",
-          "name": "Swift, D'Andre",
-          "salary": 825000,
-          "franchiseId": "0013"
-        },
-        {
-          "id": "15716",
-          "name": "Robinson, Brian",
-          "salary": 800000,
-          "franchiseId": "0015"
-        },
-        {
-          "id": "16757",
-          "name": "Vidal, Kimani",
-          "salary": 775000,
-          "franchiseId": "0004"
-        },
-        {
-          "id": "13138",
-          "name": "Hunt, Kareem",
-          "salary": 750000,
-          "franchiseId": "0011"
-        },
-        {
-          "id": "17477",
-          "name": "Coleman, Jonah",
-          "salary": 700000,
-          "franchiseId": "0010"
-        },
-        {
-          "id": "17045",
-          "name": "Skattebo, Cam",
-          "salary": 660000,
-          "franchiseId": "0014"
-        },
-        {
-          "id": "15710",
-          "name": "Williams, Kyren",
-          "salary": 658845,
-          "franchiseId": "0012"
-        },
-        {
-          "id": "16176",
-          "name": "Vaughn, Deuce",
-          "salary": 632225,
-          "franchiseId": "0006"
-        },
-        {
-          "id": "16181",
-          "name": "Brown, Chase",
-          "salary": 632225,
-          "franchiseId": "0016"
-        },
-        {
-          "id": "15713",
-          "name": "Ford, Jerome",
-          "salary": 622242.5,
-          "franchiseId": "0011"
-        },
-        {
-          "id": "16166",
-          "name": "Tucker, Sean",
-          "salary": 598950,
-          "franchiseId": "0002"
-        },
-        {
-          "id": "16610",
-          "name": "Wright, Jaylen",
-          "salary": 574750,
-          "franchiseId": "0001"
-        },
-        {
-          "id": "16603",
-          "name": "Davis, Ray",
-          "salary": 574750,
-          "franchiseId": "0012"
-        },
-        {
-          "id": "16593",
-          "name": "Corum, Blake",
-          "salary": 574750,
-          "franchiseId": "0014"
-        },
-        {
-          "id": "15261",
-          "name": "Hubbard, Chuba",
-          "salary": 565675,
-          "franchiseId": "0002"
-        },
-        {
-          "id": "16174",
-          "name": "Rodriguez, Chris",
-          "salary": 565675,
-          "franchiseId": "0014"
-        },
-        {
-          "id": "15738",
-          "name": "Davis, Malik",
-          "salary": 550000,
-          "franchiseId": "0004"
-        },
-        {
-          "id": "17052",
-          "name": "Tuten, Bhayshul",
-          "salary": 550000,
-          "franchiseId": "0007"
-        },
-        {
-          "id": "17058",
-          "name": "Brooks, Tahj",
-          "salary": 550000,
-          "franchiseId": "0009"
-        },
-        {
-          "id": "14800",
-          "name": "Dobbins, J.K.",
-          "salary": 544500,
-          "franchiseId": "0001"
-        },
-        {
-          "id": "16596",
-          "name": "Allen, Braelon",
-          "salary": 544500,
-          "franchiseId": "0002"
-        },
-        {
-          "id": "16747",
-          "name": "Tracy, Tyrone",
-          "salary": 544500,
-          "franchiseId": "0010"
-        },
-        {
-          "id": "16598",
-          "name": "Irving, Bucky",
-          "salary": 544500,
-          "franchiseId": "0016"
-        },
-        {
-          "id": "16688",
-          "name": "Guerendo, Isaac",
-          "salary": 544500,
-          "franchiseId": "0016"
-        },
-        {
-          "id": "17064",
-          "name": "Hunter, Jarquez",
-          "salary": 522500,
-          "franchiseId": "0002"
-        },
-        {
-          "id": "17069",
-          "name": "Blue, Jaydon",
-          "salary": 522500,
-          "franchiseId": "0009"
-        },
-        {
-          "id": "17047",
-          "name": "Sampson, Dylan",
-          "salary": 522500,
-          "franchiseId": "0016"
-        },
-        {
-          "id": "17476",
-          "name": "Singleton, Nicholas",
-          "salary": 500000,
-          "franchiseId": "0016"
-        },
-        {
-          "id": "17049",
-          "name": "Smith, Brashard",
-          "salary": 495000,
-          "franchiseId": "0005"
-        },
-        {
-          "id": "17059",
-          "name": "Gordon, Ollie",
-          "salary": 495000,
-          "franchiseId": "0007"
-        },
-        {
-          "id": "17256",
-          "name": "Croskey-Merritt, Jacory",
-          "salary": 495000,
-          "franchiseId": "0007"
-        },
-        {
-          "id": "17055",
-          "name": "James, Jordan",
-          "salary": 495000,
-          "franchiseId": "0007"
-        },
-        {
-          "id": "17053",
-          "name": "Marks, Woody",
-          "salary": 495000,
-          "franchiseId": "0008"
-        },
-        {
-          "id": "17060",
-          "name": "Giddens, DJ",
-          "salary": 495000,
-          "franchiseId": "0009"
-        },
-        {
-          "id": "17056",
-          "name": "Etienne, Trevor",
-          "salary": 495000,
-          "franchiseId": "0010"
-        },
-        {
-          "id": "17482",
-          "name": "Washington Jr., Mike",
-          "salary": 475000,
-          "franchiseId": "0001"
-        },
-        {
-          "id": "17474",
-          "name": "Johnson, Emmett",
-          "salary": 475000,
-          "franchiseId": "0011"
-        },
-        {
-          "id": "17478",
-          "name": "Allen, Kaytron",
-          "salary": 475000,
-          "franchiseId": "0013"
-        },
-        {
-          "id": "15255",
-          "name": "Gainwell, Kenneth",
-          "salary": 467500,
-          "franchiseId": "0001"
-        },
-        {
-          "id": "16432",
-          "name": "Wilson, Emanuel",
-          "salary": 467500,
-          "franchiseId": "0001"
-        },
-        {
-          "id": "17066",
-          "name": "Monangai, Kyle",
-          "salary": 467500,
-          "franchiseId": "0005"
-        },
-        {
-          "id": "16597",
-          "name": "Brooks, Jonathon",
-          "salary": 467500,
-          "franchiseId": "0009"
-        },
-        {
-          "id": "16604",
-          "name": "Lloyd, MarShawn",
-          "salary": 467500,
-          "franchiseId": "0009"
-        },
-        {
-          "id": "14095",
-          "name": "Johnson, Ty",
-          "salary": 467500,
-          "franchiseId": "0015"
-        },
-        {
-          "id": "16608",
-          "name": "Holani, George",
-          "salary": 450000,
-          "franchiseId": "0002"
-        },
-        {
-          "id": "14080",
-          "name": "Singletary, Devin",
-          "salary": 450000,
-          "franchiseId": "0004"
-        },
-        {
-          "id": "17481",
-          "name": "Claiborne, Demond",
-          "salary": 450000,
-          "franchiseId": "0007"
-        },
-        {
-          "id": "17485",
-          "name": "Black, Kaelon",
-          "salary": 450000,
-          "franchiseId": "0009"
-        },
-        {
-          "id": "17652",
-          "name": "Randall, Adam",
-          "salary": 450000,
-          "franchiseId": "0011"
-        },
-        {
-          "id": "17486",
-          "name": "Miller, Jam",
-          "salary": 450000,
-          "franchiseId": "0011"
-        },
-        {
-          "id": "13133",
-          "name": "Perine, Samaje",
-          "salary": 425000,
-          "franchiseId": "0004"
-        },
-        {
-          "id": "17685",
-          "name": "Heidenreich, Eli",
-          "salary": 425000,
-          "franchiseId": "0006"
-        },
-        {
-          "id": "16752",
-          "name": "Davis, Isaiah",
-          "salary": 425000,
-          "franchiseId": "0015"
-        }
-      ]
-    },
     "PK": {
-      "totalPlayers": 26,
-      "top3Average": 1094440,
-      "top5Average": 920664,
-      "top10Average": 761556.25,
-      "starterAverage": 677530.47,
-      "starterMedian": 605000,
+      "totalPlayers": 31,
+      "top3Average": 1014440,
+      "top5Average": 854112.5,
+      "top10Average": 714123.75,
+      "starterAverage": 625030.47,
+      "starterMedian": 570337.5,
       "starterCount": 16,
-      "averageSalary": 591172.6,
-      "medianSalary": 537500,
+      "averageSalary": 529047.98,
+      "medianSalary": 467500,
       "topPlayers": [
         {
           "id": "16414",
@@ -1418,18 +42,6 @@
           "name": "Butker, Harrison",
           "salary": 958320,
           "franchiseId": "0004"
-        },
-        {
-          "id": "15979",
-          "name": "Dicker, Cameron",
-          "salary": 900000,
-          "franchiseId": "0012"
-        },
-        {
-          "id": "12956",
-          "name": "Lutz, Wil",
-          "salary": 660000,
-          "franchiseId": "0002"
         },
         {
           "id": "17222",
@@ -1456,12 +68,6 @@
           "franchiseId": "0008"
         },
         {
-          "id": "11945",
-          "name": "Santos, Cairo",
-          "salary": 605000,
-          "franchiseId": "0011"
-        },
-        {
           "id": "16846",
           "name": "Bates, Jake",
           "salary": 575000,
@@ -1486,22 +92,16 @@
           "franchiseId": "0014"
         },
         {
-          "id": "16843",
-          "name": "Mevis, Harrison",
-          "salary": 525000,
-          "franchiseId": "0004"
-        },
-        {
           "id": "16681",
           "name": "Reichard, Will",
           "salary": 514250,
           "franchiseId": "0009"
         },
         {
-          "id": "16775",
-          "name": "Karty, Joshua",
-          "salary": 495000,
-          "franchiseId": "0011"
+          "id": "12956",
+          "name": "Lutz, Wil",
+          "salary": 475000,
+          "franchiseId": "0013"
         },
         {
           "id": "16680",
@@ -1522,28 +122,34 @@
           "franchiseId": "0010"
         },
         {
-          "id": "13718",
-          "name": "Carlson, Daniel",
-          "salary": 467500,
-          "franchiseId": "0014"
-        },
-        {
           "id": "12437",
           "name": "Myers, Jason",
           "salary": 467500,
           "franchiseId": "0015"
         },
         {
-          "id": "16444",
-          "name": "Grupe, Blake",
-          "salary": 467500,
-          "franchiseId": "0015"
+          "id": "10976",
+          "name": "Tucker, Justin",
+          "salary": 450000,
+          "franchiseId": "0008"
         },
         {
-          "id": "14600",
-          "name": "Slye, Joey",
-          "salary": 450000,
-          "franchiseId": "0013"
+          "id": "16292",
+          "name": "Ryland, Chad",
+          "salary": 425000,
+          "franchiseId": "0001"
+        },
+        {
+          "id": "17736",
+          "name": "Zvada, Dominic",
+          "salary": 425000,
+          "franchiseId": "0002"
+        },
+        {
+          "id": "11947",
+          "name": "McManus, Brandon",
+          "salary": 425000,
+          "franchiseId": "0004"
         },
         {
           "id": "13303",
@@ -1562,37 +168,79 @@
           "name": "Sanders, Jason",
           "salary": 425000,
           "franchiseId": "0006"
+        },
+        {
+          "id": "17726",
+          "name": "Stevens, Drew",
+          "salary": 425000,
+          "franchiseId": "0006"
+        },
+        {
+          "id": "11945",
+          "name": "Santos, Cairo",
+          "salary": 425000,
+          "franchiseId": "0010"
+        },
+        {
+          "id": "14983",
+          "name": "Bass, Tyler",
+          "salary": 425000,
+          "franchiseId": "0012"
+        },
+        {
+          "id": "16419",
+          "name": "Szmyt, Andre",
+          "salary": 425000,
+          "franchiseId": "0012"
+        },
+        {
+          "id": "14244",
+          "name": "Gay, Matt",
+          "salary": 425000,
+          "franchiseId": "0014"
+        },
+        {
+          "id": "16896",
+          "name": "Shrader, Spencer",
+          "salary": 425000,
+          "franchiseId": "0015"
+        },
+        {
+          "id": "17668",
+          "name": "Smack, Trey",
+          "salary": 425000,
+          "franchiseId": "0016"
+        },
+        {
+          "id": "14600",
+          "name": "Slye, Joey",
+          "salary": 425000,
+          "franchiseId": "0016"
         }
       ]
     },
     "Def": {
-      "totalPlayers": 32,
-      "top3Average": 1970833.33,
-      "top5Average": 1717900,
-      "top10Average": 1407400,
-      "starterAverage": 1225104.38,
-      "starterMedian": 1062500,
+      "totalPlayers": 31,
+      "top3Average": 1950666.67,
+      "top5Average": 1657400,
+      "top10Average": 1355150,
+      "starterAverage": 1181620,
+      "starterMedian": 1025000,
       "starterCount": 16,
-      "averageSalary": 938069.38,
-      "medianSalary": 853437.5,
+      "averageSalary": 906414.35,
+      "medianSalary": 816750,
       "topPlayers": [
         {
           "id": "0511",
           "name": "Broncos, Denver",
           "salary": 2525000,
-          "franchiseId": "0008"
+          "franchiseId": "0014"
         },
         {
           "id": "0512",
           "name": "Chiefs, Kansas City",
           "salary": 1875000,
           "franchiseId": "0010"
-        },
-        {
-          "id": "0523",
-          "name": "Packers, Green Bay",
-          "salary": 1512500,
-          "franchiseId": "0007"
         },
         {
           "id": "0530",
@@ -1671,12 +319,6 @@
           "name": "Jaguars, Jacksonville",
           "salary": 875000,
           "franchiseId": "0007"
-        },
-        {
-          "id": "0505",
-          "name": "Jets, New York",
-          "salary": 831875,
-          "franchiseId": "0014"
         },
         {
           "id": "0503",
@@ -1767,19 +409,25 @@
           "name": "Titans, Tennessee",
           "salary": 467500,
           "franchiseId": "0006"
+        },
+        {
+          "id": "0523",
+          "name": "Packers, Green Bay",
+          "salary": 425000,
+          "franchiseId": "0014"
         }
       ]
     },
     "TE": {
-      "totalPlayers": 60,
+      "totalPlayers": 62,
       "top3Average": 5583333.33,
       "top5Average": 5142672,
       "top10Average": 4266237.25,
-      "starterAverage": 3126490.14,
+      "starterAverage": 3109684.58,
       "starterMedian": 2637500,
       "starterCount": 18,
-      "averageSalary": 1366952.21,
-      "medianSalary": 658845,
+      "averageSalary": 1304290.93,
+      "medianSalary": 589875,
       "topPlayers": [
         {
           "id": "13299",
@@ -1872,12 +520,6 @@
           "franchiseId": "0009"
         },
         {
-          "id": "11247",
-          "name": "Ertz, Zach",
-          "salary": 1512500,
-          "franchiseId": "0012"
-        },
-        {
           "id": "12676",
           "name": "Henry, Hunter",
           "salary": 1500000,
@@ -1932,12 +574,6 @@
           "franchiseId": "0011"
         },
         {
-          "id": "16036",
-          "name": "Tonges, Jake",
-          "salary": 800000,
-          "franchiseId": "0012"
-        },
-        {
           "id": "16212",
           "name": "Mayer, Michael",
           "salary": 798600,
@@ -1962,12 +598,6 @@
           "franchiseId": "0013"
         },
         {
-          "id": "15889",
-          "name": "Okonkwo, Chigoziem",
-          "salary": 658845,
-          "franchiseId": "0014"
-        },
-        {
           "id": "13192",
           "name": "Njoku, David",
           "salary": 650000,
@@ -1980,22 +610,10 @@
           "franchiseId": "0008"
         },
         {
-          "id": "16644",
-          "name": "Sinnott, Ben",
-          "salary": 605000,
-          "franchiseId": "0015"
-        },
-        {
           "id": "17106",
           "name": "Taylor, Mason",
           "salary": 605000,
           "franchiseId": "0015"
-        },
-        {
-          "id": "16642",
-          "name": "Stover, Cade",
-          "salary": 574750,
-          "franchiseId": "0001"
         },
         {
           "id": "16643",
@@ -2112,10 +730,34 @@
           "franchiseId": "0010"
         },
         {
+          "id": "12263",
+          "name": "Waller, Darren",
+          "salary": 450000,
+          "franchiseId": "0012"
+        },
+        {
           "id": "17566",
           "name": "Royer, Joe",
           "salary": 450000,
           "franchiseId": "0016"
+        },
+        {
+          "id": "15889",
+          "name": "Okonkwo, Chigoziem",
+          "salary": 425000,
+          "franchiseId": "0001"
+        },
+        {
+          "id": "16216",
+          "name": "Washington, Darnell",
+          "salary": 425000,
+          "franchiseId": "0004"
+        },
+        {
+          "id": "12678",
+          "name": "Higbee, Tyler",
+          "salary": 425000,
+          "franchiseId": "0005"
         },
         {
           "id": "17605",
@@ -2124,10 +766,22 @@
           "franchiseId": "0005"
         },
         {
+          "id": "15795",
+          "name": "Kolar, Charlie",
+          "salary": 425000,
+          "franchiseId": "0009"
+        },
+        {
           "id": "16645",
           "name": "All, Erick",
           "salary": 425000,
           "franchiseId": "0010"
+        },
+        {
+          "id": "15873",
+          "name": "Bellinger, Daniel",
+          "salary": 425000,
+          "franchiseId": "0014"
         },
         {
           "id": "16219",
@@ -2140,19 +794,1425 @@
           "name": "Koziol, Tanner",
           "salary": 425000,
           "franchiseId": "0015"
+        },
+        {
+          "id": "15332",
+          "name": "Tremble, Tommy",
+          "salary": 425000,
+          "franchiseId": "0016"
+        }
+      ]
+    },
+    "RB": {
+      "totalPlayers": 89,
+      "top3Average": 9100000,
+      "top5Average": 8198000,
+      "top10Average": 6748956.45,
+      "starterAverage": 4047115.15,
+      "starterMedian": 3575000,
+      "starterCount": 30,
+      "averageSalary": 1740139.29,
+      "medianSalary": 575000,
+      "topPlayers": [
+        {
+          "id": "13130",
+          "name": "McCaffrey, Christian",
+          "salary": 10800000,
+          "franchiseId": "0016"
+        },
+        {
+          "id": "12626",
+          "name": "Henry, Derrick",
+          "salary": 8800000,
+          "franchiseId": "0015"
+        },
+        {
+          "id": "14802",
+          "name": "Taylor, Jonathan",
+          "salary": 7700000,
+          "franchiseId": "0009"
+        },
+        {
+          "id": "13604",
+          "name": "Barkley, Saquon",
+          "salary": 7200000,
+          "franchiseId": "0008"
+        },
+        {
+          "id": "13319",
+          "name": "Jones, Aaron",
+          "salary": 6490000,
+          "franchiseId": "0006"
+        },
+        {
+          "id": "15715",
+          "name": "Cook, James",
+          "salary": 6346224.5,
+          "franchiseId": "0005"
+        },
+        {
+          "id": "13132",
+          "name": "Kamara, Alvin",
+          "salary": 6050000,
+          "franchiseId": "0004"
+        },
+        {
+          "id": "15708",
+          "name": "Hall, Breece",
+          "salary": 4977940,
+          "franchiseId": "0002"
+        },
+        {
+          "id": "15256",
+          "name": "Williams, Javonte",
+          "salary": 4600000,
+          "franchiseId": "0012"
+        },
+        {
+          "id": "16161",
+          "name": "Robinson, Bijan",
+          "salary": 4525400,
+          "franchiseId": "0010"
+        },
+        {
+          "id": "14071",
+          "name": "Montgomery, David",
+          "salary": 4400000,
+          "franchiseId": "0005"
+        },
+        {
+          "id": "16162",
+          "name": "Gibbs, Jahmyr",
+          "salary": 4126100,
+          "franchiseId": "0008"
+        },
+        {
+          "id": "14073",
+          "name": "Jacobs, Josh",
+          "salary": 4025000,
+          "franchiseId": "0014"
+        },
+        {
+          "id": "15711",
+          "name": "Walker III, Kenneth",
+          "salary": 3806660,
+          "franchiseId": "0013"
+        },
+        {
+          "id": "17042",
+          "name": "Jeanty, Ashton",
+          "salary": 3740000,
+          "franchiseId": "0014"
+        },
+        {
+          "id": "17044",
+          "name": "Hampton, Omarion",
+          "salary": 3410000,
+          "franchiseId": "0011"
+        },
+        {
+          "id": "17472",
+          "name": "Love, Jeremiyah",
+          "salary": 3400000,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "15253",
+          "name": "Etienne, Travis",
+          "salary": 3250000,
+          "franchiseId": "0003"
+        },
+        {
+          "id": "15972",
+          "name": "Mason, Jordan",
+          "salary": 3100000,
+          "franchiseId": "0006"
+        },
+        {
+          "id": "14085",
+          "name": "Pollard, Tony",
+          "salary": 2750000,
+          "franchiseId": "0002"
+        },
+        {
+          "id": "16178",
+          "name": "Mitchell, Keaton",
+          "salary": 2450250,
+          "franchiseId": "0010"
+        },
+        {
+          "id": "17473",
+          "name": "Price, Jadarian",
+          "salary": 2200000,
+          "franchiseId": "0006"
+        },
+        {
+          "id": "16169",
+          "name": "Charbonnet, Zach",
+          "salary": 2129600,
+          "franchiseId": "0011"
+        },
+        {
+          "id": "14823",
+          "name": "Dowdle, Rico",
+          "salary": 2125000,
+          "franchiseId": "0011"
+        },
+        {
+          "id": "17068",
+          "name": "Harvey, RJ",
+          "salary": 1980000,
+          "franchiseId": "0003"
+        },
+        {
+          "id": "15259",
+          "name": "Stevenson, Rhamondre",
+          "salary": 1800000,
+          "franchiseId": "0004"
+        },
+        {
+          "id": "17043",
+          "name": "Henderson, TreVeyon",
+          "salary": 1540000,
+          "franchiseId": "0003"
+        },
+        {
+          "id": "17051",
+          "name": "Judkins, Quinshon",
+          "salary": 1320000,
+          "franchiseId": "0003"
+        },
+        {
+          "id": "15742",
+          "name": "Warren, Jaylen",
+          "salary": 1200000,
+          "franchiseId": "0001"
+        },
+        {
+          "id": "15712",
+          "name": "Allgeier, Tyler",
+          "salary": 1171280,
+          "franchiseId": "0012"
+        },
+        {
+          "id": "16167",
+          "name": "Achane, De'Von",
+          "salary": 1131350,
+          "franchiseId": "0013"
+        },
+        {
+          "id": "15721",
+          "name": "White, Rachaad",
+          "salary": 1061472.5,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "16164",
+          "name": "Bigsby, Tank",
+          "salary": 975000,
+          "franchiseId": "0004"
+        },
+        {
+          "id": "16165",
+          "name": "Spears, Tyjae",
+          "salary": 931700,
+          "franchiseId": "0006"
+        },
+        {
+          "id": "16594",
+          "name": "Benson, Trey",
+          "salary": 907500,
+          "franchiseId": "0002"
+        },
+        {
+          "id": "14797",
+          "name": "Swift, D'Andre",
+          "salary": 825000,
+          "franchiseId": "0013"
+        },
+        {
+          "id": "15716",
+          "name": "Robinson, Brian",
+          "salary": 800000,
+          "franchiseId": "0015"
+        },
+        {
+          "id": "16757",
+          "name": "Vidal, Kimani",
+          "salary": 775000,
+          "franchiseId": "0004"
+        },
+        {
+          "id": "16171",
+          "name": "Miller, Kendre",
+          "salary": 775000,
+          "franchiseId": "0015"
+        },
+        {
+          "id": "14086",
+          "name": "Hill, Justice",
+          "salary": 725000,
+          "franchiseId": "0001"
+        },
+        {
+          "id": "17477",
+          "name": "Coleman, Jonah",
+          "salary": 700000,
+          "franchiseId": "0010"
+        },
+        {
+          "id": "17045",
+          "name": "Skattebo, Cam",
+          "salary": 660000,
+          "franchiseId": "0014"
+        },
+        {
+          "id": "15710",
+          "name": "Williams, Kyren",
+          "salary": 658845,
+          "franchiseId": "0012"
+        },
+        {
+          "id": "16181",
+          "name": "Brown, Chase",
+          "salary": 632225,
+          "franchiseId": "0016"
+        },
+        {
+          "id": "17274",
+          "name": "Kiner, Corey",
+          "salary": 575000,
+          "franchiseId": "0001"
+        },
+        {
+          "id": "16603",
+          "name": "Davis, Ray",
+          "salary": 574750,
+          "franchiseId": "0012"
+        },
+        {
+          "id": "16593",
+          "name": "Corum, Blake",
+          "salary": 574750,
+          "franchiseId": "0014"
+        },
+        {
+          "id": "15261",
+          "name": "Hubbard, Chuba",
+          "salary": 565675,
+          "franchiseId": "0002"
+        },
+        {
+          "id": "16174",
+          "name": "Rodriguez, Chris",
+          "salary": 565675,
+          "franchiseId": "0014"
+        },
+        {
+          "id": "15738",
+          "name": "Davis, Malik",
+          "salary": 550000,
+          "franchiseId": "0004"
+        },
+        {
+          "id": "17052",
+          "name": "Tuten, Bhayshul",
+          "salary": 550000,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "14800",
+          "name": "Dobbins, J.K.",
+          "salary": 544500,
+          "franchiseId": "0001"
+        },
+        {
+          "id": "16596",
+          "name": "Allen, Braelon",
+          "salary": 544500,
+          "franchiseId": "0002"
+        },
+        {
+          "id": "16747",
+          "name": "Tracy, Tyrone",
+          "salary": 544500,
+          "franchiseId": "0010"
+        },
+        {
+          "id": "16598",
+          "name": "Irving, Bucky",
+          "salary": 544500,
+          "franchiseId": "0016"
+        },
+        {
+          "id": "16688",
+          "name": "Guerendo, Isaac",
+          "salary": 544500,
+          "franchiseId": "0016"
+        },
+        {
+          "id": "17475",
+          "name": "McGowan, Seth",
+          "salary": 525000,
+          "franchiseId": "0010"
+        },
+        {
+          "id": "17047",
+          "name": "Sampson, Dylan",
+          "salary": 522500,
+          "franchiseId": "0016"
+        },
+        {
+          "id": "17476",
+          "name": "Singleton, Nicholas",
+          "salary": 500000,
+          "franchiseId": "0016"
+        },
+        {
+          "id": "17049",
+          "name": "Smith, Brashard",
+          "salary": 495000,
+          "franchiseId": "0005"
+        },
+        {
+          "id": "17059",
+          "name": "Gordon II, Ollie",
+          "salary": 495000,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "17055",
+          "name": "James, Jordan",
+          "salary": 495000,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "17256",
+          "name": "Croskey-Merritt, Jacory",
+          "salary": 495000,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "17053",
+          "name": "Marks, Woody",
+          "salary": 495000,
+          "franchiseId": "0008"
+        },
+        {
+          "id": "17056",
+          "name": "Etienne, Trevor",
+          "salary": 495000,
+          "franchiseId": "0010"
+        },
+        {
+          "id": "17482",
+          "name": "Washington Jr., Mike",
+          "salary": 475000,
+          "franchiseId": "0001"
+        },
+        {
+          "id": "17474",
+          "name": "Johnson, Emmett",
+          "salary": 475000,
+          "franchiseId": "0011"
+        },
+        {
+          "id": "16432",
+          "name": "Wilson, Emanuel",
+          "salary": 467500,
+          "franchiseId": "0001"
+        },
+        {
+          "id": "15255",
+          "name": "Gainwell, Kenneth",
+          "salary": 467500,
+          "franchiseId": "0001"
+        },
+        {
+          "id": "17066",
+          "name": "Monangai, Kyle",
+          "salary": 467500,
+          "franchiseId": "0005"
+        },
+        {
+          "id": "16604",
+          "name": "Lloyd, MarShawn",
+          "salary": 467500,
+          "franchiseId": "0009"
+        },
+        {
+          "id": "16597",
+          "name": "Brooks, Jonathon",
+          "salary": 467500,
+          "franchiseId": "0009"
+        },
+        {
+          "id": "14095",
+          "name": "Johnson, Ty",
+          "salary": 467500,
+          "franchiseId": "0015"
+        },
+        {
+          "id": "14080",
+          "name": "Singletary, Devin",
+          "salary": 450000,
+          "franchiseId": "0004"
+        },
+        {
+          "id": "17481",
+          "name": "Claiborne, Demond",
+          "salary": 450000,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "16678",
+          "name": "Vaki, Sione",
+          "salary": 450000,
+          "franchiseId": "0008"
+        },
+        {
+          "id": "17048",
+          "name": "Johnson, Kaleb",
+          "salary": 450000,
+          "franchiseId": "0009"
+        },
+        {
+          "id": "17485",
+          "name": "Black, Kaelon",
+          "salary": 450000,
+          "franchiseId": "0009"
+        },
+        {
+          "id": "17652",
+          "name": "Randall, Adam",
+          "salary": 450000,
+          "franchiseId": "0011"
+        },
+        {
+          "id": "16166",
+          "name": "Tucker, Sean",
+          "salary": 425000,
+          "franchiseId": "0001"
+        },
+        {
+          "id": "13133",
+          "name": "Perine, Samaje",
+          "salary": 425000,
+          "franchiseId": "0004"
+        },
+        {
+          "id": "16595",
+          "name": "Estime, Audric",
+          "salary": 425000,
+          "franchiseId": "0006"
+        },
+        {
+          "id": "17685",
+          "name": "Heidenreich, Eli",
+          "salary": 425000,
+          "franchiseId": "0006"
+        },
+        {
+          "id": "17069",
+          "name": "Blue, Jaydon",
+          "salary": 425000,
+          "franchiseId": "0008"
+        },
+        {
+          "id": "16601",
+          "name": "Shipley, Will",
+          "salary": 425000,
+          "franchiseId": "0008"
+        },
+        {
+          "id": "15727",
+          "name": "Knight, Bam",
+          "salary": 425000,
+          "franchiseId": "0009"
+        },
+        {
+          "id": "16613",
+          "name": "Laube, Dylan",
+          "salary": 425000,
+          "franchiseId": "0010"
+        },
+        {
+          "id": "16610",
+          "name": "Wright, Jaylen",
+          "salary": 425000,
+          "franchiseId": "0014"
+        },
+        {
+          "id": "15749",
+          "name": "Pacheco, Isiah",
+          "salary": 425000,
+          "franchiseId": "0014"
+        }
+      ]
+    },
+    "WR": {
+      "totalPlayers": 140,
+      "top3Average": 9933333.33,
+      "top5Average": 9660000,
+      "top10Average": 8274954.37,
+      "starterAverage": 3961738.15,
+      "starterMedian": 3093150,
+      "starterCount": 48,
+      "averageSalary": 1816074.79,
+      "medianSalary": 800263.75,
+      "topPlayers": [
+        {
+          "id": "15287",
+          "name": "St. Brown, Amon-Ra",
+          "salary": 10000000,
+          "franchiseId": "0001"
+        },
+        {
+          "id": "15281",
+          "name": "Chase, Ja'Marr",
+          "salary": 10000000,
+          "franchiseId": "0013"
+        },
+        {
+          "id": "14836",
+          "name": "Jefferson, Justin",
+          "salary": 9800000,
+          "franchiseId": "0009"
+        },
+        {
+          "id": "14832",
+          "name": "Lamb, CeeDee",
+          "salary": 9500000,
+          "franchiseId": "0002"
+        },
+        {
+          "id": "15290",
+          "name": "Collins, Nico",
+          "salary": 9000000,
+          "franchiseId": "0016"
+        },
+        {
+          "id": "15751",
+          "name": "London, Drake",
+          "salary": 8544543.7,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "14104",
+          "name": "Brown, A.J.",
+          "salary": 8360000,
+          "franchiseId": "0008"
+        },
+        {
+          "id": "15282",
+          "name": "Smith, DeVonta",
+          "salary": 6525000,
+          "franchiseId": "0006"
+        },
+        {
+          "id": "15284",
+          "name": "Waddle, Jaylen",
+          "salary": 5575000,
+          "franchiseId": "0011"
+        },
+        {
+          "id": "13164",
+          "name": "Kupp, Cooper",
+          "salary": 5445000,
+          "franchiseId": "0014"
+        },
+        {
+          "id": "14109",
+          "name": "McLaurin, Terry",
+          "salary": 5142500,
+          "franchiseId": "0015"
+        },
+        {
+          "id": "15789",
+          "name": "Watson, Christian",
+          "salary": 4750000,
+          "franchiseId": "0013"
+        },
+        {
+          "id": "14835",
+          "name": "Higgins, Tee",
+          "salary": 4525000,
+          "franchiseId": "0002"
+        },
+        {
+          "id": "13163",
+          "name": "Godwin, Chris",
+          "salary": 4325750,
+          "franchiseId": "0010"
+        },
+        {
+          "id": "16614",
+          "name": "Harrison Jr., Marvin",
+          "salary": 4235000,
+          "franchiseId": "0009"
+        },
+        {
+          "id": "11671",
+          "name": "Evans, Mike",
+          "salary": 4000000,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "16615",
+          "name": "Nabers, Malik",
+          "salary": 3872000,
+          "franchiseId": "0010"
+        },
+        {
+          "id": "16185",
+          "name": "Smith-Njigba, Jaxon",
+          "salary": 3859900,
+          "franchiseId": "0016"
+        },
+        {
+          "id": "16186",
+          "name": "Addison, Jordan",
+          "salary": 3460600,
+          "franchiseId": "0004"
+        },
+        {
+          "id": "14136",
+          "name": "Samuel, Deebo",
+          "salary": 3300000,
+          "franchiseId": "0015"
+        },
+        {
+          "id": "13635",
+          "name": "Moore, D.J.",
+          "salary": 3250000,
+          "franchiseId": "0001"
+        },
+        {
+          "id": "17074",
+          "name": "Hunter, Travis",
+          "salary": 3190000,
+          "franchiseId": "0004"
+        },
+        {
+          "id": "16616",
+          "name": "Odunze, Rome",
+          "salary": 3146000,
+          "franchiseId": "0015"
+        },
+        {
+          "id": "11675",
+          "name": "Adams, Davante",
+          "salary": 3125000,
+          "franchiseId": "0011"
+        },
+        {
+          "id": "16190",
+          "name": "Flowers, Zay",
+          "salary": 3061300,
+          "franchiseId": "0002"
+        },
+        {
+          "id": "14860",
+          "name": "Jennings, Jauan",
+          "salary": 3000000,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "17497",
+          "name": "Tate, Carnell",
+          "salary": 2900000,
+          "franchiseId": "0014"
+        },
+        {
+          "id": "17071",
+          "name": "McMillan, Tetairoa",
+          "salary": 2860000,
+          "franchiseId": "0010"
+        },
+        {
+          "id": "15753",
+          "name": "Wilson, Garrett",
+          "salary": 2708585,
+          "franchiseId": "0016"
+        },
+        {
+          "id": "16188",
+          "name": "Johnston, Quentin",
+          "salary": 2462350,
+          "franchiseId": "0004"
+        },
+        {
+          "id": "15754",
+          "name": "Olave, Chris",
+          "salary": 2452367.5,
+          "franchiseId": "0012"
+        },
+        {
+          "id": "16620",
+          "name": "Worthy, Xavier",
+          "salary": 2420000,
+          "franchiseId": "0015"
+        },
+        {
+          "id": "17498",
+          "name": "Tyson, Jordyn",
+          "salary": 2300000,
+          "franchiseId": "0003"
+        },
+        {
+          "id": "14127",
+          "name": "Meyers, Jakobi",
+          "salary": 2227500,
+          "franchiseId": "0010"
+        },
+        {
+          "id": "14840",
+          "name": "Aiyuk, Brandon",
+          "salary": 2147750,
+          "franchiseId": "0014"
+        },
+        {
+          "id": "14105",
+          "name": "Brown, Marquise",
+          "salary": 2117500,
+          "franchiseId": "0006"
+        },
+        {
+          "id": "14102",
+          "name": "Metcalf, DK",
+          "salary": 2050000,
+          "franchiseId": "0009"
+        },
+        {
+          "id": "16618",
+          "name": "Thomas Jr., Brian",
+          "salary": 2026750,
+          "franchiseId": "0003"
+        },
+        {
+          "id": "16192",
+          "name": "Washington, Parker",
+          "salary": 2000000,
+          "franchiseId": "0001"
+        },
+        {
+          "id": "16080",
+          "name": "Shaheed, Rashid",
+          "salary": 2000000,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "17499",
+          "name": "Lemon, Makai",
+          "salary": 2000000,
+          "franchiseId": "0016"
+        },
+        {
+          "id": "15756",
+          "name": "Williams, Jameson",
+          "salary": 1976535,
+          "franchiseId": "0010"
+        },
+        {
+          "id": "16627",
+          "name": "McConkey, Ladd",
+          "salary": 1875500,
+          "franchiseId": "0005"
+        },
+        {
+          "id": "12186",
+          "name": "Diggs, Stefon",
+          "salary": 1870000,
+          "franchiseId": "0012"
+        },
+        {
+          "id": "14833",
+          "name": "Jeudy, Jerry",
+          "salary": 1815000,
+          "franchiseId": "0003"
+        },
+        {
+          "id": "14842",
+          "name": "Pittman, Michael",
+          "salary": 1677500,
+          "franchiseId": "0010"
+        },
+        {
+          "id": "12801",
+          "name": "Hill, Tyreek",
+          "salary": 1650000,
+          "franchiseId": "0003"
+        },
+        {
+          "id": "16617",
+          "name": "Coleman, Keon",
+          "salary": 1633500,
+          "franchiseId": "0011"
+        },
+        {
+          "id": "15762",
+          "name": "Pickens, George",
+          "salary": 1573907.5,
+          "franchiseId": "0012"
+        },
+        {
+          "id": "17501",
+          "name": "Concepcion, KC",
+          "salary": 1550000,
+          "franchiseId": "0013"
+        },
+        {
+          "id": "17081",
+          "name": "Egbuka, Emeka",
+          "salary": 1540000,
+          "franchiseId": "0008"
+        },
+        {
+          "id": "13629",
+          "name": "Ridley, Calvin",
+          "salary": 1464100,
+          "franchiseId": "0006"
+        },
+        {
+          "id": "17512",
+          "name": "Williams, Antonio",
+          "salary": 1400000,
+          "franchiseId": "0001"
+        },
+        {
+          "id": "17500",
+          "name": "Boston, Denzel",
+          "salary": 1350000,
+          "franchiseId": "0015"
+        },
+        {
+          "id": "17075",
+          "name": "Golden, Matthew",
+          "salary": 1265000,
+          "franchiseId": "0012"
+        },
+        {
+          "id": "15293",
+          "name": "Bateman, Rashod",
+          "salary": 1250000,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "17502",
+          "name": "Cooper Jr., Omar",
+          "salary": 1225000,
+          "franchiseId": "0012"
+        },
+        {
+          "id": "16639",
+          "name": "Legette, Xavier",
+          "salary": 1210000,
+          "franchiseId": "0003"
+        },
+        {
+          "id": "17070",
+          "name": "Burden, Luther",
+          "salary": 1182500,
+          "franchiseId": "0005"
+        },
+        {
+          "id": "15768",
+          "name": "Pierce, Alec",
+          "salary": 1171280,
+          "franchiseId": "0003"
+        },
+        {
+          "id": "17503",
+          "name": "Bernard, Germie",
+          "salary": 1150000,
+          "franchiseId": "0002"
+        },
+        {
+          "id": "16622",
+          "name": "Pearsall, Ricky",
+          "salary": 1089000,
+          "franchiseId": "0003"
+        },
+        {
+          "id": "17509",
+          "name": "Brazzell II, Chris",
+          "salary": 1075000,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "16201",
+          "name": "Hutchinson, Xavier",
+          "salary": 1000000,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "17514",
+          "name": "Stribling, De'Zhaun",
+          "salary": 1000000,
+          "franchiseId": "0009"
+        },
+        {
+          "id": "13630",
+          "name": "Sutton, Courtland",
+          "salary": 1000000,
+          "franchiseId": "0013"
+        },
+        {
+          "id": "17083",
+          "name": "Higgins, Jayden",
+          "salary": 990000,
+          "franchiseId": "0009"
+        },
+        {
+          "id": "17078",
+          "name": "Bech, Jack",
+          "salary": 880000,
+          "franchiseId": "0008"
+        },
+        {
+          "id": "16631",
+          "name": "Polk, Ja'Lynn",
+          "salary": 847000,
+          "franchiseId": "0003"
+        },
+        {
+          "id": "16194",
+          "name": "Rice, Rashee",
+          "salary": 831875,
+          "franchiseId": "0009"
+        },
+        {
+          "id": "15757",
+          "name": "Robinson, Wan'Dale",
+          "salary": 768652.5,
+          "franchiseId": "0001"
+        },
+        {
+          "id": "15761",
+          "name": "Shakir, Khalil",
+          "salary": 768652.5,
+          "franchiseId": "0005"
+        },
+        {
+          "id": "16619",
+          "name": "Franklin, Troy",
+          "salary": 756250,
+          "franchiseId": "0003"
+        },
+        {
+          "id": "16184",
+          "name": "Reed, Jayden",
+          "salary": 732050,
+          "franchiseId": "0002"
+        },
+        {
+          "id": "15786",
+          "name": "Nailor, Jalen",
+          "salary": 725000,
+          "franchiseId": "0008"
+        },
+        {
+          "id": "17511",
+          "name": "Fields, Malachi",
+          "salary": 700000,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "16187",
+          "name": "Downs, Josh",
+          "salary": 698775,
+          "franchiseId": "0009"
+        },
+        {
+          "id": "15779",
+          "name": "Doubs, Romeo",
+          "salary": 695447.5,
+          "franchiseId": "0002"
+        },
+        {
+          "id": "11222",
+          "name": "Allen, Keenan",
+          "salary": 687500,
+          "franchiseId": "0014"
+        },
+        {
+          "id": "16204",
+          "name": "Dell, Tank",
+          "salary": 665500,
+          "franchiseId": "0015"
+        },
+        {
+          "id": "17072",
+          "name": "Harris, Tre",
+          "salary": 660000,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "17506",
+          "name": "Bell, Chris",
+          "salary": 650000,
+          "franchiseId": "0011"
+        },
+        {
+          "id": "17157",
+          "name": "TeSlaa, Isaac",
+          "salary": 632500,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "16206",
+          "name": "Wilson, Michael",
+          "salary": 632225,
+          "franchiseId": "0014"
+        },
+        {
+          "id": "16211",
+          "name": "Nacua, Puka",
+          "salary": 632225,
+          "franchiseId": "0015"
+        },
+        {
+          "id": "17508",
+          "name": "Bell, Skyler",
+          "salary": 625000,
+          "franchiseId": "0014"
+        },
+        {
+          "id": "16635",
+          "name": "McCaffrey, Luke",
+          "salary": 605000,
+          "franchiseId": "0004"
+        },
+        {
+          "id": "15981",
+          "name": "Turpin, KaVontae",
+          "salary": 605000,
+          "franchiseId": "0006"
+        },
+        {
+          "id": "16628",
+          "name": "McMillan, Jalen",
+          "salary": 605000,
+          "franchiseId": "0008"
+        },
+        {
+          "id": "17520",
+          "name": "Hurst, Ted",
+          "salary": 600000,
+          "franchiseId": "0008"
+        },
+        {
+          "id": "13633",
+          "name": "Kirk, Christian",
+          "salary": 600000,
+          "franchiseId": "0014"
+        },
+        {
+          "id": "17134",
+          "name": "Williams, Kyle",
+          "salary": 577500,
+          "franchiseId": "0009"
+        },
+        {
+          "id": "17080",
+          "name": "Noel, Jaylin",
+          "salary": 577500,
+          "franchiseId": "0013"
+        },
+        {
+          "id": "16684",
+          "name": "Washington, Malik",
+          "salary": 574750,
+          "franchiseId": "0005"
+        },
+        {
+          "id": "16809",
+          "name": "Coker, Jalen",
+          "salary": 574750,
+          "franchiseId": "0010"
+        },
+        {
+          "id": "16207",
+          "name": "Iosivas, Andrei",
+          "salary": 565675,
+          "franchiseId": "0006"
+        },
+        {
+          "id": "16287",
+          "name": "Tucker, Tre",
+          "salary": 565675,
+          "franchiseId": "0013"
+        },
+        {
+          "id": "16788",
+          "name": "Vele, Devaughn",
+          "salary": 550000,
+          "franchiseId": "0004"
+        },
+        {
+          "id": "17507",
+          "name": "Branch, Zachariah",
+          "salary": 550000,
+          "franchiseId": "0011"
+        },
+        {
+          "id": "17171",
+          "name": "Dike, Chimere",
+          "salary": 550000,
+          "franchiseId": "0013"
+        },
+        {
+          "id": "17505",
+          "name": "Sarratt, Elijah",
+          "salary": 525000,
+          "franchiseId": "0011"
+        },
+        {
+          "id": "17517",
+          "name": "Lane, Ja'Kobi",
+          "salary": 525000,
+          "franchiseId": "0012"
+        },
+        {
+          "id": "17082",
+          "name": "Bryant, Pat",
+          "salary": 522500,
+          "franchiseId": "0003"
+        },
+        {
+          "id": "17098",
+          "name": "Horton, Tory",
+          "salary": 522500,
+          "franchiseId": "0013"
+        },
+        {
+          "id": "17087",
+          "name": "Thornton, Dont'e",
+          "salary": 522500,
+          "franchiseId": "0014"
+        },
+        {
+          "id": "17097",
+          "name": "Felton, Tai",
+          "salary": 522500,
+          "franchiseId": "0016"
+        },
+        {
+          "id": "17184",
+          "name": "Lane, Jaylin",
+          "salary": 522500,
+          "franchiseId": "0016"
+        },
+        {
+          "id": "16193",
+          "name": "Boutte, Kayshon",
+          "salary": 514250,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "17510",
+          "name": "Burks, Deion",
+          "salary": 500000,
+          "franchiseId": "0007"
+        },
+        {
+          "id": "16778",
+          "name": "Flournoy, Ryan",
+          "salary": 500000,
+          "franchiseId": "0008"
+        },
+        {
+          "id": "15755",
+          "name": "Dotson, Jahan",
+          "salary": 500000,
+          "franchiseId": "0013"
+        },
+        {
+          "id": "16626",
+          "name": "Mitchell, Adonai",
+          "salary": 495000,
+          "franchiseId": "0008"
+        },
+        {
+          "id": "17073",
+          "name": "Ayomanor, Elic",
+          "salary": 495000,
+          "franchiseId": "0011"
+        },
+        {
+          "id": "16629",
+          "name": "Wilson, Roman",
+          "salary": 475000,
+          "franchiseId": "0002"
+        },
+        {
+          "id": "17521",
+          "name": "Thomas, Zavion",
+          "salary": 475000,
+          "franchiseId": "0004"
+        },
+        {
+          "id": "17360",
+          "name": "Price, Myles",
+          "salary": 475000,
+          "franchiseId": "0005"
+        },
+        {
+          "id": "13418",
+          "name": "Bourne, Kendrick",
+          "salary": 475000,
+          "franchiseId": "0005"
+        },
+        {
+          "id": "17752",
+          "name": "Meyers, Dohnte",
+          "salary": 475000,
+          "franchiseId": "0009"
+        },
+        {
+          "id": "17529",
+          "name": "Thompson, Brenen",
+          "salary": 475000,
+          "franchiseId": "0009"
+        },
+        {
+          "id": "17599",
+          "name": "Douglas, Caleb",
+          "salary": 475000,
+          "franchiseId": "0011"
+        },
+        {
+          "id": "17526",
+          "name": "Virgil, Reggie",
+          "salary": 475000,
+          "franchiseId": "0011"
+        },
+        {
+          "id": "17528",
+          "name": "Coleman, Kevin",
+          "salary": 475000,
+          "franchiseId": "0012"
+        },
+        {
+          "id": "15752",
+          "name": "Burks, Treylon",
+          "salary": 475000,
+          "franchiseId": "0013"
+        },
+        {
+          "id": "17519",
+          "name": "Lance, Bryce",
+          "salary": 475000,
+          "franchiseId": "0013"
+        },
+        {
+          "id": "17504",
+          "name": "Daniels, CJ",
+          "salary": 475000,
+          "franchiseId": "0014"
+        },
+        {
+          "id": "17079",
+          "name": "Johnson, Tez",
+          "salary": 467500,
+          "franchiseId": "0005"
+        },
+        {
+          "id": "17269",
+          "name": "Chism, Efton",
+          "salary": 467500,
+          "franchiseId": "0005"
+        },
+        {
+          "id": "17077",
+          "name": "Restrepo, Xavier",
+          "salary": 467500,
+          "franchiseId": "0006"
+        },
+        {
+          "id": "16633",
+          "name": "Whittington, Jordan",
+          "salary": 467500,
+          "franchiseId": "0014"
+        },
+        {
+          "id": "15303",
+          "name": "Fehoko, Simi",
+          "salary": 425000,
+          "franchiseId": "0001"
+        },
+        {
+          "id": "15759",
+          "name": "Metchie, John",
+          "salary": 425000,
+          "franchiseId": "0003"
+        },
+        {
+          "id": "17096",
+          "name": "Williams, Savion",
+          "salary": 425000,
+          "franchiseId": "0004"
+        },
+        {
+          "id": "13289",
+          "name": "Hollins, Mack",
+          "salary": 425000,
+          "franchiseId": "0004"
+        },
+        {
+          "id": "17333",
+          "name": "Cooper, Darius",
+          "salary": 425000,
+          "franchiseId": "0006"
+        },
+        {
+          "id": "17527",
+          "name": "Cameron, Josh",
+          "salary": 425000,
+          "franchiseId": "0006"
+        },
+        {
+          "id": "17518",
+          "name": "Allen, Cyrus",
+          "salary": 425000,
+          "franchiseId": "0008"
+        },
+        {
+          "id": "17538",
+          "name": "Wallace, Harrison",
+          "salary": 425000,
+          "franchiseId": "0009"
+        },
+        {
+          "id": "16195",
+          "name": "Wicks, Dontayvion",
+          "salary": 425000,
+          "franchiseId": "0015"
+        },
+        {
+          "id": "17254",
+          "name": "Mumpfield, Konata",
+          "salary": 425000,
+          "franchiseId": "0015"
+        },
+        {
+          "id": "17523",
+          "name": "Caldwell, Jeff",
+          "salary": 425000,
+          "franchiseId": "0015"
         }
       ]
     },
     "QB": {
-      "totalPlayers": 51,
+      "totalPlayers": 54,
       "top3Average": 7408333.33,
       "top5Average": 6495000,
       "top10Average": 5275000,
-      "starterAverage": 4383017.19,
+      "starterAverage": 4376767.19,
       "starterMedian": 3887500,
       "starterCount": 16,
-      "averageSalary": 1892371.86,
-      "medianSalary": 907500,
+      "averageSalary": 1791383.61,
+      "medianSalary": 889212.5,
       "topPlayers": [
         {
           "id": "13589",
@@ -2245,12 +2305,6 @@
           "franchiseId": "0016"
         },
         {
-          "id": "14778",
-          "name": "Tagovailoa, Tua",
-          "salary": 1900000,
-          "franchiseId": "0005"
-        },
-        {
           "id": "12616",
           "name": "Brissett, Jacoby",
           "salary": 1800000,
@@ -2293,6 +2347,12 @@
           "franchiseId": "0005"
         },
         {
+          "id": "13595",
+          "name": "Rudolph, Mason",
+          "salary": 1025000,
+          "franchiseId": "0011"
+        },
+        {
           "id": "15241",
           "name": "Jones, Mac",
           "salary": 1000000,
@@ -2321,6 +2381,12 @@
           "name": "Ward, Cam",
           "salary": 880000,
           "franchiseId": "0016"
+        },
+        {
+          "id": "16585",
+          "name": "Milton, Joe",
+          "salary": 750000,
+          "franchiseId": "0006"
         },
         {
           "id": "17032",
@@ -2368,13 +2434,7 @@
           "id": "16583",
           "name": "Penix Jr., Michael",
           "salary": 574750,
-          "franchiseId": "0003"
-        },
-        {
-          "id": "16586",
-          "name": "Rattler, Spencer",
-          "salary": 544500,
-          "franchiseId": "0006"
+          "franchiseId": "0002"
         },
         {
           "id": "12141",
@@ -2383,40 +2443,16 @@
           "franchiseId": "0015"
         },
         {
-          "id": "17033",
-          "name": "Milroe, Jalen",
-          "salary": 522500,
-          "franchiseId": "0001"
-        },
-        {
-          "id": "17031",
-          "name": "Sanders, Shedeur",
-          "salary": 522500,
-          "franchiseId": "0004"
-        },
-        {
           "id": "17039",
           "name": "Shough, Tyler",
           "salary": 522500,
           "franchiseId": "0007"
         },
         {
-          "id": "17034",
-          "name": "Ewers, Quinn",
-          "salary": 522500,
-          "franchiseId": "0008"
-        },
-        {
           "id": "13113",
           "name": "Watson, Deshaun",
           "salary": 514250,
           "franchiseId": "0009"
-        },
-        {
-          "id": "14059",
-          "name": "Jones, Daniel",
-          "salary": 514250,
-          "franchiseId": "0013"
         },
         {
           "id": "17036",
@@ -2443,16 +2479,58 @@
           "franchiseId": "0002"
         },
         {
+          "id": "16586",
+          "name": "Rattler, Spencer",
+          "salary": 425000,
+          "franchiseId": "0001"
+        },
+        {
           "id": "12140",
           "name": "Winston, Jameis",
           "salary": 425000,
           "franchiseId": "0002"
         },
         {
+          "id": "17031",
+          "name": "Sanders, Shedeur",
+          "salary": 425000,
+          "franchiseId": "0005"
+        },
+        {
+          "id": "12610",
+          "name": "Wentz, Carson",
+          "salary": 425000,
+          "franchiseId": "0006"
+        },
+        {
+          "id": "14063",
+          "name": "Stidham, Jarrett",
+          "salary": 425000,
+          "franchiseId": "0008"
+        },
+        {
           "id": "10700",
           "name": "Cousins, Kirk",
           "salary": 425000,
+          "franchiseId": "0008"
+        },
+        {
+          "id": "14057",
+          "name": "Lock, Drew",
+          "salary": 425000,
           "franchiseId": "0009"
+        },
+        {
+          "id": "16441",
+          "name": "DeVito, Tommy",
+          "salary": 425000,
+          "franchiseId": "0013"
+        },
+        {
+          "id": "16682",
+          "name": "Slovis, Kedon",
+          "salary": 425000,
+          "franchiseId": "0014"
         },
         {
           "id": "15252",

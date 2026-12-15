@@ -1,54 +1,223 @@
 {
   "encoding": "utf-8",
   "league": {
-    "defaultTradeExpirationDays": "4",
-    "draftTimerSusp": "00 09",
-    "draftPlayerPool": "Both",
+    "divisions": {
+      "count": "2",
+      "division": [
+        {
+          "id": "00",
+          "name": "The 2 Minute Drillers"
+        },
+        {
+          "id": "01",
+          "name": "The No Huddlers"
+        }
+      ]
+    },
+    "bbidTiebreaker": "SORT",
+    "rosterSize": "25",
+    "lockout": "Yes",
     "usesSalaries": "0",
-    "injuredReserve": "2",
-    "h2h": "YES",
-    "standingsSort": "DIVPCT,PTS,H2H,",
     "taxiSquad": "0",
-    "draftLimitHours": "8:00",
-    "baseURL": "https://www49.myfantasyleague.com",
-    "name": "The Gridiron Gumbas Dynasty",
+    "standingsSort": "DIVPCT,PTS,H2H,",
     "tiebreakerCount": "1",
+    "keeperType": "dynasty",
+    "tiebreaker": "nonstarter",
+    "bbidSeasonLimit": "1000",
+    "currentWaiverType": "BBID_FCFS",
     "bbidIncrement": "1",
-    "maxWaiverRounds": "6",
     "loadRosters": "email_draft",
+    "partialLineupAllowed": "NO",
+    "lastRegularSeasonWeek": "14",
+    "draftLimitHours": "8:00",
+    "bestLineup": "No",
+    "draftTimer": "ONS",
+    "draftTimerSusp": "00 09",
+    "precision": "1",
+    "playerLimitUnit": "LEAGUE",
+    "defaultTradeExpirationDays": "4",
+    "maxWaiverRounds": "6",
+    "rosterLimits": {
+      "position": [
+        {
+          "limit": "1-4",
+          "name": "QB"
+        },
+        {
+          "name": "RB",
+          "limit": "2-15"
+        },
+        {
+          "limit": "2-15",
+          "name": "WR"
+        },
+        {
+          "limit": "1-5",
+          "name": "TE"
+        },
+        {
+          "name": "PK",
+          "limit": "1-3"
+        },
+        {
+          "name": "Def",
+          "limit": "1-3"
+        }
+      ]
+    },
+    "mobileAlerts": "",
+    "usesContractYear": "0",
+    "tiebreakerPosition": "",
+    "injuredReserve": "2",
+    "draft_kind": "email",
+    "bbidFCFSCharge": "",
+    "rostersPerPlayer": "1",
+    "endWeek": "17",
+    "id": "35892",
+    "draftPlayerPool": "Both",
+    "baseURL": "https://www49.myfantasyleague.com",
+    "bbidConditional": "Yes",
+    "franchises": {
+      "count": "12",
+      "franchise": [
+        {
+          "waiverSortOrder": "11",
+          "id": "0001",
+          "bbidAvailableBalance": "473.00",
+          "name": "<font color=33cc33>Hail Mary</font>",
+          "division": "00"
+        },
+        {
+          "abbrev": "OTB",
+          "division": "00",
+          "name": "QB Graveyard ",
+          "icon": "https://www49.myfantasyleague.com/fflnet2021/newhelmets/nh-0030.png",
+          "bbidAvailableBalance": "275.00",
+          "id": "0002",
+          "waiverSortOrder": "4"
+        },
+        {
+          "name": "Sgt. Hulka's Army",
+          "division": "01",
+          "abbrev": "HULKA",
+          "icon": "https://www46.myfantasyleague.com/fflnetdynamic2019/35892_franchise_icon0003.jpg",
+          "logo": "https://www46.myfantasyleague.com/fflnetdynamic2019/35892_franchise_logo0003.jpg",
+          "waiverSortOrder": "3",
+          "id": "0003",
+          "bbidAvailableBalance": "520.00",
+          "sound": "https://www46.myfantasyleague.com/fflnetdynamic2019/35892_franchise_sound0003.wav"
+        },
+        {
+          "waiverSortOrder": "9",
+          "logo": "https://www46.myfantasyleague.com/fflnetdynamic2018/35892_franchise_logo0004.jpg",
+          "id": "0004",
+          "bbidAvailableBalance": "531.00",
+          "name": "Elementary",
+          "division": "00",
+          "icon": "https://www46.myfantasyleague.com/fflnetdynamic2018/35892_franchise_icon0004.jpg",
+          "abbrev": "ELMT"
+        },
+        {
+          "name": "You're in Sample",
+          "division": "01",
+          "waiverSortOrder": "1",
+          "id": "0005",
+          "bbidAvailableBalance": "553.00"
+        },
+        {
+          "division": "01",
+          "name": "Absolutely Cooked",
+          "bbidAvailableBalance": "981.00",
+          "id": "0006",
+          "waiverSortOrder": "7"
+        },
+        {
+          "icon": "https://www46.myfantasyleague.com/fflnetdynamic2019/35892_franchise_icon0007.jpg",
+          "bbidAvailableBalance": "1000.00",
+          "id": "0007",
+          "waiverSortOrder": "2",
+          "logo": "https://www46.myfantasyleague.com/fflnetdynamic2019/35892_franchise_logo0007.jpg",
+          "division": "00",
+          "name": "Big Blue Harbaugh-Q"
+        },
+        {
+          "division": "00",
+          "abbrev": "ENIGMA",
+          "name": "Enigma",
+          "id": "0008",
+          "bbidAvailableBalance": "484.00",
+          "waiverSortOrder": "8"
+        },
+        {
+          "id": "0009",
+          "bbidAvailableBalance": "0.00",
+          "waiverSortOrder": "5",
+          "icon": "https://www46.myfantasyleague.com/fflnetdynamic2014/72900_franchise_icon0009.jpg",
+          "division": "01",
+          "name": "Ballzdeep"
+        },
+        {
+          "bbidAvailableBalance": "999.00",
+          "id": "0010",
+          "waiverSortOrder": "10",
+          "division": "00",
+          "icon": "http://images.daznservices.com/di/library/sporting_news/a3/d7/2021-fantasy-football-team-names_726wlot1pr4b1m7e5l82xias5.jpg?t=525813035",
+          "name": "Cobra Kyler"
+        },
+        {
+          "abbrev": "SK",
+          "division": "01",
+          "name": "SpeedKillz",
+          "icon": "https://th.bing.com/th/id/OIP.YwfriLOc8CGr_u5fIwpKywHaFj?rs=1&pid=ImgDetMain",
+          "bbidAvailableBalance": "0.00",
+          "id": "0011",
+          "waiverSortOrder": "12",
+          "logo": "https://th.bing.com/th/id/OIP.YwfriLOc8CGr_u5fIwpKywHaFj?rs=1&pid=ImgDetMain"
+        },
+        {
+          "icon": "https://www46.myfantasyleague.com/fflnetdynamic2018/35892_franchise_icon0012.png",
+          "id": "0012",
+          "bbidAvailableBalance": "1000.00",
+          "logo": "https://www46.myfantasyleague.com/fflnetdynamic2018/35892_franchise_logo0012.png",
+          "waiverSortOrder": "6",
+          "division": "01",
+          "name": "Bless'm"
+        }
+      ]
+    },
     "history": {
       "league": [
         {
-          "year": "2026",
-          "url": "https://www49.myfantasyleague.com/2026/home/35892"
+          "url": "https://www49.myfantasyleague.com/2026/home/35892",
+          "year": "2026"
         },
         {
-          "url": "https://www45.myfantasyleague.com/2013/home/78173",
-          "year": "2013"
+          "year": "2013",
+          "url": "https://www45.myfantasyleague.com/2013/home/78173"
         },
         {
-          "url": "https://www46.myfantasyleague.com/2014/home/72900",
-          "year": "2014"
+          "year": "2014",
+          "url": "https://www46.myfantasyleague.com/2014/home/72900"
         },
         {
-          "year": "2015",
-          "url": "https://www46.myfantasyleague.com/2015/home/42921"
+          "url": "https://www46.myfantasyleague.com/2015/home/42921",
+          "year": "2015"
         },
         {
           "url": "https://www48.myfantasyleague.com/2016/home/35892",
           "year": "2016"
         },
         {
-          "year": "2017",
-          "url": "http://www46.myfantasyleague.com/2017/home/35892"
+          "url": "http://www46.myfantasyleague.com/2017/home/35892",
+          "year": "2017"
         },
         {
-          "url": "http://www46.myfantasyleague.com/2018/home/35892",
-          "year": "2018"
+          "year": "2018",
+          "url": "http://www46.myfantasyleague.com/2018/home/35892"
         },
         {
-          "url": "http://www46.myfantasyleague.com/2019/home/35892",
-          "year": "2019"
+          "year": "2019",
+          "url": "http://www46.myfantasyleague.com/2019/home/35892"
         },
         {
           "year": "2020",
@@ -63,12 +232,12 @@
           "year": "2022"
         },
         {
-          "year": "2023",
-          "url": "https://www49.myfantasyleague.com/2023/home/35892"
+          "url": "https://www49.myfantasyleague.com/2023/home/35892",
+          "year": "2023"
         },
         {
-          "year": "2024",
-          "url": "https://www49.myfantasyleague.com/2024/home/35892"
+          "url": "https://www49.myfantasyleague.com/2024/home/35892",
+          "year": "2024"
         },
         {
           "year": "2025",
@@ -76,53 +245,16 @@
         }
       ]
     },
-    "startWeek": "1",
-    "lastRegularSeasonWeek": "14",
-    "draftTimer": "ONS",
-    "mobileAlerts": "",
-    "tiebreaker": "nonstarter",
-    "lockout": "Yes",
-    "rosterLimits": {
-      "position": [
-        {
-          "name": "QB",
-          "limit": "1-4"
-        },
-        {
-          "name": "RB",
-          "limit": "2-15"
-        },
-        {
-          "name": "WR",
-          "limit": "2-15"
-        },
-        {
-          "name": "TE",
-          "limit": "1-5"
-        },
-        {
-          "limit": "1-3",
-          "name": "PK"
-        },
-        {
-          "name": "Def",
-          "limit": "1-3"
-        }
-      ]
-    },
-    "currentWaiverType": "BBID_FCFS",
-    "usesContractYear": "0",
-    "rosterSize": "25",
     "starters": {
       "count": "10",
       "position": [
         {
-          "limit": "1",
-          "name": "QB"
+          "name": "QB",
+          "limit": "1"
         },
         {
-          "limit": "2-4",
-          "name": "RB"
+          "name": "RB",
+          "limit": "2-4"
         },
         {
           "limit": "2-4",
@@ -142,141 +274,9 @@
         }
       ]
     },
-    "divisions": {
-      "division": [
-        {
-          "name": "The 2 Minute Drillers",
-          "id": "00"
-        },
-        {
-          "name": "The No Huddlers",
-          "id": "01"
-        }
-      ],
-      "count": "2"
-    },
-    "bestLineup": "No",
-    "franchises": {
-      "franchise": [
-        {
-          "bbidAvailableBalance": "473.00",
-          "division": "00",
-          "waiverSortOrder": "11",
-          "id": "0001",
-          "name": "<font color=33cc33>Hail Mary</font>"
-        },
-        {
-          "division": "00",
-          "icon": "https://www49.myfantasyleague.com/fflnet2021/newhelmets/nh-0030.png",
-          "waiverSortOrder": "5",
-          "abbrev": "OTB",
-          "name": "QB Graveyard ",
-          "bbidAvailableBalance": "275.00",
-          "id": "0002"
-        },
-        {
-          "icon": "https://www46.myfantasyleague.com/fflnetdynamic2019/35892_franchise_icon0003.jpg",
-          "division": "01",
-          "waiverSortOrder": "2",
-          "name": "Sgt. Hulka's Army",
-          "logo": "https://www46.myfantasyleague.com/fflnetdynamic2019/35892_franchise_logo0003.jpg",
-          "abbrev": "HULKA",
-          "sound": "https://www46.myfantasyleague.com/fflnetdynamic2019/35892_franchise_sound0003.wav",
-          "bbidAvailableBalance": "520.00",
-          "id": "0003"
-        },
-        {
-          "abbrev": "ELMT",
-          "logo": "https://www46.myfantasyleague.com/fflnetdynamic2018/35892_franchise_logo0004.jpg",
-          "name": "Elementary",
-          "division": "00",
-          "icon": "https://www46.myfantasyleague.com/fflnetdynamic2018/35892_franchise_icon0004.jpg",
-          "waiverSortOrder": "8",
-          "id": "0004",
-          "bbidAvailableBalance": "531.00"
-        },
-        {
-          "name": "You're in Sample",
-          "id": "0005",
-          "waiverSortOrder": "1",
-          "division": "01",
-          "bbidAvailableBalance": "553.00"
-        },
-        {
-          "waiverSortOrder": "6",
-          "bbidAvailableBalance": "981.00",
-          "division": "01",
-          "name": "Absolutely Cooked",
-          "id": "0006"
-        },
-        {
-          "id": "0007",
-          "bbidAvailableBalance": "1000.00",
-          "name": "Big Blue Harbaugh-Q",
-          "logo": "https://www46.myfantasyleague.com/fflnetdynamic2019/35892_franchise_logo0007.jpg",
-          "icon": "https://www46.myfantasyleague.com/fflnetdynamic2019/35892_franchise_icon0007.jpg",
-          "division": "00",
-          "waiverSortOrder": "3"
-        },
-        {
-          "division": "00",
-          "waiverSortOrder": "9",
-          "abbrev": "ENIGMA",
-          "name": "Enigma",
-          "bbidAvailableBalance": "484.00",
-          "id": "0008"
-        },
-        {
-          "bbidAvailableBalance": "0.00",
-          "waiverSortOrder": "4",
-          "icon": "https://www46.myfantasyleague.com/fflnetdynamic2014/72900_franchise_icon0009.jpg",
-          "division": "01",
-          "id": "0009",
-          "name": "Ballzdeep"
-        },
-        {
-          "bbidAvailableBalance": "999.00",
-          "id": "0010",
-          "icon": "http://images.daznservices.com/di/library/sporting_news/a3/d7/2021-fantasy-football-team-names_726wlot1pr4b1m7e5l82xias5.jpg?t=525813035",
-          "division": "00",
-          "waiverSortOrder": "10",
-          "name": "Cobra Kyler"
-        },
-        {
-          "logo": "https://th.bing.com/th/id/OIP.YwfriLOc8CGr_u5fIwpKywHaFj?rs=1&pid=ImgDetMain",
-          "abbrev": "SK",
-          "name": "SpeedKillz",
-          "waiverSortOrder": "12",
-          "division": "01",
-          "icon": "https://th.bing.com/th/id/OIP.YwfriLOc8CGr_u5fIwpKywHaFj?rs=1&pid=ImgDetMain",
-          "id": "0011",
-          "bbidAvailableBalance": "0.00"
-        },
-        {
-          "logo": "https://www46.myfantasyleague.com/fflnetdynamic2018/35892_franchise_logo0012.png",
-          "name": "Bless'm",
-          "division": "01",
-          "icon": "https://www46.myfantasyleague.com/fflnetdynamic2018/35892_franchise_icon0012.png",
-          "waiverSortOrder": "7",
-          "id": "0012",
-          "bbidAvailableBalance": "1000.00"
-        }
-      ],
-      "count": "12"
-    },
-    "bbidSeasonLimit": "1000",
-    "keeperType": "dynasty",
-    "endWeek": "17",
-    "id": "35892",
-    "precision": "1",
-    "bbidConditional": "Yes",
-    "partialLineupAllowed": "NO",
-    "playerLimitUnit": "LEAGUE",
-    "bbidFCFSCharge": "",
-    "bbidTiebreaker": "SORT",
-    "rostersPerPlayer": "1",
-    "draft_kind": "email",
-    "tiebreakerPosition": ""
+    "name": "The Gridiron Gumbas Dynasty",
+    "startWeek": "1",
+    "h2h": "YES"
   },
   "version": "1.0"
 }

@@ -1,11 +1,7 @@
 {
-  "version": "1.0",
   "encoding": "utf-8",
+  "version": "1.0",
   "league": {
-    "defaultTradeExpirationDays": "3",
-    "taxiSquad": "0",
-    "precision": "2",
-    "draftTimer": "ON",
     "history": {
       "league": [
         {
@@ -21,1035 +17,24 @@
           "year": "2022"
         },
         {
-          "year": "2023",
-          "url": "https://www48.myfantasyleague.com/2023/home/10105"
+          "url": "https://www48.myfantasyleague.com/2023/home/10105",
+          "year": "2023"
         },
         {
-          "year": "2024",
-          "url": "https://www48.myfantasyleague.com/2024/home/10105"
+          "url": "https://www48.myfantasyleague.com/2024/home/10105",
+          "year": "2024"
         },
         {
-          "year": "2025",
-          "url": "https://www48.myfantasyleague.com/2025/home/10105"
+          "url": "https://www48.myfantasyleague.com/2025/home/10105",
+          "year": "2025"
         }
       ]
     },
-    "bbidFCFSCharge": "0",
-    "usesContractYear": "0",
-    "h2h": "YES",
-    "rosterSize": "14",
-    "endWeek": "18",
-    "usesSalaries": "0",
-    "bbidConditional": "No",
-    "id": "10105",
-    "bestLineup": "No",
-    "fantasyPoolStartWeek": "1",
-    "draft_kind": "live",
-    "rostersPerPlayer": "1",
+    "precision": "2",
+    "survivorPoolStartWeek": "1",
+    "standingsSort": "VICTORY_POINTS,PTS,H2H,",
+    "fantasyPoolType": "",
     "victoryPointsEndWeek": "18",
-    "bbidSeasonLimit": "100",
-    "nflPoolEndWeek": "18",
-    "maxWaiverRounds": "4",
-    "keeperType": "none",
-    "survivorPoolEndWeek": "18",
-    "loadRosters": "live_draft",
-    "franchises": {
-      "franchise": [
-        {
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0001.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0001.png",
-          "abbrev": "Rhinos",
-          "division": "01",
-          "waiverSortOrder": "39",
-          "name": "Rhinos",
-          "bbidAvailableBalance": "1.78",
-          "id": "0001"
-        },
-        {
-          "id": "0002",
-          "name": "Freeze",
-          "bbidAvailableBalance": "99.00",
-          "waiverSortOrder": "70",
-          "division": "04",
-          "abbrev": "Freeze",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0002.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0002.png"
-        },
-        {
-          "id": "0003",
-          "name": "Goats ",
-          "bbidAvailableBalance": "60.00",
-          "waiverSortOrder": "78",
-          "division": "04",
-          "abbrev": "Goats",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0003.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0003.png"
-        },
-        {
-          "abbrev": "Waves",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0004.jpg",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0004.jpg",
-          "id": "0004",
-          "name": "Waves",
-          "bbidAvailableBalance": "35.00",
-          "waiverSortOrder": "60",
-          "division": "00"
-        },
-        {
-          "abbrev": "Lions",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0005.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0005.png",
-          "id": "0005",
-          "bbidAvailableBalance": "4.55",
-          "name": "Lions",
-          "waiverSortOrder": "31",
-          "division": "03"
-        },
-        {
-          "waiverSortOrder": "96",
-          "division": "04",
-          "id": "0006",
-          "name": "Chickens",
-          "bbidAvailableBalance": "1.00",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0006.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0006.png",
-          "abbrev": "Chickens"
-        },
-        {
-          "abbrev": "Twisters",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0007.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0007.png",
-          "id": "0007",
-          "bbidAvailableBalance": "27.00",
-          "name": "Twisters",
-          "waiverSortOrder": "45",
-          "division": "07"
-        },
-        {
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0008.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0008.png",
-          "abbrev": "Mafia",
-          "division": "03",
-          "waiverSortOrder": "83",
-          "bbidAvailableBalance": "4.24",
-          "name": "Mafia",
-          "id": "0008"
-        },
-        {
-          "division": "06",
-          "waiverSortOrder": "34",
-          "name": "Highlanders",
-          "bbidAvailableBalance": "40.00",
-          "id": "0009",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0009.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0009.png",
-          "abbrev": "Highlanders"
-        },
-        {
-          "id": "0010",
-          "bbidAvailableBalance": "35.00",
-          "name": "Eagles",
-          "waiverSortOrder": "27",
-          "division": "05",
-          "abbrev": "Eagles",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0010.jpg",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0010.jpg"
-        },
-        {
-          "abbrev": "Dragons",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0011.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0011.png",
-          "id": "0011",
-          "bbidAvailableBalance": "20.00",
-          "name": "Dragons ",
-          "waiverSortOrder": "26",
-          "division": "07"
-        },
-        {
-          "abbrev": "Tigers",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0012.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0012.png",
-          "id": "0012",
-          "bbidAvailableBalance": "0.00",
-          "name": "Tigers",
-          "waiverSortOrder": "88",
-          "division": "01"
-        },
-        {
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0013.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0013.png",
-          "abbrev": "Jackalopes",
-          "division": "00",
-          "waiverSortOrder": "25",
-          "name": "Jackalopes ",
-          "bbidAvailableBalance": "57.42",
-          "id": "0013"
-        },
-        {
-          "bbidAvailableBalance": "0.00",
-          "name": "Tombstones",
-          "id": "0014",
-          "division": "00",
-          "waiverSortOrder": "98",
-          "abbrev": "Tombstoners",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0014.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0014.png"
-        },
-        {
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0015.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0015.png",
-          "abbrev": "Magnums",
-          "waiverSortOrder": "7",
-          "division": "02",
-          "id": "0015",
-          "name": "Magnums",
-          "bbidAvailableBalance": "100.00"
-        },
-        {
-          "abbrev": "Apes",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0016.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0016.png",
-          "id": "0016",
-          "bbidAvailableBalance": "4.72",
-          "name": "Apes",
-          "waiverSortOrder": "22",
-          "division": "01"
-        },
-        {
-          "abbrev": "Sioux",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0017.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0017.png",
-          "id": "0017",
-          "name": "Sioux",
-          "bbidAvailableBalance": "-0.00",
-          "waiverSortOrder": "20",
-          "division": "04"
-        },
-        {
-          "abbrev": "Foxes",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0018.jpg",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0018.jpg",
-          "name": "Foxes",
-          "bbidAvailableBalance": "0.02",
-          "id": "0018",
-          "division": "07",
-          "waiverSortOrder": "81"
-        },
-        {
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0019.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0019.png",
-          "abbrev": "Hitmen",
-          "waiverSortOrder": "35",
-          "division": "03",
-          "id": "0019",
-          "name": "Hitmen",
-          "bbidAvailableBalance": "100.00"
-        },
-        {
-          "abbrev": "Razorbacks",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0020.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0020.png",
-          "id": "0020",
-          "name": "Razerbacks",
-          "bbidAvailableBalance": "24.30",
-          "waiverSortOrder": "90",
-          "division": "00"
-        },
-        {
-          "abbrev": "MudDogs",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0021.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0021.png",
-          "id": "0021",
-          "name": "MudDogs",
-          "bbidAvailableBalance": "100.00",
-          "waiverSortOrder": "28",
-          "division": "01"
-        },
-        {
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0022.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0022.png",
-          "abbrev": "Wolverines",
-          "division": "00",
-          "waiverSortOrder": "47",
-          "name": "Wolverines",
-          "bbidAvailableBalance": "64.75",
-          "id": "0022"
-        },
-        {
-          "name": "Stonecutters ",
-          "bbidAvailableBalance": "26.18",
-          "id": "0023",
-          "division": "05",
-          "waiverSortOrder": "29",
-          "abbrev": "Stonecutters",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0023.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0023.png"
-        },
-        {
-          "id": "0024",
-          "name": "Banditos",
-          "bbidAvailableBalance": "35.00",
-          "waiverSortOrder": "67",
-          "division": "00",
-          "abbrev": "Banditos",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0024.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0024.png"
-        },
-        {
-          "abbrev": "Geese",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0025.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0025.png",
-          "bbidAvailableBalance": "0.00",
-          "name": "Geese ",
-          "id": "0025",
-          "division": "04",
-          "waiverSortOrder": "37"
-        },
-        {
-          "name": "Sandmen",
-          "bbidAvailableBalance": "85.00",
-          "id": "0026",
-          "division": "01",
-          "waiverSortOrder": "38",
-          "abbrev": "Sandmen",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0026.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0026.png"
-        },
-        {
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0027.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0027.png",
-          "abbrev": "Assassins",
-          "waiverSortOrder": "80",
-          "division": "02",
-          "id": "0027",
-          "bbidAvailableBalance": "-0.00",
-          "name": "Assassins"
-        },
-        {
-          "abbrev": "WhoopAss",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0028.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0028.png",
-          "name": "WhoopAss",
-          "bbidAvailableBalance": "99.23",
-          "id": "0028",
-          "division": "07",
-          "waiverSortOrder": "1"
-        },
-        {
-          "abbrev": "Invaders ",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0029.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0029.png",
-          "name": "Invaders ",
-          "bbidAvailableBalance": "61.00",
-          "id": "0029",
-          "division": "03",
-          "waiverSortOrder": "55"
-        },
-        {
-          "waiverSortOrder": "72",
-          "division": "08",
-          "id": "0030",
-          "bbidAvailableBalance": "74.00",
-          "name": "Badgers ",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0030.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0030.png",
-          "abbrev": "Badgers"
-        },
-        {
-          "abbrev": "Devils ",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0031.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0031.png",
-          "id": "0031",
-          "name": "Devils ",
-          "bbidAvailableBalance": "0.00",
-          "waiverSortOrder": "40",
-          "division": "07"
-        },
-        {
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0032.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0032.png",
-          "abbrev": "Bears",
-          "division": "08",
-          "waiverSortOrder": "12",
-          "bbidAvailableBalance": "57.00",
-          "name": "Bears",
-          "id": "0032"
-        },
-        {
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0033.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0033.png",
-          "abbrev": "Yetis",
-          "waiverSortOrder": "74",
-          "division": "07",
-          "id": "0033",
-          "bbidAvailableBalance": "19.08",
-          "name": "Yetis"
-        },
-        {
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0034.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0034.png",
-          "abbrev": "Killers",
-          "division": "03",
-          "waiverSortOrder": "24",
-          "bbidAvailableBalance": "62.00",
-          "name": "Killers",
-          "id": "0034"
-        },
-        {
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0035.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0035.png",
-          "abbrev": "Chargers",
-          "waiverSortOrder": "71",
-          "division": "03",
-          "id": "0035",
-          "name": "Chargers ",
-          "bbidAvailableBalance": "0.00"
-        },
-        {
-          "waiverSortOrder": "42",
-          "division": "02",
-          "id": "0036",
-          "name": "Plague ",
-          "bbidAvailableBalance": "79.00",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0036.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0036.png",
-          "abbrev": "Plague"
-        },
-        {
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0037.jpg",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0037.jpg",
-          "abbrev": "Saints",
-          "division": "06",
-          "waiverSortOrder": "13",
-          "bbidAvailableBalance": "1.09",
-          "name": "Saints",
-          "id": "0037"
-        },
-        {
-          "id": "0038",
-          "name": "SnakeEyes",
-          "bbidAvailableBalance": "0.06",
-          "waiverSortOrder": "63",
-          "division": "05",
-          "abbrev": "SnakeEyes",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0038.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0038.png"
-        },
-        {
-          "division": "02",
-          "waiverSortOrder": "93",
-          "name": "Monkeys",
-          "bbidAvailableBalance": "100.00",
-          "id": "0039",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0039.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0039.png",
-          "abbrev": "Monkeys"
-        },
-        {
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0040.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0040.png",
-          "abbrev": "RailRoaders",
-          "waiverSortOrder": "65",
-          "division": "04",
-          "id": "0040",
-          "bbidAvailableBalance": "18.41",
-          "name": "RailRoaders"
-        },
-        {
-          "abbrev": "Hydras",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0041.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0041.png",
-          "bbidAvailableBalance": "29.95",
-          "name": "Hydras ",
-          "id": "0041",
-          "division": "04",
-          "waiverSortOrder": "41"
-        },
-        {
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0042.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0042.png",
-          "abbrev": "Dawgs",
-          "division": "05",
-          "waiverSortOrder": "57",
-          "name": "Dawgs ",
-          "bbidAvailableBalance": "2.00",
-          "id": "0042"
-        },
-        {
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0043.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0043.png",
-          "abbrev": "Deadly",
-          "waiverSortOrder": "87",
-          "division": "05",
-          "id": "0043",
-          "bbidAvailableBalance": "100.00",
-          "name": "Deadly"
-        },
-        {
-          "abbrev": "Demons",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0044.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0044.png",
-          "id": "0044",
-          "bbidAvailableBalance": "0.00",
-          "name": "Demons ",
-          "waiverSortOrder": "75",
-          "division": "06"
-        },
-        {
-          "division": "08",
-          "waiverSortOrder": "64",
-          "name": "Roos",
-          "bbidAvailableBalance": "0.00",
-          "id": "0045",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0045.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0045.png",
-          "abbrev": "Roos"
-        },
-        {
-          "bbidAvailableBalance": "0.00",
-          "name": "Stingers",
-          "id": "0046",
-          "division": "02",
-          "waiverSortOrder": "21",
-          "abbrev": "Stingers",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0046.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0046.png"
-        },
-        {
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0047.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0047.png",
-          "abbrev": "Vikings",
-          "division": "07",
-          "waiverSortOrder": "9",
-          "name": "Vikings",
-          "bbidAvailableBalance": "0.00",
-          "id": "0047"
-        },
-        {
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0048.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0048.png",
-          "abbrev": "SeaBirds",
-          "waiverSortOrder": "5",
-          "division": "01",
-          "id": "0048",
-          "bbidAvailableBalance": "100.00",
-          "name": "SeaBirds"
-        },
-        {
-          "waiverSortOrder": "49",
-          "division": "07",
-          "id": "0049",
-          "name": "Rams",
-          "bbidAvailableBalance": "0.00",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0049.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0049.png",
-          "abbrev": "Rams"
-        },
-        {
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0050.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0050.png",
-          "abbrev": "Hawks",
-          "waiverSortOrder": "50",
-          "division": "05",
-          "id": "0050",
-          "bbidAvailableBalance": "64.00",
-          "name": "Hawks"
-        },
-        {
-          "bbidAvailableBalance": "21.06",
-          "name": "Gladiators",
-          "id": "0051",
-          "division": "01",
-          "waiverSortOrder": "82",
-          "abbrev": "Gladiators",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0051.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0051.png"
-        },
-        {
-          "abbrev": "KungFu",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0052.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0052.png",
-          "name": "Kung Fu",
-          "bbidAvailableBalance": "74.00",
-          "id": "0052",
-          "division": "08",
-          "waiverSortOrder": "46"
-        },
-        {
-          "id": "0053",
-          "bbidAvailableBalance": "35.59",
-          "name": "Snappers",
-          "waiverSortOrder": "36",
-          "division": "04",
-          "abbrev": "Snappers",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0053.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0053.png"
-        },
-        {
-          "waiverSortOrder": "44",
-          "division": "01",
-          "id": "0054",
-          "name": "Troopers",
-          "bbidAvailableBalance": "69.55",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0054.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0054.png",
-          "abbrev": "Troopers"
-        },
-        {
-          "abbrev": "Mammoths",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0055.jpg",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0055.jpg",
-          "id": "0055",
-          "name": "Mammoth",
-          "bbidAvailableBalance": "69.95",
-          "waiverSortOrder": "2",
-          "division": "08"
-        },
-        {
-          "id": "0056",
-          "bbidAvailableBalance": "44.88",
-          "name": "Nemesis ",
-          "waiverSortOrder": "91",
-          "division": "06",
-          "abbrev": "Nemesis",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0056.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0056.png"
-        },
-        {
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0057.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0057.png",
-          "abbrev": "Hurricanes",
-          "waiverSortOrder": "89",
-          "division": "01",
-          "id": "0057",
-          "bbidAvailableBalance": "34.00",
-          "name": "Hurricanes "
-        },
-        {
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0058.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0058.png",
-          "abbrev": "Monsters",
-          "division": "07",
-          "waiverSortOrder": "94",
-          "name": "Monsters ",
-          "bbidAvailableBalance": "19.02",
-          "id": "0058"
-        },
-        {
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0059.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0059.png",
-          "abbrev": "Bandits",
-          "division": "06",
-          "waiverSortOrder": "32",
-          "bbidAvailableBalance": "28.00",
-          "name": "Bandits ",
-          "id": "0059"
-        },
-        {
-          "id": "0060",
-          "name": "SaltyDogs",
-          "bbidAvailableBalance": "35.00",
-          "waiverSortOrder": "68",
-          "division": "06",
-          "abbrev": "SaltyDogs",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0060.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0060.png"
-        },
-        {
-          "waiverSortOrder": "3",
-          "division": "06",
-          "id": "0061",
-          "name": "Vipers",
-          "bbidAvailableBalance": "5.25",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0061.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0061.png",
-          "abbrev": "Vipers"
-        },
-        {
-          "division": "06",
-          "waiverSortOrder": "61",
-          "bbidAvailableBalance": "6.00",
-          "name": "XMen",
-          "id": "0062",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0062.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0062.png",
-          "abbrev": "XMen"
-        },
-        {
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0063.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0063.png",
-          "abbrev": "Veterans",
-          "waiverSortOrder": "14",
-          "division": "00",
-          "id": "0063",
-          "bbidAvailableBalance": "1.00",
-          "name": "Veterans "
-        },
-        {
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0064.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0064.png",
-          "abbrev": "Celtics",
-          "division": "04",
-          "waiverSortOrder": "19",
-          "bbidAvailableBalance": "77.00",
-          "name": "Celtics ",
-          "id": "0064"
-        },
-        {
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0065.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0065.png",
-          "abbrev": "Chupacabras",
-          "division": "08",
-          "waiverSortOrder": "8",
-          "bbidAvailableBalance": "97.00",
-          "name": "Chupacabras",
-          "id": "0065"
-        },
-        {
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0066.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0066.png",
-          "abbrev": "Tikis",
-          "waiverSortOrder": "23",
-          "division": "08",
-          "id": "0066",
-          "bbidAvailableBalance": "93.99",
-          "name": "Tikis"
-        },
-        {
-          "abbrev": "Scorpions",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0067.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0067.png",
-          "bbidAvailableBalance": "100.00",
-          "name": "Scorpions",
-          "id": "0067",
-          "division": "04",
-          "waiverSortOrder": "48"
-        },
-        {
-          "id": "0068",
-          "bbidAvailableBalance": "0.00",
-          "name": "Lumberjacks",
-          "waiverSortOrder": "56",
-          "division": "02",
-          "abbrev": "Jacks",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0068.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0068.png"
-        },
-        {
-          "abbrev": "Cellmates",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0069.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0069.png",
-          "id": "0069",
-          "bbidAvailableBalance": "2.00",
-          "name": "Cellmates",
-          "waiverSortOrder": "76",
-          "division": "05"
-        },
-        {
-          "waiverSortOrder": "33",
-          "division": "05",
-          "id": "0070",
-          "name": "Admirals",
-          "bbidAvailableBalance": "76.00",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0070.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0070.png",
-          "abbrev": "Admirals"
-        },
-        {
-          "abbrev": "Outlaws",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0071.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0071.png",
-          "bbidAvailableBalance": "1.07",
-          "name": "Outlaws ",
-          "id": "0071",
-          "division": "05",
-          "waiverSortOrder": "86"
-        },
-        {
-          "waiverSortOrder": "62",
-          "division": "06",
-          "id": "0072",
-          "name": "Battalion ",
-          "bbidAvailableBalance": "0.00",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0072.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0072.png",
-          "abbrev": "Battalion"
-        },
-        {
-          "division": "02",
-          "waiverSortOrder": "84",
-          "name": "Nomads ",
-          "bbidAvailableBalance": "-0.00",
-          "id": "0073",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0073.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0073.png",
-          "abbrev": "Nomads"
-        },
-        {
-          "division": "05",
-          "waiverSortOrder": "15",
-          "bbidAvailableBalance": "40.00",
-          "name": "Ducks",
-          "id": "0074",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0074.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0074.png",
-          "abbrev": "Ducks"
-        },
-        {
-          "abbrev": "Barracudas",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0075.jpg",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0075.jpg",
-          "name": "Barracudas ",
-          "bbidAvailableBalance": "0.04",
-          "id": "0075",
-          "division": "02",
-          "waiverSortOrder": "73"
-        },
-        {
-          "bbidAvailableBalance": "-0.00",
-          "name": "Islanders",
-          "id": "0076",
-          "division": "05",
-          "waiverSortOrder": "18",
-          "abbrev": "Islanders",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0076.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0076.png"
-        },
-        {
-          "abbrev": "Spiders",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0077.jpg",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0077.jpg",
-          "id": "0077",
-          "name": "Spiders",
-          "bbidAvailableBalance": "0.00",
-          "waiverSortOrder": "92",
-          "division": "08"
-        },
-        {
-          "abbrev": "Luchadors",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0078.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0078.png",
-          "bbidAvailableBalance": "3.50",
-          "name": "Luchadors ",
-          "id": "0078",
-          "division": "07",
-          "waiverSortOrder": "58"
-        },
-        {
-          "name": "Pirates",
-          "bbidAvailableBalance": "0.00",
-          "id": "0079",
-          "division": "00",
-          "waiverSortOrder": "30",
-          "abbrev": "Pirates",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0079.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0079.png"
-        },
-        {
-          "abbrev": "Bombers",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0080.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0080.png",
-          "bbidAvailableBalance": "92.00",
-          "name": "Bombers",
-          "id": "0080",
-          "division": "03",
-          "waiverSortOrder": "77"
-        },
-        {
-          "division": "04",
-          "waiverSortOrder": "10",
-          "bbidAvailableBalance": "98.00",
-          "name": "Nordics",
-          "id": "0081",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0081.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0081.png",
-          "abbrev": "Nordics"
-        },
-        {
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0082.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0082.png",
-          "abbrev": "Beasts",
-          "waiverSortOrder": "17",
-          "division": "03",
-          "id": "0082",
-          "bbidAvailableBalance": "20.00",
-          "name": "Beasts"
-        },
-        {
-          "waiverSortOrder": "66",
-          "division": "08",
-          "id": "0083",
-          "bbidAvailableBalance": "10.00",
-          "name": "Kraken",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0083.jpg",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0083.jpg",
-          "abbrev": "Kraken"
-        },
-        {
-          "abbrev": "Maddogs",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0084.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0084.png",
-          "bbidAvailableBalance": "52.00",
-          "name": "Maddogs",
-          "id": "0084",
-          "division": "02",
-          "waiverSortOrder": "69"
-        },
-        {
-          "abbrev": "Lobstahs",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0085.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0085.png",
-          "bbidAvailableBalance": "54.00",
-          "name": "Lobstahs",
-          "id": "0085",
-          "division": "06",
-          "waiverSortOrder": "11"
-        },
-        {
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0086.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0086.png",
-          "abbrev": "Bearcats",
-          "waiverSortOrder": "59",
-          "division": "00",
-          "id": "0086",
-          "bbidAvailableBalance": "60.00",
-          "name": "BearCats "
-        },
-        {
-          "waiverSortOrder": "97",
-          "division": "06",
-          "id": "0087",
-          "name": "Hoosiers",
-          "bbidAvailableBalance": "26.75",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0087.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0087.png",
-          "abbrev": "Hoosiers"
-        },
-        {
-          "name": "Bruisers ",
-          "bbidAvailableBalance": "36.16",
-          "id": "0088",
-          "division": "01",
-          "waiverSortOrder": "51",
-          "abbrev": "Bruisers",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0088.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0088.png"
-        },
-        {
-          "division": "03",
-          "waiverSortOrder": "16",
-          "bbidAvailableBalance": "100.00",
-          "name": "Terminators",
-          "id": "0089",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0089.jpg",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0089.jpg",
-          "abbrev": "Terminators"
-        },
-        {
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0090.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0090.png",
-          "abbrev": "Phantoms",
-          "waiverSortOrder": "79",
-          "division": "02",
-          "id": "0090",
-          "bbidAvailableBalance": "27.00",
-          "name": "Phantoms "
-        },
-        {
-          "waiverSortOrder": "99",
-          "division": "08",
-          "id": "0091",
-          "bbidAvailableBalance": "100.00",
-          "name": "Crushers",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0091.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0091.png",
-          "abbrev": "Crushers"
-        },
-        {
-          "abbrev": "Wizards",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0092.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0092.png",
-          "id": "0092",
-          "name": "Wizards",
-          "bbidAvailableBalance": "29.00",
-          "waiverSortOrder": "54",
-          "division": "03"
-        },
-        {
-          "division": "08",
-          "waiverSortOrder": "53",
-          "name": "Apache",
-          "bbidAvailableBalance": "100.00",
-          "id": "0093",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0093.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0093.png",
-          "abbrev": "Apache"
-        },
-        {
-          "id": "0094",
-          "bbidAvailableBalance": "5.00",
-          "name": "Roughnecks",
-          "waiverSortOrder": "6",
-          "division": "00",
-          "abbrev": "Roughnecks",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0094.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0094.png"
-        },
-        {
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0095.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0095.png",
-          "abbrev": "Moose",
-          "waiverSortOrder": "43",
-          "division": "00",
-          "id": "0095",
-          "name": "Moose ",
-          "bbidAvailableBalance": "94.45"
-        },
-        {
-          "abbrev": "Hippos",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0096.png",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0096.png",
-          "bbidAvailableBalance": "98.00",
-          "name": "Hippos ",
-          "id": "0096",
-          "division": "02",
-          "waiverSortOrder": "4"
-        },
-        {
-          "waiverSortOrder": "85",
-          "division": "01",
-          "id": "0097",
-          "bbidAvailableBalance": "19.00",
-          "name": "KitKats",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0097.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0097.png",
-          "abbrev": "KitKats"
-        },
-        {
-          "abbrev": "Rafters",
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0098.png",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0098.png",
-          "id": "0098",
-          "name": "Rafters ",
-          "bbidAvailableBalance": "0.00",
-          "waiverSortOrder": "52",
-          "division": "03"
-        },
-        {
-          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0099.png",
-          "stadium": "Saratoga Race Course",
-          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0099.png",
-          "abbrev": "Jockeys",
-          "waiverSortOrder": "95",
-          "division": "07",
-          "id": "0099",
-          "bbidAvailableBalance": "44.00",
-          "name": "Jockeys"
-        }
-      ],
-      "count": "99"
-    },
-    "mobileAlerts": "0012,0033,0021,0089,0092,0054,0016,0083,0085,0023,0007,0095,0029,",
     "starters": {
       "position": [
         {
@@ -1061,8 +46,8 @@
           "limit": "1-5"
         },
         {
-          "name": "WR",
-          "limit": "1-5"
+          "limit": "1-5",
+          "name": "WR"
         },
         {
           "limit": "1-5",
@@ -1075,22 +60,1054 @@
       ],
       "count": "1-9"
     },
-    "bbidTiebreaker": "SORT",
-    "victoryPointsWin": "2",
-    "fantasyPoolEndWeek": "18",
-    "nflPoolStartWeek": "1",
-    "lockout": "No",
     "name": "Archie's Fantasy Football League",
-    "injuredReserve": "1",
+    "nflPoolEndWeek": "18",
     "victoryPointsBuckets": "3 2 1",
-    "standingsSort": "VICTORY_POINTS,PTS,H2H,",
-    "currentWaiverType": "BBID_FCFS",
-    "nflPoolType": "",
-    "survivorPool": "Yes",
+    "keeperType": "none",
+    "fantasyPoolEndWeek": "18",
+    "lockout": "No",
+    "draftLimitHours": "1:00",
+    "draftTimer": "ON",
+    "id": "10105",
+    "franchises": {
+      "count": "99",
+      "franchise": [
+        {
+          "abbrev": "Rhinos",
+          "bbidAvailableBalance": "1.78",
+          "division": "01",
+          "name": "Rhinos",
+          "waiverSortOrder": "42",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0001.png",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0001.png",
+          "id": "0001"
+        },
+        {
+          "id": "0002",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0002.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0002.png",
+          "waiverSortOrder": "78",
+          "name": "Freeze",
+          "division": "04",
+          "bbidAvailableBalance": "99.00",
+          "abbrev": "Freeze"
+        },
+        {
+          "bbidAvailableBalance": "60.00",
+          "abbrev": "Goats",
+          "name": "Goats ",
+          "division": "04",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0003.png",
+          "waiverSortOrder": "77",
+          "id": "0003",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0003.png"
+        },
+        {
+          "abbrev": "Waves",
+          "bbidAvailableBalance": "35.00",
+          "division": "00",
+          "name": "Waves",
+          "waiverSortOrder": "65",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0004.jpg",
+          "id": "0004",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0004.jpg"
+        },
+        {
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0005.png",
+          "waiverSortOrder": "34",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0005.png",
+          "id": "0005",
+          "bbidAvailableBalance": "4.55",
+          "abbrev": "Lions",
+          "name": "Lions",
+          "division": "03"
+        },
+        {
+          "division": "04",
+          "name": "Chickens",
+          "abbrev": "Chickens",
+          "bbidAvailableBalance": "1.00",
+          "id": "0006",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0006.png",
+          "waiverSortOrder": "96",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0006.png"
+        },
+        {
+          "name": "Twisters",
+          "division": "07",
+          "bbidAvailableBalance": "27.00",
+          "abbrev": "Twisters",
+          "id": "0007",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0007.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0007.png",
+          "waiverSortOrder": "44"
+        },
+        {
+          "id": "0008",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0008.jpg",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0008.jpg",
+          "waiverSortOrder": "75",
+          "name": "Mafia",
+          "division": "03",
+          "bbidAvailableBalance": "4.24",
+          "abbrev": "Mafia"
+        },
+        {
+          "name": "Highlanders",
+          "division": "06",
+          "bbidAvailableBalance": "40.00",
+          "abbrev": "Highlanders",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0009.png",
+          "id": "0009",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0009.png",
+          "waiverSortOrder": "35"
+        },
+        {
+          "division": "05",
+          "name": "Eagles",
+          "abbrev": "Eagles",
+          "bbidAvailableBalance": "35.00",
+          "id": "0010",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0010.jpg",
+          "waiverSortOrder": "30",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0010.jpg"
+        },
+        {
+          "waiverSortOrder": "21",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0011.png",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0011.png",
+          "id": "0011",
+          "abbrev": "Dragons",
+          "bbidAvailableBalance": "20.00",
+          "division": "07",
+          "name": "Dragons "
+        },
+        {
+          "id": "0012",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0012.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0012.png",
+          "waiverSortOrder": "80",
+          "name": "Tigers",
+          "division": "01",
+          "bbidAvailableBalance": "0.00",
+          "abbrev": "Tigers"
+        },
+        {
+          "id": "0013",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0013.png",
+          "waiverSortOrder": "20",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0013.png",
+          "division": "00",
+          "name": "Jackalopes ",
+          "abbrev": "Jackalopes",
+          "bbidAvailableBalance": "57.42"
+        },
+        {
+          "waiverSortOrder": "99",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0014.png",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0014.png",
+          "id": "0014",
+          "abbrev": "Tombstoners",
+          "bbidAvailableBalance": "0.00",
+          "division": "00",
+          "name": "Tombstones"
+        },
+        {
+          "division": "02",
+          "name": "Magnums",
+          "abbrev": "Magnums",
+          "bbidAvailableBalance": "100.00",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0015.png",
+          "id": "0015",
+          "waiverSortOrder": "3",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0015.png"
+        },
+        {
+          "id": "0016",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0016.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0016.png",
+          "waiverSortOrder": "18",
+          "name": "Apes",
+          "division": "01",
+          "bbidAvailableBalance": "4.72",
+          "abbrev": "Apes"
+        },
+        {
+          "waiverSortOrder": "14",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0017.png",
+          "id": "0017",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0017.png",
+          "abbrev": "Sioux",
+          "bbidAvailableBalance": "-0.00",
+          "division": "04",
+          "name": "Sioux"
+        },
+        {
+          "waiverSortOrder": "81",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0018.jpg",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0018.jpg",
+          "id": "0018",
+          "abbrev": "Foxes",
+          "bbidAvailableBalance": "0.02",
+          "division": "07",
+          "name": "Foxes"
+        },
+        {
+          "division": "03",
+          "name": "Hitmen",
+          "abbrev": "Hitmen",
+          "bbidAvailableBalance": "100.00",
+          "id": "0019",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0019.png",
+          "waiverSortOrder": "40",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0019.png"
+        },
+        {
+          "bbidAvailableBalance": "24.30",
+          "abbrev": "Razorbacks",
+          "name": "Razerbacks",
+          "division": "00",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0020.png",
+          "waiverSortOrder": "87",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0020.png",
+          "id": "0020"
+        },
+        {
+          "division": "01",
+          "name": "MudDogs",
+          "abbrev": "MudDogs",
+          "bbidAvailableBalance": "100.00",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0021.png",
+          "id": "0021",
+          "waiverSortOrder": "23",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0021.png"
+        },
+        {
+          "bbidAvailableBalance": "64.75",
+          "abbrev": "Wolverines",
+          "name": "Wolverines",
+          "division": "00",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0022.png",
+          "waiverSortOrder": "39",
+          "id": "0022",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0022.png"
+        },
+        {
+          "division": "05",
+          "name": "Stonecutters ",
+          "abbrev": "Stonecutters",
+          "bbidAvailableBalance": "26.18",
+          "id": "0023",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0023.png",
+          "waiverSortOrder": "27",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0023.png"
+        },
+        {
+          "abbrev": "Banditos",
+          "bbidAvailableBalance": "35.00",
+          "division": "00",
+          "name": "Banditos",
+          "waiverSortOrder": "67",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0024.png",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0024.png",
+          "id": "0024"
+        },
+        {
+          "division": "04",
+          "name": "Geese ",
+          "abbrev": "Geese",
+          "bbidAvailableBalance": "0.00",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0025.png",
+          "id": "0025",
+          "waiverSortOrder": "41",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0025.png"
+        },
+        {
+          "id": "0026",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0026.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0026.png",
+          "waiverSortOrder": "33",
+          "name": "Sandmen",
+          "division": "01",
+          "bbidAvailableBalance": "85.00",
+          "abbrev": "Sandmen"
+        },
+        {
+          "waiverSortOrder": "73",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0027.png",
+          "id": "0027",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0027.png",
+          "abbrev": "Assassins",
+          "bbidAvailableBalance": "-0.00",
+          "division": "02",
+          "name": "Assassins"
+        },
+        {
+          "name": "WhoopAss",
+          "division": "07",
+          "bbidAvailableBalance": "99.23",
+          "abbrev": "WhoopAss",
+          "id": "0028",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0028.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0028.png",
+          "waiverSortOrder": "1"
+        },
+        {
+          "name": "Invaders ",
+          "division": "03",
+          "bbidAvailableBalance": "61.00",
+          "abbrev": "Invaders ",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0029.png",
+          "id": "0029",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0029.png",
+          "waiverSortOrder": "58"
+        },
+        {
+          "bbidAvailableBalance": "74.00",
+          "abbrev": "Badgers",
+          "name": "Badgers ",
+          "division": "08",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0030.png",
+          "waiverSortOrder": "71",
+          "id": "0030",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0030.png"
+        },
+        {
+          "bbidAvailableBalance": "0.00",
+          "abbrev": "Devils ",
+          "name": "Devils ",
+          "division": "07",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0031.png",
+          "waiverSortOrder": "45",
+          "id": "0031",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0031.png"
+        },
+        {
+          "abbrev": "Bears",
+          "bbidAvailableBalance": "57.00",
+          "division": "08",
+          "name": "Bears",
+          "waiverSortOrder": "12",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0032.png",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0032.png",
+          "id": "0032"
+        },
+        {
+          "abbrev": "Yetis",
+          "bbidAvailableBalance": "19.08",
+          "division": "07",
+          "name": "Yetis",
+          "waiverSortOrder": "72",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0033.png",
+          "id": "0033",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0033.png"
+        },
+        {
+          "id": "0034",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0034.png",
+          "waiverSortOrder": "25",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0034.png",
+          "division": "03",
+          "name": "Killers",
+          "abbrev": "Killers",
+          "bbidAvailableBalance": "62.00"
+        },
+        {
+          "division": "03",
+          "name": "Chargers ",
+          "abbrev": "Chargers",
+          "bbidAvailableBalance": "0.00",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0035.png",
+          "id": "0035",
+          "waiverSortOrder": "70",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0035.png"
+        },
+        {
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0036.png",
+          "waiverSortOrder": "37",
+          "id": "0036",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0036.png",
+          "bbidAvailableBalance": "79.00",
+          "abbrev": "Plague",
+          "name": "Plague ",
+          "division": "02"
+        },
+        {
+          "waiverSortOrder": "16",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0037.jpg",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0037.jpg",
+          "id": "0037",
+          "abbrev": "Saints",
+          "bbidAvailableBalance": "1.09",
+          "division": "06",
+          "name": "Saints"
+        },
+        {
+          "name": "SnakeEyes",
+          "division": "05",
+          "bbidAvailableBalance": "0.06",
+          "abbrev": "SnakeEyes",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0038.png",
+          "id": "0038",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0038.png",
+          "waiverSortOrder": "61"
+        },
+        {
+          "name": "Monkeys",
+          "division": "02",
+          "bbidAvailableBalance": "100.00",
+          "abbrev": "Monkeys",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0039.png",
+          "id": "0039",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0039.png",
+          "waiverSortOrder": "86"
+        },
+        {
+          "waiverSortOrder": "64",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0040.png",
+          "id": "0040",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0040.png",
+          "abbrev": "RailRoaders",
+          "bbidAvailableBalance": "18.41",
+          "division": "04",
+          "name": "RailRoaders"
+        },
+        {
+          "abbrev": "Hydras",
+          "bbidAvailableBalance": "29.95",
+          "division": "04",
+          "name": "Hydras ",
+          "waiverSortOrder": "38",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0041.png",
+          "id": "0041",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0041.png"
+        },
+        {
+          "name": "Dawgs ",
+          "division": "05",
+          "bbidAvailableBalance": "2.00",
+          "abbrev": "Dawgs",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0042.png",
+          "id": "0042",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0042.png",
+          "waiverSortOrder": "52"
+        },
+        {
+          "abbrev": "Deadly",
+          "bbidAvailableBalance": "100.00",
+          "division": "05",
+          "name": "Deadly",
+          "waiverSortOrder": "93",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0043.png",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0043.png",
+          "id": "0043"
+        },
+        {
+          "id": "0044",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0044.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0044.png",
+          "waiverSortOrder": "82",
+          "name": "Demons ",
+          "division": "06",
+          "bbidAvailableBalance": "0.00",
+          "abbrev": "Demons"
+        },
+        {
+          "waiverSortOrder": "62",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0045.png",
+          "id": "0045",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0045.png",
+          "abbrev": "Roos",
+          "bbidAvailableBalance": "0.00",
+          "division": "08",
+          "name": "Roos"
+        },
+        {
+          "name": "Stingers",
+          "division": "02",
+          "bbidAvailableBalance": "0.00",
+          "abbrev": "Stingers",
+          "id": "0046",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0046.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0046.png",
+          "waiverSortOrder": "17"
+        },
+        {
+          "id": "0047",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0047.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0047.png",
+          "waiverSortOrder": "5",
+          "name": "Vikings",
+          "division": "07",
+          "bbidAvailableBalance": "0.00",
+          "abbrev": "Vikings"
+        },
+        {
+          "bbidAvailableBalance": "100.00",
+          "abbrev": "SeaBirds",
+          "name": "SeaBirds",
+          "division": "01",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0048.png",
+          "waiverSortOrder": "9",
+          "id": "0048",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0048.png"
+        },
+        {
+          "abbrev": "Rams",
+          "bbidAvailableBalance": "0.00",
+          "division": "07",
+          "name": "Rams",
+          "waiverSortOrder": "55",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0049.png",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0049.png",
+          "id": "0049"
+        },
+        {
+          "name": "Hawks",
+          "division": "05",
+          "bbidAvailableBalance": "64.00",
+          "abbrev": "Hawks",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0050.png",
+          "id": "0050",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0050.png",
+          "waiverSortOrder": "54"
+        },
+        {
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0051.png",
+          "waiverSortOrder": "74",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0051.png",
+          "id": "0051",
+          "bbidAvailableBalance": "21.06",
+          "abbrev": "Gladiators",
+          "name": "Gladiators",
+          "division": "01"
+        },
+        {
+          "abbrev": "KungFu",
+          "bbidAvailableBalance": "74.00",
+          "division": "08",
+          "name": "Kung Fu",
+          "waiverSortOrder": "47",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0052.png",
+          "id": "0052",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0052.png"
+        },
+        {
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0053.png",
+          "id": "0053",
+          "waiverSortOrder": "36",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0053.png",
+          "division": "04",
+          "name": "Snappers",
+          "abbrev": "Snappers",
+          "bbidAvailableBalance": "35.59"
+        },
+        {
+          "abbrev": "Troopers",
+          "bbidAvailableBalance": "69.55",
+          "division": "01",
+          "name": "Troopers",
+          "waiverSortOrder": "51",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0054.png",
+          "id": "0054",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0054.png"
+        },
+        {
+          "name": "Mammoth",
+          "division": "08",
+          "bbidAvailableBalance": "69.95",
+          "abbrev": "Mammoths",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0055.jpg",
+          "id": "0055",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0055.jpg",
+          "waiverSortOrder": "4"
+        },
+        {
+          "bbidAvailableBalance": "44.88",
+          "abbrev": "Nemesis",
+          "name": "Nemesis ",
+          "division": "06",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0056.png",
+          "waiverSortOrder": "89",
+          "id": "0056",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0056.png"
+        },
+        {
+          "name": "Hurricanes ",
+          "division": "01",
+          "bbidAvailableBalance": "34.00",
+          "abbrev": "Hurricanes",
+          "id": "0057",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0057.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0057.png",
+          "waiverSortOrder": "88"
+        },
+        {
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0058.png",
+          "id": "0058",
+          "waiverSortOrder": "95",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0058.png",
+          "division": "07",
+          "name": "Monsters ",
+          "abbrev": "Monsters",
+          "bbidAvailableBalance": "19.02"
+        },
+        {
+          "waiverSortOrder": "31",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0059.png",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0059.png",
+          "id": "0059",
+          "abbrev": "Bandits",
+          "bbidAvailableBalance": "28.00",
+          "division": "06",
+          "name": "Bandits "
+        },
+        {
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0060.png",
+          "waiverSortOrder": "68",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0060.png",
+          "id": "0060",
+          "bbidAvailableBalance": "35.00",
+          "abbrev": "SaltyDogs",
+          "name": "SaltyDogs",
+          "division": "06"
+        },
+        {
+          "waiverSortOrder": "2",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0061.png",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0061.png",
+          "id": "0061",
+          "abbrev": "Vipers",
+          "bbidAvailableBalance": "5.25",
+          "division": "06",
+          "name": "Vipers"
+        },
+        {
+          "bbidAvailableBalance": "6.00",
+          "abbrev": "XMen",
+          "name": "XMen",
+          "division": "06",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0062.png",
+          "waiverSortOrder": "53",
+          "id": "0062",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0062.png"
+        },
+        {
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0063.png",
+          "waiverSortOrder": "15",
+          "id": "0063",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0063.png",
+          "bbidAvailableBalance": "1.00",
+          "abbrev": "Veterans",
+          "name": "Veterans ",
+          "division": "00"
+        },
+        {
+          "name": "Celtics ",
+          "division": "04",
+          "bbidAvailableBalance": "77.00",
+          "abbrev": "Celtics",
+          "id": "0064",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0064.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0064.png",
+          "waiverSortOrder": "22"
+        },
+        {
+          "bbidAvailableBalance": "97.00",
+          "abbrev": "Chupacabras",
+          "name": "Chupacabras",
+          "division": "08",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0065.png",
+          "waiverSortOrder": "10",
+          "id": "0065",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0065.png"
+        },
+        {
+          "id": "0066",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0066.png",
+          "waiverSortOrder": "24",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0066.png",
+          "division": "08",
+          "name": "Tikis",
+          "abbrev": "Tikis",
+          "bbidAvailableBalance": "93.99"
+        },
+        {
+          "division": "04",
+          "name": "Scorpions",
+          "abbrev": "Scorpions",
+          "bbidAvailableBalance": "100.00",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0067.png",
+          "id": "0067",
+          "waiverSortOrder": "48",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0067.png"
+        },
+        {
+          "name": "Lumberjacks",
+          "division": "02",
+          "bbidAvailableBalance": "0.00",
+          "abbrev": "Jacks",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0068.png",
+          "id": "0068",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0068.png",
+          "waiverSortOrder": "60"
+        },
+        {
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0069.png",
+          "waiverSortOrder": "83",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0069.png",
+          "id": "0069",
+          "bbidAvailableBalance": "2.00",
+          "abbrev": "Cellmates",
+          "name": "Cellmates",
+          "division": "05"
+        },
+        {
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0070.png",
+          "id": "0070",
+          "waiverSortOrder": "32",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0070.png",
+          "division": "05",
+          "name": "Admirals",
+          "abbrev": "Admirals",
+          "bbidAvailableBalance": "76.00"
+        },
+        {
+          "division": "05",
+          "name": "Outlaws ",
+          "abbrev": "Outlaws",
+          "bbidAvailableBalance": "1.07",
+          "id": "0071",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0071.png",
+          "waiverSortOrder": "76",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0071.png"
+        },
+        {
+          "id": "0072",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0072.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0072.png",
+          "waiverSortOrder": "59",
+          "name": "Battalion ",
+          "division": "06",
+          "bbidAvailableBalance": "0.00",
+          "abbrev": "Battalion"
+        },
+        {
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0073.png",
+          "waiverSortOrder": "91",
+          "id": "0073",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0073.png",
+          "bbidAvailableBalance": "-0.00",
+          "abbrev": "Nomads",
+          "name": "Nomads ",
+          "division": "02"
+        },
+        {
+          "name": "Ducks",
+          "division": "05",
+          "bbidAvailableBalance": "40.00",
+          "abbrev": "Ducks",
+          "id": "0074",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0074.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0074.png",
+          "waiverSortOrder": "19"
+        },
+        {
+          "waiverSortOrder": "79",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0075.png",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0075.png",
+          "id": "0075",
+          "abbrev": "Barracudas",
+          "bbidAvailableBalance": "0.04",
+          "division": "02",
+          "name": "Barracudas "
+        },
+        {
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0076.png",
+          "waiverSortOrder": "29",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0076.png",
+          "id": "0076",
+          "bbidAvailableBalance": "-0.00",
+          "abbrev": "Islanders",
+          "name": "Islanders",
+          "division": "05"
+        },
+        {
+          "id": "0077",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0077.jpg",
+          "waiverSortOrder": "94",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0077.jpg",
+          "division": "08",
+          "name": "Spiders",
+          "abbrev": "Spiders",
+          "bbidAvailableBalance": "0.00"
+        },
+        {
+          "division": "07",
+          "name": "Luchadors ",
+          "abbrev": "Luchadors",
+          "bbidAvailableBalance": "3.50",
+          "id": "0078",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0078.png",
+          "waiverSortOrder": "63",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0078.png"
+        },
+        {
+          "bbidAvailableBalance": "0.00",
+          "abbrev": "Pirates",
+          "name": "Pirates",
+          "division": "00",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0079.png",
+          "waiverSortOrder": "26",
+          "id": "0079",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0079.png"
+        },
+        {
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0080.png",
+          "id": "0080",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0080.png",
+          "waiverSortOrder": "84",
+          "name": "Bombers",
+          "division": "03",
+          "bbidAvailableBalance": "92.00",
+          "abbrev": "Bombers"
+        },
+        {
+          "waiverSortOrder": "8",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0081.png",
+          "id": "0081",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0081.png",
+          "abbrev": "Nordics",
+          "bbidAvailableBalance": "98.00",
+          "division": "04",
+          "name": "Nordics"
+        },
+        {
+          "waiverSortOrder": "11",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0082.png",
+          "id": "0082",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0082.png",
+          "abbrev": "Beasts",
+          "bbidAvailableBalance": "20.00",
+          "division": "03",
+          "name": "Beasts"
+        },
+        {
+          "division": "08",
+          "name": "Kraken",
+          "abbrev": "Kraken",
+          "bbidAvailableBalance": "10.00",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0083.jpg",
+          "id": "0083",
+          "waiverSortOrder": "66",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0083.jpg"
+        },
+        {
+          "id": "0084",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0084.png",
+          "waiverSortOrder": "69",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0084.png",
+          "division": "02",
+          "name": "Maddogs",
+          "abbrev": "Maddogs",
+          "bbidAvailableBalance": "52.00"
+        },
+        {
+          "abbrev": "Lobstahs",
+          "bbidAvailableBalance": "54.00",
+          "division": "06",
+          "name": "Lobstahs",
+          "waiverSortOrder": "13",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0085.png",
+          "id": "0085",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0085.png"
+        },
+        {
+          "id": "0086",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0086.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0086.png",
+          "waiverSortOrder": "57",
+          "name": "BearCats ",
+          "division": "00",
+          "bbidAvailableBalance": "60.00",
+          "abbrev": "Bearcats"
+        },
+        {
+          "id": "0087",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0087.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0087.png",
+          "waiverSortOrder": "98",
+          "name": "Hoosiers",
+          "division": "06",
+          "bbidAvailableBalance": "26.75",
+          "abbrev": "Hoosiers"
+        },
+        {
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0088.png",
+          "waiverSortOrder": "56",
+          "id": "0088",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0088.png",
+          "bbidAvailableBalance": "36.16",
+          "abbrev": "Bruisers",
+          "name": "Bruisers ",
+          "division": "01"
+        },
+        {
+          "id": "0089",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0089.jpg",
+          "waiverSortOrder": "28",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0089.jpg",
+          "division": "03",
+          "name": "Terminators",
+          "abbrev": "Terminators",
+          "bbidAvailableBalance": "100.00"
+        },
+        {
+          "id": "0090",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0090.png",
+          "waiverSortOrder": "85",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0090.png",
+          "division": "02",
+          "name": "Phantoms ",
+          "abbrev": "Phantoms",
+          "bbidAvailableBalance": "27.00"
+        },
+        {
+          "abbrev": "Crushers",
+          "bbidAvailableBalance": "100.00",
+          "division": "08",
+          "name": "Crushers",
+          "waiverSortOrder": "97",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0091.png",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0091.png",
+          "id": "0091"
+        },
+        {
+          "abbrev": "Wizards",
+          "bbidAvailableBalance": "29.00",
+          "division": "03",
+          "name": "Wizards",
+          "waiverSortOrder": "49",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0092.png",
+          "id": "0092",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0092.png"
+        },
+        {
+          "waiverSortOrder": "46",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0093.png",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0093.png",
+          "id": "0093",
+          "abbrev": "Apache",
+          "bbidAvailableBalance": "100.00",
+          "division": "08",
+          "name": "Apache"
+        },
+        {
+          "id": "0094",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0094.png",
+          "waiverSortOrder": "6",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0094.png",
+          "division": "00",
+          "name": "Roughnecks",
+          "abbrev": "Roughnecks",
+          "bbidAvailableBalance": "5.00"
+        },
+        {
+          "name": "Moose ",
+          "division": "00",
+          "bbidAvailableBalance": "94.45",
+          "abbrev": "Moose",
+          "id": "0095",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0095.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0095.png",
+          "waiverSortOrder": "50"
+        },
+        {
+          "name": "Hippos ",
+          "division": "02",
+          "bbidAvailableBalance": "98.00",
+          "abbrev": "Hippos",
+          "id": "0096",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0096.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0096.png",
+          "waiverSortOrder": "7"
+        },
+        {
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0097.png",
+          "id": "0097",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0097.png",
+          "waiverSortOrder": "92",
+          "name": "KitKats",
+          "division": "01",
+          "bbidAvailableBalance": "19.00",
+          "abbrev": "KitKats"
+        },
+        {
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0098.png",
+          "id": "0098",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0098.png",
+          "waiverSortOrder": "43",
+          "name": "Rafters ",
+          "division": "03",
+          "bbidAvailableBalance": "0.00",
+          "abbrev": "Rafters"
+        },
+        {
+          "name": "Jockeys",
+          "division": "07",
+          "bbidAvailableBalance": "44.00",
+          "abbrev": "Jockeys",
+          "stadium": "Saratoga Race Course",
+          "id": "0099",
+          "logo": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_logo0099.png",
+          "icon": "https://www48.myfantasyleague.com/fflnetdynamic2026/10105_franchise_icon0099.png",
+          "waiverSortOrder": "90"
+        }
+      ]
+    },
+    "h2h": "YES",
+    "defaultTradeExpirationDays": "3",
+    "rostersPerPlayer": "1",
+    "rosterSize": "14",
     "victoryPointsStartWeek": "1",
-    "fantasyPoolType": "",
+    "bbidIncrement": "0.01",
+    "bbidConditional": "No",
+    "bbidFCFSCharge": "0",
+    "taxiSquad": "0",
+    "survivorPoolEndWeek": "18",
+    "rosterLimits": {
+      "position": [
+        {
+          "name": "QB",
+          "limit": "0-3"
+        },
+        {
+          "name": "RB",
+          "limit": "0-6"
+        },
+        {
+          "name": "WR",
+          "limit": "0-6"
+        },
+        {
+          "limit": "0-6",
+          "name": "TE"
+        },
+        {
+          "name": "Def",
+          "limit": "0-3"
+        }
+      ]
+    },
+    "nflPoolStartWeek": "1",
+    "usesSalaries": "0",
+    "injuredReserve": "1",
+    "baseURL": "https://www48.myfantasyleague.com",
     "lastRegularSeasonWeek": "18",
-    "victoryPointsLoss": "0",
+    "maxWaiverRounds": "4",
+    "victoryPointsTie": "1",
+    "bbidTiebreaker": "SORT",
+    "endWeek": "18",
     "divisions": {
       "division": [
         {
@@ -1102,24 +1119,24 @@
           "id": "01"
         },
         {
-          "name": "Dan Marino Division ",
-          "id": "02"
+          "id": "02",
+          "name": "Dan Marino Division "
         },
         {
-          "name": "Tom Brady Division ",
-          "id": "03"
+          "id": "03",
+          "name": "Tom Brady Division "
         },
         {
           "name": "Joe Montana Division ",
           "id": "04"
         },
         {
-          "name": "Walter Payton Division ",
-          "id": "05"
+          "id": "05",
+          "name": "Walter Payton Division "
         },
         {
-          "name": "Lawrence Taylor Division ",
-          "id": "06"
+          "id": "06",
+          "name": "Lawrence Taylor Division "
         },
         {
           "name": "John Elway Division ",
@@ -1132,38 +1149,21 @@
       ],
       "count": "9"
     },
-    "draftLimitHours": "1:00",
-    "draftPlayerPool": "Both",
-    "rosterLimits": {
-      "position": [
-        {
-          "limit": "0-3",
-          "name": "QB"
-        },
-        {
-          "name": "RB",
-          "limit": "0-6"
-        },
-        {
-          "limit": "0-6",
-          "name": "WR"
-        },
-        {
-          "limit": "0-6",
-          "name": "TE"
-        },
-        {
-          "name": "Def",
-          "limit": "0-3"
-        }
-      ]
-    },
-    "baseURL": "https://www48.myfantasyleague.com",
-    "victoryPointsTie": "1",
-    "partialLineupAllowed": "NO",
+    "mobileAlerts": "0012,0033,0021,0089,0092,0054,0016,0083,0085,0023,0007,0095,0029,",
+    "loadRosters": "live_draft",
+    "victoryPointsWin": "2",
+    "victoryPointsLoss": "0",
     "playerLimitUnit": "DIVISION",
-    "bbidIncrement": "0.01",
-    "survivorPoolStartWeek": "1",
-    "startWeek": "1"
+    "usesContractYear": "0",
+    "currentWaiverType": "BBID_FCFS",
+    "bbidSeasonLimit": "100",
+    "fantasyPoolStartWeek": "1",
+    "startWeek": "1",
+    "draft_kind": "live",
+    "draftPlayerPool": "Both",
+    "bestLineup": "No",
+    "partialLineupAllowed": "NO",
+    "survivorPool": "Yes",
+    "nflPoolType": ""
   }
 }
