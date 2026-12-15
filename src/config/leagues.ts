@@ -379,6 +379,17 @@ export interface LeagueDefinition {
    */
   standingsSeeding?: { kind: 'mad'; divisionLeaders: number; runnersUp: number; wildCards: number };
   /**
+   * A combined-score playoff (Archie's): no brackets and no head-to-head. The
+   * teams `standingsSeeding` puts in after `qualifiersAfterWeek` add up their
+   * scores over `weeks`, and the highest total wins; `prizes` are paid 1st,
+   * 2nd, ... in dollars. Nobody is eliminated (the commissioner dropped the
+   * weekly Bottom 10 cut, Dec 2026). The field is frozen once, after
+   * `qualifiersAfterWeek`, by scripts/freeze-playoff-field.mjs, because MFL
+   * keeps adding the playoff weeks' games to its standings. Read by
+   * /<slug>/playoff-standings. Absent: the league has no such page.
+   */
+  combinedPlayoff?: { weeks: number[]; qualifiersAfterWeek: number; prizes: number[] };
+  /**
    * How the league seeds, for playoff odds (src/utils/playoff-odds.mjs). See
    * TheLeague's entry in leagues-data.mjs. Absent → no odds on any surface.
    */

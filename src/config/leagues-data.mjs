@@ -882,6 +882,13 @@ export const LEAGUES = {
      */
     standingsSeeding: { kind: 'mad', divisionLeaders: 9, runnersUp: 9, wildCards: 12 },
     /**
+     * The playoffs (2026 rule book): NFL Weeks 15-17, combined total score,
+     * no head-to-head. The 30 MAD POWER qualifiers after Week 14 all play all
+     * three weeks: the commissioner dropped the Bottom 10 elimination
+     * (Brandon, 2026-12-15). Tier A prizes: $2,000 / $1,500 / $1,000 / $500.
+     */
+    combinedPlayoff: { weeks: [15, 16, 17], qualifiersAfterWeek: 14, prizes: [2000, 1500, 1000, 500] },
+    /**
      * MFL `playerLimitUnit: DIVISION`: each of the nine divisions is its own
      * player pool, so the same player is routinely on up to nine rosters at
      * once. "On another roster" proves nothing here (cut-player's preflight),
