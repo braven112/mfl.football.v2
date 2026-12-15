@@ -2,68 +2,78 @@
   "playoffBrackets": {
     "playoffBracket": [
       {
+        "bracketWinnerTitle": "GGFL Champion",
         "startWeek": "15",
         "name": "GGFL Super Bowl",
-        "startWeekGames": "2",
         "id": "1",
         "teamsInvolved": "6",
-        "bracketWinnerTitle": "GGFL Champion"
+        "startWeekGames": "2"
       },
       {
-        "startWeek": "17",
-        "name": "3rd Place Game",
-        "startWeekGames": "1",
-        "id": "2",
         "teamsInvolved": "2",
+        "startWeekGames": "1",
+        "id": "3",
+        "name": "3rd Place Game",
+        "startWeek": "17",
         "bracketWinnerTitle": "3rd Place"
       },
       {
-        "startWeekGames": "2",
-        "id": "3",
         "startWeek": "15",
-        "name": "Toilet Bowl",
         "bracketWinnerTitle": "Toilet Bowl Champ",
-        "teamsInvolved": "6"
+        "startWeekGames": "2",
+        "teamsInvolved": "6",
+        "id": "4",
+        "name": "Toilet Bowl"
       }
     ]
   },
   "brackets": {
     "1": {
+      "encoding": "utf-8",
       "version": "1.0",
       "playoffBracket": {
-        "bracket_id": "1",
         "playoffRound": [
           {
+            "week": "15",
             "playoffGame": [
               {
                 "game_id": "1",
-                "away": {
-                  "seed": "6"
-                },
                 "home": {
-                  "seed": "3"
+                  "points": "",
+                  "seed": "3",
+                  "franchise_id": "0001"
+                },
+                "away": {
+                  "franchise_id": "0008",
+                  "points": "",
+                  "seed": "6"
                 }
               },
               {
                 "game_id": "2",
                 "home": {
+                  "franchise_id": "0006",
+                  "points": "",
                   "seed": "4"
                 },
                 "away": {
+                  "points": "",
+                  "franchise_id": "0004",
                   "seed": "5"
                 }
               }
-            ],
-            "week": "15"
+            ]
           },
           {
             "playoffGame": [
               {
-                "home": {
-                  "seed": "1"
-                },
                 "away": {
                   "winner_of_game": "2"
+                },
+                "home": {
+                  "points": "",
+                  "franchise_id": "0010",
+                  "seed": "1"
                 },
                 "game_id": "3"
               },
@@ -72,9 +82,110 @@
                   "winner_of_game": "1"
                 },
                 "home": {
+                  "points": "",
+                  "franchise_id": "0011",
                   "seed": "2"
                 },
                 "game_id": "4"
+              }
+            ],
+            "week": "16"
+          },
+          {
+            "week": "17",
+            "playoffGame": {
+              "game_id": "5",
+              "home": {
+                "winner_of_game": "4"
+              },
+              "away": {
+                "winner_of_game": "3"
+              }
+            }
+          }
+        ],
+        "bracket_id": "1"
+      }
+    },
+    "3": {
+      "version": "1.0",
+      "encoding": "utf-8",
+      "playoffBracket": {
+        "bracket_id": "3",
+        "playoffRound": {
+          "playoffGame": {
+            "game_id": "1",
+            "home": {
+              "bracket": "1",
+              "loser_of_game": "4"
+            },
+            "away": {
+              "bracket": "1",
+              "loser_of_game": "3"
+            }
+          },
+          "week": "17"
+        }
+      }
+    },
+    "4": {
+      "playoffBracket": {
+        "bracket_id": "4",
+        "playoffRound": [
+          {
+            "playoffGame": [
+              {
+                "game_id": "1",
+                "away": {
+                  "franchise_id": "0005",
+                  "seed": "6",
+                  "points": ""
+                },
+                "home": {
+                  "seed": "3",
+                  "points": "",
+                  "franchise_id": "0009"
+                }
+              },
+              {
+                "home": {
+                  "franchise_id": "0003",
+                  "points": "",
+                  "seed": "4"
+                },
+                "away": {
+                  "seed": "5",
+                  "points": "",
+                  "franchise_id": "0007"
+                },
+                "game_id": "2"
+              }
+            ],
+            "week": "15"
+          },
+          {
+            "playoffGame": [
+              {
+                "game_id": "3",
+                "away": {
+                  "winner_of_game": "1"
+                },
+                "home": {
+                  "franchise_id": "0012",
+                  "points": "",
+                  "seed": "2"
+                }
+              },
+              {
+                "game_id": "4",
+                "away": {
+                  "winner_of_game": "2"
+                },
+                "home": {
+                  "points": "",
+                  "seed": "1",
+                  "franchise_id": "0002"
+                }
               }
             ],
             "week": "16"
@@ -93,96 +204,9 @@
           }
         ]
       },
+      "version": "1.0",
       "encoding": "utf-8"
-    },
-    "2": {
-      "encoding": "utf-8",
-      "playoffBracket": {
-        "playoffRound": {
-          "playoffGame": {
-            "home": {
-              "bracket": "1",
-              "loser_of_game": "4"
-            },
-            "away": {
-              "bracket": "1",
-              "loser_of_game": "3"
-            },
-            "game_id": "1"
-          },
-          "week": "17"
-        },
-        "bracket_id": "2"
-      },
-      "version": "1.0"
-    },
-    "3": {
-      "encoding": "utf-8",
-      "playoffBracket": {
-        "playoffRound": [
-          {
-            "week": "15",
-            "playoffGame": [
-              {
-                "home": {
-                  "seed": "3"
-                },
-                "away": {
-                  "seed": "6"
-                },
-                "game_id": "1"
-              },
-              {
-                "game_id": "2",
-                "away": {
-                  "seed": "5"
-                },
-                "home": {
-                  "seed": "4"
-                }
-              }
-            ]
-          },
-          {
-            "playoffGame": [
-              {
-                "game_id": "3",
-                "away": {
-                  "seed": "1"
-                },
-                "home": {
-                  "seed": "4"
-                }
-              },
-              {
-                "game_id": "4",
-                "away": {
-                  "seed": "2"
-                },
-                "home": {
-                  "seed": "3"
-                }
-              }
-            ],
-            "week": "16"
-          },
-          {
-            "playoffGame": {
-              "home": {
-                "winner_of_game": "4"
-              },
-              "away": {
-                "winner_of_game": "3"
-              },
-              "game_id": "5"
-            },
-            "week": "17"
-          }
-        ],
-        "bracket_id": "3"
-      },
-      "version": "1.0"
     }
   },
-  "lastFetched": "2026-11-15T19:33:07.517Z"
+  "lastFetched": "2026-12-15T18:06:39.002Z"
 }

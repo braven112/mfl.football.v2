@@ -3,51 +3,50 @@
   "schedule": {
     "weeklySchedule": [
       {
-        "week": "1",
         "matchup": [
           {
             "franchise": [
               {
-                "score": "120.54",
-                "isHome": "0",
+                "id": "0002",
                 "result": "W",
-                "id": "0002"
+                "score": "120.54",
+                "isHome": "0"
               },
               {
                 "result": "L",
                 "id": "0001",
-                "isHome": "1",
-                "score": "99.11"
+                "score": "99.11",
+                "isHome": "1"
               }
             ]
           },
           {
             "franchise": [
               {
-                "id": "0012",
-                "result": "W",
+                "isHome": "0",
                 "score": "137.56",
+                "result": "W",
+                "id": "0012"
+              },
+              {
+                "id": "0010",
+                "result": "L",
+                "isHome": "1",
+                "score": "101.12"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "id": "0014",
+                "result": "W",
+                "score": "103.16",
                 "isHome": "0"
               },
               {
-                "score": "101.12",
                 "isHome": "1",
-                "id": "0010",
-                "result": "L"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "score": "103.16",
-                "isHome": "0",
-                "result": "W",
-                "id": "0014"
-              },
-              {
                 "score": "91.74",
-                "isHome": "1",
                 "result": "L",
                 "id": "0008"
               }
@@ -56,26 +55,26 @@
           {
             "franchise": [
               {
-                "result": "L",
-                "id": "0003",
                 "score": "61.62",
-                "isHome": "0"
+                "isHome": "0",
+                "id": "0003",
+                "result": "L"
               },
               {
                 "id": "0005",
                 "result": "W",
-                "isHome": "1",
-                "score": "131.51"
+                "score": "131.51",
+                "isHome": "1"
               }
             ]
           },
           {
             "franchise": [
               {
-                "isHome": "0",
-                "score": "83.96",
+                "id": "0011",
                 "result": "L",
-                "id": "0011"
+                "isHome": "0",
+                "score": "83.96"
               },
               {
                 "score": "138.74",
@@ -88,64 +87,64 @@
           {
             "franchise": [
               {
-                "result": "L",
-                "id": "0006",
+                "score": "61.32",
                 "isHome": "0",
-                "score": "61.32"
+                "result": "L",
+                "id": "0006"
               },
               {
-                "score": "102.96",
                 "isHome": "1",
-                "result": "W",
-                "id": "0004"
+                "score": "102.96",
+                "id": "0004",
+                "result": "W"
               }
             ]
           },
           {
             "franchise": [
               {
-                "score": "95.55",
                 "isHome": "0",
+                "score": "95.55",
                 "id": "0015",
                 "result": "L"
               },
               {
-                "score": "129.45",
-                "isHome": "1",
                 "result": "W",
-                "id": "0009"
+                "id": "0009",
+                "isHome": "1",
+                "score": "129.45"
               }
             ]
           },
           {
             "franchise": [
               {
-                "score": "164.35",
-                "isHome": "0",
                 "result": "W",
-                "id": "0016"
+                "id": "0016",
+                "isHome": "0",
+                "score": "164.35"
               },
               {
-                "result": "L",
-                "id": "0007",
+                "isHome": "1",
                 "score": "125.1",
-                "isHome": "1"
+                "result": "L",
+                "id": "0007"
               }
             ]
           },
           {
             "franchise": [
               {
-                "score": "103.16",
                 "isHome": "0",
-                "result": "L",
-                "id": "0014"
+                "score": "103.16",
+                "id": "0014",
+                "result": "L"
               },
               {
-                "id": "0002",
-                "result": "W",
+                "score": "120.54",
                 "isHome": "1",
-                "score": "120.54"
+                "id": "0002",
+                "result": "W"
               }
             ]
           },
@@ -154,8 +153,8 @@
               {
                 "result": "L",
                 "id": "0008",
-                "score": "91.74",
-                "isHome": "0"
+                "isHome": "0",
+                "score": "91.74"
               },
               {
                 "result": "W",
@@ -168,31 +167,15 @@
           {
             "franchise": [
               {
-                "result": "L",
                 "id": "0003",
-                "isHome": "0",
-                "score": "61.62"
-              },
-              {
-                "score": "137.56",
-                "isHome": "1",
-                "id": "0012",
-                "result": "W"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "result": "W",
-                "id": "0005",
-                "isHome": "0",
-                "score": "131.51"
-              },
-              {
                 "result": "L",
-                "id": "0010",
-                "score": "101.12",
+                "score": "61.62",
+                "isHome": "0"
+              },
+              {
+                "id": "0012",
+                "result": "W",
+                "score": "137.56",
                 "isHome": "1"
               }
             ]
@@ -200,16 +183,32 @@
           {
             "franchise": [
               {
+                "score": "131.51",
                 "isHome": "0",
-                "score": "83.96",
-                "id": "0011",
-                "result": "L"
+                "id": "0005",
+                "result": "W"
               },
               {
+                "result": "L",
+                "id": "0010",
                 "isHome": "1",
-                "score": "95.55",
+                "score": "101.12"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "id": "0011",
+                "result": "L",
+                "score": "83.96",
+                "isHome": "0"
+              },
+              {
                 "id": "0015",
-                "result": "W"
+                "result": "W",
+                "isHome": "1",
+                "score": "95.55"
               }
             ]
           },
@@ -222,8 +221,8 @@
                 "id": "0004"
               },
               {
-                "score": "125.1",
                 "isHome": "1",
+                "score": "125.1",
                 "id": "0007",
                 "result": "W"
               }
@@ -232,46 +231,47 @@
           {
             "franchise": [
               {
-                "score": "138.74",
-                "isHome": "0",
+                "id": "0013",
                 "result": "W",
-                "id": "0013"
+                "score": "138.74",
+                "isHome": "0"
               },
               {
                 "result": "L",
                 "id": "0009",
-                "score": "129.45",
-                "isHome": "1"
+                "isHome": "1",
+                "score": "129.45"
               }
             ]
           },
           {
             "franchise": [
               {
-                "isHome": "0",
-                "score": "61.32",
+                "result": "L",
                 "id": "0006",
-                "result": "L"
+                "score": "61.32",
+                "isHome": "0"
               },
               {
                 "result": "W",
                 "id": "0016",
-                "isHome": "1",
-                "score": "164.35"
+                "score": "164.35",
+                "isHome": "1"
               }
             ]
           }
-        ]
+        ],
+        "week": "1"
       },
       {
         "matchup": [
           {
             "franchise": [
               {
-                "score": "109.82",
-                "isHome": "0",
+                "result": "L",
                 "id": "0002",
-                "result": "L"
+                "isHome": "0",
+                "score": "109.82"
               },
               {
                 "result": "W",
@@ -300,30 +300,30 @@
           {
             "franchise": [
               {
-                "isHome": "0",
-                "score": "68.13",
+                "result": "W",
                 "id": "0014",
-                "result": "W"
+                "score": "68.13",
+                "isHome": "0"
               },
               {
                 "id": "0003",
                 "result": "L",
-                "isHome": "1",
-                "score": "61.13"
+                "score": "61.13",
+                "isHome": "1"
               }
             ]
           },
           {
             "franchise": [
               {
-                "result": "L",
-                "id": "0005",
+                "isHome": "0",
                 "score": "73.79",
-                "isHome": "0"
+                "result": "L",
+                "id": "0005"
               },
               {
-                "isHome": "1",
                 "score": "118.17",
+                "isHome": "1",
                 "id": "0008",
                 "result": "W"
               }
@@ -332,26 +332,26 @@
           {
             "franchise": [
               {
-                "id": "0011",
                 "result": "W",
-                "score": "81.28",
-                "isHome": "0"
+                "id": "0011",
+                "isHome": "0",
+                "score": "81.28"
               },
               {
-                "score": "43.52",
                 "isHome": "1",
-                "id": "0004",
-                "result": "L"
+                "score": "43.52",
+                "result": "L",
+                "id": "0004"
               }
             ]
           },
           {
             "franchise": [
               {
-                "score": "129.7",
-                "isHome": "0",
                 "id": "0013",
-                "result": "W"
+                "result": "W",
+                "isHome": "0",
+                "score": "129.7"
               },
               {
                 "result": "L",
@@ -366,13 +366,29 @@
               {
                 "score": "127.16",
                 "isHome": "0",
-                "id": "0015",
-                "result": "L"
+                "result": "L",
+                "id": "0015"
               },
               {
                 "isHome": "1",
                 "score": "143.98",
-                "id": "0016",
+                "result": "W",
+                "id": "0016"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "score": "94.68",
+                "isHome": "0",
+                "id": "0007",
+                "result": "L"
+              },
+              {
+                "score": "99.36",
+                "isHome": "1",
+                "id": "0009",
                 "result": "W"
               }
             ]
@@ -380,26 +396,10 @@
           {
             "franchise": [
               {
-                "id": "0007",
-                "result": "L",
-                "isHome": "0",
-                "score": "94.68"
-              },
-              {
-                "id": "0009",
-                "result": "W",
-                "score": "99.36",
-                "isHome": "1"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "id": "0013",
-                "result": "W",
                 "score": "129.7",
-                "isHome": "0"
+                "isHome": "0",
+                "result": "W",
+                "id": "0013"
               },
               {
                 "isHome": "1",
@@ -412,112 +412,112 @@
           {
             "franchise": [
               {
+                "result": "L",
+                "id": "0006",
                 "score": "69.95",
-                "isHome": "0",
-                "result": "L",
-                "id": "0006"
-              },
-              {
-                "id": "0001",
-                "result": "W",
-                "isHome": "1",
-                "score": "90.86"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "result": "L",
-                "id": "0011",
-                "score": "81.28",
                 "isHome": "0"
               },
               {
                 "isHome": "1",
-                "score": "146.37",
+                "score": "90.86",
                 "result": "W",
-                "id": "0012"
+                "id": "0001"
               }
             ]
           },
           {
             "franchise": [
               {
-                "score": "43.52",
-                "isHome": "0",
+                "id": "0011",
                 "result": "L",
-                "id": "0004"
+                "isHome": "0",
+                "score": "81.28"
+              },
+              {
+                "result": "W",
+                "id": "0012",
+                "isHome": "1",
+                "score": "146.37"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "isHome": "0",
+                "score": "43.52",
+                "id": "0004",
+                "result": "L"
               },
               {
                 "isHome": "1",
                 "score": "53.34",
-                "id": "0010",
-                "result": "W"
+                "result": "W",
+                "id": "0010"
               }
             ]
           },
           {
             "franchise": [
               {
-                "score": "127.16",
-                "isHome": "0",
                 "id": "0015",
-                "result": "W"
+                "result": "W",
+                "score": "127.16",
+                "isHome": "0"
               },
               {
-                "isHome": "1",
                 "score": "61.13",
-                "result": "L",
-                "id": "0003"
+                "isHome": "1",
+                "id": "0003",
+                "result": "L"
               }
             ]
           },
           {
             "franchise": [
               {
-                "result": "W",
                 "id": "0007",
-                "isHome": "0",
-                "score": "94.68"
+                "result": "W",
+                "score": "94.68",
+                "isHome": "0"
               },
               {
-                "score": "73.79",
-                "isHome": "1",
+                "id": "0005",
                 "result": "L",
-                "id": "0005"
+                "isHome": "1",
+                "score": "73.79"
               }
             ]
           },
           {
             "franchise": [
               {
-                "result": "W",
-                "id": "0009",
+                "score": "99.36",
                 "isHome": "0",
-                "score": "99.36"
+                "result": "W",
+                "id": "0009"
               },
               {
+                "result": "L",
                 "id": "0014",
-                "result": "L",
-                "isHome": "1",
-                "score": "68.13"
+                "score": "68.13",
+                "isHome": "1"
               }
             ]
           },
           {
             "franchise": [
               {
-                "score": "143.98",
-                "isHome": "0",
                 "result": "W",
-                "id": "0016"
+                "id": "0016",
+                "score": "143.98",
+                "isHome": "0"
               },
               {
                 "isHome": "1",
                 "score": "118.17",
-                "id": "0008",
-                "result": "L"
+                "result": "L",
+                "id": "0008"
               }
             ]
           }
@@ -525,37 +525,36 @@
         "week": "2"
       },
       {
-        "week": "3",
         "matchup": [
           {
             "franchise": [
               {
-                "result": "W",
-                "id": "0002",
                 "isHome": "0",
-                "score": "135.29"
+                "score": "135.29",
+                "result": "W",
+                "id": "0002"
               },
               {
-                "id": "0010",
-                "result": "L",
+                "score": "82.96",
                 "isHome": "1",
-                "score": "82.96"
+                "id": "0010",
+                "result": "L"
               }
             ]
           },
           {
             "franchise": [
               {
-                "score": "114.64",
-                "isHome": "0",
+                "result": "W",
                 "id": "0001",
-                "result": "W"
+                "isHome": "0",
+                "score": "114.64"
               },
               {
                 "isHome": "1",
                 "score": "104.96",
-                "id": "0012",
-                "result": "L"
+                "result": "L",
+                "id": "0012"
               }
             ]
           },
@@ -570,40 +569,40 @@
               {
                 "isHome": "1",
                 "score": "74.57",
-                "result": "L",
-                "id": "0005"
+                "id": "0005",
+                "result": "L"
               }
             ]
           },
           {
             "franchise": [
               {
-                "isHome": "0",
-                "score": "118.94",
+                "id": "0008",
                 "result": "W",
-                "id": "0008"
+                "isHome": "0",
+                "score": "118.94"
               },
               {
-                "id": "0003",
-                "result": "L",
+                "isHome": "1",
                 "score": "67.54",
-                "isHome": "1"
+                "result": "L",
+                "id": "0003"
               }
             ]
           },
           {
             "franchise": [
               {
-                "isHome": "0",
-                "score": "110.42",
+                "id": "0011",
                 "result": "W",
-                "id": "0011"
+                "isHome": "0",
+                "score": "110.42"
               },
               {
                 "result": "L",
                 "id": "0006",
-                "isHome": "1",
-                "score": "59.42"
+                "score": "59.42",
+                "isHome": "1"
               }
             ]
           },
@@ -612,46 +611,46 @@
               {
                 "isHome": "0",
                 "score": "57.4",
-                "result": "L",
-                "id": "0004"
+                "id": "0004",
+                "result": "L"
               },
               {
                 "score": "110.38",
                 "isHome": "1",
-                "result": "W",
-                "id": "0013"
+                "id": "0013",
+                "result": "W"
               }
             ]
           },
           {
             "franchise": [
               {
-                "isHome": "0",
+                "result": "L",
+                "id": "0015",
                 "score": "94.24",
-                "result": "L",
-                "id": "0015"
-              },
-              {
-                "id": "0007",
-                "result": "W",
-                "score": "129.25",
-                "isHome": "1"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "result": "L",
-                "id": "0009",
-                "score": "104.38",
                 "isHome": "0"
               },
               {
-                "score": "157.29",
+                "score": "129.25",
                 "isHome": "1",
-                "id": "0016",
+                "id": "0007",
                 "result": "W"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "id": "0009",
+                "result": "L",
+                "isHome": "0",
+                "score": "104.38"
+              },
+              {
+                "result": "W",
+                "id": "0016",
+                "score": "157.29",
+                "isHome": "1"
               }
             ]
           },
@@ -676,40 +675,40 @@
               {
                 "result": "L",
                 "id": "0003",
-                "isHome": "0",
-                "score": "67.54"
+                "score": "67.54",
+                "isHome": "0"
               },
               {
-                "isHome": "1",
                 "score": "114.64",
-                "result": "W",
-                "id": "0001"
+                "isHome": "1",
+                "id": "0001",
+                "result": "W"
               }
             ]
           },
           {
             "franchise": [
               {
-                "result": "L",
-                "id": "0005",
                 "score": "74.57",
-                "isHome": "0"
+                "isHome": "0",
+                "result": "L",
+                "id": "0005"
               },
               {
                 "isHome": "1",
                 "score": "104.96",
-                "id": "0012",
-                "result": "W"
+                "result": "W",
+                "id": "0012"
               }
             ]
           },
           {
             "franchise": [
               {
-                "isHome": "0",
-                "score": "118.38",
                 "id": "0014",
-                "result": "W"
+                "result": "W",
+                "isHome": "0",
+                "score": "118.38"
               },
               {
                 "isHome": "1",
@@ -722,10 +721,10 @@
           {
             "franchise": [
               {
-                "score": "110.42",
                 "isHome": "0",
-                "id": "0011",
-                "result": "L"
+                "score": "110.42",
+                "result": "L",
+                "id": "0011"
               },
               {
                 "id": "0007",
@@ -744,36 +743,36 @@
                 "isHome": "0"
               },
               {
-                "isHome": "1",
-                "score": "104.38",
                 "result": "W",
-                "id": "0009"
+                "id": "0009",
+                "score": "104.38",
+                "isHome": "1"
               }
             ]
           },
           {
             "franchise": [
               {
-                "score": "110.38",
-                "isHome": "0",
+                "result": "L",
                 "id": "0013",
-                "result": "L"
+                "isHome": "0",
+                "score": "110.38"
               },
               {
-                "isHome": "1",
-                "score": "157.29",
+                "id": "0016",
                 "result": "W",
-                "id": "0016"
+                "isHome": "1",
+                "score": "157.29"
               }
             ]
           },
           {
             "franchise": [
               {
-                "isHome": "0",
-                "score": "59.42",
+                "result": "L",
                 "id": "0006",
-                "result": "L"
+                "isHome": "0",
+                "score": "59.42"
               },
               {
                 "isHome": "1",
@@ -783,7 +782,8 @@
               }
             ]
           }
-        ]
+        ],
+        "week": "3"
       },
       {
         "week": "4",
@@ -791,15 +791,31 @@
           {
             "franchise": [
               {
-                "score": "80.42",
-                "isHome": "0",
                 "id": "0005",
-                "result": "L"
+                "result": "L",
+                "isHome": "0",
+                "score": "80.42"
               },
               {
-                "result": "W",
-                "id": "0002",
                 "score": "144.38",
+                "isHome": "1",
+                "id": "0002",
+                "result": "W"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "score": "72.27",
+                "isHome": "0",
+                "result": "L",
+                "id": "0014"
+              },
+              {
+                "id": "0001",
+                "result": "W",
+                "score": "100.32",
                 "isHome": "1"
               }
             ]
@@ -807,62 +823,46 @@
           {
             "franchise": [
               {
-                "id": "0014",
+                "isHome": "0",
+                "score": "62.96",
+                "id": "0008",
+                "result": "L"
+              },
+              {
+                "result": "W",
+                "id": "0012",
+                "isHome": "1",
+                "score": "129.02"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "id": "0003",
                 "result": "L",
-                "score": "72.27",
+                "isHome": "0",
+                "score": "95.02"
+              },
+              {
+                "id": "0010",
+                "result": "W",
+                "isHome": "1",
+                "score": "156.32"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "result": "W",
+                "id": "0011",
+                "score": "99.66",
                 "isHome": "0"
               },
               {
                 "isHome": "1",
-                "score": "100.32",
-                "result": "W",
-                "id": "0001"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "score": "62.96",
-                "isHome": "0",
-                "result": "L",
-                "id": "0008"
-              },
-              {
-                "isHome": "1",
-                "score": "129.02",
-                "result": "W",
-                "id": "0012"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "score": "95.02",
-                "isHome": "0",
-                "result": "L",
-                "id": "0003"
-              },
-              {
-                "score": "156.32",
-                "isHome": "1",
-                "result": "W",
-                "id": "0010"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "id": "0011",
-                "result": "W",
-                "isHome": "0",
-                "score": "99.66"
-              },
-              {
                 "score": "92.57",
-                "isHome": "1",
                 "result": "L",
                 "id": "0016"
               }
@@ -871,16 +871,16 @@
           {
             "franchise": [
               {
-                "id": "0004",
-                "result": "L",
                 "score": "89.8",
-                "isHome": "0"
+                "isHome": "0",
+                "id": "0004",
+                "result": "L"
               },
               {
-                "isHome": "1",
-                "score": "127.15",
+                "result": "W",
                 "id": "0015",
-                "result": "W"
+                "score": "127.15",
+                "isHome": "1"
               }
             ]
           },
@@ -893,9 +893,46 @@
                 "result": "L"
               },
               {
-                "id": "0007",
-                "result": "W",
                 "score": "96.89",
+                "isHome": "1",
+                "id": "0007",
+                "result": "W"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "score": "67.66",
+                "isHome": "0",
+                "id": "0006",
+                "result": "L"
+              },
+              {
+                "result": "W",
+                "id": "0009",
+                "score": "108.13",
+                "isHome": "1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "week": "5",
+        "matchup": [
+          {
+            "franchise": [
+              {
+                "result": "W",
+                "id": "0009",
+                "score": "122.69",
+                "isHome": "0"
+              },
+              {
+                "result": "L",
+                "id": "0002",
+                "score": "86.93",
                 "isHome": "1"
               }
             ]
@@ -903,50 +940,14 @@
           {
             "franchise": [
               {
-                "isHome": "0",
-                "score": "67.66",
                 "result": "L",
-                "id": "0006"
-              },
-              {
-                "result": "W",
-                "id": "0009",
-                "isHome": "1",
-                "score": "108.13"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "matchup": [
-          {
-            "franchise": [
-              {
-                "isHome": "0",
-                "score": "122.69",
-                "result": "W",
-                "id": "0009"
-              },
-              {
-                "result": "L",
-                "id": "0002",
-                "isHome": "1",
-                "score": "86.93"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
                 "id": "0016",
-                "result": "L",
-                "isHome": "0",
-                "score": "141.96"
+                "score": "141.96",
+                "isHome": "0"
               },
               {
-                "isHome": "1",
                 "score": "147.57",
+                "isHome": "1",
                 "id": "0001",
                 "result": "W"
               }
@@ -955,16 +956,16 @@
           {
             "franchise": [
               {
-                "score": "117.79",
-                "isHome": "0",
                 "id": "0015",
-                "result": "L"
+                "result": "L",
+                "score": "117.79",
+                "isHome": "0"
               },
               {
                 "id": "0012",
                 "result": "W",
-                "score": "139.31",
-                "isHome": "1"
+                "isHome": "1",
+                "score": "139.31"
               }
             ]
           },
@@ -979,39 +980,7 @@
               {
                 "result": "W",
                 "id": "0010",
-                "isHome": "1",
-                "score": "110.02"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "result": "W",
-                "id": "0013",
-                "isHome": "0",
-                "score": "135.28"
-              },
-              {
-                "score": "82.58",
-                "isHome": "1",
-                "result": "L",
-                "id": "0014"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "isHome": "0",
-                "score": "133.18",
-                "result": "W",
-                "id": "0006"
-              },
-              {
-                "id": "0008",
-                "result": "L",
-                "score": "109.17",
+                "score": "110.02",
                 "isHome": "1"
               }
             ]
@@ -1019,16 +988,48 @@
           {
             "franchise": [
               {
-                "id": "0011",
+                "id": "0013",
                 "result": "W",
-                "score": "73.14",
+                "score": "135.28",
                 "isHome": "0"
               },
               {
+                "isHome": "1",
+                "score": "82.58",
+                "id": "0014",
+                "result": "L"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "score": "133.18",
+                "isHome": "0",
+                "id": "0006",
+                "result": "W"
+              },
+              {
+                "isHome": "1",
+                "score": "109.17",
                 "result": "L",
-                "id": "0003",
+                "id": "0008"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "result": "W",
+                "id": "0011",
+                "isHome": "0",
+                "score": "73.14"
+              },
+              {
+                "isHome": "1",
                 "score": "28.9",
-                "isHome": "1"
+                "id": "0003",
+                "result": "L"
               }
             ]
           },
@@ -1041,15 +1042,14 @@
                 "isHome": "0"
               },
               {
-                "id": "0005",
-                "result": "W",
                 "score": "104.04",
-                "isHome": "1"
+                "isHome": "1",
+                "result": "W",
+                "id": "0005"
               }
             ]
           }
-        ],
-        "week": "5"
+        ]
       },
       {
         "matchup": [
@@ -1062,24 +1062,24 @@
                 "isHome": "0"
               },
               {
-                "score": "67.6",
-                "isHome": "1",
+                "id": "0003",
                 "result": "L",
-                "id": "0003"
+                "score": "67.6",
+                "isHome": "1"
               }
             ]
           },
           {
             "franchise": [
               {
-                "id": "0001",
-                "result": "W",
                 "score": "95.33",
-                "isHome": "0"
+                "isHome": "0",
+                "id": "0001",
+                "result": "W"
               },
               {
-                "id": "0005",
                 "result": "L",
+                "id": "0005",
                 "isHome": "1",
                 "score": "86.05"
               }
@@ -1088,62 +1088,62 @@
           {
             "franchise": [
               {
-                "result": "W",
+                "score": "126.85",
+                "isHome": "0",
                 "id": "0012",
-                "isHome": "0",
-                "score": "126.85"
+                "result": "W"
               },
               {
-                "score": "82.36",
-                "isHome": "1",
-                "id": "0014",
-                "result": "L"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "isHome": "0",
-                "score": "130.2",
-                "result": "W",
-                "id": "0010"
-              },
-              {
-                "score": "80.28",
-                "isHome": "1",
-                "id": "0008",
-                "result": "L"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "id": "0011",
                 "result": "L",
+                "id": "0014",
+                "isHome": "1",
+                "score": "82.36"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "score": "130.2",
                 "isHome": "0",
-                "score": "49.66"
+                "id": "0010",
+                "result": "W"
+              },
+              {
+                "id": "0008",
+                "result": "L",
+                "isHome": "1",
+                "score": "80.28"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "score": "49.66",
+                "isHome": "0",
+                "id": "0011",
+                "result": "L"
               },
               {
                 "id": "0009",
                 "result": "W",
-                "isHome": "1",
-                "score": "108.04"
+                "score": "108.04",
+                "isHome": "1"
               }
             ]
           },
           {
             "franchise": [
               {
-                "id": "0004",
-                "result": "L",
+                "isHome": "0",
                 "score": "78.75",
-                "isHome": "0"
+                "result": "L",
+                "id": "0004"
               },
               {
-                "isHome": "1",
                 "score": "101.41",
+                "isHome": "1",
                 "result": "W",
                 "id": "0016"
               }
@@ -1152,32 +1152,32 @@
           {
             "franchise": [
               {
-                "result": "W",
-                "id": "0013",
                 "isHome": "0",
-                "score": "126.84"
+                "score": "126.84",
+                "id": "0013",
+                "result": "W"
               },
               {
-                "score": "82.57",
-                "isHome": "1",
+                "id": "0015",
                 "result": "L",
-                "id": "0015"
+                "score": "82.57",
+                "isHome": "1"
               }
             ]
           },
           {
             "franchise": [
               {
-                "id": "0006",
                 "result": "W",
+                "id": "0006",
                 "score": "99.79",
                 "isHome": "0"
               },
               {
-                "result": "L",
                 "id": "0007",
-                "score": "89.04",
-                "isHome": "1"
+                "result": "L",
+                "isHome": "1",
+                "score": "89.04"
               }
             ]
           }
@@ -1185,30 +1185,31 @@
         "week": "6"
       },
       {
+        "week": "7",
         "matchup": [
           {
             "franchise": [
               {
-                "isHome": "0",
-                "score": "115.18",
                 "id": "0015",
-                "result": "L"
+                "result": "L",
+                "score": "115.18",
+                "isHome": "0"
               },
               {
-                "result": "W",
-                "id": "0002",
                 "isHome": "1",
-                "score": "142.58"
+                "score": "142.58",
+                "result": "W",
+                "id": "0002"
               }
             ]
           },
           {
             "franchise": [
               {
-                "result": "L",
-                "id": "0007",
                 "isHome": "0",
-                "score": "61.13"
+                "score": "61.13",
+                "id": "0007",
+                "result": "L"
               },
               {
                 "score": "120.92",
@@ -1223,8 +1224,8 @@
               {
                 "isHome": "0",
                 "score": "100.65",
-                "result": "L",
-                "id": "0009"
+                "id": "0009",
+                "result": "L"
               },
               {
                 "score": "109.4",
@@ -1243,10 +1244,10 @@
                 "id": "0016"
               },
               {
-                "id": "0010",
-                "result": "W",
                 "score": "109.39",
-                "isHome": "1"
+                "isHome": "1",
+                "id": "0010",
+                "result": "W"
               }
             ]
           },
@@ -1259,34 +1260,34 @@
                 "id": "0014"
               },
               {
-                "result": "L",
-                "id": "0011",
                 "score": "89.93",
-                "isHome": "1"
+                "isHome": "1",
+                "id": "0011",
+                "result": "L"
               }
             ]
           },
           {
             "franchise": [
               {
-                "id": "0008",
                 "result": "L",
-                "isHome": "0",
-                "score": "77.83"
+                "id": "0008",
+                "score": "77.83",
+                "isHome": "0"
               },
               {
-                "result": "W",
-                "id": "0004",
+                "isHome": "1",
                 "score": "94.62",
-                "isHome": "1"
+                "result": "W",
+                "id": "0004"
               }
             ]
           },
           {
             "franchise": [
               {
-                "result": "L",
                 "id": "0003",
+                "result": "L",
                 "isHome": "0",
                 "score": "75.61"
               },
@@ -1301,10 +1302,10 @@
           {
             "franchise": [
               {
-                "isHome": "0",
                 "score": "68.03",
-                "result": "W",
-                "id": "0005"
+                "isHome": "0",
+                "id": "0005",
+                "result": "W"
               },
               {
                 "isHome": "1",
@@ -1314,8 +1315,7 @@
               }
             ]
           }
-        ],
-        "week": "7"
+        ]
       },
       {
         "week": "8",
@@ -1345,40 +1345,40 @@
                 "isHome": "0"
               },
               {
-                "id": "0011",
-                "result": "W",
+                "isHome": "1",
                 "score": "97.08",
-                "isHome": "1"
+                "result": "W",
+                "id": "0011"
               }
             ]
           },
           {
             "franchise": [
               {
-                "result": "W",
                 "id": "0012",
+                "result": "W",
                 "score": "88.26",
                 "isHome": "0"
               },
               {
-                "result": "L",
-                "id": "0004",
                 "isHome": "1",
-                "score": "73.88"
+                "score": "73.88",
+                "id": "0004",
+                "result": "L"
               }
             ]
           },
           {
             "franchise": [
               {
-                "id": "0010",
-                "result": "L",
+                "score": "89.86",
                 "isHome": "0",
-                "score": "89.86"
+                "result": "L",
+                "id": "0010"
               },
               {
-                "id": "0013",
                 "result": "W",
+                "id": "0013",
                 "score": "127.12",
                 "isHome": "1"
               }
@@ -1387,10 +1387,10 @@
           {
             "franchise": [
               {
-                "isHome": "0",
-                "score": "79.75",
+                "result": "L",
                 "id": "0015",
-                "result": "L"
+                "score": "79.75",
+                "isHome": "0"
               },
               {
                 "result": "W",
@@ -1403,10 +1403,10 @@
           {
             "franchise": [
               {
-                "id": "0007",
-                "result": "L",
+                "isHome": "0",
                 "score": "108.16",
-                "isHome": "0"
+                "result": "L",
+                "id": "0007"
               },
               {
                 "id": "0014",
@@ -1419,32 +1419,32 @@
           {
             "franchise": [
               {
-                "result": "W",
-                "id": "0009",
                 "isHome": "0",
-                "score": "107.4"
+                "score": "107.4",
+                "result": "W",
+                "id": "0009"
               },
               {
-                "score": "94.53",
-                "isHome": "1",
                 "result": "L",
-                "id": "0008"
+                "id": "0008",
+                "isHome": "1",
+                "score": "94.53"
               }
             ]
           },
           {
             "franchise": [
               {
-                "score": "139.16",
-                "isHome": "0",
+                "id": "0016",
                 "result": "W",
-                "id": "0016"
+                "score": "139.16",
+                "isHome": "0"
               },
               {
                 "score": "30.9",
                 "isHome": "1",
-                "id": "0003",
-                "result": "L"
+                "result": "L",
+                "id": "0003"
               }
             ]
           }
@@ -1461,42 +1461,42 @@
                 "result": "W"
               },
               {
-                "id": "0007",
-                "result": "L",
+                "score": "104.61",
                 "isHome": "1",
-                "score": "104.61"
+                "result": "L",
+                "id": "0007"
               }
             ]
           },
           {
             "franchise": [
               {
+                "result": "L",
                 "id": "0001",
-                "result": "L",
-                "score": "57.43",
-                "isHome": "0"
+                "isHome": "0",
+                "score": "57.43"
               },
               {
-                "isHome": "1",
-                "score": "91.83",
+                "id": "0009",
                 "result": "W",
-                "id": "0009"
+                "isHome": "1",
+                "score": "91.83"
               }
             ]
           },
           {
             "franchise": [
               {
-                "isHome": "0",
                 "score": "128.51",
-                "result": "W",
-                "id": "0012"
+                "isHome": "0",
+                "id": "0012",
+                "result": "W"
               },
               {
-                "id": "0016",
-                "result": "L",
+                "score": "102.61",
                 "isHome": "1",
-                "score": "102.61"
+                "result": "L",
+                "id": "0016"
               }
             ]
           },
@@ -1521,30 +1521,30 @@
               {
                 "id": "0014",
                 "result": "W",
-                "score": "92.99",
-                "isHome": "0"
+                "isHome": "0",
+                "score": "92.99"
               },
               {
-                "score": "68.56",
-                "isHome": "1",
+                "result": "L",
                 "id": "0004",
-                "result": "L"
+                "score": "68.56",
+                "isHome": "1"
               }
             ]
           },
           {
             "franchise": [
               {
-                "isHome": "0",
                 "score": "78.08",
+                "isHome": "0",
                 "result": "L",
                 "id": "0008"
               },
               {
-                "result": "W",
-                "id": "0013",
+                "score": "185.88",
                 "isHome": "1",
-                "score": "185.88"
+                "id": "0013",
+                "result": "W"
               }
             ]
           },
@@ -1553,14 +1553,14 @@
               {
                 "score": "76.13",
                 "isHome": "0",
-                "id": "0003",
-                "result": "W"
+                "result": "W",
+                "id": "0003"
               },
               {
-                "score": "66.14",
                 "isHome": "1",
-                "result": "L",
-                "id": "0006"
+                "score": "66.14",
+                "id": "0006",
+                "result": "L"
               }
             ]
           },
@@ -1569,14 +1569,14 @@
               {
                 "score": "86.7",
                 "isHome": "0",
-                "result": "L",
-                "id": "0005"
+                "id": "0005",
+                "result": "L"
               },
               {
                 "result": "W",
                 "id": "0011",
-                "score": "86.77",
-                "isHome": "1"
+                "isHome": "1",
+                "score": "86.77"
               }
             ]
           }
@@ -1589,14 +1589,14 @@
           {
             "franchise": [
               {
-                "id": "0002",
-                "result": "L",
                 "score": "105.29",
-                "isHome": "0"
+                "isHome": "0",
+                "result": "L",
+                "id": "0002"
               },
               {
-                "isHome": "1",
                 "score": "172.96",
+                "isHome": "1",
                 "id": "0016",
                 "result": "W"
               }
@@ -1605,228 +1605,63 @@
           {
             "franchise": [
               {
+                "isHome": "0",
                 "score": "123.27",
-                "isHome": "0",
-                "id": "0001",
-                "result": "L"
+                "result": "L",
+                "id": "0001"
               },
               {
-                "id": "0015",
-                "result": "W",
+                "isHome": "1",
                 "score": "129.99",
-                "isHome": "1"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "id": "0012",
-                "result": "L",
-                "score": "83.68",
-                "isHome": "0"
-              },
-              {
-                "score": "103.38",
-                "isHome": "1",
-                "id": "0007",
-                "result": "W"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "id": "0010",
-                "result": "L",
-                "score": "66.92",
-                "isHome": "0"
-              },
-              {
-                "isHome": "1",
-                "score": "114.98",
-                "id": "0009",
-                "result": "W"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "result": "W",
-                "id": "0014",
-                "isHome": "0",
-                "score": "124.96"
-              },
-              {
-                "score": "108.02",
-                "isHome": "1",
-                "id": "0006",
-                "result": "L"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "id": "0008",
-                "result": "W",
-                "isHome": "0",
-                "score": "111.28"
-              },
-              {
-                "id": "0011",
-                "result": "L",
-                "score": "103.91",
-                "isHome": "1"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "result": "W",
-                "id": "0003",
-                "score": "87.07",
-                "isHome": "0"
-              },
-              {
-                "id": "0004",
-                "result": "L",
-                "score": "31.81",
-                "isHome": "1"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "score": "92.66",
-                "isHome": "0",
-                "id": "0005",
-                "result": "W"
-              },
-              {
-                "score": "70.7",
-                "isHome": "1",
-                "id": "0013",
-                "result": "L"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "week": "11",
-        "matchup": [
-          {
-            "franchise": [
-              {
-                "score": "149.84",
-                "isHome": "0",
-                "id": "0002",
-                "result": "W"
-              },
-              {
-                "isHome": "1",
-                "score": "84.39",
-                "id": "0011",
-                "result": "L"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "id": "0001",
-                "result": "W",
-                "score": "113.96",
-                "isHome": "0"
-              },
-              {
-                "result": "L",
-                "id": "0004",
-                "isHome": "1",
-                "score": "92.9"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "isHome": "0",
-                "score": "125.51",
-                "id": "0012",
-                "result": "W"
-              },
-              {
-                "result": "L",
-                "id": "0013",
-                "score": "67.86",
-                "isHome": "1"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "id": "0010",
-                "result": "W",
-                "isHome": "0",
-                "score": "135.16"
-              },
-              {
-                "id": "0006",
-                "result": "L",
-                "score": "49.69",
-                "isHome": "1"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "isHome": "0",
-                "score": "94.81",
                 "id": "0015",
                 "result": "W"
-              },
-              {
-                "isHome": "1",
-                "score": "94.15",
-                "id": "0014",
-                "result": "L"
               }
             ]
           },
           {
             "franchise": [
               {
-                "id": "0007",
-                "result": "L",
-                "score": "77.21",
-                "isHome": "0"
-              },
-              {
-                "score": "89.6",
-                "isHome": "1",
-                "id": "0008",
-                "result": "W"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "score": "50.54",
+                "score": "83.68",
                 "isHome": "0",
-                "id": "0009",
-                "result": "L"
+                "result": "L",
+                "id": "0012"
               },
               {
-                "id": "0003",
+                "isHome": "1",
+                "score": "103.38",
                 "result": "W",
-                "score": "84.86",
+                "id": "0007"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "score": "66.92",
+                "isHome": "0",
+                "result": "L",
+                "id": "0010"
+              },
+              {
+                "score": "114.98",
+                "isHome": "1",
+                "result": "W",
+                "id": "0009"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "isHome": "0",
+                "score": "124.96",
+                "id": "0014",
+                "result": "W"
+              },
+              {
+                "id": "0006",
+                "result": "L",
+                "score": "108.02",
                 "isHome": "1"
               }
             ]
@@ -1834,16 +1669,48 @@
           {
             "franchise": [
               {
+                "score": "111.28",
                 "isHome": "0",
-                "score": "107.6",
-                "id": "0016",
+                "id": "0008",
                 "result": "W"
               },
               {
+                "id": "0011",
                 "result": "L",
-                "id": "0005",
                 "isHome": "1",
-                "score": "104.73"
+                "score": "103.91"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "result": "W",
+                "id": "0003",
+                "isHome": "0",
+                "score": "87.07"
+              },
+              {
+                "id": "0004",
+                "result": "L",
+                "isHome": "1",
+                "score": "31.81"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "result": "W",
+                "id": "0005",
+                "isHome": "0",
+                "score": "92.66"
+              },
+              {
+                "result": "L",
+                "id": "0013",
+                "isHome": "1",
+                "score": "70.7"
               }
             ]
           }
@@ -1854,30 +1721,164 @@
           {
             "franchise": [
               {
-                "score": "83.74",
                 "isHome": "0",
-                "id": "0001",
-                "result": "L"
+                "score": "149.84",
+                "id": "0002",
+                "result": "W"
               },
               {
-                "id": "0002",
-                "result": "W",
-                "isHome": "1",
-                "score": "129.57"
+                "id": "0011",
+                "result": "L",
+                "score": "84.39",
+                "isHome": "1"
               }
             ]
           },
           {
             "franchise": [
               {
-                "score": "125.94",
+                "isHome": "0",
+                "score": "113.96",
+                "id": "0001",
+                "result": "W"
+              },
+              {
+                "isHome": "1",
+                "score": "92.9",
+                "id": "0004",
+                "result": "L"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "result": "W",
+                "id": "0012",
+                "score": "125.51",
+                "isHome": "0"
+              },
+              {
+                "score": "67.86",
+                "isHome": "1",
+                "id": "0013",
+                "result": "L"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "score": "135.16",
                 "isHome": "0",
                 "result": "W",
                 "id": "0010"
               },
               {
                 "result": "L",
+                "id": "0006",
+                "isHome": "1",
+                "score": "49.69"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "score": "94.81",
+                "isHome": "0",
+                "id": "0015",
+                "result": "W"
+              },
+              {
+                "isHome": "1",
+                "score": "94.15",
+                "result": "L",
+                "id": "0014"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "result": "L",
+                "id": "0007",
+                "score": "77.21",
+                "isHome": "0"
+              },
+              {
+                "isHome": "1",
+                "score": "89.6",
+                "id": "0008",
+                "result": "W"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "result": "L",
+                "id": "0009",
+                "score": "50.54",
+                "isHome": "0"
+              },
+              {
+                "isHome": "1",
+                "score": "84.86",
+                "id": "0003",
+                "result": "W"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "score": "107.6",
+                "isHome": "0",
+                "result": "W",
+                "id": "0016"
+              },
+              {
+                "score": "104.73",
+                "isHome": "1",
+                "id": "0005",
+                "result": "L"
+              }
+            ]
+          }
+        ],
+        "week": "11"
+      },
+      {
+        "week": "12",
+        "matchup": [
+          {
+            "franchise": [
+              {
+                "isHome": "0",
+                "score": "83.74",
+                "result": "L",
+                "id": "0001"
+              },
+              {
+                "isHome": "1",
+                "score": "129.57",
+                "result": "W",
+                "id": "0002"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "id": "0010",
+                "result": "W",
+                "score": "125.94",
+                "isHome": "0"
+              },
+              {
                 "id": "0012",
+                "result": "L",
                 "score": "115.39",
                 "isHome": "1"
               }
@@ -1886,58 +1887,58 @@
           {
             "franchise": [
               {
+                "result": "L",
                 "id": "0005",
-                "result": "L",
-                "isHome": "0",
-                "score": "70.92"
-              },
-              {
-                "isHome": "1",
-                "score": "132.74",
-                "result": "W",
-                "id": "0014"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "score": "54.31",
-                "isHome": "0",
-                "id": "0003",
-                "result": "L"
-              },
-              {
-                "isHome": "1",
-                "score": "111.21",
-                "result": "W",
-                "id": "0008"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "score": "99.8",
-                "isHome": "0",
-                "id": "0013",
-                "result": "W"
-              },
-              {
-                "score": "98.05",
-                "isHome": "1",
-                "result": "L",
-                "id": "0011"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "id": "0004",
-                "result": "W",
-                "score": "115.3",
+                "score": "70.92",
                 "isHome": "0"
+              },
+              {
+                "score": "132.74",
+                "isHome": "1",
+                "id": "0014",
+                "result": "W"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "id": "0003",
+                "result": "L",
+                "isHome": "0",
+                "score": "54.31"
+              },
+              {
+                "result": "W",
+                "id": "0008",
+                "score": "111.21",
+                "isHome": "1"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "result": "W",
+                "id": "0013",
+                "isHome": "0",
+                "score": "99.8"
+              },
+              {
+                "isHome": "1",
+                "score": "98.05",
+                "id": "0011",
+                "result": "L"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "isHome": "0",
+                "score": "115.3",
+                "id": "0004",
+                "result": "W"
               },
               {
                 "isHome": "1",
@@ -1950,32 +1951,32 @@
           {
             "franchise": [
               {
-                "score": "77.64",
-                "isHome": "0",
                 "result": "L",
-                "id": "0009"
+                "id": "0009",
+                "score": "77.64",
+                "isHome": "0"
               },
               {
-                "isHome": "1",
-                "score": "137.19",
                 "id": "0015",
-                "result": "W"
+                "result": "W",
+                "isHome": "1",
+                "score": "137.19"
               }
             ]
           },
           {
             "franchise": [
               {
-                "result": "L",
                 "id": "0007",
-                "isHome": "0",
-                "score": "83.12"
+                "result": "L",
+                "score": "83.12",
+                "isHome": "0"
               },
               {
-                "id": "0016",
-                "result": "W",
                 "score": "166.32",
-                "isHome": "1"
+                "isHome": "1",
+                "result": "W",
+                "id": "0016"
               }
             ]
           },
@@ -1988,10 +1989,10 @@
                 "id": "0010"
               },
               {
-                "result": "W",
-                "id": "0002",
                 "isHome": "1",
-                "score": "129.57"
+                "score": "129.57",
+                "result": "W",
+                "id": "0002"
               }
             ]
           },
@@ -2000,12 +2001,12 @@
               {
                 "score": "115.39",
                 "isHome": "0",
-                "id": "0012",
-                "result": "W"
+                "result": "W",
+                "id": "0012"
               },
               {
-                "result": "L",
                 "id": "0001",
+                "result": "L",
                 "isHome": "1",
                 "score": "83.74"
               }
@@ -2014,26 +2015,26 @@
           {
             "franchise": [
               {
-                "id": "0003",
-                "result": "L",
+                "isHome": "0",
                 "score": "54.31",
-                "isHome": "0"
+                "id": "0003",
+                "result": "L"
               },
               {
                 "isHome": "1",
                 "score": "132.74",
-                "result": "W",
-                "id": "0014"
+                "id": "0014",
+                "result": "W"
               }
             ]
           },
           {
             "franchise": [
               {
-                "score": "111.21",
-                "isHome": "0",
                 "result": "W",
-                "id": "0008"
+                "id": "0008",
+                "isHome": "0",
+                "score": "111.21"
               },
               {
                 "id": "0005",
@@ -2054,23 +2055,7 @@
               {
                 "id": "0011",
                 "result": "L",
-                "isHome": "1",
-                "score": "98.05"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "isHome": "0",
-                "score": "93.14",
-                "result": "L",
-                "id": "0006"
-              },
-              {
-                "result": "W",
-                "id": "0013",
-                "score": "99.8",
+                "score": "98.05",
                 "isHome": "1"
               }
             ]
@@ -2078,14 +2063,30 @@
           {
             "franchise": [
               {
+                "score": "93.14",
                 "isHome": "0",
-                "score": "166.32",
-                "id": "0016",
-                "result": "W"
+                "result": "L",
+                "id": "0006"
               },
               {
                 "isHome": "1",
+                "score": "99.8",
+                "id": "0013",
+                "result": "W"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "score": "166.32",
+                "isHome": "0",
+                "result": "W",
+                "id": "0016"
+              },
+              {
                 "score": "137.19",
+                "isHome": "1",
                 "id": "0015",
                 "result": "L"
               }
@@ -2094,52 +2095,50 @@
           {
             "franchise": [
               {
-                "result": "L",
-                "id": "0009",
                 "score": "77.64",
-                "isHome": "0"
+                "isHome": "0",
+                "id": "0009",
+                "result": "L"
               },
               {
-                "result": "W",
                 "id": "0007",
+                "result": "W",
                 "isHome": "1",
                 "score": "83.12"
               }
             ]
           }
-        ],
-        "week": "12"
+        ]
       },
       {
-        "week": "13",
         "matchup": [
           {
             "franchise": [
               {
                 "isHome": "0",
                 "score": "87.95",
-                "result": "W",
-                "id": "0002"
+                "id": "0002",
+                "result": "W"
               },
               {
-                "result": "L",
                 "id": "0004",
-                "isHome": "1",
-                "score": "81.36"
+                "result": "L",
+                "score": "81.36",
+                "isHome": "1"
               }
             ]
           },
           {
             "franchise": [
               {
-                "score": "80.57",
                 "isHome": "0",
-                "id": "0001",
-                "result": "L"
+                "score": "80.57",
+                "result": "L",
+                "id": "0001"
               },
               {
-                "result": "W",
                 "id": "0013",
+                "result": "W",
                 "isHome": "1",
                 "score": "128.12"
               }
@@ -2156,24 +2155,24 @@
               {
                 "isHome": "1",
                 "score": "101.3",
-                "id": "0006",
-                "result": "W"
+                "result": "W",
+                "id": "0006"
               }
             ]
           },
           {
             "franchise": [
               {
-                "id": "0010",
-                "result": "L",
                 "isHome": "0",
-                "score": "89.97"
+                "score": "89.97",
+                "id": "0010",
+                "result": "L"
               },
               {
-                "score": "90.26",
-                "isHome": "1",
+                "id": "0011",
                 "result": "W",
-                "id": "0011"
+                "isHome": "1",
+                "score": "90.26"
               }
             ]
           },
@@ -2186,62 +2185,63 @@
                 "score": "58.75"
               },
               {
-                "id": "0008",
-                "result": "W",
+                "score": "93.71",
                 "isHome": "1",
-                "score": "93.71"
+                "result": "W",
+                "id": "0008"
               }
             ]
           },
           {
             "franchise": [
               {
-                "isHome": "0",
-                "score": "84.95",
+                "result": "W",
                 "id": "0007",
-                "result": "W"
+                "isHome": "0",
+                "score": "84.95"
               },
               {
-                "id": "0003",
-                "result": "L",
                 "score": "72.25",
-                "isHome": "1"
+                "isHome": "1",
+                "result": "L",
+                "id": "0003"
               }
             ]
           },
           {
             "franchise": [
               {
-                "isHome": "0",
                 "score": "114.45",
+                "isHome": "0",
                 "id": "0009",
                 "result": "W"
               },
               {
-                "id": "0005",
-                "result": "L",
                 "score": "99.96",
-                "isHome": "1"
+                "isHome": "1",
+                "result": "L",
+                "id": "0005"
               }
             ]
           },
           {
             "franchise": [
               {
-                "score": "120.42",
-                "isHome": "0",
                 "id": "0016",
-                "result": "W"
+                "result": "W",
+                "isHome": "0",
+                "score": "120.42"
               },
               {
-                "score": "118.64",
-                "isHome": "1",
                 "result": "L",
-                "id": "0014"
+                "id": "0014",
+                "score": "118.64",
+                "isHome": "1"
               }
             ]
           }
-        ]
+        ],
+        "week": "13"
       },
       {
         "week": "14",
@@ -2251,8 +2251,8 @@
               {
                 "score": "141.77",
                 "isHome": "0",
-                "id": "0012",
-                "result": "W"
+                "result": "W",
+                "id": "0012"
               },
               {
                 "score": "125.6",
@@ -2265,14 +2265,14 @@
           {
             "franchise": [
               {
-                "isHome": "0",
                 "score": "122.39",
-                "result": "W",
-                "id": "0001"
+                "isHome": "0",
+                "id": "0001",
+                "result": "W"
               },
               {
-                "isHome": "1",
                 "score": "111.36",
+                "isHome": "1",
                 "result": "L",
                 "id": "0010"
               }
@@ -2281,30 +2281,30 @@
           {
             "franchise": [
               {
-                "score": "68.09",
-                "isHome": "0",
+                "result": "L",
                 "id": "0008",
-                "result": "L"
+                "score": "68.09",
+                "isHome": "0"
               },
               {
-                "result": "W",
-                "id": "0014",
                 "isHome": "1",
-                "score": "93.08"
+                "score": "93.08",
+                "id": "0014",
+                "result": "W"
               }
             ]
           },
           {
             "franchise": [
               {
-                "id": "0005",
-                "result": "W",
                 "isHome": "0",
-                "score": "102.83"
+                "score": "102.83",
+                "id": "0005",
+                "result": "W"
               },
               {
-                "id": "0003",
                 "result": "L",
+                "id": "0003",
                 "isHome": "1",
                 "score": "72.07"
               }
@@ -2313,15 +2313,31 @@
           {
             "franchise": [
               {
-                "score": "81.16",
                 "isHome": "0",
+                "score": "81.16",
                 "result": "L",
                 "id": "0006"
               },
               {
-                "result": "W",
-                "id": "0011",
                 "score": "133.67",
+                "isHome": "1",
+                "id": "0011",
+                "result": "W"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "score": "140.7",
+                "isHome": "0",
+                "id": "0013",
+                "result": "W"
+              },
+              {
+                "id": "0004",
+                "result": "L",
+                "score": "64.98",
                 "isHome": "1"
               }
             ]
@@ -2329,32 +2345,16 @@
           {
             "franchise": [
               {
-                "result": "W",
-                "id": "0013",
-                "score": "140.7",
-                "isHome": "0"
-              },
-              {
-                "isHome": "1",
-                "score": "64.98",
-                "id": "0004",
-                "result": "L"
-              }
-            ]
-          },
-          {
-            "franchise": [
-              {
-                "score": "107.53",
                 "isHome": "0",
+                "score": "107.53",
                 "id": "0007",
                 "result": "W"
               },
               {
-                "isHome": "1",
-                "score": "75.96",
+                "id": "0015",
                 "result": "L",
-                "id": "0015"
+                "isHome": "1",
+                "score": "75.96"
               }
             ]
           },
@@ -2369,15 +2369,115 @@
               {
                 "isHome": "1",
                 "score": "81.2",
-                "result": "L",
-                "id": "0009"
+                "id": "0009",
+                "result": "L"
               }
             ]
           }
         ]
       },
       {
-        "week": "15"
+        "week": "15",
+        "matchup": [
+          {
+            "franchise": [
+              {
+                "isHome": "0",
+                "id": "0001",
+                "result": "T"
+              },
+              {
+                "result": "T",
+                "id": "0012",
+                "isHome": "1"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "id": "0009",
+                "result": "T",
+                "isHome": "0"
+              },
+              {
+                "isHome": "1",
+                "id": "0013",
+                "result": "T"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "id": "0002",
+                "result": "T",
+                "isHome": "0"
+              },
+              {
+                "id": "0014",
+                "result": "T",
+                "isHome": "1"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "id": "0010",
+                "result": "T",
+                "isHome": "0"
+              },
+              {
+                "isHome": "1",
+                "id": "0007",
+                "result": "T"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "result": "T",
+                "id": "0008",
+                "isHome": "0"
+              },
+              {
+                "id": "0005",
+                "result": "T",
+                "isHome": "1"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "isHome": "0",
+                "result": "T",
+                "id": "0015"
+              },
+              {
+                "isHome": "1",
+                "result": "T",
+                "id": "0004"
+              }
+            ]
+          },
+          {
+            "franchise": [
+              {
+                "result": "T",
+                "id": "0011",
+                "isHome": "0"
+              },
+              {
+                "isHome": "1",
+                "id": "0006",
+                "result": "T"
+              }
+            ]
+          }
+        ]
       },
       {
         "week": "16"
