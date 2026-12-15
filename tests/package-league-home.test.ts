@@ -37,7 +37,15 @@ describe('weekInTheBooks', () => {
 
 describe('buildTeamSnapshot', () => {
   it('places the viewer in their division', () => {
-    const snap = buildTeamSnapshot(groups, schedule, '0014', 14)!;
+    // Week 14 is a doubleheader. The committed feed fills in as the season
+    // runs, so blank that week's results: it stays the "next" week whatever
+    // the sync has reached (this went red the night week 14 went final).
+    const upcoming = structuredClone(schedule) as any;
+    for (const w of upcoming.schedule.weeklySchedule) {
+      if (w.week !== '14') continue;
+      for (const m of [w.matchup].flat()) for (const f of m.franchise) { delete f.score; delete f.result; }
+    }
+    const snap = buildTeamSnapshot(groups, upcoming, '0014', 14)!;
     expect(snap.row.franchiseId).toBe('0014');
     expect(snap.divisionSize).toBeGreaterThan(1);
     expect(snap.games.next?.games.length).toBe(2);
