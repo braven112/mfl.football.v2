@@ -342,7 +342,8 @@ const meMessage = (() => {
     font-weight: 600;
     color: var(--content-text-muted);
   }
-  .cp-week.is-live { background: var(--color-primary-fill); border-color: var(--color-primary-fill); color: var(--on-color-primary); }
+  /* --cta-fill: Archie's theme defines no --color-primary-fill, which left this pill transparent. */
+  .cp-week.is-live { background: var(--cta-fill); border-color: var(--cta-fill); color: var(--on-cta-fill); }
   .cp-week.is-final { color: var(--page-text); }
 
   /* ---------- My Playoff ---------- */
