@@ -889,6 +889,21 @@ export const LEAGUES = {
      */
     combinedPlayoff: { weeks: [15, 16, 17], qualifiersAfterWeek: 14, prizes: [2000, 1500, 1000, 500] },
     /**
+     * The Matt MacGillivray Boss Bowl (2026 rule book): the NFL playoffs, all
+     * 99 teams, any NFL player once, most points over the 4 rounds wins.
+     * Run as its own MFL contest league each year (2025: 65410, found by
+     * MFL's league search). 2026's is created when MFL offers it (Brandon,
+     * 2026-12-15); add its id here. Prizes $500 / $250 / $250, and the
+     * winner's charity receives money.
+     */
+    playoffContest: {
+      name: 'Matt MacGillivray Boss Bowl',
+      shortName: 'Boss Bowl',
+      leagueIds: { 2025: '65410', 2026: null },
+      prizes: [500, 250, 250],
+      note: "Played in memory of Matt MacGillivray, a member of the league who died of cancer at 39. The top three's charities receive money, and the winner picks a draft spot.",
+    },
+    /**
      * MFL `playerLimitUnit: DIVISION`: each of the nine divisions is its own
      * player pool, so the same player is routinely on up to nine rosters at
      * once. "On another roster" proves nothing here (cut-player's preflight),

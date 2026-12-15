@@ -1,0 +1,232 @@
+---
+/**
+ * The Boss Bowl — Archie's NFL-playoffs contest (registry `playoffContest`).
+ * It runs as its own MFL contest league (new id each season, registry
+ * `leagueIds`); this page reads that league live and shows design "A plus C"
+ * (Brandon, 2026-12-15): the leaderboard, and My Lineup, where an owner sets
+ * each round's lineup from players they have not used yet.
+ *
+ * Before this season's contest league exists the page says when it starts
+ * and shows last season's final standings.
+ */
+import TheLeagueLayout from '../../layouts/TheLeagueLayout.astro';
+import Breadcrumbs from '../../components/shared/Breadcrumbs.astro';
+import BossBowlPage from '../../components/archies/BossBowlPage.astro';
+import { getLeagueBySlug } from '../../config/leagues';
+import { getCurrentSeasonYear, getTestDateFromSearchParams } from '../../utils/league-year';
+import { getLeagueTeams } from '../../utils/league-config';
+import { getAuthUser } from '../../utils/auth';
+import { resolveGauntletViewerTeam } from '../../utils/schedule-strength';
+import { nflWeekStartInstant } from '../../utils/nfl-week-starts.mjs';
+import { getPlayerMap, preloadPlayerIdentity } from '../../utils/player-map';
+import type { PlayoffWeekState } from '../../utils/combined-playoff';
+import {
+  buildContestView,
+  lineupRound,
+  matchContestFranchise,
+  type ContestRound,
+  type NflRound,
+  type BossBowlMe,
+  type PoolPlayer,
+} from '../../utils/playoff-contest';
+import {
+  contestFranchiseForCookie,
+  contestLeagueId,
+  readContestLeague,
+  readContestRound,
+  readNflRound,
+  readOwnRound,
+  readSeasonPoints,
+} from '../../utils/playoff-contest-read';
+
+export const prerender = false;
+
+const league = getLeagueBySlug('archies')!;
+const contest = league.playoffContest;
+if (!contest) return Astro.rewrite('/_not-found');
+
+const now = getTestDateFromSearchParams(Astro.url.searchParams) ?? new Date();
+const nowS = Math.floor(now.getTime() / 1000);
+const thisSeason = getCurrentSeasonYear(now);
+const thisId = contestLeagueId(league, thisSeason);
+// No contest league yet this season: show last season's, as a final result.
+const year = thisId ? thisSeason : thisSeason - 1;
+const contestId = thisId ?? contestLeagueId(league, year);
+
+const parentTeams = getLeagueTeams(league.slug) as Array<{ franchiseId: string; name: string; icon?: string }>;
+const iconByName = new Map(parentTeams.map((t) => [t.name.toLowerCase().replace(/\s+/g, ' ').trim(), t.icon]));
+
+const rules = contestId ? await readContestLeague(contestId, year) : null;
+const weeks = rules?.weeks ?? [19, 20, 21, 22];
+
+// Round states come from MFL's NFL schedule for each playoff week (our
+// kickoff calendar covers the regular season only). A round is live from its
+// first kickoff until the next round's first kickoff, or until all its games
+// are over (the Super Bowl has no next round).
+const nfl: Record<number, NflRound | null> = {};
+await Promise.all([
+  ...weeks.map(async (w) => {
+    nfl[w] = rules ? await readNflRound(year, w) : null;
+  }),
+  preloadPlayerIdentity([year]).catch(() => undefined),
+]);
+const roundStart = (w: number) => {
+  const ks = (nfl[w]?.games ?? []).map((g) => g.kickoff).filter((k) => k > 0);
+  return ks.length ? Math.min(...ks) : null;
+};
+const weekState: Record<number, PlayoffWeekState> = {};
+for (const w of weeks) {
+  const start = roundStart(w);
+  const next = roundStart(w + 1);
+  const games = nfl[w]?.games ?? [];
+  const over = games.length > 0 && games.every((g) => g.kickoff > 0 && g.kickoff <= nowS && g.secondsLeft === 0);
+  weekState[w] = !start || nowS < start ? 'upcoming' : (next && nowS >= next) || over ? 'final' : 'live';
+}
+
+let readOk = true;
+const results: Record<number, Record<string, ContestRound>> = {};
+if (contestId && rules) {
+  await Promise.all(
+    weeks
+      .filter((w) => weekState[w] !== 'upcoming')
+      .map(async (w) => {
+        const r = await readContestRound(contestId, year, w);
+        if (r) results[w] = r;
+        else readOk = false;
+      }),
+  );
+}
+
+const liveWeek = weeks.find((w) => weekState[w] === 'live') ?? null;
+const complete = weekState[weeks[weeks.length - 1]] === 'final';
+const view = rules
+  ? buildContestView({
+      league: rules,
+      points: Object.fromEntries(
+        Object.entries(results).map(([w, r]) => [w, Object.fromEntries(Object.entries(r).map(([id, f]) => [id, f.score]))]),
+      ),
+      playersLeft: liveWeek && results[liveWeek]
+        ? Object.fromEntries(Object.entries(results[liveWeek]).map(([id, f]) => [id, f.playersLeft]))
+        : undefined,
+      prizes: contest.prizes,
+      complete,
+    })
+  : null;
+const icons = Object.fromEntries(
+  (rules?.franchises ?? []).map((f) => [f.id, iconByName.get(f.name.toLowerCase().replace(/\s+/g, ' ').trim()) ?? f.icon]),
+);
+
+// ---- The viewer's contest team ----
+const user = getAuthUser(Astro.request);
+const parentId =
+  user?.leagueId === league.id ? user.franchiseId : (resolveGauntletViewerTeam(league.slug, Astro.cookies, Astro.request) ?? null);
+const parentName = parentTeams.find((t) => t.franchiseId === parentId)?.name ?? null;
+let myId: string | null = null;
+let canEdit = false;
+if (rules && contestId) {
+  const fromCookie = user?.id && user.leagueId === league.id ? await contestFranchiseForCookie(user.id, year, contestId) : null;
+  myId = fromCookie ?? matchContestFranchise(rules.franchises, parentName);
+  const asked = Astro.url.searchParams.get('team');
+  if (!myId && asked && rules.franchises.some((f) => f.id === asked)) myId = asked;
+  // Only a contest season that is still being played can be edited, and only by its own owner.
+  canEdit = !!thisId && !!fromCookie;
+}
+
+let me: BossBowlMe | null = null;
+if (rules && view && myId && contestId) {
+  const players = getPlayerMap(year);
+  const ytd = await readSeasonPoints(league.id, year);
+  const describe = (id: string) => {
+    const p = players.get(id);
+    return { id, name: p?.name ?? `Player ${id}`, pos: p?.position ?? '', team: p?.nflTeam ?? '' };
+  };
+
+  const editWeek = thisId ? lineupRound(weeks, nfl, nowS) : null;
+  let ownEdit: ContestRound | null = null;
+  if (editWeek && canEdit && user?.id) ownEdit = await readOwnRound(contestId, year, editWeek, myId, user.id);
+
+  const rounds = weeks.map((w) => {
+    const r = w === editWeek && ownEdit ? ownEdit : results[w]?.[myId!];
+    return {
+      week: w,
+      state: weekState[w],
+      score: r?.score ?? null,
+      starters: (r?.starters ?? []).map((s) => ({ ...describe(s.id), score: s.score, secondsLeft: s.secondsLeft })),
+    };
+  });
+  const usedBefore = new Map<string, number>();
+  for (const r of rounds) {
+    if (editWeek !== null && r.week >= editWeek) continue;
+    for (const s of r.starters) usedBefore.set(s.id, r.week);
+  }
+
+  let pool: PoolPlayer[] = [];
+  let lineupIds: string[] = [];
+  if (editWeek) {
+    const round = nfl[editWeek]!;
+    const wanted = new Set(rules.rules.positions.map((p) => p.pos.toUpperCase()));
+    lineupIds = rounds.find((r) => r.week === editWeek)?.starters.map((s) => s.id) ?? [];
+    for (const p of players.values()) {
+      const k = round.kickoffByTeam[p.nflTeam];
+      if (!k || !wanted.has(p.position.toUpperCase())) continue;
+      if (usedBefore.has(p.mflId)) continue;
+      pool.push({
+        id: p.mflId,
+        name: p.name,
+        pos: p.position,
+        team: p.nflTeam,
+        opp: round.opponent[p.nflTeam] ?? '',
+        kickoff: k,
+        locked: k <= nowS,
+        ytd: Math.round((ytd.get(p.mflId) ?? 0) * 10) / 10,
+      });
+    }
+    pool.sort((a, b) => b.ytd - a.ytd || a.name.localeCompare(b.name));
+  }
+
+  const row = view.rows.find((r) => r.id === myId)!;
+  me = {
+    id: myId,
+    name: row.name,
+    icon: icons[myId],
+    rank: row.rank,
+    total: row.total,
+    prize: row.prize,
+    rounds,
+    editWeek,
+    canEdit: canEdit && editWeek !== null,
+    signedIn: !!user && user.leagueId === league.id,
+    lineupIds,
+    pool,
+    used: [...usedBefore].map(([id, week]) => ({ ...describe(id), week })),
+    positions: rules.rules.positions.map((p) => p.pos.toUpperCase()),
+    teamsLeft: editWeek ? Object.keys(nfl[editWeek]!.kickoffByTeam).length : 0,
+  };
+}
+
+const clock = league.officialClock?.zone ?? 'America/Los_Angeles';
+// The Wild Card round opens the Saturday after Week 18's first game.
+const wk18 = nflWeekStartInstant(thisSeason, 18);
+const wildCard = new Date(wk18.getTime() + ((6 - wk18.getUTCDay() + 7) % 7 || 7) * 86_400_000);
+const startText = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: clock }).format(wildCard);
+---
+
+<TheLeagueLayout title={`${contest.shortName} · ${league.name}`}>
+  <Breadcrumbs items={[{ label: "Archie's", href: '/archies' }, { label: contest.shortName }]} />
+  <BossBowlPage
+    name={contest.name}
+    shortName={contest.shortName}
+    note={contest.note}
+    prizes={contest.prizes}
+    year={year}
+    open={!!thisId}
+    startText={startText}
+    weeks={weeks}
+    weekState={weekState}
+    view={view}
+    icons={icons}
+    me={me}
+    readOk={readOk && (!contestId || !!rules)}
+    clockZone={clock}
+  />
+</TheLeagueLayout>
