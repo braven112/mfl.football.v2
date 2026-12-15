@@ -186,6 +186,13 @@ The exact final-week scenarios (`src/utils/playoff-scenarios.mjs`) use the
 same `seedSeason`; a tie that reaches a points step (Power Rank, points,
 All-Play, VP, points allowed) is reported as "points decide" rather than
 guessed. `tests/playoff-scenarios.test.ts`.
+TheLeague's standings surfaces (standings page, homepage card, playoffs
+page) do the same for the CURRENT season since 2026-12-15: MFL ranked
+Gridiron Geeks over Vitside Mafia (14-4 each, different divisions) on
+head-to-head, but the constitution's Wild Card chain (All-Play first) says
+Vitside. `seedSortOptions(slug, year)` (src/utils/standings-seed-options.ts)
+passes the registry's `crossDivisionChain` to `getLeagueStandings`; past
+seasons keep MFL's order. `tests/theleague-cross-division-seeding.test.ts`.
 
 So for any COMPLETED season, take the seed from the games —
 `scripts/compute-playoff-performance.mjs` walks the championship bracket and the

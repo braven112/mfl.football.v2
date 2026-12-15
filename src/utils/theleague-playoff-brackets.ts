@@ -9,6 +9,7 @@
  * that into its redirect.
  */
 import { getLeagueStandings } from './standings';
+import { seedSortOptions } from './standings-seed-options';
 import { buildSeedMaps, formatRecord, type SeededTeam } from './playoffs';
 import {
   bracketWeeks,
@@ -51,9 +52,10 @@ export async function loadTheLeagueSeasonBrackets(year: number, bracketMode: Bra
   // year grouped by today's map assigns the wrong seeds entirely.
   const leagueConfig = applyHistoricalDivisions(resolveConfigForYear(leagueConfigRaw, year), seasonLeagueFeed);
 
-  // preserveFeedOrder: MFL's row order is the league's official standings order,
-  // tiebreakers already applied. Never re-sort locally.
-  const leagueStandings = getLeagueStandings(franchises, leagueConfig, { preserveFeedOrder: true });
+  // MFL's row order is the league's official standings order; only the current
+  // season's cross-division ties take the constitution's Wild Card chain
+  // (utils/standings-seed-options.ts). Never re-sort within a division.
+  const leagueStandings = getLeagueStandings(franchises, leagueConfig, seedSortOptions('theleague', year));
 
   const assetMap = new Map(
     (leagueConfig?.teams ?? []).map(team => [
