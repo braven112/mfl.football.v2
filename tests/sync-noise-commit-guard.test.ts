@@ -96,7 +96,8 @@ describe('sync writers skip timestamp-only changes', () => {
       'src/pages/theleague/rosters.astro',
     ]) {
       const src = read(page);
-      expect(src, page).toMatch(/await loadLiveInjuryMap\(/);
+      // TheLeague's Rosters starts it in its parallel-reads block (tests/rosters-parallel-reads.test.ts).
+      expect(src, page).toMatch(/(?:await|settle\()\s*loadLiveInjuryMap\(/);
       expect(src, page).not.toMatch(/\bloadInjuryMap\(/);
     }
   });
@@ -144,7 +145,7 @@ describe('held rosters and transactions are read live', () => {
       ['src/utils/front-office-planner-data.ts', /mergeTransactionRows\([\s\S]{0,120}await getCachedRecentTransactions\(String\(draftSeasonYear\)/],
       // Already live before Phase 4a; pinned so they stay that way.
       ['src/components/shared/rosters/RostersPage.astro', /await getCachedRosterFranchises\(String\(selectedYear\), LEAGUE_ID\)/],
-      ['src/pages/theleague/rosters.astro', /await getCachedRosters\(currentLeagueYearStr, THELEAGUE_ID\)/],
+      ['src/pages/theleague/rosters.astro', /settle\(getCachedRosters\(ioLeagueYearStr, THELEAGUE_ID\)\)/],
       ['src/pages/theleague/players.astro', /getCachedRosters\(String\(currentYear\), mflLeagueId\)/],
       ['src/pages/theleague/index.astro', /mergeTransactionRows\(staticTransactions, liveTransactions\)/],
       ['src/utils/front-office-planner-data.ts', /await getCachedRosters\(leagueYearStr, THELEAGUE_ID\)/],
@@ -168,7 +169,8 @@ describe('held rosters and transactions are read live', () => {
   it('merges live transactions and the live roster into the auto-cut block', () => {
     const src = read('src/pages/theleague/rosters.astro');
     const block = src.slice(src.indexOf('const rawTxFeed ='), src.indexOf('const autocutRookieIds ='));
-    expect(block).toMatch(/mergeTransactionRows\([\s\S]*await getCachedRecentTransactions\(currentLeagueYearStr, THELEAGUE_ID\)/);
+    expect(block).toMatch(/mergeTransactionRows\([\s\S]*await recentTransactionsFor\(currentLeagueYearStr\)/);
+    expect(src).toMatch(/const recentTransactionsPromise = settle\(getCachedRecentTransactions\(ioLeagueYearStr, THELEAGUE_ID\)\)/);
     expect(block).toMatch(/Object\.entries\(cachedRosterPlayers\)/);
     // And the draft assets' trade source, which is the league year in season.
     expect(src).toMatch(/const transactionsData = committedTransactionsData && draftSeasonYear === currentLeagueYear/);
