@@ -34,10 +34,10 @@ const rules = league.combinedPlayoff;
 const seeding = league.standingsSeeding;
 if (!rules || !seeding) return Astro.rewrite('/_not-found');
 
-const FIELDS = import.meta.glob<{ default: FrozenField }>('../../data/playoff-fields/*.json', { eager: true });
 const now = getTestDateFromSearchParams(Astro.url.searchParams) ?? new Date();
 const year = getCurrentSeasonYear();
-const field = Object.entries(FIELDS).find(([p]) => p.endsWith(`/${league.slug}-${year}.json`))?.[1]?.default ?? null;
+// Through the league-data loader, never a glob (that bundles it into the function).
+const field = await loadLeagueData<FrozenField>(`src/data/playoff-fields/${league.slug}-${year}.json`).catch(() => null);
 
 const weeks = rules.weeks;
 const weekState = playoffWeekStates(weeks, now, (w) => nflWeekStartInstant(year, w));
