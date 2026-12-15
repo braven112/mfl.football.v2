@@ -35,7 +35,6 @@ import { getPlannerPhase } from '../../utils/planner-phase';
 import { analyzeFreeAgentNeeds } from '../../utils/free-agent-needs';
 import { getAugustCutdownDate, parseTransactions } from '../../utils/contract-eligibility';
 import { getCachedRecentTransactions, mergeTransactionRows } from '../../utils/mfl-transactions-cache';
-import { getCachedTradeBait } from '../../utils/mfl-trade-bait-cache';
 import { buildRookiePriorityFromFeeds } from '../../utils/august-cut-selection-core.mjs';
 import { getDeclarations } from '../../utils/contract-storage';
 import { getCutList, getCredentialCapturedAt } from '../../utils/autocut-storage';
@@ -320,18 +319,10 @@ async function fetchLiveTradeBait(yr: string): Promise<string[] | null> {
   }
 }
 
-// Trade bait through the shared Redis cache first (the AFL page's source, ~2
-// min fresh and overwritten by every trade-block write on this site), so a
-// visit does not wait on MFL every time. A missing Redis or a cold cache with
-// no viewer cookie to fetch with falls back to the live export, as before.
-async function loadTradeBaitIds(yr: string): Promise<string[] | null> {
-  const viewer = getAuthUser(Astro.request);
-  const cached = await getCachedTradeBait(
-    yr,
-    THELEAGUE_ID,
-    viewer?.leagueId === THELEAGUE_ID && viewer.id ? viewer.id : undefined,
-  );
-  if (cached) return Object.values(cached).flatMap((entry) => entry.playerIds ?? []);
+// Trade bait stays a live MFL read on every visit (Brandon, 2026-12-15:
+// roster accuracy beats speed), but it now runs side by side with the
+// page's other reads, so it no longer adds its own wait.
+function loadTradeBaitIds(yr: string): Promise<string[] | null> {
   return fetchLiveTradeBait(yr);
 }
 

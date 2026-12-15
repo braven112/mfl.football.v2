@@ -41,7 +41,8 @@ describe('TheLeague Rosters runs its reads side by side', () => {
     expect(frontmatter).toMatch(/const settle = <T,>\(p: Promise<T>\): Promise<T> => \{ p\.catch\(\(\) => \{\}\); return p; \};/);
   });
 
-  it('trade bait prefers the shared Redis cache over a live MFL fetch', () => {
-    expect(frontmatter).toMatch(/async function loadTradeBaitIds[\s\S]{0,400}getCachedTradeBait\(/);
+  it('trade bait stays a live MFL read, never a cached copy (accuracy over speed)', () => {
+    expect(frontmatter).toMatch(/function loadTradeBaitIds\(yr: string\): Promise<string\[\] \| null> \{\s*return fetchLiveTradeBait\(yr\);/);
+    expect(frontmatter).not.toMatch(/getCachedTradeBait\(/);
   });
 });
