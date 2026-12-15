@@ -109,6 +109,15 @@ function getTeamConfig(franchiseId: string, config: LeagueConfig) {
  */
 export type StandingsSortOptions = {
   preserveFeedOrder?: boolean;
+  /**
+   * With preserveFeedOrder: the league's Wild Card chain (registry
+   * `playoffOdds.crossDivisionChain`, e.g. TheLeague's
+   * PCT, ALL_PLAY_PCT, PTS, PWR, VICTORY_POINTS, OPP_PTS). Division winners,
+   * and wild cards from different divisions, are ordered with it instead of
+   * by feed position: MFL applies its one DIVISION chain (head-to-head first)
+   * to every tie, which the constitution does not (rules doc, rule 4a).
+   */
+  crossDivisionChain?: readonly string[];
 };
 
 // Comparator that restores the original feed order of the input rows. A team
@@ -306,11 +315,20 @@ export function getLeagueStandings(
     // group is that division's winner, and cross-division ordering is simply
     // the rows' original feed positions.
     const byFeed = feedOrderComparator(franchises);
-    const winners = Object.values(divisions)
-      .map(divTeams => divTeams[0])
-      .sort(byFeed);
+    const chain = opts.crossDivisionChain;
+    const across = chain?.length ? chainComparator(chain, byFeed) : null;
+    const heads = Object.values(divisions).map(divTeams => divTeams[0]);
+    const winners = across ? orderAcrossDivisions(heads.map((t) => [t]), byFeed, across) : heads.sort(byFeed);
     const winnerIds = new Set(winners.map(w => w.id));
-    const rest = standings.filter(team => !winnerIds.has(team.id)).sort(byFeed);
+    // Each division keeps MFL's order (ties inside a division are the division
+    // chain's); only the best remaining team of each division is compared.
+    const rest = across
+      ? orderAcrossDivisions(
+          Object.values(divisions).map((g) => g.filter((t) => !winnerIds.has(t.id)).sort(byFeed)),
+          byFeed,
+          across,
+        )
+      : standings.filter(team => !winnerIds.has(team.id)).sort(byFeed);
     return [
       ...winners.map((team, idx) => ({ ...team, seed: idx + 1 })),
       ...rest.map((team, idx) => ({ ...team, seed: winners.length + idx + 1 })),
@@ -586,20 +604,49 @@ function compareWildCard(
   return byFeed(a, b);
 }
 
+/** One Wild Card chain step's value for a team, bigger is better. */
+function chainStepValue(team: TeamStanding, step: string): number {
+  switch (step) {
+    case 'PCT': return pctOf(team.h2hwlt);
+    case 'ALL_PLAY_PCT': return num(team.all_play_pct);
+    case 'PTS': return num(team.pf);
+    case 'PWR': return num(team.pwr);
+    case 'VICTORY_POINTS': return num(team.vp);
+    case 'OPP_PTS': return num(team.pa); // most points allowed wins the step
+    default: return 0; // a step the feed cannot answer decides nothing
+  }
+}
+
+/** Compare two teams down a registry chain; MFL's feed position is the coin flip. */
+export function chainComparator(
+  chain: readonly string[],
+  byFeed: (a: TeamStanding, b: TeamStanding) => number
+): (a: TeamStanding, b: TeamStanding) => number {
+  const steps = chain[0] === 'PCT' ? chain : ['PCT', ...chain];
+  return (a, b) => {
+    for (const step of steps) {
+      const d = chainStepValue(b, step) - chainStepValue(a, step);
+      if (Math.abs(d) > 1e-9) return d;
+    }
+    return byFeed(a, b);
+  };
+}
+
 /**
  * Orders teams from several divisions. Each queue is one division's teams in
  * that division's own (feed) order; the best head of a queue goes next.
  */
 export function orderAcrossDivisions(
   queues: TeamStanding[][],
-  byFeed: (a: TeamStanding, b: TeamStanding) => number
+  byFeed: (a: TeamStanding, b: TeamStanding) => number,
+  compare: (a: TeamStanding, b: TeamStanding) => number = (a, b) => compareWildCard(a, b, byFeed)
 ): TeamStanding[] {
   const pending = queues.map((q) => q.slice()).filter((q) => q.length > 0);
   const out: TeamStanding[] = [];
   while (pending.length > 0) {
     let best = 0;
     for (let i = 1; i < pending.length; i++) {
-      if (compareWildCard(pending[i][0], pending[best][0], byFeed) < 0) best = i;
+      if (compare(pending[i][0], pending[best][0]) < 0) best = i;
     }
     out.push(pending[best].shift()!);
     if (pending[best].length === 0) pending.splice(best, 1);

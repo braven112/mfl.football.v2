@@ -13,6 +13,7 @@
  * standings-brackets-draft-order.md). The all-play view ranks on all-play by
  * definition — that is a different competition, not a re-sort of standings.
  */
+import { seedSortOptions } from '../../../utils/standings-seed-options';
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import StandingsViewSelector from '../StandingsViewSelector.astro';
 import YearSelector from '../YearSelector.astro';
@@ -66,7 +67,9 @@ const {
 } = Astro.props;
 
 const seeding = getLeagueBySlug(leagueSlug)?.standingsSeeding;
-const rawDivisionStandings = getDivisionStandings(franchises, config, { preserveFeedOrder: true });
+// Current season: cross-division ties use the league's Wild Card chain (utils/standings-seed-options.ts).
+const seedOpts = seedSortOptions(leagueSlug, selectedYear);
+const rawDivisionStandings = getDivisionStandings(franchises, config, seedOpts);
 const profile = standingsPageProfile(leagueSlug, rawDivisionStandings.length, seeding);
 
 // A league with its own playoff seeding (archies: MAD POWER 99) replaces the
@@ -78,7 +81,7 @@ const seedById = new Map(leagueSeeds?.map((s) => [s.id, s.seed]));
 const withLeagueSeed = (t: TeamStanding): TeamStanding => (leagueSeeds ? { ...t, seed: seedById.get(t.id) } : t);
 
 const divisionStandings = rawDivisionStandings.map((d) => ({ ...d, teams: d.teams.map(withLeagueSeed) }));
-const seededStandings = getLeagueStandings(franchises, config, { preserveFeedOrder: true });
+const seededStandings = getLeagueStandings(franchises, config, seedOpts);
 let leagueStandings: TeamStanding[] = seededStandings;
 if (leagueSeeds) {
   const byId = new Map(seededStandings.map((t) => [t.id, t]));

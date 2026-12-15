@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { seedSortOptions } from '../src/utils/standings-seed-options';
 import { readFileSync, existsSync } from 'node:fs';
 import archiesConfig from '../data/archies/archies.config.json';
 import { getDivisionStandings } from '../src/utils/standings';
@@ -221,7 +222,19 @@ describe('the routes render the ONE shared page', () => {
     const page = read('src/components/shared/standings/StandingsPage.astro');
     const calls = page.match(/get(Division|League|AllPlay)Standings\([^;]*\)/g) ?? [];
     expect(calls.length).toBeGreaterThanOrEqual(3);
-    for (const call of calls) expect(call).toContain('preserveFeedOrder: true');
+    // `seedOpts` is seedSortOptions(), which always keeps feed order (it only
+    // adds the Wild Card chain for cross-division ties, rules doc 4a).
+    const usesSeedOpts = /const seedOpts = seedSortOptions\(/.test(page);
+    for (const call of calls) {
+      if (usesSeedOpts && call.includes('seedOpts')) continue;
+      expect(call).toContain('preserveFeedOrder: true');
+    }
+  });
+
+  it('seedSortOptions always keeps MFL feed order', () => {
+    expect(seedSortOptions('theleague', 2026).preserveFeedOrder).toBe(true);
+    expect(seedSortOptions('archies', 2026).preserveFeedOrder).toBe(true);
+    expect(seedSortOptions('theleague', 2003).preserveFeedOrder).toBe(true);
   });
 });
 
