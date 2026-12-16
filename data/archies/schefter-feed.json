@@ -2,6 +2,36 @@
   "$comment": "Archie's Fantasy Football League news feed. Starts empty; the weekly Gauntlet column is the first thing written here.",
   "posts": [
     {
+      "id": "sf_notebook_archies_20261215",
+      "timestamp": "2026-12-15T16:09:22.000Z",
+      "type": "transaction",
+      "transactionSubType": "NOTEBOOK",
+      "format": "notebook",
+      "tier": "minor",
+      "headline": "Around the league: Dec 15 notebook",
+      "body": "Notes from around the league today:\n- SnakeEyes waive WR, Puka Nacua",
+      "franchiseIds": [
+        "0038"
+      ],
+      "playerIds": [],
+      "sourceTimestamp": "1797350962",
+      "items": [
+        {
+          "sourceTimestamp": "1797350962",
+          "transactionSubType": "FREE_AGENT",
+          "line": "SnakeEyes waive WR, Puka Nacua",
+          "franchiseIds": [
+            "0038"
+          ],
+          "playerIds": []
+        }
+      ],
+      "league": "archies",
+      "namedPlayerIds": [
+        "16211"
+      ]
+    },
+    {
       "id": "sf_notebook_archies_20261213",
       "timestamp": "2026-12-13T17:55:37.000Z",
       "type": "transaction",
@@ -30093,6 +30123,6 @@
       }
     }
   ],
-  "lastScanTimestamp": "2026-12-13T18:04:19.908Z",
-  "lastProcessedMflTimestamp": "1797184537"
+  "lastScanTimestamp": "2026-12-15T17:04:27.241Z",
+  "lastProcessedMflTimestamp": "1797350962"
 }
