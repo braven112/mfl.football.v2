@@ -41,7 +41,7 @@
  *
  * Later steps must NOT re-declare the stored cookie secrets in their own
  * `env:` — a step-level env wins over $GITHUB_ENV, which would silently put
- * the stale cookie back. tests/mfl-integration-rollback-guard.test.ts pins
+ * the stale cookie back. tests/mfl-integration-no-revert.test.ts pins
  * that for the integration-test workflow.
  *
  * Env:

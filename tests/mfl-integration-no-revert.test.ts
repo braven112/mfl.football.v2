@@ -2,66 +2,50 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 /**
- * MFL integration-test rollback guard.
+ * MFL integration-test: it REPORTS a failure, it never undoes a change.
  *
- * `.github/workflows/mfl-integration-test.yml` reverts the pushed commit on
- * main when the contract-write test against the test league fails. Two
- * conditions on that rollback are load-bearing, and this test pins them:
+ * `.github/workflows/mfl-integration-test.yml` used to `git revert` the pushed
+ * commit on main when the contract-write test against the test league failed.
+ * That test also fails when MFL is down, so the revert removed good work —
+ * the breadcrumb hotfix (#1867) was reverted that way on 2026-12-13. Brandon
+ * (2026-12-16): never undo a change because MFL is down. The job now opens an
+ * issue and has no write access to the code; this test keeps it that way.
  *
- *   1. It must never revert a commit the bot itself authored. A revert of a
- *      bot revert re-lands the original commit, which fails the same way and
- *      is reverted again. On 2026-09-05 that loop ran on main for over an
- *      hour: a production deploy and a new GitHub issue every ~75 seconds,
- *      with routes shipped by the reverted PR (the notifications preferences
- *      API among them) returning 404 on every other deploy.
- *
- *   2. It must not revert when the stored MFL cookie is dead. Every commit
- *      fails the write test the same way then ("API requires commissioner
- *      access"), so a revert removes unrelated work and fixes nothing — the
- *      loop above started from an expired cookie, not a bad commit.
- *
- * A string scan, deliberately: the guard is on the job's `if:` expression,
- * and parsing YAML to reach it would only add a dependency to get the same
- * text back.
+ * A string scan, deliberately: parsing YAML to reach the job would only add a
+ * dependency to get the same text back.
  */
 
 const WORKFLOW = '.github/workflows/mfl-integration-test.yml';
-const BOT_NAME = 'MFL Integration Bot';
 
-function rollbackIf(): string {
+function job(name: string): string {
   const text = readFileSync(WORKFLOW, 'utf8');
-  const start = text.indexOf('\n  rollback:');
-  expect(start, `${WORKFLOW} has no rollback job`).toBeGreaterThan(-1);
-  const job = text.slice(start);
-  const match = job.match(/\n    if:\s*(>-?\s*)?([\s\S]*?)\n    [a-z]/);
-  expect(match, 'rollback job has no if: condition').not.toBeNull();
-  return match![2].replace(/\s+/g, ' ');
+  const start = text.indexOf(`\n  ${name}:`);
+  expect(start, `${WORKFLOW} has no ${name} job`).toBeGreaterThan(-1);
+  const rest = text.slice(start + 1);
+  const next = rest.slice(1).search(/\n  [a-z][\w-]*:\n/);
+  return next === -1 ? rest : rest.slice(0, next + 1);
 }
 
-describe('mfl-integration-test rollback guard', () => {
-  it('never reverts a commit authored by the bot (a revert of a revert is the loop)', () => {
-    const cond = rollbackIf();
-    expect(cond).toContain(`github.event.head_commit.author.name != '${BOT_NAME}'`);
+describe('mfl-integration-test never undoes a change', () => {
+  const text = readFileSync(WORKFLOW, 'utf8');
+
+  it('no step reverts, resets or pushes', () => {
+    expect(text).not.toMatch(/git\s+revert/);
+    expect(text).not.toMatch(/git\s+reset/);
+    expect(text).not.toMatch(/git\s+push/);
   });
 
-  it('the bot name in the guard is the one the revert step commits with', () => {
-    const text = readFileSync(WORKFLOW, 'utf8');
-    expect(text).toContain(`git config user.name "${BOT_NAME}"`);
+  it('the failure job can open an issue but cannot write code', () => {
+    const report = job('report');
+    expect(report).toMatch(/contents:\s*read/);
+    expect(report).not.toMatch(/contents:\s*write/);
+    expect(report).not.toContain('DEPLOY_KEY');
+    expect(report).toContain('issues.create');
   });
 
-  it('does not revert when the MFL cookie is dead (an environment failure is not a regression)', () => {
-    const cond = rollbackIf();
-    expect(cond).toContain("needs.integration-test.outputs.cookie_ok == 'true'");
-    const text = readFileSync(WORKFLOW, 'utf8');
+  it('stays quiet when the stored MFL cookie is dead (every commit fails then)', () => {
+    expect(job('report').replace(/\s+/g, ' ')).toContain("needs.integration-test.outputs.cookie_ok == 'true'");
     expect(text).toMatch(/cookie_ok:\s*\$\{\{\s*steps\.cookie\.outcome == 'success'\s*\}\}/);
-    expect(text).toMatch(/\n\s+id: cookie\n/);
-  });
-
-  it('still only fires for pushes to main', () => {
-    const cond = rollbackIf();
-    expect(cond).toContain('failure()');
-    expect(cond).toContain("github.event_name == 'push'");
-    expect(cond).toContain("github.ref == 'refs/heads/main'");
   });
 });
 
