@@ -11,6 +11,7 @@
  */
 import TheLeagueLayout from '../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../../components/shared/Breadcrumbs.astro';
+import { resolveLeaguePath } from '../../utils/nav-utils';
 import BossBowlPage from '../../components/archies/BossBowlPage.astro';
 import { getLeagueBySlug } from '../../config/leagues';
 import { getCurrentSeasonYear, getTestDateFromSearchParams } from '../../utils/league-year';
@@ -212,7 +213,6 @@ const startText = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'sh
 ---
 
 <TheLeagueLayout title={`${contest.shortName} · ${league.name}`}>
-  <Breadcrumbs items={[{ label: "Archie's", href: '/archies' }, { label: contest.shortName }]} />
   <BossBowlPage
     name={contest.name}
     shortName={contest.shortName}
@@ -228,5 +228,7 @@ const startText = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'sh
     me={me}
     readOk={readOk && (!contestId || !!rules)}
     clockZone={clock}
-  />
+  >
+    <Breadcrumbs slot="crumbs" items={[{ label: "Archie's", href: resolveLeaguePath(`/${league.slug}`, Astro.locals.hideLeaguePrefix ?? false) }, { label: contest.shortName }]} />
+  </BossBowlPage>
 </TheLeagueLayout>

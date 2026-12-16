@@ -11,6 +11,7 @@
  */
 import TheLeagueLayout from '../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../../components/shared/Breadcrumbs.astro';
+import { resolveLeaguePath } from '../../utils/nav-utils';
 import CombinedPlayoffPage from '../../components/archies/CombinedPlayoffPage.astro';
 import { getLeagueBySlug } from '../../config/leagues';
 import { getCurrentSeasonYear, getTestDateFromSearchParams } from '../../utils/league-year';
@@ -108,7 +109,6 @@ const kickoffText = `${new Intl.DateTimeFormat('en-US', {
 ---
 
 <TheLeagueLayout title={`Playoff Standings · ${league.name}`}>
-  <Breadcrumbs items={[{ label: "Archie's", href: '/archies' }, { label: 'Playoff Standings' }]} />
   {view ? (
     <CombinedPlayoffPage
       view={view}
@@ -122,9 +122,12 @@ const kickoffText = `${new Intl.DateTimeFormat('en-US', {
       readOk={readOk}
       fieldAfterWeek={field!.frozenAfterWeek}
       myAverage={myId ? (seasonAverage[myId] ?? null) : null}
-    />
+    >
+      <Breadcrumbs slot="crumbs" items={[{ label: "Archie's", href: resolveLeaguePath(`/${league.slug}`, Astro.locals.hideLeaguePrefix ?? false) }, { label: 'Playoff Standings' }]} />
+    </CombinedPlayoffPage>
   ) : (
     <div class="cp-empty">
+      <Breadcrumbs items={[{ label: "Archie's", href: resolveLeaguePath(`/${league.slug}`, Astro.locals.hideLeaguePrefix ?? false) }, { label: 'Playoff Standings' }]} />
       <h1>Playoff Standings</h1>
       <p>The {year} playoff field is set after Week {rules.qualifiersAfterWeek}. Check back once the regular season is over.</p>
     </div>

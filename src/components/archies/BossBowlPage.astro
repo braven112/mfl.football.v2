@@ -65,6 +65,7 @@ const editRound = me?.editWeek ?? null;
 ---
 
 <div class="bb" data-bb-root data-league="archies" data-live={liveWeek && !me?.canEdit ? 'true' : 'false'} style={`--bb-weeks: ${weeks.length}`}>
+  <div class="bb-crumbs"><slot name="crumbs" /></div>
   <header class="bb-head">
     <p class="bb-kicker">The annual · {year} NFL playoffs</p>
     <h1 class="bb-title">{name}</h1>
@@ -418,7 +419,10 @@ const editRound = me?.editWeek ?? null;
     --bb-me-bg: color-mix(in srgb, var(--color-primary) 22%, var(--card-bg));
   }
 
-  .bb-head { padding: 0.75rem 0.25rem 0.5rem; }
+  /* The trail sits in this page's own column, on the title's left edge. */
+  .bb-crumbs { padding: 0.75rem 0.25rem 0; }
+  .bb-crumbs:empty { display: none; }
+  .bb-head { padding: 0.25rem 0.25rem 0.5rem; }
   .bb-kicker {
     margin: 0;
     font-size: var(--font-size-2xs);

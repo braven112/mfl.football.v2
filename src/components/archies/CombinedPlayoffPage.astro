@@ -81,6 +81,7 @@ const meMessage = (() => {
 ---
 
 <div class="cp" data-cp-root data-live={live ? 'true' : 'false'} style={`--cp-weeks: ${view.started ? weeks.length : 1}`}>
+  <div class="cp-crumbs"><slot name="crumbs" /></div>
   <header class="cp-head">
     <p class="cp-kicker">{year} Playoffs · Weeks {weeks[0]}–{weeks[weeks.length - 1]}</p>
     <h1 class="cp-title">Playoff Standings</h1>
@@ -272,7 +273,10 @@ const meMessage = (() => {
     --cp-me-bg: color-mix(in srgb, var(--color-primary) 22%, var(--card-bg));
   }
 
-  .cp-head { padding: 0.75rem 0.25rem 0.5rem; }
+  /* The trail sits in this page's own column, on the title's left edge. */
+  .cp-crumbs { padding: 0.75rem 0.25rem 0; }
+  .cp-crumbs:empty { display: none; }
+  .cp-head { padding: 0.25rem 0.25rem 0.5rem; }
   .cp-kicker {
     margin: 0;
     font-size: var(--font-size-2xs);
