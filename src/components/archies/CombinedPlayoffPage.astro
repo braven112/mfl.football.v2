@@ -48,7 +48,11 @@ const TIER: Record<string, string> = { leader: 'Division champ', runnerUp: 'Wild
 const TIER_SHORT: Record<string, string> = { leader: 'Div. champ', runnerUp: 'Wild card', wildCard: 'Wild card' };
 const nameOf = (id: string) => teams[id]?.name ?? `Team ${id}`;
 const live = view.currentWeek !== null && weekState[view.currentWeek] === 'live';
-const curIdx = view.currentWeek === null ? -1 : weeks.indexOf(view.currentWeek);
+// Before kickoff the phone's one week column is the first week.
+const curIdx = view.currentWeek === null ? 0 : weeks.indexOf(view.currentWeek);
+// The prize each place pays. Before kickoff every team is at zero, so it is
+// shown by place (seed order) next to the money line, not as anyone's winnings.
+const prizeAt = (idx: number) => (view.started ? view.rows[idx].prize : (prizes[idx] ?? 0));
 const weekLabel = (w: number) => {
   const s = weekState[w];
   if (s === 'final') return 'Final';
@@ -80,7 +84,7 @@ const meMessage = (() => {
 })();
 ---
 
-<div class="cp" data-cp-root data-live={live ? 'true' : 'false'} style={`--cp-weeks: ${view.started ? weeks.length : 1}`}>
+<div class="cp" data-cp-root data-live={live ? 'true' : 'false'} style={`--cp-weeks: ${weeks.length}`}>
   <div class="cp-crumbs"><slot name="crumbs" /></div>
   <header class="cp-head">
     <p class="cp-kicker">{year} Playoffs · Weeks {weeks[0]}–{weeks[weeks.length - 1]}</p>
@@ -148,27 +152,23 @@ const meMessage = (() => {
 
   <section class="cp-board" aria-label="Leaderboard">
     <div class="cp-row cp-row--head" aria-hidden="true">
-      <span>{view.started ? 'Pos' : 'Seed'}</span>
+      <span>Pos</span>
       <span></span>
       <span>Team</span>
-      {view.started ? (
-        weeks.map((w, i) => (
-          <span class:list={['cp-num', 'cp-wk', { 'cp-wk--now': i === curIdx }]}>Wk {w}</span>
-        ))
-      ) : (
-        <span class="cp-num cp-wk cp-wk--now cp-wk--pre">Record</span>
-      )}
-      <span class="cp-num">{view.started ? 'Total' : 'VP'}</span>
+      {weeks.map((w, i) => (
+        <span class:list={['cp-num', 'cp-wk', { 'cp-wk--now': i === curIdx }]}>Wk {w}</span>
+      ))}
+      <span class="cp-num">Total</span>
     </div>
     <ol class="cp-list">
       {view.rows.map((r, idx) => (
         <>
-          {view.started && idx === paid && (
+          {idx === paid && (
             <li class="cp-line" aria-label="Money line: places above it are paid"><span>Money line</span><span>Top {paid} paid</span></li>
           )}
-          <li class:list={['cp-row', { 'is-me': r.id === myId, 'is-paid': view.started && r.prize > 0 }]}>
+          <li class:list={['cp-row', { 'is-me': r.id === myId, 'is-paid': prizeAt(idx) > 0 }]}>
             <span class="cp-pos">
-              <span class="cp-pos__num">{view.started ? r.rank : r.seed}</span>
+              <span class="cp-pos__num">{view.started ? r.rank : idx + 1}</span>
               {r.move !== null && (
                 <span class:list={['cp-move', r.move > 0 ? 'is-up' : r.move < 0 ? 'is-down' : 'is-flat']} aria-label={r.move > 0 ? `up ${r.move}` : r.move < 0 ? `down ${-r.move}` : 'no change'}>
                   {r.move > 0 ? `▲${r.move}` : r.move < 0 ? `▼${-r.move}` : '–'}
@@ -180,7 +180,7 @@ const meMessage = (() => {
               <span class="cp-team__name">{nameOf(r.id)}</span>
               <span class="cp-team__meta">
                 <span class:list={['cp-tier', `cp-tier--${r.tier}`]}>{TIER_SHORT[r.tier]}</span>
-                {view.started ? ` · seed ${r.seed}` : ''}
+                {` · seed ${r.seed}`}
               </span>
               {view.started && weeks.length > 1 && (
                 <span class="cp-team__weeks">
@@ -188,19 +188,15 @@ const meMessage = (() => {
                 </span>
               )}
             </span>
-            {view.started ? (
-              weeks.map((w, i) => (
-                <span class:list={['cp-num', 'cp-wk', { 'cp-wk--now': i === curIdx }]}>
-                  <span class="cp-wk__pts">{r.weekPoints[i] === null ? '–' : f1(r.weekPoints[i]!)}</span>
-                  {weekState[w] === 'live' && <span class="cp-wk__sub">{r.playersLeft ? `${r.playersLeft} left` : 'Done'}</span>}
-                </span>
-              ))
-            ) : (
-              <span class="cp-num cp-wk cp-wk--now cp-wk--pre"><span class="cp-wk__pts">{r.record ?? '–'}</span></span>
-            )}
+            {weeks.map((w, i) => (
+              <span class:list={['cp-num', 'cp-wk', { 'cp-wk--now': i === curIdx }]}>
+                <span class="cp-wk__pts">{r.weekPoints[i] === null ? '–' : f1(r.weekPoints[i]!)}</span>
+                {weekState[w] === 'live' && <span class="cp-wk__sub">{r.playersLeft ? `${r.playersLeft} left` : 'Done'}</span>}
+              </span>
+            ))}
             <span class="cp-num cp-total">
-              <span class="cp-total__pts">{view.started ? f1(r.total) : (r.vp ?? '–')}</span>
-              {view.started && r.prize > 0 && <span class="cp-total__prize">{money(r.prize)}</span>}
+              <span class="cp-total__pts">{f1(r.total)}</span>
+              {prizeAt(idx) > 0 && <span class="cp-total__prize">{money(prizeAt(idx))}</span>}
             </span>
           </li>
         </>
