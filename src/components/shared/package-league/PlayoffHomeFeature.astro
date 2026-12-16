@@ -53,7 +53,7 @@ const paid = view?.paidPlaces ?? prizes.length;
 ---
 
 <section class="phf" aria-label="Playoffs and the Boss Bowl">
-  <article class="phf__card phf__playoff" aria-labelledby="phf-playoff-title">
+  <article class="ui-card phf__card phf__playoff" aria-labelledby="phf-playoff-title">
     <header class="phf__head">
       <h2 id="phf-playoff-title" class="fp-section-title">Playoff Standings</h2>
       <p class="phf__meta">
@@ -96,7 +96,7 @@ const paid = view?.paidPlaces ?? prizes.length;
   </article>
 
   {contest && bossBowlHref && (
-    <article class="phf__card phf__boss" aria-labelledby="phf-boss-title">
+    <article class="ui-card phf__card phf__boss" aria-labelledby="phf-boss-title">
       <header class="phf__head">
         <h2 id="phf-boss-title" class="fp-section-title">{contest.shortName}</h2>
         <p class="phf__meta">{contest.name}</p>
@@ -129,9 +129,6 @@ const paid = view?.paidPlaces ?? prizes.length;
     flex-direction: column;
     gap: 1rem;
     padding: 1.25rem;
-    background: var(--card-bg);
-    border: var(--style-card-border, 1px solid var(--content-border));
-    box-shadow: var(--style-card-shadow, none);
     border-radius: var(--radius-lg);
     min-width: 0;
   }
