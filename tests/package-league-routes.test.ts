@@ -19,7 +19,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ALL_LEAGUES, LEAGUES } from '../src/config/leagues-data.mjs';
 import { PACKAGE_ROUTES, isPackageLeague } from '../src/config/package-league-routes.mjs';
 import { KIT_DIR, syncDirectory, syncNav, syncPlan } from '../scripts/lib/package-kit.mjs';
-import { getVisibleLinks } from '../src/utils/nav-utils';
+import { getVisibleLinks, leagueNavAllows } from '../src/utils/nav-utils';
 
 const ROOT = path.resolve(__dirname, '..');
 const PACKAGE_LEAGUES = ALL_LEAGUES.filter(isPackageLeague);
@@ -131,6 +131,19 @@ describe('the nav hides a package league link its features do not entitle', () =
     expect(visible()).toEqual(['/standings', '/playoff-standings', '/boss-bowl', '/live-scoring']);
     LEAGUES.archies.features.liveScoring = false;
     expect(visible()).not.toContain('/live-scoring');
+  });
+
+  it('and the homepage promotes only the allowlisted pages', () => {
+    // PackageLeagueHome's hasPage asks this, so Archie's front page drops the
+    // news, Gauntlet, Pecking Order and transaction stories (Brandon, 2026-12-16).
+    for (const p of ['/standings', '/playoff-standings', '/boss-bowl', '/live-scoring']) {
+      expect(leagueNavAllows(LEAGUES.archies, p), p).toBe(true);
+    }
+    for (const p of ['/news', '/pecking-order', '/transactions', '/rosters', '/brand', '/schedule-strength']) {
+      expect(leagueNavAllows(LEAGUES.archies, p), p).toBe(false);
+    }
+    // A league with no allowlist (every other league) allows everything.
+    expect(leagueNavAllows({}, '/news')).toBe(true);
   });
 });
 

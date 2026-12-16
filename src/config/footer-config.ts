@@ -303,22 +303,16 @@ export function isDemoBigLeague(slug: CanonicalLeagueSlug): boolean {
 }
 
 /**
- * Archie's (a package league) — only the launch surfaces. An id with no
- * page-directory entry would render nothing, so add the entry first.
+ * Archie's (a package league) — only the pages the league has paid for, plus
+ * Live Scoring, free this season (Brandon, 2026-12-16; registry `navLinks`).
+ * An id with no page-directory entry would render nothing, so add the entry first.
  */
 const ARCHIES_COLUMNS: ColumnMap = {
   League: [
     { id: 'archies-standings', label: 'Standings' },
-    { id: 'archies-rosters', label: 'Rosters' },
-    { id: 'archies-transactions', label: 'Transactions' },
-    { id: 'archies-free-agents', label: 'Free Agents' },
-  ],
-  News: [
-    { id: 'archies-news', label: 'League News' },
-    { id: 'archies-gauntlet', label: 'The Gauntlet' },
-    { id: 'archies-pecking-order', label: 'The Pecking Order' },
-    { id: 'archies-calendar', label: 'Calendar' },
-    { id: 'archies-brand', label: 'Team Brands' },
+    { id: 'archies-playoff-standings', label: 'Playoff Standings' },
+    { id: 'archies-boss-bowl', label: 'Boss Bowl' },
+    { id: 'archies-live-scoring', label: 'Live Scoring' },
   ],
 };
 

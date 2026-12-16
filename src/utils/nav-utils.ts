@@ -69,6 +69,20 @@ function packageLinkEntitled(link: NavLink, entry: LeagueDefinition | undefined)
   return !packageRouteForPath(link.path) || packageLeagueHasPath(entry, link.path);
 }
 
+/**
+ * Whether a league's nav allowlist (`navLinks`, the pages a client league has
+ * paid for) lets other surfaces link `path`. A league without an allowlist
+ * allows everything; with one, only a path some allowlisted nav link points
+ * at. The homepage asks this so it never promotes a page the nav hides.
+ */
+export function leagueNavAllows(entry: Pick<LeagueDefinition, 'navLinks'> | undefined, path: string): boolean {
+  if (!entry?.navLinks) return true;
+  const allowed = new Set(entry.navLinks);
+  return navConfig.sections.some((section) =>
+    section.links.some((link) => allowed.has(link.id) && link.path === path),
+  );
+}
+
 /** An AFL-tagged link or section also belongs to an AFL-family league. */
 function leagueOnlyMatches(leagueOnly: LeagueSlug, league: LeagueSlug): boolean {
   return leagueOnly === league || (leagueOnly === 'afl' && isAflFamily(league));

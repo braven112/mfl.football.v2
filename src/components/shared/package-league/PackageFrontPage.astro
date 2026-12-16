@@ -100,6 +100,13 @@ const {
 const base = `/${league.slug}`;
 const leagueName = league.shortName ?? league.name;
 const nameOf = (id: string) => teamsById[id]?.name ?? `Team ${id}`;
+/**
+ * A league that pays page by page (registry `navLinks`, Archie's) shows only
+ * the stories whose page it has bought: no news, Gauntlet, Pecking Order,
+ * transaction or rivalry stories unless that page is in its nav. A league
+ * without the allowlist is unchanged.
+ */
+const storyAllowed = (page: string) => !league.navLinks || hasPage(page);
 
 // ── Standings rows by team (MFL order inside each division) ────────────────
 const rowOf = new Map(groups.flatMap((g) => g.rows.map((row) => [row.franchiseId, { row, division: g.division }] as const)));
@@ -124,7 +131,7 @@ const historyIndex = historyData ? recordBook(historyData).ix : null;
 const stories: FrontStory[] = [];
 /** The series over a rivalry card's art: the viewer's all-time record, or "first meeting". */
 const overlays: Record<string, { text: string; label?: string }> = {};
-if (mine && teamsById[mine] && thisWeek) {
+if (mine && teamsById[mine] && thisWeek && storyAllowed('/franchises')) {
   for (const opp of opponents) {
     if (!teamsById[opp]) continue;
     const meetings = meetingsBetween(historyIndex, mine, opp);
@@ -146,10 +153,10 @@ if (mine && teamsById[mine] && thisWeek) {
   }
 }
 const teamList = Object.values(teamsById);
-for (const s of storiesFromPosts(posts)) {
+for (const s of storyAllowed('/news') ? storiesFromPosts(posts) : []) {
   stories.push(s.franchiseIds.length ? s : { ...s, franchiseIds: teamsMentioned(`${s.headline} ${s.dek ?? ''}`, teamList) });
 }
-if (latestIssue) {
+if (latestIssue && storyAllowed('/pecking-order')) {
   const po = buildPeckingOrderStory(
     latestIssue as Parameters<typeof buildPeckingOrderStory>[0],
     r(`${base}/pecking-order/${latestIssue.year}/${latestIssue.week}`),
@@ -159,7 +166,7 @@ if (latestIssue) {
 const recap = buildRecapStory(weekInTheBooks(weeks as any), nameOf, hasPage('/standings') ? r(`${base}/standings`) : undefined);
 if (recap) stories.push(recap);
 const officialMoves = hasPage('/transactions') ? r(`${base}/transactions`) : undefined;
-for (const m of moves.slice(0, 6)) {
+for (const m of storyAllowed('/transactions') ? moves.slice(0, 6) : []) {
   const s = buildTransactionStory(m, nameOf, playerName, officialMoves);
   if (s) stories.push(s);
 }
@@ -251,7 +258,7 @@ const model: FrontPageModel = {
   race,
   raceTitle: league.standingsSeeding?.kind === 'mad' ? 'The race for MAD Power 99' : 'The race',
   raceHref: r(`${base}/standings`),
-  wire: buildWire(posts, new Set(mine && rostersFeed ? rosterPlayerIds(rostersFeed, mine).map((p) => p.id) : [])),
+  wire: buildWire(storyAllowed('/news') ? posts : [], new Set(mine && rostersFeed ? rosterPlayerIds(rostersFeed, mine).map((p) => p.id) : [])),
   teams,
   leagueMark: league.logo,
   times,
@@ -264,4 +271,6 @@ const model: FrontPageModel = {
   cardsTitle={`This week in ${leagueName}`}
   overlays={overlays}
   wireHref={hasPage('/news') ? r(`${base}/news`) : null}
-/>
+>
+  <slot name="feature" slot="feature" />
+</FrontHomePage>
