@@ -791,6 +791,13 @@ export const LEAGUES = {
      * this league does not have yet.
      */
     optInNav: true,
+    /**
+     * The nav (drawer and header icon row) shows only what the league has paid
+     * for: MAD Standings, Playoff Standings and Boss Bowl, plus Live Scoring,
+     * free this season (Brandon, 2026-12-16). The other pages still exist and
+     * open by URL; add a link id here when the league buys its page.
+     */
+    navLinks: ['archies-standings', 'archies-playoff-standings', 'archies-boss-bowl', 'archies-live-scoring'],
     /** Pages come from the package-league set, entitled by `features` (package-league-routes.mjs). */
     pageKit: 'package',
     /**

@@ -50,7 +50,9 @@ const BEST_BALL_NAV_SLUGS = new Set<LeagueSlug>(
  */
 function linkMatchesLeague(link: NavLink, league: LeagueSlug): boolean {
   const entry = ALL_LEAGUES.find((l) => l.navSlug === league);
-  if (entry?.navLinks) return entry.navLinks.includes(link.id);
+  // An allowlist (the demo slots; a package league's paid-for pages) still
+  // never links a package page its features do not entitle.
+  if (entry?.navLinks) return entry.navLinks.includes(link.id) && packageLinkEntitled(link, entry);
   const tagged = link.leagueOnly ? leagueOnlyMatches(link.leagueOnly, league) : !BEST_BALL_NAV_SLUGS.has(league);
   return tagged && packageLinkEntitled(link, entry);
 }

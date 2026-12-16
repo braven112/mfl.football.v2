@@ -103,18 +103,32 @@ describe('unticking a feature', () => {
 
 describe('the nav hides a package league link its features do not entitle', () => {
   const saved = { ...LEAGUES.archies.features };
+  const savedNavLinks = LEAGUES.archies.navLinks;
   afterEach(() => {
     Object.assign(LEAGUES.archies.features, saved);
+    LEAGUES.archies.navLinks = savedNavLinks;
   });
-
-  it('even before the sync has run', () => {
+  const visible = () => {
     const nav = JSON.parse(readFileSync(path.join(ROOT, 'src/config/nav-config.json'), 'utf8'));
     const section = nav.sections.find((s: { id: string }) => s.id === 'archies');
-    const visible = () => getVisibleLinks(section, 'archies', null, []).map((l) => l.path);
+    return getVisibleLinks(section, 'archies', null, []).map((l) => l.path);
+  };
+
+  it('even before the sync has run', () => {
+    // Without the paid-pages allowlist, every entitled link shows.
+    LEAGUES.archies.navLinks = undefined;
     expect(visible()).toContain('/pecking-order');
     LEAGUES.archies.features.powerRankings = false;
     expect(visible()).not.toContain('/pecking-order');
     expect(visible()).toContain('/schedule-strength');
+  });
+
+  it("and an allowlist (Archie's paid-for pages) narrows the nav without unlinking entitlement", () => {
+    // Brandon, 2026-12-16: Archie's nav carries only the pages the league paid
+    // for, plus Live Scoring, free this season.
+    expect(visible()).toEqual(['/standings', '/playoff-standings', '/boss-bowl', '/live-scoring']);
+    LEAGUES.archies.features.liveScoring = false;
+    expect(visible()).not.toContain('/live-scoring');
   });
 });
 

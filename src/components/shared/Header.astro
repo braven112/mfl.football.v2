@@ -68,6 +68,9 @@ const pkgLinks = pkg
       // A page its features or data do not entitle yet (Playoffs before MFL
       // has brackets) is not linked — package-league-routes.mjs.
       .filter((l: any) => l.external || packageLinkVisible(pkg, l.path))
+      // A league with a `navLinks` allowlist (pages it has paid for) shows
+      // only those, here as in the drawer (nav-utils linkMatchesLeague).
+      .filter((l: any) => !pkg.navLinks || pkg.navLinks.includes(l.id))
       // The header row is for everyone: admin-only pages (Owner Activity) stay
       // in the nav drawer, where NavLinks shows them to the right people.
       .filter((l: any) => !l.platformAdminOnly && !l.siteOwnerOnly && l.visibility !== 'admin')
