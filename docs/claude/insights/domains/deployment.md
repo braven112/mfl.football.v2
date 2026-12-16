@@ -863,7 +863,7 @@ cannot read afterwards is not evidence.
 for every later step in the job. To exclude one, set it to a literal empty value
 at step level (`MFL_IS_COMMISH: ''`) — an override, not a conditional secret
 read, and the one case where re-declaring the name is correct rather than the
-trap `tests/mfl-integration-rollback-guard.test.ts` pins.
+trap the credential-precedence guards pin (`tests/mfl-credential-precedence.test.ts`).
 
 **No guard pins this yet.** It was found while building a proof run that was
 then cut as scaffolding, so the knowledge outlived the workflow it came from.
@@ -1033,3 +1033,14 @@ Three things that follow, each of which can 400 on its own:
 **Evidence:** `node_modules/@astrojs/vercel/dist/image/shared.js#getDefaultImageConfig`. Verified empirically on a preview: with the block in `vercel.json`, `GET /_vercel/image?url=<mfl png>&w=256&q=75` → `400 INVALID_IMAGE_OPTIMIZE_REQUEST`; after moving it to `imagesConfig` with 256 prepended to the default list, the same URL → `200 image/webp, 10,112 bytes` from a 402,878-byte source (97.5% smaller), `cache-control: public, max-age=604800`.
 
 **Recommendation:** Configure image optimization in `astro.config.ts`'s `imagesConfig` only, and restate the adapter's default `sizes` in full when you add to it. Confirm a config change locally with `npx astro build && cat .vercel/output/config.json | jq .images` rather than on a preview — the build output is the artifact that matters, and it is two minutes faster than a deploy. `remotePatterns` is a security boundary (it decides where our own edge will fetch a source image from), so keep it as the single allowlist rather than duplicating it in app code. Guard: `tests/mfl-live-uploaded-mark.test.ts` fails if a `vercel.json` images block returns.
+
+## 2026-12-16 — the MFL integration test no longer reverts anything
+
+`.github/workflows/mfl-integration-test.yml` used to undo (revert) any main
+commit whose push failed the MFL write test. That test also fails when MFL is
+down, so it removed good work: the breadcrumb hotfix #1867 (CSS only) was
+reverted a minute after merging on 2026-12-13 and had to be re-landed as #1870.
+Brandon (2026-12-16): never undo a change because MFL is down. The failure job
+(`report`) now only opens an issue, with read-only access to the code, and
+`tests/mfl-integration-no-revert.test.ts` fails on any revert, reset or push in
+that workflow.

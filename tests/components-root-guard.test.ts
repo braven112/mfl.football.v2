@@ -34,6 +34,7 @@ const LEAGUE_FOLDERS: Record<string, string[]> = {
   keeper: ['src/pages/keeper/'],
   'best-ball': ['src/pages/best-ball-1/'],
   bigleague: [],
+  archies: ['src/pages/archies/'],
 };
 
 /** Folders that are not a league's: shared, plus feature folders used site-wide. */

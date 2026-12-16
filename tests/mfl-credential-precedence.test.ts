@@ -137,7 +137,7 @@ describe('MFL credential precedence', () => {
   it('the mint-mfl-session exemption is backed by real coverage, not just a sentence', () => {
     // The exemption is only honest while those unit tests exist. If they are
     // deleted or renamed, this fails and the exemption has to be re-earned.
-    const unit = read('tests/mfl-integration-rollback-guard.test.ts');
+    const unit = read('tests/mfl-integration-no-revert.test.ts');
     expect(unit, 'no pickMflSession coverage').toContain('pickMflSession');
     expect(
       unit,

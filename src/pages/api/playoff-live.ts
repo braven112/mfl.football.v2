@@ -1,9 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getLeagueById } from '../../config/leagues';
 import { getCurrentSeasonYear } from '../../utils/league-year';
-import { loadLiveScoringPayload } from '../../utils/live-scoring-source';
-import { loadLeagueProjections } from '../../utils/broadcast-live-source';
-import { projectPlayerRemaining } from '../../utils/live-win-probability';
+import { readLeagueWeekLive } from '../../utils/playoff-live-read';
 import type { LiveTeamRead } from '../../utils/playoff-outlook';
 
 export const prerender = false;
@@ -40,38 +38,11 @@ export const GET: APIRoute = async ({ url }) => {
   const year = Number.isInteger(yearNum) && yearNum >= 2000 && yearNum <= 2100 ? yearNum : getCurrentSeasonYear();
 
   try {
-    const [payload, projections] = await Promise.all([
-      loadLiveScoringPayload({ leagueId: league.id, year, week }),
-      loadLeagueProjections(
-        {
-          id: league.id,
-          name: league.name,
-          franchiseId: '',
-          franchiseName: '',
-          registered: league,
-          host: league.mflHost,
-          isSession: false,
-        } as any,
-        week,
-        '',
-        year,
-      ),
-    ]);
-    if (!payload.ok) return json({ ok: false, week, teams: {} }, 200, 'no-store');
-
-    const teams: Record<string, LiveTeamRead> = {};
-    const ids = new Set([...Object.keys(payload.scores ?? {}), ...Object.keys(payload.players ?? {})]);
-    for (const id of ids) {
-      const rows = payload.players?.[id] ?? [];
-      let remaining = 0;
-      let projected = 0;
-      for (const row of rows) {
-        const full = projections.get(row.id) ?? row.projected ?? 0;
-        projected += full;
-        remaining += projectPlayerRemaining({ live: row.live, projected: full, secondsRemaining: row.secondsRemaining });
-      }
-      const live = Number(payload.scores?.[id] ?? rows.reduce((s, r) => s + r.live, 0)) || 0;
-      teams[id] = { live: round1(live), remaining: round1(remaining), projected: round1(projected) };
+    const read = await readLeagueWeekLive(league, year, week);
+    if (!read.ok) return json({ ok: false, week, teams: {} }, 200, 'no-store');
+    const teams: Record<string, LiveTeamRead & { playersLeft: number }> = {};
+    for (const [id, t] of Object.entries(read.teams)) {
+      teams[id] = { live: round1(t.live), remaining: t.remaining, projected: t.projected, playersLeft: t.playersLeft };
     }
     return json({ ok: true, week, teams });
   } catch (error) {

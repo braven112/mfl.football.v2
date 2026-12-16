@@ -34,7 +34,7 @@
  * ---------------------------------------------------------
  * Three ways a text scan gets this wrong, all of them real here:
  *
- *   - A file can hold TWO checkouts (`mfl-integration-test.yml` does). Matching
+ *   - A file can hold TWO checkouts (`visual-tests.yml` does). Matching
  *     the whole body passes when the key sits on an unrelated checkout while
  *     the job that actually pushes still uses the default token.
  *   - `git push` appears in workflows that never run it —
@@ -166,11 +166,12 @@ describe('the detector itself', () => {
   });
 
   it('matches a push per job rather than per file', () => {
-    // mfl-integration-test.yml has two checkouts. A file-level match would let
-    // a key on the non-pushing one vouch for the pushing one.
-    const body = readFileSync(path.join(WORKFLOWS, 'mfl-integration-test.yml'), 'utf-8');
+    // visual-tests.yml has two checkouts and one pushing job. A file-level
+    // match would let a key on the non-pushing one vouch for the pushing one.
+    // (mfl-integration-test.yml was the example until it stopped pushing.)
+    const body = readFileSync(path.join(WORKFLOWS, 'visual-tests.yml'), 'utf-8');
     expect((body.match(/uses: actions\/checkout/g) ?? []).length).toBeGreaterThan(1);
-    const jobs = pushingJobs().filter((j) => j.file.endsWith('mfl-integration-test.yml'));
+    const jobs = pushingJobs().filter((j) => j.file.endsWith('visual-tests.yml'));
     expect(jobs.length).toBeGreaterThan(0);
     for (const j of jobs) expect(j.hasKey).toBe(true);
   });
