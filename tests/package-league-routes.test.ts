@@ -103,10 +103,12 @@ describe('unticking a feature', () => {
 
 describe('the nav hides a package league link its features do not entitle', () => {
   const saved = { ...LEAGUES.archies.features };
-  const savedNavLinks = LEAGUES.archies.navLinks;
+  // Archie's paid-pages allowlist, set aside to test entitlement on its own.
+  const archies: { navLinks?: string[] } = LEAGUES.archies;
+  const savedNavLinks = archies.navLinks;
   afterEach(() => {
     Object.assign(LEAGUES.archies.features, saved);
-    LEAGUES.archies.navLinks = savedNavLinks;
+    archies.navLinks = savedNavLinks;
   });
   const visible = () => {
     const nav = JSON.parse(readFileSync(path.join(ROOT, 'src/config/nav-config.json'), 'utf8'));
@@ -116,7 +118,7 @@ describe('the nav hides a package league link its features do not entitle', () =
 
   it('even before the sync has run', () => {
     // Without the paid-pages allowlist, every entitled link shows.
-    LEAGUES.archies.navLinks = undefined;
+    delete archies.navLinks;
     expect(visible()).toContain('/pecking-order');
     LEAGUES.archies.features.powerRankings = false;
     expect(visible()).not.toContain('/pecking-order');
