@@ -217,3 +217,65 @@ describe('one league-week costs as little of MFL as it can', () => {
     });
   });
 });
+
+describe('a playoff game is ONE card, however many feeds name it', () => {
+  // AFL 2026 Week 15 (owner screenshot, 2026-12-15): MFL's liveScoring listed
+  // every bracket game itself, as 0002 v 0001, and the bracket feed named the
+  // same game 0001 v 0002 — the merge appended it, so the board drew every
+  // playoff game twice, once from each side.
+  const respond = (body: unknown) =>
+    ({ ok: true, status: 200, json: async () => body }) as unknown as Response;
+
+  beforeEach(() => {
+    clearLiveScoringPayloadCache();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        const type = new URL(String(url)).searchParams.get('TYPE');
+        if (type === 'playoffBrackets') {
+          return respond({ playoffBrackets: { playoffBracket: [{ id: '2' }] } });
+        }
+        if (type === 'playoffBracket') {
+          return respond({
+            playoffBracket: {
+              playoffRound: {
+                week: String(PLAYOFFS_START_WEEK),
+                playoffGame: [
+                  { home: { franchise_id: '0001', points: '' }, away: { franchise_id: '0002', points: '' } },
+                  { home: { franchise_id: '0008', points: '' }, away: { franchise_id: '0012', points: '' } },
+                ],
+              },
+            },
+          });
+        }
+        return respond({
+          liveScoring: {
+            matchup: [
+              { franchise: [{ id: '0002', score: '0' }, { id: '0001', score: '0' }] },
+              { franchise: [{ id: '0005', score: '0' }, { id: '0013', score: '0' }] },
+            ],
+          },
+        });
+      }),
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('merges a bracket game liveScoring already listed, keeping the bracket home side', async () => {
+    const payload = await loadLiveScoringPayload({
+      leagueId: LEAGUE.id,
+      year: 2026,
+      week: PLAYOFFS_START_WEEK,
+    });
+    const keys = payload.matchups.map((m) => [m.home, m.away].sort().join(':'));
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(payload.matchups).toEqual([
+      { home: '0001', away: '0002' },
+      { home: '0005', away: '0013' },
+      { home: '0008', away: '0012' },
+    ]);
+  });
+});

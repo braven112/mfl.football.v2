@@ -350,8 +350,9 @@ async function fetchMfl(url: string): Promise<Response | null> {
 }
 
 /**
- * Playoff weeks: MFL's `liveScoring` does not group bracket games, so the
- * pairings and final points come from the bracket feed instead. Best-effort —
+ * Playoff weeks: MFL's `liveScoring` does not always group bracket games, so
+ * the pairings and final points come from the bracket feed too, merged one
+ * card per pairing (never appended twice). Best-effort —
  * a bracket that will not load leaves the regular-season snapshot untouched.
  */
 async function mergePlayoffBrackets(
@@ -407,7 +408,19 @@ async function mergePlayoffBrackets(
         snapshot.remaining[awayId] = 0;
       }
       if (homeId && awayId) {
-        snapshot.matchups.push({ home: homeId, away: awayId });
+        // MFL's `liveScoring` DOES list a playoff game itself in some leagues
+        // (the AFL's 2026 Week 15 named all 12 bracket games there), and in
+        // the opposite orientation, so a blind push drew every playoff game
+        // twice, once from each side. One card per pairing: the bracket's
+        // orientation replaces liveScoring's, because the bracket's home side
+        // is the higher seed and liveScoring's order means nothing.
+        const pair = { home: homeId, away: awayId };
+        const existing = snapshot.matchups.findIndex(
+          (m) =>
+            (m.home === homeId && m.away === awayId) || (m.home === awayId && m.away === homeId)
+        );
+        if (existing >= 0) snapshot.matchups[existing] = pair;
+        else snapshot.matchups.push(pair);
       }
     }
   }
