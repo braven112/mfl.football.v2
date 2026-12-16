@@ -199,10 +199,19 @@ describe('a week with no matchups is not a scheduled week', () => {
   });
 
   it('drops them in the committed 2026 feeds too', () => {
+    // Asked of the feed itself, not of a fixed week number: MFL draws each
+    // playoff week as the bracket advances (Week 15 was drawn 2026-12-15), so
+    // "no week >= 15" was true only until the sync committed the draw.
     for (const slug of ['theleague', 'afl-fantasy']) {
-      const weeks = parseWeeklySchedule(feedFor(slug, 2026));
+      const feed = feedFor(slug, 2026);
+      const raw: { week: string; matchup?: unknown }[] = [].concat(
+        feed.schedule?.weeklySchedule ?? [],
+      );
+      const undrawn = raw.filter((w) => !w.matchup).map((w) => Number(w.week));
+      const weeks = parseWeeklySchedule(feed);
       expect(weeks.every((w) => w.matchups.length > 0)).toBe(true);
-      expect(weeks.some((w) => w.week >= 15)).toBe(false);
+      expect(weeks.filter((w) => undrawn.includes(w.week))).toEqual([]);
+      expect(undrawn.length + weeks.length).toBe(raw.length);
     }
   });
 });
