@@ -16,7 +16,7 @@ import type {
 import { THE_LEAGUE_EVENTS } from '../data/theleague/league-events';
 import { LEAGUE_YEAR_OVERRIDES } from '../data/theleague/league-year-config';
 import { getCurrentLeagueYear, getLaborDayForYear, getLeagueYearForSlug } from './league-year';
-import { nflWeekStart } from './nfl-week-starts.mjs';
+import { nflWeekEndIsoDate, nflWeekStart } from './nfl-week-starts.mjs';
 import {
   CHAMPIONSHIP_WEEK,
   PLAYOFFS_START_WEEK,
@@ -139,18 +139,22 @@ function resolveComputedDate(rule: string, year: number): Date {
       // TheLeague's trading deadline: the Friday of the week BEFORE week 11.
       return weekStart(year, 11, -6);
 
-    case 'afl-regular-season-ends':
-      // The AFL plays a 14-week regular season (afl-constitution.ts, SCHEDULE),
-      // so week 14 is the last one PLAYED and the season is over the moment the
-      // bracket opens in week 15 — which is the date this returns. Do not read
-      // `PLAYOFFS_START_WEEK` here as "week 14"; it is 15, and the event marks
-      // the boundary rather than the final week itself.
+    case 'final-regular-week-last-day': {
+      // The Season Finale (both leagues' "Regular Season Ends"): the LAST DAY
+      // of the final regular-season week — the Monday night game's day — read
+      // off the NFL's published calendar, never counted from kickoff.
       //
-      // This event used to share TheLeague's `after-week-16`, which put "Regular
-      // Season Ends" on Dec 31 2026: two weeks AFTER the AFL's playoffs had
-      // started and a week after its World Championship week began. The AFL has
-      // no week 16 or 17 regular season to be after.
-      return weekStart(year, PLAYOFFS_START_WEEK);
+      // This used to be the day the bracket OPENS (week 15's first game), so
+      // the hero's "Days to Week 14 finale" countdown was really counting to
+      // week 15: it said "3 days" during the Monday night finale itself and
+      // kept the card up through Tuesday and Wednesday, after week 14 was
+      // over (Brandon, 2026-12-16: "why are we showing an outdated article
+      // on Wednesday?"). The events end the same day at 23:59 (`endDate` with
+      // a `time`), so the card stays up through Monday night and steps aside
+      // for "Playoffs Incoming" on Tuesday.
+      const [y, m, d] = nflWeekEndIsoDate(year, PLAYOFFS_START_WEEK - 1).split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
 
     case 'after-week-16':
       // TheLeague's in-season FA closes "After the conclusion of Week 16"

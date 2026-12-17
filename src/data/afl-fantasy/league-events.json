@@ -68,8 +68,9 @@
       "description": "Week 14 closes the regular season and locks the conference playoff seeds.",
       "category": "regular-season",
       "icon": "gavel",
-      "startDate": { "type": "computed", "rule": "afl-regular-season-ends" },
-      "urgencyDays": 7,
+      "startDate": { "type": "computed", "rule": "final-regular-week-last-day" },
+      "endDate": { "type": "computed", "rule": "final-regular-week-last-day", "time": "23:59" },
+      "urgencyDays": 4,
       "sortOrder": 8
     },
     {

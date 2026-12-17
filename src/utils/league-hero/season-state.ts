@@ -79,9 +79,13 @@ export function toSeasonHeroState(
       }
       return fallbackState(state, base);
     case 'calendar-event':
-      // The Season Finale card: the shared view, rendered as the AFL renders it.
+      // The Season Finale and Playoffs Incoming cards: the shared views,
+      // rendered as the AFL renders them.
       if (state.role === 'regular-season-ends') {
-        return { phase: 'season-finale', priority: state.priority, metadata: base, calendarView: state.view };
+        return { phase: 'season-finale', priority: state.priority, metadata: base, calendarView: state.view, calendarRole: state.role };
+      }
+      if (state.role === 'playoffs') {
+        return { phase: 'playoffs-incoming', priority: state.priority, metadata: base, calendarView: state.view, calendarRole: state.role };
       }
       return fallbackState(state, base);
     case 'feature':
