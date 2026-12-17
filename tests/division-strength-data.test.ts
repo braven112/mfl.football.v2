@@ -441,7 +441,11 @@ describe.each(leagues)('$league.slug division strength', ({ league, dataPath, le
       expect(division.firstYear).toBe(appearedIn[0]);
       expect(division.lastYear).toBe(appearedIn[appearedIn.length - 1]);
       expect(division.eras).toEqual(contiguousRuns(appearedIn));
-      expect(division.totals.winPct).toBeCloseTo(winPct(division.totals) as number, 3);
+      // The file stores winPct rounded to 3 places (round3 in the writer), so
+      // compare against the same rounding: a raw .4875 is written as .488, and
+      // toBeCloseTo(_, 3) fails a difference of exactly .0005 (Dec 2026).
+      const raw = winPct(division.totals) as number;
+      expect(division.totals.winPct).toBeCloseTo(Math.round(raw * 1000) / 1000, 6);
     }
   });
 
