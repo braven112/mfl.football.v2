@@ -708,8 +708,19 @@ const theleagueProfile: LeagueHeroProfile = {
   whatsNewTag: 'theleague',
   featureSeed: 'theleague-feature',
   eventIdPrefix: 'theleague',
-  roleOf: (event) => (event.definition.id === 'regular-season-ends' ? { role: 'regular-season-ends' } : null),
-  urgency: {},
+  // The AFL's two cards for the gap before Week 15 (Brandon, 2026-12-11 / -16):
+  // the Season Finale while the final week is played, then Playoffs Incoming
+  // from the Tuesday after it until the bracket opens. Without the second,
+  // Tuesday and Wednesday kept a finished week's card up.
+  roleOf: (event) =>
+    event.definition.id === 'regular-season-ends'
+      ? { role: 'regular-season-ends' }
+      : event.definition.id === 'playoffs-start'
+        ? { role: 'playoffs' }
+        : null,
+  // Playoffs Incoming leads the week before the bracket opens; the Season
+  // Finale is dated earlier, so it still leads while Week 14 is played.
+  urgency: { playoffs: 7 },
   capabilities: {
     liveScoring: leagueHasFeature('theleague', 'liveScoring'),
     // Its Pecking Order runs, but its Tuesday is the waiver card.

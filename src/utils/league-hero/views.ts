@@ -295,7 +295,12 @@ export function regularSeasonEndsView(event: ResolvedLeagueEvent, env: ViewEnv):
     glow: GLOW_NAVY,
     player: randomHeroPlayer(now),
     countValue: days,
-    countLabel: `Days to Week ${event.definition.heroWeek ?? profile.facts.weeks.finalRegular} finale`,
+    // The event is dated to the final week's LAST day (its Monday night), so
+    // 0 means the finale is being played today.
+    countLabel:
+      days === 0
+        ? `Week ${event.definition.heroWeek ?? profile.facts.weeks.finalRegular} finale — today`
+        : `Days to Week ${event.definition.heroWeek ?? profile.facts.weeks.finalRegular} finale`,
   };
 }
 

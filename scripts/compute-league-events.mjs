@@ -20,6 +20,7 @@ import {
   DEFAULT_THROWBACK_WEEKS,
 } from './lib/throwback-reminder.mjs';
 import { laborDay } from '../src/utils/labor-day.mjs';
+import { nflWeekEndIsoDate } from '../src/utils/nfl-week-starts.mjs';
 import { CHAMPIONSHIP_WEEK, PLAYOFFS_START_WEEK } from '../src/utils/fantasy-bracket.mjs';
 import { THROWBACK_WEEKS } from '../src/data/theleague/throwback-weeks.mjs';
 import { AFL_THROWBACK_WEEKS } from '../src/data/afl-fantasy/throwback-weeks.mjs';
@@ -76,15 +77,14 @@ function resolveDate(rule, year) {
       // src/utils/league-event-resolver.ts — same name on both sides on purpose.
       return weekStart(year, 11, -1);
     }
-    case 'afl-regular-season-ends':
-      // The AFL's regular season ends when its bracket opens.
-      //
-      // No entry in AFL_EVENTS uses this today — the event lives only in
-      // src/data/afl-fantasy/league-events.json, which the calendar page
-      // resolves. It is carried here anyway because the two resolvers are
-      // meant to answer every rule id identically; a rule that exists in one
-      // and not the other is how the AFL trade deadline drifted a week.
-      return weekStart(year, PLAYOFFS_START_WEEK);
+    case 'final-regular-week-last-day': {
+      // The final regular-season week's last day (its Monday night), the date
+      // both leagues' "Regular Season Ends" event now carries. No entry in this
+      // script uses it; it is carried so the two resolvers answer every rule
+      // id identically (see the trade-deadline note above).
+      const [y, m, d] = nflWeekEndIsoDate(year, PLAYOFFS_START_WEEK - 1).split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
     case 'after-week-16':
       // TheLeague's in-season FA closes "After the conclusion of Week 16",
       // i.e. when championship week opens. Derived, not the literal 17.

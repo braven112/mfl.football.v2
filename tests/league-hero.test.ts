@@ -243,15 +243,39 @@ describe('TheLeague climbs the same ladder', () => {
     ]);
   });
 
-  it('shows the AFL Season Finale card the week before Week 15, and only then (Brandon, 2026-12-11)', () => {
+  it('shows the AFL Season Finale card while Week 14 is played, and only then (Brandon, 2026-12-11)', () => {
     const at = (iso: string) => resolveHeroState(new Date(iso), true, [], undefined, false, false, () => 0);
-    for (const iso of ['2026-12-11T15:00:00-08:00', '2026-12-13T10:30:00-08:00', '2026-12-15T12:00:00-08:00']) {
+    for (const iso of ['2026-12-10T15:00:00-08:00', '2026-12-13T10:30:00-08:00', '2026-12-14T21:00:00-08:00']) {
       const s = at(iso);
       expect(s.phase, iso).toBe('season-finale');
       expect(s.calendarView?.pill, iso).toBe('Season Finale');
     }
     expect(at('2026-12-09T12:00:00-08:00').phase).toBe('regular-season');
     expect(at('2026-12-17T19:00:00-08:00').phase).toBe('playoffs');
+  });
+
+  // Brandon, 2026-12-16: "why are we showing an outdated article on
+  // Wednesday?" The finale was dated to Week 15's opener, so its countdown
+  // ran to Thursday and the card outlived Week 14 by two days, in both leagues.
+  it('counts down to Week 14\'s Monday night, then hands Tuesday–Wednesday to Playoffs Incoming', () => {
+    const tl = (iso: string) => resolveHeroState(new Date(iso), true, [], undefined, false, false, () => 0);
+    const afl = (iso: string) =>
+      resolveLeagueHeroState({ league: 'afl-fantasy', referenceDate: new Date(iso), rng: () => 0, whatsNewEntries: [] });
+
+    expect(tl('2026-12-13T10:30:00-08:00').calendarView?.countValue).toBe(1);
+    expect(tl('2026-12-14T19:00:00-08:00').calendarView?.countLabel).toBe('Week 14 finale — today');
+    expect(viewOf(afl('2026-12-14T19:00:00-08:00'))?.countValue).toBe(0);
+
+    for (const iso of ['2026-12-15T09:00:00-08:00', '2026-12-16T16:30:00-08:00']) {
+      const t = tl(iso);
+      expect(t.phase, iso).toBe('playoffs-incoming');
+      expect(t.calendarView?.pill, iso).toBe('Playoffs Incoming');
+      expect(t.calendarView?.link, iso).toBe('/theleague/playoffs');
+      const a = afl(iso);
+      expect(viewOf(a)?.pill, iso).toBe('Playoffs Incoming');
+      expect(JSON.stringify(a), iso).not.toMatch(/Season Finale|finale/);
+    }
+    expect(tl('2026-12-16T16:30:00-08:00').calendarView?.countValue).toBe(1);
   });
 
   it('has no state machine of its own any more — resolveHeroState is the shared resolver, mapped', () => {

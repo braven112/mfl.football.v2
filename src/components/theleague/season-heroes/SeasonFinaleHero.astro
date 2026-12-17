@@ -1,7 +1,9 @@
 ---
 /**
  * SeasonFinaleHero — TheLeague's homepage card for the final regular-season
- * week (phase 'season-finale': the seven days before Week 15 opens).
+ * week (phase 'season-finale': that week's opener through its Monday night)
+ * and for the days after it until Week 15 opens (phase 'playoffs-incoming',
+ * the shared Playoffs Incoming card).
  *
  * It is the AFL's Season Finale card, not a look-alike (Brandon, 2026-12-11:
  * the two leagues show the same hero). The shared resolver picks it through
@@ -33,7 +35,7 @@ const view = state.calendarView ? { ...state.calendarView } : null;
 if (view) {
   await preloadOffseasonHeroData(league, [leagueYear], HERO_CASTING_FEEDS);
   view.model = castLeagueHeroModel(
-    { kind: 'calendar-event', role: 'regular-season-ends', priority: state.priority, view } as unknown as LeagueHeroState,
+    { kind: 'calendar-event', role: state.calendarRole ?? 'regular-season-ends', priority: state.priority, view } as unknown as LeagueHeroState,
     { league, referenceDate: now, leagueYear, userFranchiseId },
   );
   // As on the AFL (league-hero/page.ts): signed in, the card wears the club
