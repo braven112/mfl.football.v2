@@ -792,12 +792,13 @@ export const LEAGUES = {
      */
     optInNav: true,
     /**
-     * The nav (drawer and header icon row) shows only what the league has paid
-     * for: MAD Standings, Playoff Standings and Boss Bowl, plus Live Scoring,
-     * free this season (Brandon, 2026-12-16). The other pages still exist and
-     * open by URL; add a link id here when the league buys its page.
+     * The site shows only what the league has paid for: MAD Standings, plus
+     * Live Scoring, free this season (Brandon, 2026-12-16). Drives the nav
+     * drawer, header icon row and homepage stories (leagueNavAllows); the
+     * other pages still exist by URL. Add a link id here when the league buys
+     * its page.
      */
-    navLinks: ['archies-standings', 'archies-playoff-standings', 'archies-boss-bowl', 'archies-live-scoring'],
+    navLinks: ['archies-standings', 'archies-live-scoring'],
     /** Pages come from the package-league set, entitled by `features` (package-league-routes.mjs). */
     pageKit: 'package',
     /**
@@ -888,28 +889,6 @@ export const LEAGUES = {
      * then head-to-head.
      */
     standingsSeeding: { kind: 'mad', divisionLeaders: 9, runnersUp: 9, wildCards: 12 },
-    /**
-     * The playoffs (2026 rule book): NFL Weeks 15-17, combined total score,
-     * no head-to-head. The 30 MAD POWER qualifiers after Week 14 all play all
-     * three weeks: the commissioner dropped the Bottom 10 elimination
-     * (Brandon, 2026-12-15). Tier A prizes: $2,000 / $1,500 / $1,000 / $500.
-     */
-    combinedPlayoff: { weeks: [15, 16, 17], qualifiersAfterWeek: 14, prizes: [2000, 1500, 1000, 500] },
-    /**
-     * The Matt MacGillivray Boss Bowl (2026 rule book): the NFL playoffs, all
-     * 99 teams, any NFL player once, most points over the 4 rounds wins.
-     * Run as its own MFL contest league each year (2025: 65410, found by
-     * MFL's league search). 2026's is created when MFL offers it (Brandon,
-     * 2026-12-15); add its id here. Prizes $500 / $250 / $250, and the
-     * winner's charity receives money.
-     */
-    playoffContest: {
-      name: 'Matt MacGillivray Boss Bowl',
-      shortName: 'Boss Bowl',
-      leagueIds: { 2025: '65410', 2026: null },
-      prizes: [500, 250, 250],
-      note: "Played in memory of Matt MacGillivray, a member of the league who died of cancer at 39. The top three's charities receive money, and the winner picks a draft spot.",
-    },
     /**
      * MFL `playerLimitUnit: DIVISION`: each of the nine divisions is its own
      * player pool, so the same player is routinely on up to nine rosters at

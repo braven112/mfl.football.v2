@@ -34,11 +34,6 @@ interface Props {
 }
 
 const { model, cardsTitle, overlays, wireHref } = Astro.props;
-// A league's own feature (Archie's playoff race and Boss Bowl) sits under the
-// team band. With one, the lead row shows only when it has headlines beside
-// it, so a lone lead never sits next to an empty headline list.
-const hasFeature = Astro.slots.has('feature');
-const showTop = !hasFeature || model.headlines.length > 0;
 ---
 
 <div class="fp">
@@ -49,16 +44,14 @@ const showTop = !hasFeature || model.headlines.length > 0;
 
   <TeamBand band={model.band} signInHref={model.signInHref} leagueName={model.leagueName} />
 
-  <slot name="feature" />
-
-  {showTop && <div class="fp__top">
+  <div class="fp__top">
     {model.lead ? (
       <LeadStory story={model.lead} teams={model.teams} leagueMark={model.leagueMark.dark} when={model.times[model.lead.id]?.line} />
     ) : (
       <p class="fp__empty">The week's lead story lands here once it is written.</p>
     )}
     <HeadlineList stories={model.headlines} teams={model.teams} leagueMark={model.leagueMark} times={model.times} />
-  </div>}
+  </div>
 
   <StoryCards title={cardsTitle} stories={model.cards} teams={model.teams} leagueMark={model.leagueMark.dark} overlays={overlays} />
 
