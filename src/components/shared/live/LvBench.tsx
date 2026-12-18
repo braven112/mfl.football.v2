@@ -41,6 +41,12 @@ export interface LvBenchProps {
   label?: string;
   /** Per-row extras — see `LvLineup`. */
   decorate?: (row: LivePlayerRow) => LvRowDecoration | undefined;
+  /**
+   * Start expanded. The matchup drill-in opens it when a side has NO starters
+   * (no lineup submitted): the roster is then all there is to show, and MFL
+   * lists it in full rather than behind a toggle.
+   */
+  defaultOpen?: boolean;
 }
 
 export default function LvBench({
@@ -56,8 +62,9 @@ export default function LvBench({
   hideProjection,
   label = 'Bench',
   decorate,
+  defaultOpen = false,
 }: LvBenchProps): JSX.Element | null {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
 
   // A franchise with no bench is ABSENT from the snapshot's map, so render no
   // control at all rather than one that opens onto nothing.
