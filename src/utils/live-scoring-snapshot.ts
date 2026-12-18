@@ -59,10 +59,16 @@ function asArray<T>(value: T | T[] | null | undefined): T[] {
 export function parseLiveScoringPayload(data: any): LiveSnapshot {
   const snapshot = emptyLiveSnapshot();
 
+  // MFL can serve BOTH shapes in one body: paired teams under `matchup` and
+  // any team without an opponent that week under a top-level `franchise`.
+  // Archie's 2026 Week 15 had 48 matchups plus 3 unpaired teams, and reading
+  // only the top-level list dropped the other 96 teams' scores, so the
+  // playoff page showed them on 0.0 and "Done" before kickoff. Read both.
   let franchises: any[] = [];
   if (data?.liveScoring?.franchise) {
     franchises = asArray<any>(data.liveScoring.franchise);
-  } else if (data?.liveScoring?.matchup) {
+  }
+  if (data?.liveScoring?.matchup) {
     for (const matchup of asArray<any>(data.liveScoring.matchup)) {
       if (!matchup?.franchise) continue;
       const teams = asArray<any>(matchup.franchise);

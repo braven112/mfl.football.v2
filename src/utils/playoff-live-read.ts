@@ -22,6 +22,8 @@ export interface FranchiseWeekLive {
   projected: number;
   /** Starters whose NFL game is not over yet. */
   playersLeft: number;
+  /** Starters MFL listed for this week; 0 = no lineup read, so never "done". */
+  starters: number;
 }
 
 export async function readLeagueWeekLive(
@@ -62,7 +64,7 @@ export async function readLeagueWeekLive(
       if ((row.secondsRemaining ?? 0) > 0) playersLeft += 1;
     }
     const live = Number(payload.scores?.[id] ?? rows.reduce((s, r) => s + r.live, 0)) || 0;
-    teams[id] = { live: Math.round(live * 100) / 100, remaining: round1(remaining), projected: round1(projected), playersLeft };
+    teams[id] = { live: Math.round(live * 100) / 100, remaining: round1(remaining), projected: round1(projected), playersLeft, starters: rows.length };
   }
   return { ok: true, teams };
 }
