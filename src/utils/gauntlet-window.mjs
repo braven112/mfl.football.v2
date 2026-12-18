@@ -47,3 +47,13 @@ export function isOffWindowGauntletPost(post, lastRegularWeek) {
   if (!Number.isFinite(week)) return false;
   return !gauntletApplies(week, lastRegularWeek);
 }
+
+/**
+ * Does this league still run The Gauntlet at all? A registry `articleTypes`
+ * list without 'schedule-strength' means it was turned off (Archie's,
+ * Brandon 2026-12-18), and turning it off must also take the issues already
+ * published off every surface, not just stop new ones. No list = every type.
+ */
+export function leagueRunsGauntlet(league) {
+  return !Array.isArray(league?.articleTypes) || league.articleTypes.includes('schedule-strength');
+}

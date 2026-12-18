@@ -26,7 +26,7 @@ import { schefterFeedKey } from '../../scripts/lib/schefter-keys.mjs';
 import { mergeFeed } from '../../scripts/lib/merge-schefter-feed.mjs';
 import { applyPostCorrections } from '../../scripts/lib/schefter-post-corrections.mjs';
 import { loadLeagueData, leagueFeedPath, onLeagueDataChange } from './league-data';
-import { isOffWindowGauntletPost, lastRegularSeasonWeekOf } from './gauntlet-window.mjs';
+import { isOffWindowGauntletPost, lastRegularSeasonWeekOf, leagueRunsGauntlet } from './gauntlet-window.mjs';
 
 export interface LeagueTeamConfig {
   franchiseId: string;
@@ -104,6 +104,12 @@ async function readLiveFeed(league: LeagueDefinition, bundled: SchefterFeed): Pr
  */
 async function withoutOffWindowGauntlets(league: LeagueDefinition, feed: SchefterFeed): Promise<SchefterFeed> {
   const posts = feed.posts ?? [];
+  // A league that turned The Gauntlet off (registry articleTypes) shows none
+  // of its old issues either (Archie's, Brandon 2026-12-18).
+  if (!leagueRunsGauntlet(league)) {
+    const kept = posts.filter((p) => !(p as { scheduleStrength?: unknown }).scheduleStrength);
+    return kept.length === posts.length ? feed : { ...feed, posts: kept };
+  }
   const years = new Set<number>();
   for (const p of posts) {
     const y = Number((p as { scheduleStrength?: { year?: unknown } }).scheduleStrength?.year);
