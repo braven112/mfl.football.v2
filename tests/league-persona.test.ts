@@ -97,12 +97,20 @@ describe('resolvePersona', () => {
 
   it('gives a league that declares nothing the house AI beat reporter', async () => {
     const { existsSync } = await import('node:fs');
-    for (const slug of ['archies', 'sandbox'] as const) {
-      const persona = resolvePersona(LEAGUES[slug], null);
-      expect(persona).toEqual({ ...BEAT_REPORTER_PERSONA, source: 'default' });
-      expect(isDefaultPersona(persona)).toBe(false);
-    }
+    const persona = resolvePersona(LEAGUES.sandbox, null);
+    expect(persona).toEqual({ ...BEAT_REPORTER_PERSONA, source: 'default' });
+    expect(isDefaultPersona(persona)).toBe(false);
     expect(existsSync(`public${BEAT_REPORTER_PERSONA.avatarUrl}`)).toBe(true);
+  });
+
+  it("names Archie's reporter Archie's Face, in the house voice", async () => {
+    const { existsSync } = await import('node:fs');
+    const persona = resolvePersona(LEAGUES.archies, null);
+    expect(persona.name).toBe("Archie's Face");
+    expect(persona.avatarUrl).toBe('/assets/logos/archies-head.png');
+    expect(persona.voice).toBe(BEAT_REPORTER_PERSONA.voice);
+    expect(persona.source).toBe('registry');
+    expect(existsSync(`public${persona.avatarUrl}`)).toBe(true);
   });
 
   it('keeps Claude Schefter for TheLeague, the AFL and unattributed posts', () => {
@@ -138,7 +146,7 @@ describe('resolvePersona', () => {
 
   it("hands Slack an absolute avatar for Archie's", async () => {
     const persona = await loadLeaguePersona('archies', { redis: null });
-    expect(persona.avatarUrl).toBe('https://mfl.football/assets/beat-reporter-avatar.webp');
+    expect(persona.avatarUrl).toBe('https://mfl.football/assets/logos/archies-head.png');
   });
 
   it('keys storage by registry slug', () => {
