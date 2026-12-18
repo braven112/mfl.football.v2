@@ -166,6 +166,20 @@ export default function LvMatchupDetail({
           setSheet({ side: rendered === 0 ? first : second, id: row.id })
       : undefined;
 
+  /**
+   * NO LINEUP SUBMITTED: a side with no starters at all.
+   *
+   * MFL lists a franchise that has not submitted a lineup with every player
+   * as a non-starter, so its starter list is empty and the pair below would
+   * print one side blank with no reason given. Brandon's rule (2026-12-17):
+   * show the lineup that was submitted, and when nothing was, show what MFL
+   * shows — so say so in words and open the bench, which is that roster.
+   * Not while final: a finished week with no starters scored 0, and the score
+   * already says it.
+   */
+  const noLineup = (t: LiveTeam) => !isFinal && t.players.length === 0;
+  const noLineupNames = [a, b].filter(noLineup).map((t) => t.nameShort || t.name);
+
   return (
     <div className="lv-detail lv-matchup" style={matchup.colorVars}>
       <div className="lv-detail__top">
@@ -217,6 +231,13 @@ export default function LvMatchupDetail({
       )}
 
       <div className="lv-mx-body">
+        {noLineupNames.length > 0 && (
+          <p className="lv-detail__nolineup">
+            {noLineupNames.length === 2
+              ? 'Neither team has submitted a lineup yet.'
+              : `${noLineupNames[0]} hasn't submitted a lineup yet.`}
+          </p>
+        )}
         <LvLineup
           side0={a.players}
           side1={b.players}
@@ -238,6 +259,7 @@ export default function LvMatchupDetail({
           detailStatus={detailStatus}
           onOpenPlayer={onOpenPlayer}
           hideProjection={noProj}
+          defaultOpen={noLineupNames.length > 0}
         />
       </div>
 
