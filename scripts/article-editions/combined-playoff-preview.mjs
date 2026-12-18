@@ -117,7 +117,19 @@ async function loadNflWeekGames(projectRoot, year, league, week) {
 
 // ── The fact sheet ──────────────────────────────────────────────────────
 
-export async function buildFactSheet(data, week, year, projectRoot, { league = DEFAULT_LEAGUE_SLUG } = {}) {
+export async function buildFactSheet(data, week, year, projectRoot, opts = {}) {
+  return buildRaceFactSheet(data, week, year, projectRoot, { ...opts, mode: 'preview' });
+}
+
+/**
+ * The fact sheet both editions share. `mode`:
+ *   - 'preview' (Saturday): `week` is the week about to finish; its early
+ *     games are read live and the rest is projected.
+ *   - 'wrap' (Wednesday, combined-playoff-wrap.mjs): `week` is the week just
+ *     finished; every playoff week up to it is final and nothing is live.
+ */
+export async function buildRaceFactSheet(data, week, year, projectRoot, { league = DEFAULT_LEAGUE_SLUG, mode = 'preview' } = {}) {
+  const wrap = mode === 'wrap';
   const reg = LEAGUES[league];
   const rules = reg.combinedPlayoff;
   const skinsRules = reg.skins ?? null;
@@ -151,19 +163,22 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
 
   // The week being written: MFL live scoring at write time (Thursday and
   // other early games are already final by Saturday).
-  const nflGames = await loadNflWeekGames(projectRoot, year, league, week);
+  const nflGames = wrap ? [] : await loadNflWeekGames(projectRoot, year, league, week);
   const now = data.now ?? Date.now();
-  const soFar = data.liveScoring ? weekSoFar(data.liveScoring, { nflGames, players, projections, now, zone: reg.officialClock?.zone }) : null;
+  const soFar = !wrap && data.liveScoring ? weekSoFar(data.liveScoring, { nflGames, players, projections, now, zone: reg.officialClock?.zone }) : null;
   /** @type {Record<string, { score: number, projFinal: number | null }>} */
   const live = {};
   for (const [id, t] of soFar?.teams ?? []) live[id] = { score: t.score, projFinal: t.projFinal };
 
   // ── The race ──
   const playoffWeeks = rules.weeks;
-  const inPlayoffs = week <= Math.max(...playoffWeeks);
+  const lastPlayoffWeek = Math.max(...playoffWeeks);
+  // Is the race still on after what this column covers? A wrap of the last
+  // playoff week reports final results.
+  const inPlayoffs = wrap ? week < lastPlayoffWeek : week <= lastPlayoffWeek;
   // Before the week's first kickoff there is nothing live to read, so the
   // week projects from the season averages like any week still to come.
-  const weekState = Object.fromEntries(playoffWeeks.map((w) => [w, w < week ? 'final' : w === week && soFar ? 'live' : 'upcoming']));
+  const weekState = Object.fromEntries(playoffWeeks.map((w) => [w, w < week || (wrap && w === week) ? 'final' : w === week && soFar ? 'live' : 'upcoming']));
   const scores = {};
   for (const w of playoffWeeks) {
     if (weekState[w] === 'final') {
@@ -174,7 +189,7 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
   }
   // A finished playoff week the committed results do not have yet would
   // silently count as zero: refuse rather than publish a wrong race.
-  const missingFinal = playoffWeeks.filter((w) => w < week && !done.has(w));
+  const missingFinal = playoffWeeks.filter((w) => (wrap ? w <= week : w < week) && !done.has(w));
   if (missingFinal.length) {
     console.log(`  [skip] Week ${missingFinal.join(', ')} final scores are not in weekly-results.json yet — the race would be wrong.`);
     return null;
@@ -183,17 +198,28 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
   const view = buildCombinedPlayoff({ field, seeding: reg.standingsSeeding, weeks: playoffWeeks, weekState, scores, seasonAverage, prizes: rules.prizes });
 
   // ── Skins ──
-  const ledger = skinsRules ? skinsLedger(skinsRules, weeks.filter((w) => w.week < week)) : null;
-  const chase = ledger?.next && ledger.next.week === week ? skinsChase(ledger.next, live) : null;
+  if (wrap && skinsRules && week <= skinsRules.lastWeek && !done.has(week)) {
+    console.log(`  [skip] Week ${week} final scores are not in weekly-results.json yet — the Skins result would be wrong.`);
+    return null;
+  }
+  const ledger = skinsRules ? skinsLedger(skinsRules, weeks.filter((w) => (wrap ? w.week <= week : w.week < week))) : null;
+  const chase = !wrap && ledger?.next && ledger.next.week === week ? skinsChase(ledger.next, live) : null;
+  const skinsResult = wrap ? ledger?.weeks.find((w) => w.week === week) ?? null : null;
 
   const hometowns = await loadHometowns(league);
   const homeText = (id) => (hometowns[id] ? placeLabel(hometowns[id]) : null);
 
   const playoffWeekNo = playoffWeeks.indexOf(week) + 1;
   const lines = [];
-  const header = inPlayoffs
-    ? `WEEK ${week} PLAYOFF PREVIEW — ${reg.name} (${year}): week ${playoffWeekNo} of ${playoffWeeks.length} of the playoffs`
-    : `WEEK ${week} SEASON FINALE — ${reg.name} (${year}): the playoffs are over; this is the last week of the Skins game`;
+  const header = wrap
+    ? inPlayoffs
+      ? `WEEK ${week} PLAYOFF WRAP — ${reg.name} (${year}): week ${playoffWeekNo} of ${playoffWeeks.length} of the playoffs is final; ${lastPlayoffWeek - week} week${lastPlayoffWeek - week === 1 ? '' : 's'} left`
+      : week === lastPlayoffWeek
+        ? `WEEK ${week} PLAYOFFS FINAL — ${reg.name} (${year}): the playoffs are over and the prize money is decided${skinsRules && week < skinsRules.lastWeek ? `; the Skins game still has Week ${skinsRules.lastWeek} to play` : ''}`
+        : `WEEK ${week} SEASON WRAP — ${reg.name} (${year}): the last week of the Skins game is final; the playoffs ended in Week ${lastPlayoffWeek}`
+    : inPlayoffs
+      ? `WEEK ${week} PLAYOFF PREVIEW — ${reg.name} (${year}): week ${playoffWeekNo} of ${playoffWeeks.length} of the playoffs`
+      : `WEEK ${week} SEASON FINALE — ${reg.name} (${year}): the playoffs are over; this is the last week of the Skins game`;
   lines.push(header);
   lines.push('');
   lines.push('THE FORMAT (state it right, never contradict it):');
@@ -216,7 +242,9 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
 
   if (inPlayoffs) {
     const paid = rules.prizes.length;
-    lines.push(`THE RACE (combined points; "this week" is Week ${week} so far; "projected" = points so far plus the projections of starters still to play${playoffWeekNo < playoffWeeks.length ? ', plus each team\'s regular-season average for the weeks not played yet' : ''}):`);
+    lines.push(wrap
+      ? `THE RACE after Week ${week} (combined points, every week shown is FINAL; "projected" adds each team's regular-season average for the ${lastPlayoffWeek - week} week${lastPlayoffWeek - week === 1 ? '' : 's'} left):`
+      : `THE RACE (combined points; "this week" is Week ${week} so far; "projected" = points so far plus the projections of starters still to play${playoffWeekNo < playoffWeeks.length ? ', plus each team\'s regular-season average for the weeks not played yet' : ''}):`);
     for (const r of view.rows) {
       const wk = r.weekPoints.map((p, i) => (p === null ? null : `Wk ${playoffWeeks[i]} ${pts(p)}`)).filter(Boolean).join(', ');
       const move = r.move ? `, ${r.move > 0 ? 'up' : 'down'} ${Math.abs(r.move)} since last week` : '';
@@ -236,14 +264,31 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
     lines.push('');
   }
 
+  // The week just finished, ranked among the qualifiers (wrap only).
+  const weekIdx = playoffWeeks.indexOf(week);
+  const weekRank = new Map();
+  if (wrap && weekIdx >= 0) {
+    const byWeek = view.rows.filter((r) => r.weekPoints[weekIdx] != null).sort((a, b) => b.weekPoints[weekIdx] - a.weekPoints[weekIdx]);
+    byWeek.forEach((r, i) => weekRank.set(r.id, i + 1));
+    lines.push(`WEEK ${week}'S BEST among the ${view.rows.length} playoff teams: ${byWeek.slice(0, 3).map((r) => `${nameOf(r.id)} ${pts(r.weekPoints[weekIdx])}`).join(', ')}.`);
+    const climbers = view.rows.filter((r) => (r.move ?? 0) > 0).sort((a, b) => b.move - a.move).slice(0, 3);
+    if (climbers.length) lines.push(`  Biggest climbs this week: ${climbers.map((r) => `${nameOf(r.id)} up ${r.move} to ${ordinal(r.rank)}`).join(', ')}.`);
+    lines.push('');
+  }
+
   // ── Contender cards ──
-  const contenders = inPlayoffs ? pickContenders(view, CONTENDER_CARDS) : view.rows.slice(0, rules.prizes.length).map((r) => r.id);
+  const contenders = !inPlayoffs
+    ? view.rows.slice(0, rules.prizes.length).map((r) => r.id)
+    : wrap
+      ? view.rows.slice(0, CONTENDER_CARDS).map((r) => r.id)
+      : pickContenders(view, CONTENDER_CARDS);
   lines.push(`TEAM CARDS — write one entry per TEAM number below${inPlayoffs ? '' : ' (the prize winners)'}:`);
   contenders.forEach((id, i) => {
     const r = view.rows.find((x) => x.id === id);
     const t = soFar?.teams.get(id);
     lines.push(`TEAM ${i + 1}: ${nameOf(id)}`);
     lines.push(`  ${ordinal(r.rank)} now with ${pts(r.total)}${inPlayoffs ? `, projected ${ordinal(r.projectedRank)} at ${pts(r.projectedTotal)}` : ''}. Seed ${r.seed} (${r.tier === 'leader' ? 'division champion' : r.tier === 'runnerUp' ? 'division runner-up' : 'wild card'}${r.record ? `, ${r.record} in the regular season` : ''}). ${divisionName(id)}.`);
+    if (wrap && weekIdx >= 0 && r.weekPoints[weekIdx] != null) lines.push(`  Week ${week}: ${pts(r.weekPoints[weekIdx])} points, ${ordinal(weekRank.get(id))} of the ${view.rows.length} playoff teams that week.`);
     const home = homeText(id);
     if (home) lines.push(`  Hometown: ${home} (the city the team represents, chosen by its owner; never "based in" or where the owner lives).`);
     if (inPlayoffs && t) {
@@ -258,14 +303,27 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
   // ── Skins ──
   if (ledger) {
     lines.push('=== SKINS ===');
-    const recent = ledger.weeks.slice(-3);
+    // The wrap states this week's result on its own below.
+    const recent = ledger.weeks.filter((w) => !skinsResult || w.week !== week).slice(-3);
     for (const w of recent) {
       const result = w.winners.length
         ? `${w.winners.length === 1 ? `${nameOf(w.winners[0].franchiseId)} (${pts(w.winners[0].points)}) won it alone` : `${w.winners.length} teams cleared it and split it, ${money(w.payoutEach)} each`}; high score ${nameOf(w.high.franchiseId)} ${pts(w.high.points)}`
         : `nobody cleared it (high score ${nameOf(w.high.franchiseId)} ${pts(w.high.points)}), so ${money(w.carriedOut)} carried over`;
       lines.push(`  Week ${w.week}: bar ${pts(w.bar)}, pot ${money(w.pot)} — ${result}.`);
     }
-    if (chase) {
+    if (skinsResult) {
+      const w = skinsResult;
+      lines.push(`  WEEK ${week} RESULT (final): the bar was ${pts(w.bar)} and the pot ${money(w.pot)}${w.carriedIn ? ` (${money(w.carriedIn)} of it carried over)` : ''}.`);
+      if (w.winners.length) {
+        const named = w.winners.slice(0, 12).map((x) => `${nameOf(x.franchiseId)} ${pts(x.points)}`).join(', ');
+        lines.push(`  ${w.winners.length === 1 ? 'One team cleared it and takes the whole pot' : `${w.winners.length} teams cleared it and split the pot, ${money(w.payoutEach)} each`}: ${named}${w.winners.length > 12 ? `, and ${w.winners.length - 12} more` : ''}.`);
+      } else {
+        lines.push(`  Nobody cleared it (high score ${nameOf(w.high.franchiseId)} ${pts(w.high.points)}), so ${money(w.carriedOut)} carries over.`);
+      }
+      if (ledger.next) lines.push(`  NEXT WEEK (Week ${ledger.next.week}): the bar is ${pts(ledger.next.bar)} and the pot is ${money(ledger.next.pot)}${ledger.next.carriedIn ? ` (${money(ledger.next.carriedIn)} carried over)` : ''}.`);
+      else if (ledger.leftover) lines.push(`  The Skins game is over: the ${money(ledger.leftover)} nobody won goes to the Boss Bowl.`);
+      else lines.push('  The Skins game is over.');
+    } else if (chase) {
       lines.push(`  THIS WEEK (Week ${week}): the bar is ${pts(chase.bar)} and the pot is ${money(chase.pot)}${ledger.next.carriedIn ? ` (${money(ledger.next.carriedIn)} of it carried over)` : ''}.`);
       if (chase.overNow.length) lines.push(`  Already over the bar: ${chase.overNow.map((r) => `${nameOf(r.franchiseId)} ${pts(r.score)}`).join(', ')}.`);
       lines.push(`  Projected to clear it: ${chase.projectedOverCount} team${chase.projectedOverCount === 1 ? '' : 's'}. Best projections: ${chase.contenders.slice(0, 5).map((r) => `${nameOf(r.franchiseId)} ${pts(r.score)} so far, projected ${pts(r.projected)}`).join('; ')}.`);
@@ -290,7 +348,7 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
   }
 
   const visuals = {
-    edition: inPlayoffs ? 'playoffs' : 'final',
+    edition: !inPlayoffs ? 'final' : wrap ? 'wrap' : 'playoffs',
     week,
     weeks: playoffWeeks,
     prizes: rules.prizes,
@@ -313,11 +371,14 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
     skins: ledger
       ? {
           week,
-          bar: chase?.bar ?? ledger.next?.bar ?? null,
-          pot: chase?.pot ?? ledger.next?.pot ?? null,
-          carriedIn: ledger.next?.carriedIn ?? 0,
+          bar: skinsResult?.bar ?? chase?.bar ?? ledger.next?.bar ?? null,
+          pot: skinsResult?.pot ?? chase?.pot ?? ledger.next?.pot ?? null,
+          carriedIn: skinsResult ? skinsResult.carriedIn : ledger.next?.carriedIn ?? 0,
           lastWeek: skinsRules.lastWeek,
-          overNow: chase?.overNow ?? [],
+          ...(wrap ? { result: true, next: ledger.next ? { week: ledger.next.week, bar: ledger.next.bar, pot: ledger.next.pot } : null } : {}),
+          overNow: skinsResult
+            ? skinsResult.winners.map((x) => ({ franchiseId: x.franchiseId, score: x.points, projected: x.points }))
+            : chase?.overNow ?? [],
           contenders: chase?.contenders ?? [],
           recent: ledger.weeks.slice(-4).map((w) => ({
             week: w.week,

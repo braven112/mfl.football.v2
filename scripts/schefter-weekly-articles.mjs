@@ -165,9 +165,17 @@ async function loadDataFiles(dataDir, keys) {
  * type's own: the combined-playoff edition takes a combined-playoff league's
  * Saturday preview past its qualifying week. Null = the type's own module.
  */
+// Slot → edition: the Saturday preview becomes the combined-playoff preview,
+// and The Gauntlet's Wednesday slot (no Gauntlet past the qualifying week)
+// becomes the combined-playoff wrap-up of the week just finished.
+const EDITIONS = {
+  'matchup-preview': './article-editions/combined-playoff-preview.mjs',
+  'schedule-strength': './article-editions/combined-playoff-wrap.mjs',
+};
+
 async function editionModule(type, league, week) {
-  if (type !== 'matchup-preview') return null;
-  const edition = await import('./article-editions/combined-playoff-preview.mjs');
+  if (!EDITIONS[type]) return null;
+  const edition = await import(EDITIONS[type]);
   return edition.editionApplies(league, week) ? edition : null;
 }
 
@@ -219,7 +227,7 @@ async function main() {
   // same article id; only the column changes.
   const edition = await editionModule(type, league, week);
   if (edition) {
-    console.log(`  [edition] ${league} Week ${week}: the combined-playoff preview replaces the matchup preview.`);
+    console.log(`  [edition] ${league} Week ${week}: the combined-playoff ${type === 'matchup-preview' ? 'preview replaces the matchup preview' : 'wrap-up replaces The Gauntlet'}.`);
     mod = edition;
   }
 
