@@ -419,9 +419,26 @@ const groups = [
   .brand-ed__preview img { border-radius: 12px; background: rgba(255, 255, 255, 0.1); flex: none; }
   .brand-ed__preview-name { font-size: 1.3rem; font-weight: 800; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
   .brand-ed__preview-sub { opacity: 0.9; font-size: var(--font-size-sm); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
-  .brand-ed__mark { display: flex; gap: 0.75rem; align-items: center; }
+  /* A fieldset's default min-width is min-content, so one wide child (a file
+     input, the banner) pushed the whole page sideways on phones. */
+  .brand-ed__form fieldset { min-width: 0; }
+  .brand-ed__mark { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+  .brand-ed__mark > div { flex: 1 1 12rem; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+  .brand-ed__mark input[type='file'] { max-width: 100%; font: inherit; font-size: var(--font-size-sm); color: var(--content-text-muted); }
+  .brand-ed__mark input[type='file']::file-selector-button {
+    font: inherit;
+    font-weight: 600;
+    margin-right: 0.6rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid var(--content-border);
+    background: var(--content-bg);
+    color: var(--page-text);
+    cursor: pointer;
+  }
+  .brand-ed__mark-img:not([src]), .brand-ed__mark-img[src=''] { display: none; }
   .brand-ed__mark-img { width: 72px; height: 72px; object-fit: contain; border-radius: 8px; background: var(--content-bg-muted); flex: none; }
-  .brand-ed__mark[data-mark='banner'] .brand-ed__mark-img { width: 170px; }
+  .brand-ed__mark[data-mark='banner'] .brand-ed__mark-img { width: 170px; max-width: 100%; }
   .brand-ed__mark strong { display: block; }
   .brand-ed__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
   .brand-ed__save,
