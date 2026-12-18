@@ -11,6 +11,7 @@
  * no config or no schedule yet renders nothing.
  */
 import ScoreStrip from './ScoreStrip.astro';
+import PlayoffRaceStrip from './PlayoffRaceStrip.astro';
 import type { FrontTeamArt } from './types';
 import { getLeagueBySlug } from '../../../config/leagues';
 import { packageLeagueHasPath } from '../../../config/package-league-routes.mjs';
@@ -23,7 +24,9 @@ import { parseWeeklySchedule } from '../../../utils/schedule-data.mjs';
 import { buildScoreStrip, type ParsedWeek } from '../../../utils/front-page';
 import { frontTeamArt } from '../../../utils/front-page-art';
 import { franchiseSlug, leagueHasBrandBook } from '../../../utils/franchise-marks';
-import { resolveLeaguePath } from '../../../utils/nav-utils';
+import { leagueNavAllows, resolveLeaguePath } from '../../../utils/nav-utils';
+import { loadCombinedPlayoff } from '../../../utils/combined-playoff-load';
+import type { CombinedPlayoffView } from '../../../utils/combined-playoff';
 import { listLeagueData, loadLeagueData } from '../../../utils/league-data';
 
 interface Props {
@@ -45,6 +48,10 @@ const forLeague = (pattern: string): LazyFeedGlob =>
 let strip = null as ReturnType<typeof buildScoreStrip>;
 const teams: Record<string, FrontTeamArt> = {};
 let allHref: string | null = null;
+// A combined-score playoff (Archie's) has no real head-to-head games after
+// its qualifying week: MFL's schedule there is filler. So the strip shows
+// only real weeks, and once the field is set it shows the playoff race.
+let race: { view: CombinedPlayoffView; weekLabel: string; stateLabel: string; href: string | null } | null = null;
 
 const configLoader = Object.entries(forLeague('*.config.json'))[0]?.[1];
 const config = configLoader
@@ -72,8 +79,20 @@ if (league && config?.teams?.length) {
     ),
   );
   const mine = franchiseIdForLeague(getAuthUser(Astro.request), league.id);
-  strip = buildScoreStrip({
-    weeks: parseWeeklySchedule(scheduleFeed) as ParsedWeek[],
+  const lastRealWeek = league.combinedPlayoff?.qualifiersAfterWeek;
+  const playoff = lastRealWeek ? await loadCombinedPlayoff(league, now).catch(() => null) : null;
+  if (playoff?.view) {
+    const w = playoff.view.currentWeek;
+    const state = w ? playoff.weekState[w] : null;
+    race = {
+      view: playoff.view,
+      weekLabel: w ? `Week ${w}` : `Week ${playoff.weeks[0]}`,
+      stateLabel: state === 'live' ? 'Live' : state === 'final' ? 'Final' : 'Up next',
+      href: leagueNavAllows(league, '/playoff-standings') ? r(`${base}/playoff-standings`) : null,
+    };
+  }
+  strip = race ? null : buildScoreStrip({
+    weeks: (parseWeeklySchedule(scheduleFeed) as ParsedWeek[]).filter((wk) => !lastRealWeek || Number(wk.week) <= lastRealWeek),
     mine,
     divisionOf: (id) => byId[id]?.divisionId,
     winsOf: (id) => rows.get(id)?.wins ?? 0,
@@ -83,6 +102,11 @@ if (league && config?.teams?.length) {
     leagueHasBrandBook(league.slug) && byId[id]
       ? r(`${base}/brand/${franchiseSlug(byId[id])}`)
       : r(`${base}/rosters?franchise=${id}`);
+  for (const row of race?.view.rows ?? []) {
+    if (byId[row.id] && !teams[row.id]) {
+      teams[row.id] = frontTeamArt(byId[row.id], league.slug, teamHref(row.id), rows.get(row.id)?.record);
+    }
+  }
   for (const g of strip?.games ?? []) {
     for (const s of g.sides) {
       if (byId[s.franchiseId] && !teams[s.franchiseId]) {
@@ -95,4 +119,14 @@ if (league && config?.teams?.length) {
 }
 ---
 
+{race && (
+  <PlayoffRaceStrip
+    view={race.view}
+    teams={teams}
+    weekLabel={race.weekLabel}
+    stateLabel={race.stateLabel}
+    href={race.href}
+    mine={franchiseIdForLeague(getAuthUser(Astro.request), league?.id ?? '')}
+  />
+)}
 {strip && strip.games.length > 0 && <ScoreStrip strip={strip} teams={teams} allHref={allHref} variant="bar" />}
