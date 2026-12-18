@@ -368,7 +368,7 @@ export interface LeagueDefinition {
    * teams (the rest are ranked and shown in their division lists). Absent →
    * every team gets a blurb, as TheLeague and the AFL always have.
    */
-  peckingOrder?: { topN?: number };
+  peckingOrder?: { topN?: number; /** No new issues are written while true (the Pecking Order job skips the league). */ paused?: boolean };
   /**
    * The league's own playoff seeding, when it is not TheLeague's "division
    * winners, then wild cards" ladder. `mad` is Archie's MAD POWER 99: each
@@ -507,6 +507,8 @@ export interface LeagueDefinition {
   playerArchiveStartYear?: number;
   /** Weekly Schefter article types the league gets. Absent = every type. */
   articleTypes?: string[];
+  /** This league's own Schefter column times (sync-cadence.ts `leagueArticleSlots`); a listed type replaces its default slot for this league. */
+  articleSchedule?: ReadonlyArray<{ type: string; weekday: number | null; hour: number; minute: number }>;
   /** Push notification icon + Android badge. Absent = the site's PWA art. */
   pushArt?: { icon: string; badge: string };
   /** Optional wordmark shown beside `logo` instead of the text short name. */

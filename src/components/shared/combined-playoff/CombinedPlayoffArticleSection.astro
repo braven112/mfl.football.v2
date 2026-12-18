@@ -46,6 +46,8 @@ const byId = new Map(teams.map((t) => [t.franchiseId, t]));
 const nameOf = (id: string) => byId.get(id)?.nameMedium ?? byId.get(id)?.name ?? id;
 const iconOf = (id: string) => byId.get(id)?.icon ?? '';
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+/** A Skins split is paid to the cent ($2,000 / 21 = $95.24), never rounded to dollars. */
+const cents = (n: number) => (Number.isInteger(Math.round(n * 100) / 100) ? money(n) : `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 const pts = (n: number) => n.toFixed(2);
 const ordinal = (n: number) => {
   const v = n % 100;
@@ -57,6 +59,8 @@ const tierLabel = { leader: 'Division champion', runnerUp: 'Division runner-up',
 const rows = race?.rows ?? [];
 const paid = race?.prizes.length ?? 0;
 const final = race?.edition === 'final';
+// The Wednesday wrap-up: every playoff week so far is final, nothing is live.
+const wrap = race?.edition === 'wrap';
 const weekNo = race ? race.weeks.indexOf(race.week) + 1 : 0;
 // The board shows the money places and the closest chasers; the rest fold.
 const SHOWN = 10;
@@ -78,12 +82,18 @@ const mapRankings = rows.map((r) => ({
   previousRank: r.move == null ? null : r.rank + r.move,
 }));
 const skins = race?.skins ?? null;
+const skinsOver = skins ? skins.week >= skins.lastWeek : false;
+const kicker = final
+  ? (skins && !skinsOver ? 'Playoffs final' : 'Playoffs final · Skins finale')
+  : wrap
+    ? `Playoffs · After week ${weekNo} of ${race?.weeks.length}`
+    : `Playoffs · Week ${weekNo} of ${race?.weeks.length}`;
 ---
 
 {race && part === 'top' && (
   <section class="cpa" aria-label={final ? 'Final playoff standings' : 'The playoff race'}>
     <div class="cpa-mast">
-      <span class="cpa-kicker">{final ? 'Playoffs final · Skins finale' : `Playoffs · Week ${weekNo} of ${race.weeks.length}`}</span>
+      <span class="cpa-kicker">{kicker}</span>
       <p class="cpa-sub">
         {final
           ? 'Combined points over all three playoff weeks decided it.'
@@ -137,7 +147,9 @@ const skins = race?.skins ?? null;
         </details>
       )}
       <p class="cpa-note">
-        {!final && 'Projected = points so far plus projections for starters still to play and each team\'s season average for the weeks left. '}
+        {!final && (wrap
+          ? 'Every week shown is final. Projected adds each team\'s season average for the weeks left. '
+          : 'Projected = points so far plus projections for starters still to play and each team\'s season average for the weeks left. ')}
         <a class="cta-link" href={standingsHref}>Live playoff standings</a>
       </p>
     </div>
@@ -193,7 +205,7 @@ const skins = race?.skins ?? null;
 
     {skins && (
       <div class="cpa-skins">
-        <h2 class="cpa-h">Skins · Week {skins.week}</h2>
+        <h2 class="cpa-h">Skins · Week {skins.week}{skins.result ? ' result' : ''}</h2>
         {skins.bar != null && skins.pot != null && (
           <div class="cpa-skins__now">
             <div class="ui-card cpa-skins__box"><span class="cpa-skins__big">{pts(skins.bar)}</span><span class="cpa-skins__lbl">The bar</span></div>
@@ -202,7 +214,13 @@ const skins = race?.skins ?? null;
         )}
         {skins.story?.map((p) => <p class="cpa-card__story">{p}</p>)}
         {skins.overNow.length > 0 && (
-          <p class="cpa-skins__line"><strong>Over the bar already:</strong> {skins.overNow.map((t) => `${nameOf(t.franchiseId)} ${pts(t.score)}`).join(', ')}</p>
+          <p class="cpa-skins__line"><strong>{skins.result ? (skins.overNow.length === 1 ? 'Cleared the bar, takes the pot:' : `Cleared the bar, ${cents((skins.pot ?? 0) / skins.overNow.length)} each:`) : 'Over the bar already:'}</strong> {skins.overNow.map((t) => `${nameOf(t.franchiseId)} ${pts(t.score)}`).join(', ')}</p>
+        )}
+        {skins.result && skins.overNow.length === 0 && skins.bar != null && skins.pot != null && (
+          <p class="cpa-skins__line"><strong>Nobody cleared {pts(skins.bar)}:</strong> the {money(skins.pot)} carries over.</p>
+        )}
+        {skins.next && (
+          <p class="cpa-skins__line"><strong>Week {skins.next.week}:</strong> bar {pts(skins.next.bar)}, pot {money(skins.next.pot)}.</p>
         )}
         {skins.contenders.length > 0 && (
           <ol class="cpa-skins__list" aria-label="Best projections this week">
@@ -225,7 +243,7 @@ const skins = race?.skins ?? null;
                     ? `Nobody over ${pts(w.bar)} · ${money(w.carriedOut)} carried over`
                     : w.winners === 1 && w.winnerId
                       ? `${nameOf(w.winnerId)} won ${money(w.pot)} alone`
-                      : `${w.winners} teams over ${pts(w.bar)} · ${money(w.payoutEach)} each`}
+                      : `${w.winners} teams over ${pts(w.bar)} · ${cents(w.payoutEach)} each`}
                 </span>
               </li>
             ))}

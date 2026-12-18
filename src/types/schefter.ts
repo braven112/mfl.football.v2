@@ -792,8 +792,8 @@ export interface SkinsWeekSnapshot {
 
 /** The combined-playoff preview's snapshot (post.playoffRace). */
 export interface PlayoffRaceVisuals {
-  /** 'playoffs' while the race is on; 'final' = the Skins finale after it. */
-  edition: 'playoffs' | 'final';
+  /** 'playoffs' = the Saturday preview; 'wrap' = the Wednesday wrap-up of a finished week; 'final' = the race is over. */
+  edition: 'playoffs' | 'wrap' | 'final';
   week: number;
   weeks: number[];
   prizes: number[];
@@ -807,6 +807,10 @@ export interface PlayoffRaceVisuals {
     pot: number | null;
     carriedIn: number;
     lastWeek: number;
+    /** The wrap-up: the week's settled result (overNow = the teams that cleared the bar). */
+    result?: boolean;
+    /** The wrap-up: next week's bar and pot, null after the last Skins week. */
+    next?: { week: number; bar: number; pot: number } | null;
     overNow: Array<{ franchiseId: string; score: number; projected: number }>;
     contenders: Array<{ franchiseId: string; score: number; projected: number }>;
     recent: SkinsWeekSnapshot[];

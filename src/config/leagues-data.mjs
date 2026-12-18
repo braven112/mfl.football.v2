@@ -831,9 +831,22 @@ export const LEAGUES = {
     /**
      * Weekly Schefter article types this league gets (scripts/lib/article-leagues.mjs).
      * Absent = every type. Archie's has The Gauntlet, and (Brandon, Nov 2026)
-     * the Saturday Matchup Preview every league gets.
+     * the Saturday Matchup Preview every league gets. During its combined
+     * playoffs, a weekly wrap-up of the finished week (Brandon, 2026-12-18).
      */
-    articleTypes: ['matchup-preview', 'schedule-strength'],
+    // The Gauntlet (schedule-strength) is off for Archie's (Brandon, 2026-12-18).
+    articleTypes: ['matchup-preview', 'playoff-wrap'],
+    /**
+     * This league's own column times, on its own clock (sync-cadence.ts
+     * `leagueArticleSlots`): a type listed here replaces the default slot for
+     * this league only. Every league schedules independently (Brandon,
+     * 2026-12-18). The playoff wrap runs Tuesday morning, after Monday night's
+     * final scores are synced; it self-skips outside Weeks 15-18 and refuses
+     * a week whose final scores are not in yet.
+     */
+    articleSchedule: [
+      { type: 'playoff-wrap', weekday: 2, hour: 10, minute: 0 },
+    ],
     /**
      * Wordmark shown beside the mark in the header and homepage hero, in place
      * of the text short name.
@@ -887,8 +900,11 @@ export const LEAGUES = {
      * The Pecking Order at 99 teams: every team is ranked, but the column
      * writes up only the top 25; the rest show in their division lists
      * (scripts/generate-pecking-order.mjs, PeckingOrderIssue.astro).
+     * `paused`: no new issues are written (Brandon, 2026-12-18: turned off for
+     * Archie's; its playoff weeks are filler head-to-head games and the page
+     * is not in its menu). Remove `paused` to bring it back.
      */
-    peckingOrder: { topN: 25 },
+    peckingOrder: { topN: 25, paused: true },
     /**
      * MAD POWER 99 — the league's playoff seeding (bylaws: 9 division
      * champions + 21 wild cards, 30 in). The 21 are each division's

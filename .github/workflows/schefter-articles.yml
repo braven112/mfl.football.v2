@@ -26,6 +26,11 @@ on:
           - pecking-order
           - schedule-release
           - history-notebook
+          - playoff-wrap
+      leagues:
+        description: "Only these leagues, comma-separated slugs (blank = every league the type runs for). The Vercel bridge sets it from each league's own schedule."
+        required: false
+        type: string
       week:
         description: "Override week number (optional)"
         required: false
@@ -111,6 +116,7 @@ jobs:
         if: steps.resolve.outputs.type == 'matchup-preview' && github.event.inputs.week == ''
         continue-on-error: true
         env:
+          ONLY_LEAGUES: ${{ github.event.inputs.leagues }}
           GROUPME_SCHEFTER_BOT_ID: ${{ secrets.GROUPME_SCHEFTER_BOT_ID }}
           GROUPME_AFL_SCHEFTER_BOT_ID: ${{ secrets.GROUPME_AFL_SCHEFTER_BOT_ID }}
           SLACK_ARCHIES_BOT_TOKEN: ${{ secrets.SLACK_ARCHIES_BOT_TOKEN }}
@@ -125,6 +131,8 @@ jobs:
           KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
         run: |
           for L in $(node scripts/league-jobs.mjs article:matchup-preview); do
+            # Each league runs on its own schedule: skip a league this dispatch is not for.
+            case ",${ONLY_LEAGUES}," in ",,"|*",$L,"*) ;; *) continue ;; esac
             node scripts/schefter-lineup-check.mjs --saturday --league "$L" \
               || echo "::warning::Saturday lineup roll call failed for $L (non-fatal)"
           done
@@ -132,6 +140,7 @@ jobs:
       - name: Generate article
         if: steps.resolve.outputs.type != ''
         env:
+          ONLY_LEAGUES: ${{ github.event.inputs.leagues }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ARTICLE_TYPE: ${{ steps.resolve.outputs.type }}
           # Where the generator parks an announcement for the post-deploy step
@@ -183,6 +192,9 @@ jobs:
             local i=0
             for L in $slugs; do
               i=$((i + 1))
+              # Each league runs on its own schedule (registry articleSchedule):
+              # a dispatch naming leagues skips every other league.
+              case ",${ONLY_LEAGUES}," in ",,"|*",$L,"*) ;; *) continue ;; esac
               if [ "$(echo "$default" | sed -n "${i}p")" = "true" ]; then
                 "$@" --league "$L"
               else
@@ -268,6 +280,10 @@ jobs:
             # Odds page the preview links to.
             node scripts/compute-playoff-odds.mjs || echo "::warning::playoff odds compute failed (non-fatal)"
             each_league article:matchup-preview node scripts/schefter-weekly-articles.mjs --type "$ARTICLE_TYPE" $WEEK_ARG $REPLACE_ARG
+          elif [ "$ARTICLE_TYPE" = "playoff-wrap" ]; then
+            # Combined-playoff weekly wrap (Archie's), on that league's own
+            # schedule. Self-skips outside its playoff/Skins weeks.
+            each_league article:playoff-wrap node scripts/schefter-weekly-articles.mjs --type "$ARTICLE_TYPE" $WEEK_ARG $REPLACE_ARG
           else
             node scripts/schefter-weekly-articles.mjs --type "$ARTICLE_TYPE" $WEEK_ARG $REPLACE_ARG
           fi
@@ -307,6 +323,8 @@ jobs:
             FILES="$(jobfiles article:waiver-wire '{schefterFeedPath}')"
           elif [ "$ARTICLE_TYPE" = "matchup-preview" ]; then
             FILES="$(jobfiles article:matchup-preview '{schefterFeedPath}'),$(jobfiles article:matchup-preview '{dataPath}/derived')"
+          elif [ "$ARTICLE_TYPE" = "playoff-wrap" ]; then
+            FILES="$(jobfiles article:playoff-wrap '{schefterFeedPath}')"
           elif [ "$ARTICLE_TYPE" = "pecking-order" ]; then
             FILES="$(jobfiles pecking-order '{dataPath}/pecking-order')"
           else

@@ -82,7 +82,7 @@ export const LEAGUE_JOBS = {
 
   // ── Columns: on by checkbox ────────────────────────────────────────────
   /** The Pecking Order (the "Power rankings" box). */
-  'pecking-order': (l) => syncs(l) && Boolean(l.features?.powerRankings),
+  'pecking-order': (l) => syncs(l) && Boolean(l.features?.powerRankings) && !l.peckingOrder?.paused,
   /** The Gauntlet. */
   'article:schedule-strength': writes('schedule-strength'),
   /** Release-day column: only where this site draws the schedule. */
@@ -94,6 +94,8 @@ export const LEAGUE_JOBS = {
    * (owner's call: one more Claude write a week per league).
    */
   'article:matchup-preview': writes('matchup-preview'),
+  // Combined-playoff weekly wrap (Archie's): only leagues whose articleTypes list it.
+  'article:playoff-wrap': (l) => Array.isArray(l.articleTypes) && l.articleTypes.includes('playoff-wrap') && Boolean(l.features?.schefterFeed),
   /**
    * The Thursday waiver-wire post (scripts/schefter-waiver-wire.mjs): one
    * code-written list per league of the run's claims and the FCFS adds after
