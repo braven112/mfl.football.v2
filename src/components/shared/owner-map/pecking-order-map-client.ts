@@ -8,7 +8,7 @@
  * phones, and a draggable map there catches the scroll. Each logo is a link
  * to its team instead.
  *
- * Always framed on the lower 48. A team from abroad (TheLeague has one in
+ * Framed on the lower 48 (or North America, see NORTH_AMERICA_BOUNDS). A team from abroad (TheLeague has one in
  * Sydney) would otherwise pull the frame out to the whole world and shrink
  * every US pin to a dot, so a highlighted team outside the frame is shown as
  * a chip in the corner, with its city, instead.
@@ -18,6 +18,12 @@ import { buildStyle, loadGeo, safeUrl, US_BOUNDS, type Bounds } from './owner-ma
 import { computeRankView, spreadOverlaps, type RankMapMode, type RankMapPin } from './pecking-order-map-views';
 
 const FIT_PADDING = 36;
+/**
+ * A league whose teams span the US and Canada (registry `mapFrame:
+ * 'north-america'`, Archie's: its commissioner is in Winnipeg) frames the
+ * continent instead, so a Canadian team is a pin, not a corner chip.
+ */
+const NORTH_AMERICA_BOUNDS: Bounds = [[-128, 24], [-60, 57]];
 
 const inside = ([[w, s], [e, n]]: Bounds, lng: number, lat: number) => lng >= w && lng <= e && lat >= s && lat <= n;
 
@@ -28,6 +34,7 @@ export async function mountRankMap(root: HTMLElement): Promise<() => void> {
   const awayEl = root.querySelector<HTMLElement>('[data-rank-map-away]');
   if (!canvasEl || !dataEl) return () => {};
   const pins = JSON.parse(dataEl.textContent || '[]') as RankMapPin[];
+  const frame: Bounds = root.dataset.frame === 'north-america' ? NORTH_AMERICA_BOUNDS : US_BOUNDS;
 
   if (!document.createElement('canvas').getContext('webgl2')) {
     throw new Error('This browser has WebGL 2 turned off or unsupported, which the map needs.');
@@ -37,7 +44,7 @@ export async function mountRankMap(root: HTMLElement): Promise<() => void> {
   const map: MlMap = new maplibregl.Map({
     container: canvasEl,
     style: buildStyle(canvasEl, geo),
-    bounds: US_BOUNDS,
+    bounds: frame,
     fitBoundsOptions: { padding: FIT_PADDING },
     interactive: false,
     renderWorldCopies: false,
@@ -58,7 +65,7 @@ export async function mountRankMap(root: HTMLElement): Promise<() => void> {
     const spread: { marker: Marker; z: number; size: number; lng: number; lat: number }[] = [];
     for (const mark of view.marks) {
       const pin = pins[mark.index];
-      const offMap = !inside(US_BOUNDS, pin.city!.lng, pin.city!.lat);
+      const offMap = !inside(frame, pin.city!.lng, pin.city!.lat);
       if (offMap && mark.faded) continue;
       const el = document.createElement('a');
       el.href = safeUrl(pin.href);

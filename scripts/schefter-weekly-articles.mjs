@@ -160,6 +160,17 @@ async function loadDataFiles(dataDir, keys) {
   return data;
 }
 
+/**
+ * The module that writes `type` for this league and week, when it is not the
+ * type's own: the combined-playoff edition takes a combined-playoff league's
+ * Saturday preview past its qualifying week. Null = the type's own module.
+ */
+async function editionModule(type, league, week) {
+  if (type !== 'matchup-preview') return null;
+  const edition = await import('./article-editions/combined-playoff-preview.mjs');
+  return edition.editionApplies(league, week) ? edition : null;
+}
+
 // ── Main Pipeline ──
 
 async function main() {
@@ -193,13 +204,24 @@ async function main() {
   const completedWeek = getCompletedWeek(weeklyResults, franchiseCount);
   const currentWeek = getCurrentNFLWeek(year);
   // Step 2: Dynamic import of article type module
-  const mod = await import(`./article-types/${type}.mjs`);
+  let mod = await import(`./article-types/${type}.mjs`);
 
   // A column that previews the coming games targets the week AFTER the last
   // completed one. Targeting completedWeek itself had the Friday and Saturday
   // previews write up a week whose games were already final (the Oct 24
   // "Week 6 Preview" quoted records that included Week 6).
   const week = opts.week ?? (mod.config.previewsUpcomingWeek ? completedWeek + 1 : completedWeek);
+
+  // A combined-score playoff league (registry `combinedPlayoff`, Archie's) has
+  // no real head-to-head games after its qualifying week, so its Saturday
+  // preview for those weeks is the combined-playoff edition: the race, the
+  // Skins game, the map and the contenders (Brandon, 2026-12-18). Same slot,
+  // same article id; only the column changes.
+  const edition = await editionModule(type, league, week);
+  if (edition) {
+    console.log(`  [edition] ${league} Week ${week}: the combined-playoff preview replaces the matchup preview.`);
+    mod = edition;
+  }
 
   console.log(`  Season: ${year} | Current NFL week: ${currentWeek} | Last completed: ${completedWeek} | Target week: ${week}`);
 

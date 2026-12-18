@@ -100,6 +100,13 @@ export const DESTINATIONS = {
     leagues: [...BOTH, ...PACKAGE_LEAGUES.filter((l) => l.features?.playoffs).map((l) => l.slug)],
   },
   'live-scoring': { path: '/live-scoring', label: 'the live scoreboard', leagues: withPackageLeagues('/live-scoring') },
+  // A combined-score playoff's race (registry `combinedPlayoff`, Archie's): the
+  // page is a league's own (src/pages/<slug>/playoff-standings.astro).
+  'playoff-standings': {
+    path: '/playoff-standings',
+    label: 'the playoff standings',
+    leagues: Object.values(LEAGUES).filter((l) => l.combinedPlayoff).map((l) => l.slug),
+  },
   'sunday-ticket': { path: '/sunday-ticket', label: 'the Sunday Ticket board', leagues: BOTH },
   lineup: { path: '/lineup', label: 'your lineup', leagues: withPackageLeagues('/lineup') },
   'pecking-order': { path: '/pecking-order', label: 'the pecking order', leagues: withPackageLeagues('/pecking-order') },

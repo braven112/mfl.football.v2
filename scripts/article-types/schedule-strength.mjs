@@ -92,7 +92,10 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = '
   // One regular-season week left (or the postseason): a schedule-strength
   // column would only spotlight each team's single remaining game, so it is
   // skipped in every league (Brandon, 2026-12-11; gauntlet-window.mjs).
-  const lastRegular = lastRegularSeasonWeekOf(data?.league);
+  // A combined-score playoff league's MFL schedule runs past its real regular
+  // season with filler games (Archie's: MFL says 18, the season ends after 14),
+  // so its qualifying week is the end, not MFL's (Brandon, 2026-12-17).
+  const lastRegular = LEAGUES[league]?.combinedPlayoff?.qualifiersAfterWeek ?? lastRegularSeasonWeekOf(data?.league);
   if (!gauntletApplies(gauntletWeek(week), lastRegular)) {
     console.log(`  [skip] ${league} ${year} w${gauntletWeek(week)}: fewer than ${MIN_GAUNTLET_WEEKS} regular-season weeks left (regular season ends week ${lastRegular}).`);
     return null;

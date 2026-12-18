@@ -27,9 +27,11 @@ interface Props {
   rankings: { rank: number; franchiseId: string; previousRank: number | null }[];
   teams: Map<string, { name?: string; icon?: string }>;
   franchiseHref: (franchiseId: string) => string;
+  /** The heading over the map (the combined-playoff preview reuses it for the race). */
+  title?: string;
 }
 
-const { leagueSlug, rankings, teams, franchiseHref } = Astro.props;
+const { leagueSlug, rankings, teams, franchiseHref, title = 'The order on the map' } = Astro.props;
 const league = getLeagueBySlug(leagueSlug);
 const hometowns = league ? await readHometowns(leagueSlug) : {};
 
@@ -54,8 +56,8 @@ const ownerMapHref = resolveLeaguePath(`/${leagueSlug}/owner-map`, Astro.locals.
 ---
 
 {placedCount >= 2 && (
-  <section class="po-map" data-league={leagueSlug} aria-labelledby="po-map-title">
-    <h2 class="po-map__title" id="po-map-title">The order on the map</h2>
+  <section class="po-map" data-league={leagueSlug} data-frame={league?.mapFrame ?? 'us'} aria-labelledby="po-map-title">
+    <h2 class="po-map__title" id="po-map-title">{title}</h2>
     <div class="ui-pills po-map__pills" role="group" aria-label="Show on the map">
       {RANK_MAP_MODES.map((mode, i) => (
         <button type="button" class="ui-pill" data-rank-map-mode={mode.id} aria-pressed={i === 0 ? 'true' : 'false'}>
