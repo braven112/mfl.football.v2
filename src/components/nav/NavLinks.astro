@@ -224,6 +224,9 @@ function getVisibleSections(): Array<NavSection & { _adminOnly?: boolean }> {
         if (link.siteOwnerOnly) return viewerIsSiteOwner;
         if (link.platformAdminOnly) return viewerIsPlatformAdmin;
         if (link.commissionerOnly) return isCommissioner || viewerIsPlatformAdmin;
+        // A site admin browsing a league he has no team in still gets its
+        // members' links (Brandon, 2026-12-17, the Owner Map).
+        if (link.visibility === 'owner' && viewerIsPlatformAdmin) return true;
         if (link.visibility === 'admin' && isCommissioner) return true;
         return isLinkVisible(link, franchiseId, adminFranchiseIds);
       });

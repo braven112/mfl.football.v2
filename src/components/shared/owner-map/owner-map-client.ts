@@ -29,11 +29,18 @@ import { computeView, defaultSub, groupPins, pinArea, subOptions, type MapMode, 
 import countriesUrl from 'world-atlas/countries-50m.json?url';
 import statesUrl from 'us-atlas/states-10m.json?url';
 
-type View = 'us' | 'world';
+type View = 'na' | 'world';
 
 export type Bounds = [[number, number], [number, number]];
 /** Lower 48, framed so it fills a phone-width map as well as a desktop one. */
 export const US_BOUNDS: Bounds = [[-125, 24], [-66.5, 49.5]];
+/**
+ * North America: the lower 48 plus southern Canada, so a Winnipeg or Toronto
+ * team sits on the opening view (Brandon, 2026-12-17: Archie's commissioner
+ * is from Winnipeg). The Owner Map opens here; the Pecking Order map keeps
+ * the lower 48.
+ */
+const NA_BOUNDS: Bounds = [[-128, 24], [-60, 57]];
 const WORLD_BOUNDS: Bounds = [[-165, -50], [170, 72]];
 /** Room for half a 40px marker at the edge of the frame. */
 const FIT_PADDING = 28;
@@ -297,7 +304,7 @@ export async function mountOwnerMap(root: HTMLElement): Promise<() => void> {
   const map: MlMap = new maplibregl.Map({
     container: canvasEl,
     style: buildStyle(canvasEl, geo),
-    bounds: US_BOUNDS,
+    bounds: NA_BOUNDS,
     fitBoundsOptions: { padding: FIT_PADDING },
     maxZoom: MAX_ZOOM,
     renderWorldCopies: false,
@@ -563,11 +570,11 @@ export async function mountOwnerMap(root: HTMLElement): Promise<() => void> {
   });
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-league'] });
 
-  let currentArea: View = 'us';
+  let currentArea: View = 'na';
   function setView(area: View, close = true) {
     currentArea = area;
     if (close) closePanelOnly();
-    map.fitBounds(area === 'us' ? US_BOUNDS : WORLD_BOUNDS, { padding: FIT_PADDING, speed: 1.6 });
+    map.fitBounds(area === 'na' ? NA_BOUNDS : WORLD_BOUNDS, { padding: FIT_PADDING, speed: 1.6 });
     root.querySelectorAll<HTMLButtonElement>('[data-owner-map-view]').forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.ownerMapView === area));
     });

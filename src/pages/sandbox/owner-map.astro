@@ -1,0 +1,47 @@
+---
+/**
+ * Team Map — Sandbox (package kit; edit the TEMPLATE, then
+ * node scripts/sync-league-routes.mjs --all). Thin route: the sign-in gate and
+ * the league's data reads stay here (a component cannot redirect); the page is
+ * the shared OwnerMapPage TheLeague and the AFL render.
+ *
+ * Signed-in members of this league see it, and so does a site admin browsing
+ * from another league (Brandon, 2026-12-17). Hometowns come from the
+ * owner-map Redis store, which the commissioner fills on Team Branding.
+ */
+import OwnerMapPage from '../../components/shared/owner-map/OwnerMapPage.astro';
+import { franchiseIdForLeague, getAuthUser, isAuthorizedForLeague, isCommissionerOrAdminForLeague } from '../../utils/auth';
+import { isPlatformAdmin } from '../../utils/league-admin';
+import { readHometowns } from '../../utils/owner-hometowns';
+import { getLeagueBySlug } from '../../config/leagues';
+import type { OwnerTenuresFile } from '../../types/owner-tenures';
+import type { OwnerMapHistory } from '../../utils/owner-map';
+import { loadLeagueData } from '../../utils/league-data';
+
+export const prerender = false;
+const LEAGUE = getLeagueBySlug('sandbox')!;
+
+const user = getAuthUser(Astro.request);
+const admin = isPlatformAdmin(user);
+if (!user || (!admin && !isAuthorizedForLeague(user, LEAGUE.id))) {
+  return Astro.redirect('/sandbox');
+}
+
+const DERIVED = `${LEAGUE.dataPath}/derived`;
+const [ownerData, history, historyData, hometowns] = await Promise.all([
+  loadLeagueData<unknown>(`${DERIVED}/owner-tenures.json`),
+  loadLeagueData<unknown>(`${DERIVED}/franchise-history.json`),
+  loadLeagueData<unknown>(`${DERIVED}/league-history.json`),
+  readHometowns(LEAGUE.slug),
+]);
+---
+
+<OwnerMapPage
+  leagueSlug="sandbox"
+  data={ownerData as OwnerTenuresFile}
+  history={history as OwnerMapHistory}
+  historyData={historyData}
+  myFranchiseId={franchiseIdForLeague(user, LEAGUE.id)}
+  hometowns={hometowns}
+  canEditAll={admin || isCommissionerOrAdminForLeague(user, LEAGUE.id)}
+/>

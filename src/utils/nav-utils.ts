@@ -531,6 +531,8 @@ export function getVisibleSections(
         if (!linkMatchesLeague(link, league)) return false;
         if (link.platformAdminOnly) return platformAdmin;
         if (link.commissionerOnly) return commissioner || platformAdmin;
+        // Members' links reach a site admin with no team here (Brandon, 2026-12-17).
+        if (link.visibility === 'owner' && platformAdmin) return true;
         return isLinkVisible(link, franchiseId, adminFranchiseIds);
       }),
     }));

@@ -22,6 +22,7 @@ import { getLeagueTeamConfigs } from '../../../utils/league-team-brands';
 import { getRedis } from '../../../utils/redis-client';
 import { dispatchWorkflow } from '../../../utils/workflow-dispatch';
 import { json, JSON_HEADERS_NO_STORE } from '../../../utils/api-response';
+import { placeFromText, readHometowns, writeHometown } from '../../../utils/owner-hometowns';
 import {
   EDITABLE_FIELDS,
   BRANDING_LIMITS,
@@ -102,14 +103,18 @@ export const GET: APIRoute = async ({ request, url }) => {
       } else pending[fid] = p;
     }
   }
-  return json({ ok: true, league: g.league.slug, teams, pending, limits: BRANDING_LIMITS }, 200, JSON_HEADERS_NO_STORE);
+  // Each team's location (the owner map's store), "City, ST", for the form.
+  const hometowns = Object.fromEntries(
+    Object.entries(await readHometowns(g.league.slug)).map(([fid, h]) => [fid, `${h.name}, ${h.region}`]),
+  );
+  return json({ ok: true, league: g.league.slug, teams, pending, hometowns, limits: BRANDING_LIMITS }, 200, JSON_HEADERS_NO_STORE);
 };
 
 export const PUT: APIRoute = async ({ request, url }) => {
   const g = gate(request, url);
   if (!g.ok) return g.response;
 
-  let body: { franchiseId?: unknown; edit?: unknown };
+  let body: { franchiseId?: unknown; edit?: unknown; hometown?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -118,6 +123,28 @@ export const PUT: APIRoute = async ({ request, url }) => {
   const franchiseId = typeof body.franchiseId === 'string' ? body.franchiseId : '';
   const current = getLeagueTeamConfigs(g.league.slug).find((t: Record<string, unknown>) => t.franchiseId === franchiseId);
   if (!current) return json({ ok: false, errors: ['Unknown team.'] }, 400, JSON_HEADERS_NO_STORE);
+
+  // Location: saved straight to the owner map's store (not a config commit),
+  // so it is live at once. "" clears it. Checked before anything is written.
+  let hometown: { place: ReturnType<typeof placeFromText>; label: string } | null = null;
+  if (typeof body.hometown === 'string') {
+    const text = body.hometown.trim().slice(0, 120);
+    const place = text ? placeFromText(text) : null;
+    if (text && !place) {
+      return json(
+        { ok: false, errors: [`"${text}" isn't a place we know. Use "City, ST" (US) or "City, Country".`] },
+        400,
+        JSON_HEADERS_NO_STORE,
+      );
+    }
+    hometown = { place, label: place ? `${place[0]}, ${place[1]}` : '' };
+  }
+  const editGiven = body.edit && typeof body.edit === 'object' && Object.keys(body.edit as object).length > 0;
+  if (!editGiven && hometown) {
+    const saved = await writeHometown(g.league.slug, franchiseId, hometown.place, 'commissioner').catch(() => false);
+    if (!saved) return json({ ok: false, errors: ['Location could not be saved right now. Try again.'] }, 503, JSON_HEADERS_NO_STORE);
+    return json({ ok: true, franchiseId, hometown: hometown.label }, 200, JSON_HEADERS_NO_STORE);
+  }
 
   const checked = validateBrandingEdit(body.edit as Record<string, unknown>, { leagueSlug: g.league.slug, current });
   if (!checked.ok) return json({ ok: false, errors: checked.errors }, 400, JSON_HEADERS_NO_STORE);
@@ -145,5 +172,15 @@ export const PUT: APIRoute = async ({ request, url }) => {
     await redis.hset(pendingKey(g.league.slug), { [franchiseId]: JSON.stringify(pending) }).catch(() => undefined);
     await redis.expire(pendingKey(g.league.slug), PENDING_TTL_SEC).catch(() => undefined);
   }
-  return json({ ok: true, franchiseId, pending }, 200, JSON_HEADERS_NO_STORE);
+  if (hometown) {
+    const saved = await writeHometown(g.league.slug, franchiseId, hometown.place, 'commissioner').catch(() => false);
+    if (!saved) {
+      return json(
+        { ok: false, errors: ['Names and colors are publishing, but the location could not be saved. Try again.'] },
+        503,
+        JSON_HEADERS_NO_STORE,
+      );
+    }
+  }
+  return json({ ok: true, franchiseId, pending, hometown: hometown?.label }, 200, JSON_HEADERS_NO_STORE);
 };
