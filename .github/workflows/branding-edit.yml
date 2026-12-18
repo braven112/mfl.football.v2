@@ -13,12 +13,16 @@ on:
         required: true
         type: string
       franchise:
-        description: "Four-digit MFL franchise id"
-        required: true
+        description: "Four-digit MFL franchise id (one-team edit)"
+        required: false
         type: string
       patch:
-        description: "JSON object of changed fields"
-        required: true
+        description: "JSON object of changed fields (one-team edit)"
+        required: false
+        type: string
+      batch:
+        description: "Many teams at once: JSON { \"<franchise id>\": {fields} } (the team-info file)"
+        required: false
         type: string
       requested_by:
         description: "Who asked (for the commit message)"
@@ -63,6 +67,7 @@ jobs:
           BRANDING_LEAGUE: ${{ inputs.league }}
           BRANDING_FRANCHISE: ${{ inputs.franchise }}
           BRANDING_PATCH: ${{ inputs.patch }}
+          BRANDING_BATCH: ${{ inputs.batch }}
           BRANDING_DRY_RUN: ${{ inputs.dry_run }}
         run: node scripts/apply-branding-edit.mjs
 
@@ -74,6 +79,6 @@ jobs:
           # src/data/); the script writes exactly one file.
           check-paths: data src/data
           add-paths: data src/data
-          commit-message: "chore: branding edit — ${{ inputs.league }} ${{ inputs.franchise }}"
+          commit-message: "chore: branding edit — ${{ inputs.league }} ${{ inputs.franchise || 'team-info file' }}"
           no-changes-message: "Branding already matched — nothing to commit."
           pull-rebase: 'true'

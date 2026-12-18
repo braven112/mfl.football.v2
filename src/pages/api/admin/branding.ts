@@ -22,13 +22,19 @@ import { getLeagueTeamConfigs } from '../../../utils/league-team-brands';
 import { getRedis } from '../../../utils/redis-client';
 import { dispatchWorkflow } from '../../../utils/workflow-dispatch';
 import { json, JSON_HEADERS_NO_STORE } from '../../../utils/api-response';
-import { EDITABLE_FIELDS, BRANDING_LIMITS, validateBrandingEdit } from '../../../utils/branding-edit.mjs';
+import {
+  EDITABLE_FIELDS,
+  BRANDING_LIMITS,
+  BRANDING_PENDING_TTL_SEC,
+  brandingPendingKey,
+  validateBrandingEdit,
+} from '../../../utils/branding-edit.mjs';
 
 export const prerender = false;
 
 /** Edits in flight, by franchise. Cleared once the published config matches. */
-const pendingKey = (slug: string) => `branding:pending:${slug}`;
-const PENDING_TTL_SEC = 24 * 60 * 60;
+const pendingKey = brandingPendingKey;
+const PENDING_TTL_SEC = BRANDING_PENDING_TTL_SEC;
 
 type Gate = { ok: true; league: LeagueDefinition; by: string } | { ok: false; response: Response };
 

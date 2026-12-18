@@ -32,6 +32,14 @@ export const COLOR_FIELDS = Object.freeze(['colorPrimary', 'colorSecondary', 'co
 export const IMAGE_FIELDS = Object.freeze(['icon', 'iconDark', 'banner']);
 export const EDITABLE_FIELDS = Object.freeze([...NAME_FIELDS, 'aliases', ...COLOR_FIELDS, ...IMAGE_FIELDS]);
 
+/**
+ * Redis hash of edits on their way to the site, by franchise — written by
+ * every publisher (the one-team editor and the team-info file), read by the
+ * editor to mark a team "Publishing" until the deploy lands.
+ */
+export const brandingPendingKey = (slug) => `branding:pending:${slug}`;
+export const BRANDING_PENDING_TTL_SEC = 24 * 60 * 60;
+
 const HEX = /^#[0-9a-f]{6}$/;
 
 /** Vercel Blob public hosts, the only place an uploaded mark may live. */

@@ -1,0 +1,384 @@
+---
+/**
+ * "Fill in every team at once" — the commissioner's team-info file
+ * (src/utils/team-info-kit.mjs, /api/admin/team-info).
+ *
+ * Three steps: download the file (prefilled), hand it to an AI assistant with
+ * the prompt shown here, upload it back. The upload is checked first and the
+ * commissioner sees every change, team by team, before anything publishes.
+ *
+ * Rendered inside the branding editor, whose route owns the gate.
+ */
+import { getLeagueBySlug, type CanonicalLeagueSlug } from '../../../config/leagues';
+import { assistantPrompt } from '../../../utils/team-info-kit.mjs';
+
+interface Props {
+  leagueSlug: CanonicalLeagueSlug;
+}
+
+const { leagueSlug } = Astro.props;
+const league = getLeagueBySlug(leagueSlug)!;
+const q = `?league=${encodeURIComponent(league.slug)}`;
+const prompt = assistantPrompt(league.name);
+---
+
+<section class="team-kit" id="team-info-kit" data-league={league.slug} aria-labelledby="team-kit-title">
+  <div class="team-kit__intro">
+    <h2 id="team-kit-title">Fill in every team at once</h2>
+    <p>
+      Skip the one-team-at-a-time form. Download one file with every team, let your AI assistant fill in the blanks,
+      and upload it back. You'll see every change before anything goes live.
+    </p>
+  </div>
+
+  <ol class="team-kit__steps">
+    <li class="team-kit__step">
+      <span class="team-kit__num" aria-hidden="true">1</span>
+      <div class="team-kit__body">
+        <h3>Download your team file</h3>
+        <p>It already has everything we know: names, colors, divisions and any hometowns on file.</p>
+        <a class="cta cta--primary team-kit__btn" href={`/api/admin/team-info${q}`} download={`${league.slug}-team-info.json`}>
+          Download team file
+        </a>
+      </div>
+    </li>
+
+    <li class="team-kit__step">
+      <span class="team-kit__num" aria-hidden="true">2</span>
+      <div class="team-kit__body">
+        <h3>Have your AI assistant fill it in</h3>
+        <p>Attach the file in Claude (or any assistant that reads files) and paste this. It will ask you about anything it doesn't know.</p>
+        <div class="team-kit__prompt">
+          <p id="team-kit-prompt">{prompt}</p>
+          <button type="button" class="cta cta--ghost team-kit__btn" id="team-kit-copy" aria-describedby="team-kit-prompt">Copy</button>
+        </div>
+      </div>
+    </li>
+
+    <li class="team-kit__step">
+      <span class="team-kit__num" aria-hidden="true">3</span>
+      <div class="team-kit__body">
+        <h3>Upload the filled-in file</h3>
+        <p>We check every field and show you the changes first.</p>
+        <label class="cta cta--ghost team-kit__btn team-kit__file">
+          <input type="file" id="team-kit-file" accept=".json,application/json" />
+          Choose file
+        </label>
+        <p class="team-kit__status" id="team-kit-status" role="status" aria-live="polite"></p>
+      </div>
+    </li>
+  </ol>
+
+  <div class="team-kit__review" id="team-kit-review" hidden>
+    <div class="team-kit__review-head">
+      <h3 id="team-kit-review-title"></h3>
+      <p class="team-kit__legend">
+        <span class="team-kit__tag" data-kind="live">Goes live</span> on the site in about 3 minutes.
+        <span class="team-kit__tag" data-kind="note">Sent to us</span> we add these by hand.
+      </p>
+    </div>
+    <ul class="team-kit__changes" id="team-kit-changes"></ul>
+    <div class="team-kit__actions">
+      <button type="button" class="cta cta--primary team-kit__btn" id="team-kit-publish">Publish changes</button>
+      <button type="button" class="cta cta--ghost team-kit__btn" id="team-kit-cancel">Cancel</button>
+    </div>
+  </div>
+
+  <ul class="team-kit__errors" id="team-kit-errors" hidden></ul>
+</section>
+
+<script>
+  type Change = { field: string; label: string; from: unknown; to: unknown };
+  type TeamChanges = { franchiseId: string; team: string; changes: Change[] };
+  type Problem = { team?: string; message: string };
+
+  /** Fields that come to us as notes instead of publishing (team-info-kit.mjs NOTE_FIELDS). */
+  const NOTE_FIELDS = new Set(['ownerSince', 'pastNames', 'darkLogoUrl', 'notes']);
+
+  function initTeamInfoKit() {
+    const root = document.querySelector<HTMLElement>('#team-info-kit[data-league]');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    const q = `?league=${encodeURIComponent(root.dataset.league || '')}`;
+    const $ = <T extends HTMLElement>(id: string) => root.querySelector<T>(`#${id}`)!;
+    const fileInput = $<HTMLInputElement>('team-kit-file');
+    const status = $('team-kit-status');
+    const review = $('team-kit-review');
+    const reviewTitle = $('team-kit-review-title');
+    const list = $('team-kit-changes');
+    const errorsEl = $('team-kit-errors');
+    const publishBtn = $<HTMLButtonElement>('team-kit-publish');
+    let parsed: unknown = null;
+
+    const setStatus = (msg: string, kind: 'ok' | 'bad' | 'muted' = 'muted') => {
+      status.textContent = msg;
+      status.dataset.kind = kind;
+    };
+    const text = (v: unknown) => (v === null || v === undefined || v === '' ? '(blank)' : String(v));
+    const el = (tag: string, cls?: string, content?: string) => {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (content !== undefined) node.textContent = content;
+      return node;
+    };
+
+    function showErrors(problems: Problem[]) {
+      errorsEl.replaceChildren(
+        ...problems.map((p) => {
+          const li = el('li');
+          if (p.team) li.append(el('strong', '', `${p.team}: `));
+          li.append(p.message);
+          return li;
+        }),
+      );
+      errorsEl.hidden = problems.length === 0;
+    }
+
+    function reset() {
+      parsed = null;
+      fileInput.value = '';
+      review.hidden = true;
+      list.replaceChildren();
+    }
+
+    function swatch(v: unknown) {
+      const s = String(v ?? '');
+      if (!/^#[0-9a-f]{6}$/i.test(s)) return null;
+      const dot = el('span', 'team-kit__swatch');
+      dot.style.background = s;
+      return dot;
+    }
+
+    function showReview(teams: TeamChanges[]) {
+      const count = teams.reduce((n, t) => n + t.changes.length, 0);
+      reviewTitle.textContent = `${count} change${count === 1 ? '' : 's'} to ${teams.length} team${teams.length === 1 ? '' : 's'}`;
+      list.replaceChildren(
+        ...teams.map((t) => {
+          const li = el('li', 'team-kit__team');
+          li.append(el('h4', '', t.team));
+          const rows = el('dl', 'team-kit__rows');
+          for (const c of t.changes) {
+            const dt = el('dt');
+            dt.append(c.label, ' ');
+            const tag = el('span', 'team-kit__tag', NOTE_FIELDS.has(c.field) ? 'Sent to us' : 'Goes live');
+            tag.dataset.kind = NOTE_FIELDS.has(c.field) ? 'note' : 'live';
+            dt.append(tag);
+            const dd = el('dd');
+            if (c.from !== '' && c.from !== null && c.from !== undefined) {
+              const from = el('span', 'team-kit__from');
+              const sw = swatch(c.from);
+              if (sw) from.append(sw);
+              from.append(text(c.from));
+              dd.append(from, el('span', 'team-kit__arrow', ' to '));
+            }
+            const to = el('span', 'team-kit__to');
+            const sw = swatch(c.to);
+            if (sw) to.append(sw);
+            to.append(text(c.to));
+            dd.append(to);
+            rows.append(dt, dd);
+          }
+          li.append(rows);
+          return li;
+        }),
+      );
+      review.hidden = false;
+      review.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    async function send(publish: boolean) {
+      const res = await fetch(`/api/admin/team-info${q}`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ file: parsed, publish }),
+      });
+      const out = await res.json().catch(() => ({ ok: false, errors: [{ message: 'Something went wrong. Try again.' }] }));
+      return { ok: res.ok && out.ok, out };
+    }
+
+    $('team-kit-copy').addEventListener('click', async (e) => {
+      const btn = e.currentTarget as HTMLButtonElement;
+      try {
+        await navigator.clipboard.writeText($('team-kit-prompt').textContent || '');
+        btn.textContent = 'Copied';
+        setTimeout(() => (btn.textContent = 'Copy'), 2000);
+      } catch {
+        btn.textContent = 'Select the text to copy';
+      }
+    });
+
+    fileInput.addEventListener('change', async () => {
+      const file = fileInput.files?.[0];
+      review.hidden = true;
+      showErrors([]);
+      if (!file) return;
+      setStatus(`Checking ${file.name}…`);
+      try {
+        parsed = JSON.parse(await file.text());
+      } catch {
+        setStatus('', 'muted');
+        showErrors([{ message: "That file isn't valid JSON. Ask your assistant to return the whole file as JSON again." }]);
+        reset();
+        return;
+      }
+      const { ok, out } = await send(false);
+      if (!ok) {
+        setStatus('Nothing was saved. Fix these and upload again.', 'bad');
+        showErrors(out.errors ?? []);
+        reset();
+        return;
+      }
+      if (!out.teams.length) {
+        setStatus('That file matches what is already on the site. Nothing to change.', 'ok');
+        reset();
+        return;
+      }
+      setStatus('');
+      showReview(out.teams);
+    });
+
+    publishBtn.addEventListener('click', async () => {
+      publishBtn.disabled = true;
+      setStatus('Publishing…');
+      try {
+        const { ok, out } = await send(true);
+        if (!ok) {
+          setStatus('Not published.', 'bad');
+          showErrors(out.errors ?? []);
+          return;
+        }
+        setStatus('Published. Name and color changes are live in about 3 minutes; we have your notes.', 'ok');
+        reset();
+      } finally {
+        publishBtn.disabled = false;
+      }
+    });
+
+    $('team-kit-cancel').addEventListener('click', () => {
+      reset();
+      setStatus('');
+    });
+  }
+
+  document.addEventListener('astro:page-load', initTeamInfoKit);
+</script>
+
+<style is:global>
+  .team-kit {
+    background: var(--card-bg);
+    border: 1px solid var(--content-border);
+    border-radius: 16px;
+    padding: 1.25rem;
+    margin: 0 0 1.5rem;
+  }
+  .team-kit__intro h2 { margin: 0 0 0.25rem; font-size: var(--font-size-lg); }
+  .team-kit__intro p { margin: 0; color: var(--content-text-muted); max-width: 62ch; }
+  .team-kit__steps {
+    list-style: none;
+    margin: 1.1rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  @media (max-width: 900px) { .team-kit__steps { grid-template-columns: 1fr; } }
+  .team-kit__step {
+    display: flex;
+    gap: 0.75rem;
+    padding: 1rem;
+    border-radius: 12px;
+    background: var(--content-bg-muted);
+    min-width: 0;
+  }
+  .team-kit__num {
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: var(--font-size-sm);
+    background: var(--color-primary);
+    color: var(--on-color-primary, #fff);
+  }
+  .team-kit__body { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; min-width: 0; }
+  .team-kit__body h3 { margin: 0; font-size: var(--font-size-base); }
+  .team-kit__body > p { margin: 0; color: var(--content-text-muted); font-size: var(--font-size-sm); }
+  .team-kit__btn { margin-top: auto; }
+  .team-kit__prompt {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.65rem 0.75rem;
+    border-radius: 10px;
+    border: 1px solid var(--content-border);
+    background: var(--content-bg);
+  }
+  .team-kit__prompt p { margin: 0; font-size: var(--font-size-xs); line-height: 1.5; user-select: all; }
+  .team-kit__file { position: relative; cursor: pointer; }
+  .team-kit__file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .team-kit__file:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+  .team-kit__status { min-height: 1.2em; font-size: var(--font-size-sm); color: var(--content-text-muted); }
+  .team-kit__status:empty { display: none; }
+  .team-kit__status[data-kind='ok'] { color: var(--color-success-dark); }
+  .team-kit__status[data-kind='bad'] { color: var(--color-error-dark); }
+
+  .team-kit__review { margin-top: 1.25rem; border-top: 1px solid var(--content-border); padding-top: 1rem; }
+  .team-kit__review-head h3 { margin: 0 0 0.25rem; }
+  .team-kit__legend { margin: 0 0 0.75rem; font-size: var(--font-size-xs); color: var(--content-text-muted); }
+  .team-kit__tag {
+    display: inline-block;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    font-size: var(--font-size-3xs);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    vertical-align: middle;
+  }
+  .team-kit__tag[data-kind='live'] { background: color-mix(in srgb, var(--color-success-dark) 14%, transparent); color: var(--color-success-dark); }
+  .team-kit__tag[data-kind='note'] { background: var(--content-bg-muted); color: var(--content-text-muted); }
+  .team-kit__changes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.75rem;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  .team-kit__team { border: 1px solid var(--content-border); border-radius: 12px; padding: 0.75rem; background: var(--content-bg); min-width: 0; }
+  .team-kit__team h4 { margin: 0 0 0.5rem; }
+  .team-kit__rows { margin: 0; display: grid; gap: 0.15rem 0; }
+  .team-kit__rows dt { font-size: var(--font-size-xs); color: var(--content-text-muted); margin-top: 0.35rem; }
+  .team-kit__rows dd { margin: 0; font-size: var(--font-size-sm); overflow-wrap: anywhere; }
+  .team-kit__from { color: var(--content-text-muted); text-decoration: line-through; }
+  .team-kit__arrow { color: var(--content-text-muted); }
+  .team-kit__to { font-weight: 600; }
+  .team-kit__swatch {
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    border-radius: 3px;
+    margin-right: 0.3em;
+    vertical-align: -0.05em;
+    border: 1px solid var(--content-border);
+  }
+  .team-kit__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+  .team-kit__errors {
+    margin: 1rem 0 0;
+    padding: 0.75rem 0.75rem 0.75rem 2rem;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--color-error-dark) 8%, transparent);
+    color: var(--page-text);
+    font-size: var(--font-size-sm);
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+</style>

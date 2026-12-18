@@ -67,7 +67,7 @@ import { getVisibleSections, getVisiblePinnedLinks, parseMyTeamFromUrl, buildNav
 import type { NavTeamInfo, LeagueSlug } from '../types/nav';
 import { NAV_COOKIES } from '../types/nav';
 import { getAFLPreference, getTheLeaguePreference, getBestBall1Preference, getLeaguePreference } from '../utils/team-preferences';
-import { getAuthUser, isCommissionerOrAdmin } from '../utils/auth';
+import { getAuthUser, isCommissionerOrAdmin, isCommissionerOrAdminForLeague } from '../utils/auth';
 import MyRanksMarker from '../components/shared/MyRanksMarker.astro';
 import { getLeagueBySlug, getLeagueByNavSlug, isSharedAppHost } from '../config/leagues';
 import { getLeagueTeamConfigs } from '../utils/league-team-brands';
@@ -328,7 +328,13 @@ const navFranchiseId =
 	(layoutAuthUser?.leagueId === currentLeagueMflId
 		? layoutAuthUser?.franchiseId
 		: null) || myteam;
-const sections = getVisibleSections(league, navFranchiseId, adminFranchiseIds, isPlatformAdmin(layoutAuthUser));
+const sections = getVisibleSections(
+	league,
+	navFranchiseId,
+	adminFranchiseIds,
+	isPlatformAdmin(layoutAuthUser),
+	!!layoutAuthUser && isCommissionerOrAdminForLeague(layoutAuthUser, leagueContext.leagueId),
+);
 const pinnedNavLinks = getVisiblePinnedLinks(league, navFranchiseId, adminFranchiseIds);
 
 // A league's PWA manifest must never be served on ANOTHER league's apex.
