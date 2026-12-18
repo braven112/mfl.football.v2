@@ -193,7 +193,7 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
   const lines = [];
   const header = inPlayoffs
     ? `WEEK ${week} PLAYOFF PREVIEW — ${reg.name} (${year}): week ${playoffWeekNo} of ${playoffWeeks.length} of the playoffs`
-    : `WEEK ${week} SKINS FINALE — ${reg.name} (${year}): the playoffs are over; this is the last week of the Skins game`;
+    : `WEEK ${week} SEASON FINALE — ${reg.name} (${year}): the playoffs are over; this is the last week of the Skins game`;
   lines.push(header);
   lines.push('');
   lines.push('THE FORMAT (state it right, never contradict it):');
