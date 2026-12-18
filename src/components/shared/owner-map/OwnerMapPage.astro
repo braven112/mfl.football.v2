@@ -318,6 +318,17 @@ const modes = [
   .owner-map__mine-btn {
     flex: none;
   }
+  /* On a phone the logo sits above the text and the button below it, so the
+     sentence gets the card's full width (Brandon, 2026-12-17). */
+  @media (max-width: 600px) {
+    .owner-map__mine {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .owner-map__mine-btn {
+      align-self: stretch;
+    }
+  }
   .owner-map__empty {
     margin: 0 0 0.75rem;
     color: var(--content-text-muted, #555);
