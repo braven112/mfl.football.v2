@@ -16,6 +16,8 @@
  *   transaction   the latest moves, each linking its official record
  */
 import FrontHomePage from '../front-page/FrontHomePage.astro';
+import { getLeaguePersona } from '../../../utils/persona-server';
+import { personaLabels } from '../../../utils/persona.mjs';
 import type { FrontPageModel, FrontTeamArt, RaceEntry, TeamBandModel } from '../front-page/types';
 import type { LeagueDefinition } from '../../../config/leagues';
 import type { DivisionStandings, PackageTeam } from '../../../utils/package-league';
@@ -153,7 +155,9 @@ if (mine && teamsById[mine] && thisWeek && storyAllowed('/franchises')) {
   }
 }
 const teamList = Object.values(teamsById);
-for (const s of storyAllowed('/news') ? storiesFromPosts(posts) : []) {
+// The kicker names the league's own reporter (Archie's: "Archie").
+const reporter = personaLabels(await getLeaguePersona(league.slug)).surname;
+for (const s of storyAllowed('/news') ? storiesFromPosts(posts, 8, reporter) : []) {
   stories.push(s.franchiseIds.length ? s : { ...s, franchiseIds: teamsMentioned(`${s.headline} ${s.dek ?? ''}`, teamList) });
 }
 if (latestIssue && storyAllowed('/pecking-order')) {

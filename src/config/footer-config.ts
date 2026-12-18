@@ -312,6 +312,7 @@ const ARCHIES_COLUMNS: ColumnMap = {
     { id: 'archies-standings', label: 'Standings' },
     { id: 'archies-playoff-standings', label: 'Playoff Standings' },
     { id: 'archies-live-scoring', label: 'Live Scoring' },
+    { id: 'archies-news', label: 'League News' },
   ],
 };
 

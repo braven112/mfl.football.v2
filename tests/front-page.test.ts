@@ -10,6 +10,7 @@ import {
   podium,
   meetingsBetween,
   rivalryFacts,
+  storiesFromPosts,
   stripWeek,
   topScorer,
   type FrontStory,
@@ -251,5 +252,13 @@ describe('the series in a league that renumbers its franchises', () => {
 
   it('is undefined with no League History dataset', () => {
     expect(meetingsBetween(null, '0079', '0013')).toBeUndefined();
+  });
+});
+
+describe('storiesFromPosts', () => {
+  const post = { id: 'a1', type: 'article', headline: 'H', body: 'Body.', link: '/x', timestamp: '2026-12-18T00:00:00Z' } as unknown as SchefterPost;
+  it("names the league's own reporter on an article, Schefter by default", () => {
+    expect(storiesFromPosts([post])[0].kicker).toBe('Schefter');
+    expect(storiesFromPosts([post], 8, 'Archie')[0].kicker).toBe('Archie');
   });
 });

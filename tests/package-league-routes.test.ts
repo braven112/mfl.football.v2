@@ -127,8 +127,9 @@ describe('the nav hides a package league link its features do not entitle', () =
 
   it("and an allowlist (Archie's paid-for pages) narrows the nav without unlinking entitlement", () => {
     // Brandon, 2026-12-16: Archie's nav carries only the pages the league paid
-    // for, plus Live Scoring, free this season (Playoff Standings bought 2026-12-17).
-    expect(visible()).toEqual(['/standings', '/playoff-standings', '/live-scoring']);
+    // for, plus Live Scoring, free this season (Playoff Standings bought 2026-12-17),
+    // and League News, the reporter's playoff articles, free this season (2026-12-18).
+    expect(visible()).toEqual(['/standings', '/playoff-standings', '/live-scoring', '/news']);
     LEAGUES.archies.features.liveScoring = false;
     expect(visible()).not.toContain('/live-scoring');
   });
@@ -149,11 +150,12 @@ describe('the nav hides a package league link its features do not entitle', () =
 
   it('and the homepage promotes only the allowlisted pages', () => {
     // PackageLeagueHome's hasPage asks this, so Archie's front page drops the
-    // news, Gauntlet, Pecking Order and transaction stories (Brandon, 2026-12-16).
-    for (const p of ['/standings', '/playoff-standings', '/live-scoring']) {
+    // Gauntlet, Pecking Order and transaction stories (Brandon, 2026-12-16);
+    // news is back, free this season (Brandon, 2026-12-18).
+    for (const p of ['/standings', '/playoff-standings', '/live-scoring', '/news']) {
       expect(leagueNavAllows(LEAGUES.archies, p), p).toBe(true);
     }
-    for (const p of ['/news', '/pecking-order', '/transactions', '/rosters', '/brand', '/schedule-strength', '/boss-bowl']) {
+    for (const p of ['/pecking-order', '/transactions', '/rosters', '/brand', '/schedule-strength', '/boss-bowl']) {
       expect(leagueNavAllows(LEAGUES.archies, p), p).toBe(false);
     }
     // A league with no allowlist (every other league) allows everything.

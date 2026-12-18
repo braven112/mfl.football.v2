@@ -297,8 +297,12 @@ export function opponentsInWeek(week: ParsedWeek | undefined, mine: string | nul
 
 // ── Stories from what the league already publishes ──────────────────────────
 
-/** Schefter's own league posts — columns and articles, never the NFL wire. */
-export function storiesFromPosts(posts: SchefterPost[], limit = 8): FrontStory[] {
+/**
+ * The league reporter's own posts — columns and articles, never the NFL wire.
+ * `reporter` is the kicker on an article: the league's persona (its surname,
+ * `personaLabels`), so Archie's stories read "Archie", not "Schefter".
+ */
+export function storiesFromPosts(posts: SchefterPost[], limit = 8, reporter = 'Schefter'): FrontStory[] {
   return posts
     .filter((p) => p.type === 'article' || p.type === 'power-ranking')
     .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)))
@@ -308,7 +312,7 @@ export function storiesFromPosts(posts: SchefterPost[], limit = 8): FrontStory[]
       return {
         id: `post-${p.id}`,
         kind: isGauntlet ? 'gauntlet' : 'article',
-        kicker: isGauntlet ? 'The Gauntlet' : p.type === 'power-ranking' ? 'Rankings' : 'Schefter',
+        kicker: isGauntlet ? 'The Gauntlet' : p.type === 'power-ranking' ? 'Rankings' : reporter,
         headline: p.headline,
         dek: firstSentences(p.body),
         href: p.link,
