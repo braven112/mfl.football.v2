@@ -93,7 +93,12 @@ const groups = [
       </fieldset>
 
       <fieldset>
-        <legend>Colours</legend>
+        <legend>Location</legend>
+        <label>Hometown <small>Where the team is based, like "Austin, TX" or "Toronto, Canada". Puts the team on the league map.</small><input name="hometown" placeholder="City, ST" autocomplete="off" /></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Colors</legend>
         {[
           ['colorPrimary', 'Primary', true],
           ['colorSecondary', 'Secondary', true],
@@ -157,6 +162,8 @@ const groups = [
     const data = JSON.parse(root.querySelector('#branding-editor-data')?.textContent || '{"teams":[]}') as { teams: Team[] };
     const byId = new Map(data.teams.map((t) => [t.franchiseId, t]));
     const pending = new Map<string, Record<string, unknown>>();
+    /** Each team's saved location, "City, ST" — from the API, not the config. */
+    const hometowns = new Map<string, string>();
 
     const form = root.querySelector<HTMLFormElement>('#brand-ed-form')!;
     const empty = root.querySelector<HTMLElement>('#brand-ed-empty')!;
@@ -204,6 +211,7 @@ const groups = [
         picker.value = /^#[0-9a-fA-F]{6}$/.test(String(v[k] ?? '')) ? String(v[k]) : '#000000';
       }
       for (const k of IMAGE_FIELDS) field(k).value = String(v[k] ?? '');
+      field('hometown').value = hometowns.get(t.franchiseId) ?? '';
       paintPreview();
       setStatus(pending.has(t.franchiseId) ? 'Saved — publishing now. It will be live in a few minutes.' : '');
     }
@@ -298,7 +306,9 @@ const groups = [
       e.preventDefault();
       if (!current) return;
       const edit = changes(current);
-      if (Object.keys(edit).length === 0) return setStatus('Nothing changed.');
+      const town = field('hometown').value.trim();
+      const townChanged = town !== (hometowns.get(current.franchiseId) ?? '');
+      if (Object.keys(edit).length === 0 && !townChanged) return setStatus('Nothing changed.');
       saveBtn.disabled = true;
       setStatus('Saving…');
       try {
@@ -306,10 +316,15 @@ const groups = [
           method: 'PUT',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ franchiseId: current.franchiseId, edit }),
+          body: JSON.stringify({ franchiseId: current.franchiseId, edit, ...(townChanged ? { hometown: town } : {}) }),
         });
         const out = await res.json().catch(() => ({}));
         if (!res.ok || !out.ok) return setStatus((out.errors || []).join(' ') || `Save failed (HTTP ${res.status}).`, 'bad');
+        if (townChanged) {
+          hometowns.set(current.franchiseId, String(out.hometown ?? ''));
+          field('hometown').value = String(out.hometown ?? '');
+        }
+        if (Object.keys(edit).length === 0) return setStatus('Location saved.', 'ok');
         pending.set(current.franchiseId, { ...(pending.get(current.franchiseId) ?? {}), ...(out.pending?.edit ?? edit) });
         markPending();
         setStatus('Saved — publishing now. It will be live across the site in about 2–3 minutes.', 'ok');
@@ -326,6 +341,7 @@ const groups = [
         const out = await res.json().catch(() => ({}));
         if (!res.ok || !out.ok) return;
         for (const [fid, p] of Object.entries(out.pending || {})) pending.set(fid, (p as { edit: Record<string, unknown> }).edit);
+        for (const [fid, town] of Object.entries(out.hometowns || {})) hometowns.set(fid, String(town));
         markPending();
         if (current) fill(current);
       } catch {
