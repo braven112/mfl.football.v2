@@ -507,6 +507,8 @@ export interface LeagueDefinition {
   playerArchiveStartYear?: number;
   /** Weekly Schefter article types the league gets. Absent = every type. */
   articleTypes?: string[];
+  /** This league's own Schefter column times (sync-cadence.ts `leagueArticleSlots`); a listed type replaces its default slot for this league. */
+  articleSchedule?: ReadonlyArray<{ type: string; weekday: number | null; hour: number; minute: number }>;
   /** Push notification icon + Android badge. Absent = the site's PWA art. */
   pushArt?: { icon: string; badge: string };
   /** Optional wordmark shown beside `logo` instead of the text short name. */

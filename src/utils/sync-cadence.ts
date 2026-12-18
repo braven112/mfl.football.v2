@@ -51,6 +51,7 @@
 
 import { lastWaiverRunAtOrBefore, type MflCalendarEvent } from './waiver-window';
 import { LEAGUE_CLOCK } from './viewer-preferences';
+import { ALL_LEAGUES } from '../config/leagues-data.mjs';
 
 /** The Vercel cron's own cadence. Every tier interval must be a multiple. */
 export const TICK_MINUTES = 5;
@@ -248,7 +249,10 @@ export type SchefterArticleType =
   | 'matchup-preview'
   | 'cut-watch'
   | 'schedule-release'
-  | 'history-notebook';
+  | 'history-notebook'
+  // A combined-score playoff league's weekly wrap-up (Archie's). It has no
+  // default slot: only a league that schedules it in `articleSchedule` runs it.
+  | 'playoff-wrap';
 
 export interface SchefterArticleSlot {
   type: SchefterArticleType;
@@ -284,6 +288,60 @@ export const SCHEFTER_ARTICLE_SLOTS: readonly SchefterArticleSlot[] = [
 ];
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/**
+ * Every league keeps its OWN column schedule (Brandon, 2026-12-18: "each
+ * league needs to have independent scheduling"). A league's registry
+ * `articleSchedule` lists slots on that league's own clock; a type it lists
+ * there REPLACES the default slot(s) for that type, for that league only, and
+ * any type it does not list keeps the default above. A type with no default
+ * slot (`playoff-wrap`) runs only where a league schedules it.
+ */
+export function leagueArticleSlots(league: { articleSchedule?: readonly SchefterArticleSlot[] }): SchefterArticleSlot[] {
+  const own = league.articleSchedule ?? [];
+  const replaced = new Set(own.map((s) => s.type));
+  return [...SCHEFTER_ARTICLE_SLOTS.filter((s) => !replaced.has(s.type)), ...own];
+}
+
+/** One workflow dispatch: a column type and the leagues it runs for ('' = every league, as before). */
+export interface SchefterArticleDispatch {
+  type: SchefterArticleType;
+  leagues: string;
+}
+
+type ScheduledLeague = {
+  slug: string;
+  officialClock?: { zone?: string };
+  articleSchedule?: readonly SchefterArticleSlot[];
+};
+
+/**
+ * The dispatches due on THIS tick, league by league. A type due for every
+ * league on its default slot goes out once with `leagues: ''` (every league,
+ * exactly as before per-league schedules existed). Otherwise it names the
+ * leagues it is due for, so a league with its own time never runs on another
+ * league's tick.
+ */
+export function schefterArticleDispatches(
+  now: Date = new Date(),
+  { leagues = ALL_LEAGUES as readonly ScheduledLeague[] }: { leagues?: readonly ScheduledLeague[] } = {},
+): SchefterArticleDispatch[] {
+  const dueFor = new Map<SchefterArticleType, string[]>();
+  for (const league of leagues) {
+    const zone = league.officialClock?.zone ?? LEAGUE_CLOCK.zone;
+    for (const type of schefterArticleDecision(now, { slots: leagueArticleSlots(league), zone }).types) {
+      if (!dueFor.has(type)) dueFor.set(type, []);
+      dueFor.get(type)!.push(league.slug);
+    }
+  }
+  const out: SchefterArticleDispatch[] = [];
+  for (const [type, slugs] of dueFor) {
+    const someoneOwnsIt = leagues.some((l) => l.articleSchedule?.some((s) => s.type === type));
+    const everyone = !someoneOwnsIt && slugs.length === leagues.length;
+    out.push({ type, leagues: everyone ? '' : [...new Set(slugs)].join(',') });
+  }
+  return out;
+}
 
 /** Weekday, hour and minute of `now` on `zone`'s wall clock. */
 function wallClock(now: Date, zone: string): { weekday: number; hour: number; minute: number } {

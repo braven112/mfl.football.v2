@@ -831,9 +831,21 @@ export const LEAGUES = {
     /**
      * Weekly Schefter article types this league gets (scripts/lib/article-leagues.mjs).
      * Absent = every type. Archie's has The Gauntlet, and (Brandon, Nov 2026)
-     * the Saturday Matchup Preview every league gets.
+     * the Saturday Matchup Preview every league gets. During its combined
+     * playoffs, a weekly wrap-up of the finished week (Brandon, 2026-12-18).
      */
-    articleTypes: ['matchup-preview', 'schedule-strength'],
+    articleTypes: ['matchup-preview', 'schedule-strength', 'playoff-wrap'],
+    /**
+     * This league's own column times, on its own clock (sync-cadence.ts
+     * `leagueArticleSlots`): a type listed here replaces the default slot for
+     * this league only. Every league schedules independently (Brandon,
+     * 2026-12-18). The playoff wrap runs Tuesday morning, after Monday night's
+     * final scores are synced; it self-skips outside Weeks 15-18 and refuses
+     * a week whose final scores are not in yet.
+     */
+    articleSchedule: [
+      { type: 'playoff-wrap', weekday: 2, hour: 10, minute: 0 },
+    ],
     /**
      * Wordmark shown beside the mark in the header and homepage hero, in place
      * of the text short name.

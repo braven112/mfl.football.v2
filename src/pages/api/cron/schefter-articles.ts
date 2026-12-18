@@ -24,7 +24,7 @@
 
 import type { APIRoute } from 'astro';
 import { dispatchWorkflow } from '../../../utils/workflow-dispatch';
-import { schefterArticleDecision } from '../../../utils/sync-cadence';
+import { schefterArticleDecision, schefterArticleDispatches } from '../../../utils/sync-cadence';
 
 export const GET: APIRoute = async ({ request }) => {
   // Fail CLOSED on an unconfigured secret — see api/cron/schefter-scan.ts.
@@ -39,8 +39,11 @@ export const GET: APIRoute = async ({ request }) => {
     return new Response('Unauthorized', { status: 401 });
   }
 
-  const decision = schefterArticleDecision(new Date());
-  if (decision.types.length === 0) {
+  const now = new Date();
+  const decision = schefterArticleDecision(now);
+  // Each league runs on its OWN schedule (registry `articleSchedule`).
+  const dispatches = schefterArticleDispatches(now);
+  if (dispatches.length === 0) {
     return new Response(
       JSON.stringify({ skipped: true, ...decision }),
       { status: 200, headers: { 'Content-Type': 'application/json' } },
@@ -50,8 +53,8 @@ export const GET: APIRoute = async ({ request }) => {
   // Sequential, not parallel: dispatch order is queue order, and the first
   // refusal is the one worth returning.
   let last: Response | undefined;
-  for (const type of decision.types) {
-    last = await dispatchWorkflow('schefter-articles.yml', { inputs: { type, week: '' } });
+  for (const { type, leagues } of dispatches) {
+    last = await dispatchWorkflow('schefter-articles.yml', { inputs: { type, week: '', leagues } });
     if (!last.ok) return last;
   }
   return last!;

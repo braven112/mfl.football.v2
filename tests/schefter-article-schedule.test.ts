@@ -13,6 +13,8 @@ import {
   TICK_MINUTES,
   intervalJobDecision,
   INTERVAL_JOBS,
+  schefterArticleDispatches,
+  leagueArticleSlots,
 } from '../src/utils/sync-cadence';
 
 const due = (iso: string) => schefterArticleDecision(new Date(iso)).types;
@@ -92,5 +94,29 @@ describe('intervalJobDecision', () => {
       expect(intervalMinutes % TICK_MINUTES, job).toBe(0);
       expect(60 % intervalMinutes, job).toBe(0);
     }
+  });
+});
+
+describe('per-league column schedules (Brandon, 2026-12-18)', () => {
+  it('runs a default slot once for every league, exactly as before', () => {
+    expect(schefterArticleDispatches(new Date('2026-11-14T19:00:20Z'))).toEqual([{ type: 'matchup-preview', leagues: '' }]);
+  });
+
+  it("runs Archie's playoff wrap on Archie's own Tuesday slot, for Archie's only", () => {
+    // Tue 2026-12-22 10:00 PST = 18:00 UTC.
+    expect(schefterArticleDispatches(new Date('2026-12-22T18:00:10Z'))).toEqual([{ type: 'playoff-wrap', leagues: 'archies' }]);
+    expect(schefterArticleDispatches(new Date('2026-12-22T17:00:10Z')).map((d) => d.type)).toEqual(['history-notebook']);
+  });
+
+  it("a league's own slot for a type replaces the default for that league only", () => {
+    const leagues = [
+      { slug: 'a' },
+      { slug: 'b', articleSchedule: [{ type: 'matchup-preview' as const, weekday: 5, hour: 18, minute: 0 }] },
+    ];
+    // Sat 11am PST: only league a.
+    expect(schefterArticleDispatches(new Date('2026-11-14T19:00:20Z'), { leagues })).toEqual([{ type: 'matchup-preview', leagues: 'a' }]);
+    // Fri 6pm PST = Sat 02:00 UTC: only league b.
+    expect(schefterArticleDispatches(new Date('2026-11-14T02:00:20Z'), { leagues })).toEqual([{ type: 'matchup-preview', leagues: 'b' }]);
+    expect(leagueArticleSlots(leagues[1]).filter((s) => s.type === 'matchup-preview')).toHaveLength(1);
   });
 });

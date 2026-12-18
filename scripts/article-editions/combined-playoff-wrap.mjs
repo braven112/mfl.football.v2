@@ -12,9 +12,8 @@
  *   - After the last Skins week (later than the playoffs for Archie's): the
  *     Skins final.
  *
- * It takes The Gauntlet's slot (`schedule-strength`, Wednesday 9 AM PT): a
- * combined-playoff league has no Gauntlet past its qualifying week, so the
- * runner (schefter-weekly-articles.mjs, `editionModule`) swaps this in. The
+ * Its own article type, `playoff-wrap`, run on the league's own schedule
+ * (registry `articleSchedule`; Archie's: Tuesday 10 AM PT). The
  * article id is its own. Shares the fact sheet, the visuals and the article
  * section with the preview, so both columns and the Playoff Standings page
  * agree on every number.
