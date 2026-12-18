@@ -77,6 +77,23 @@ describe('parseLiveScoringPayload', () => {
     expect(snap.players['0001'][0].live).toBe(6);
   });
 
+  it('reads BOTH shapes when MFL serves matchups AND unpaired franchises in one body', () => {
+    // Archie's 2026 Week 15: 48 matchups plus 3 unpaired teams. Reading only
+    // the top-level list left 96 teams on 0.0 and "Done" before kickoff.
+    const snap = parseLiveScoringPayload({
+      liveScoring: {
+        matchup: [{ franchise: [
+          { id: '0014', score: '10.34', players: { player: [p('1', 'starter', '10.34', '1200')] } },
+          { id: '0001', score: '12.00', players: { player: [p('2', 'starter', '12', '1200')] } },
+        ] }],
+        franchise: [{ id: '0099', score: '33.60', players: { player: [p('3', 'starter', '33.6', '900')] } }],
+      },
+    });
+    expect(snap.scores).toEqual({ '0014': 10.34, '0001': 12, '0099': 33.6 });
+    expect(Object.keys(snap.players).sort()).toEqual(['0001', '0014', '0099']);
+    expect(snap.matchups).toEqual([{ home: '0014', away: '0001' }]);
+  });
+
   it('never throws on a malformed or empty body', () => {
     for (const body of [null, undefined, {}, { liveScoring: {} }, { error: 'throttled' }, 'nope']) {
       expect(() => parseLiveScoringPayload(body)).not.toThrow();

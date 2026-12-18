@@ -63,7 +63,8 @@ export async function loadCombinedPlayoff(league: LeagueDefinition, now: Date): 
             scores[w] = Object.fromEntries(
               Object.entries(read.teams).map(([id, t]) => [
                 id,
-                { points: t.live, projected: t.live + t.remaining, playersLeft: t.playersLeft },
+                // No starters read = we can't say the team is done, so leave it unknown.
+                { points: t.live, projected: t.live + t.remaining, playersLeft: t.starters > 0 ? t.playersLeft : undefined },
               ]),
             );
           } else {

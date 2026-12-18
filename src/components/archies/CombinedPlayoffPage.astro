@@ -126,7 +126,7 @@ const meMessage = (() => {
             <span class="cp-tile__num">{me.weekPoints[i] === null ? '–' : f1(me.weekPoints[i]!)}</span>
             <span class="cp-tile__sub">
               {weekState[w] === 'final' && 'Final'}
-              {weekState[w] === 'live' && (me.playersLeft ? `${me.playersLeft} still to play` : 'Done')}
+              {weekState[w] === 'live' && (me.playersLeft == null ? '' : me.playersLeft > 0 ? `${me.playersLeft} still to play` : 'Done')}
               {weekState[w] === 'upcoming' && (myAverage ? `Your avg ${f1(myAverage)}` : 'Next')}
             </span>
           </div>
@@ -192,7 +192,7 @@ const meMessage = (() => {
               weeks.map((w, i) => (
                 <span class:list={['cp-num', 'cp-wk', { 'cp-wk--now': i === curIdx }]}>
                   <span class="cp-wk__pts">{r.weekPoints[i] === null ? '–' : f1(r.weekPoints[i]!)}</span>
-                  {weekState[w] === 'live' && <span class="cp-wk__sub">{r.playersLeft ? `${r.playersLeft} left` : 'Done'}</span>}
+                  {weekState[w] === 'live' && <span class="cp-wk__sub">{r.playersLeft == null ? '' : r.playersLeft > 0 ? `${r.playersLeft} left` : 'Done'}</span>}
                 </span>
               ))
             ) : (
