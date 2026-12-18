@@ -53,7 +53,7 @@ describe('combined-playoff Wednesday wrap-up (Archie\'s)', () => {
     expect(text).toMatch(/One team cleared it and takes the whole pot/);
     expect(text).toMatch(/NEXT WEEK \(Week 16\): the bar is 400\.00/);
     expect(text).not.toMatch(/THE WEEK SO FAR/);
-    const v = sheet!.enrichment.visuals;
+    const v: any = sheet!.enrichment.visuals;
     expect(v.edition).toBe('wrap');
     expect(v.skins.result).toBe(true);
     expect(v.skins.overNow).toHaveLength(1);
