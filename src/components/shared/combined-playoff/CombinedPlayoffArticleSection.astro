@@ -114,7 +114,7 @@ const kicker = final
             <span class="cpa-team" role="cell">
               <span class="cpa-rank">{r.rank}</span>
               {iconOf(r.id) && <img src={iconOf(r.id)} alt="" width="28" height="28" loading="lazy" decoding="async" />}
-              <span class="cpa-name">{nameOf(r.id)}</span>
+              <span class="cpa-name cpa-name--fit" style={`--cpa-len: ${nameOf(r.id).length}`}><span>{nameOf(r.id)}</span></span>
               {r.move ? <span class:list={['cpa-move', r.move > 0 ? 'is-up' : 'is-down']}>{r.move > 0 ? '▲' : '▼'}{Math.abs(r.move)}</span> : null}
             </span>
             <span class="cpa-num" role="cell">
@@ -138,7 +138,7 @@ const kicker = final
               <span class="cpa-team" role="cell">
                 <span class="cpa-rank">{r.rank}</span>
                 {iconOf(r.id) && <img src={iconOf(r.id)} alt="" width="28" height="28" loading="lazy" decoding="async" />}
-                <span class="cpa-name">{nameOf(r.id)}</span>
+                <span class="cpa-name cpa-name--fit" style={`--cpa-len: ${nameOf(r.id).length}`}><span>{nameOf(r.id)}</span></span>
               </span>
               <span class="cpa-num" role="cell">{pts(r.total)}</span>
               {!final && <span class="cpa-num cpa-proj" role="cell">{pts(r.projectedTotal)}<small>{ordinal(r.projectedRank)}</small></span>}
@@ -299,13 +299,16 @@ const kicker = final
     color: var(--cpa-muted);
   }
   .cpa-board {
+    container: cpa-board / inline-size;
     display: flex;
     flex-direction: column;
     margin: 0 0 1.25rem;
   }
   .cpa-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 4.75rem 5.25rem;
+    /* Number columns sized in ch (one "505.70" wide), so they scale with the
+       phone's font size and every row's columns still line up; the name gets the rest. */
+    grid-template-columns: minmax(0, 1fr) 6.5ch 6.5ch;
     align-items: center;
     gap: 0.5rem;
     padding: 0.4rem 0.25rem;
@@ -319,8 +322,10 @@ const kicker = final
     text-transform: uppercase;
     color: var(--cpa-muted);
   }
-  .cpa-row--paid {
-    background: var(--cpa-gold-bg);
+  /* No fill behind the paid rows (Brandon 2026-12-18: it looked cramped);
+     the money line marks the cut and the paid ranks wear the gold. */
+  .cpa-row--paid .cpa-rank {
+    color: var(--cpa-gold);
   }
   .cpa-team {
     display: flex;
@@ -341,11 +346,33 @@ const kicker = final
     color: var(--cpa-muted);
     font-variant-numeric: tabular-nums;
   }
-  /* Full team name, wrapping when it must: never an ellipsis (Brandon). */
+  /* Full team name, never an ellipsis, and never split inside a word
+     (Brandon 2026-12-18: "Tombst / ones" on his phone). A two-word name may
+     wrap between its words; a one-word name stays whole. */
   .cpa-name {
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
+    word-break: keep-all;
+    hyphens: none;
     font-weight: 600;
+  }
+  /* On the race board a name that cannot fit at full size (a big phone font
+     setting on a narrow screen) shrinks to fit its cell instead of breaking
+     or running under the numbers. ~0.56em is a bold character's width. */
+  .cpa-name--fit {
+    flex: 1 1 auto;
+    container-type: inline-size;
+  }
+  .cpa-name--fit > span {
+    display: block;
+    white-space: nowrap;
+    font-size: min(1em, calc(100cqi / (var(--cpa-len, 10) * 0.56)));
+  }
+  /* Too narrow for the crest too: drop it, the name matters more. */
+  @container cpa-board (max-width: 16em) {
+    .cpa-team img {
+      display: none;
+    }
   }
   .cpa-move {
     flex: none;

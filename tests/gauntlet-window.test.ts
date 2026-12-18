@@ -121,3 +121,19 @@ describe('the homepage never promotes an off-window Gauntlet issue', () => {
     expect(isOffWindowGauntletPost(undefined, 14)).toBe(false);
   });
 });
+
+describe('a league that turned The Gauntlet off (Brandon, 2026-12-18)', () => {
+  it('Archie\'s no longer runs it; leagues without a list, and the sandbox, still do', async () => {
+    const { leagueRunsGauntlet } = await import('../src/utils/gauntlet-window.mjs');
+    expect(leagueRunsGauntlet(LEAGUES.archies)).toBe(false);
+    expect(leagueRunsGauntlet(LEAGUES.theleague)).toBe(true);
+    expect(leagueRunsGauntlet(LEAGUES.sandbox)).toBe(true);
+  });
+
+  it('the served feed drops every Gauntlet issue already published', async () => {
+    const { getSchefterFeed } = await import('../src/utils/schefter-league-data.ts');
+    const feed = await getSchefterFeed(LEAGUES.archies as never);
+    expect(feed.posts.length).toBeGreaterThan(0);
+    expect(feed.posts.filter((p) => (p as { scheduleStrength?: unknown }).scheduleStrength)).toEqual([]);
+  });
+});
