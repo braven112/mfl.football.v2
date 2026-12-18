@@ -34,7 +34,7 @@ export interface PollState<T> {
   fetchedAt: number;
 }
 
-interface Entry<T> {
+interface Entry<T, P = unknown> {
   state: PollState<T>;
   listeners: Set<() => void>;
   /** Requested interval per subscriber id; the timer runs at the minimum. */
@@ -42,6 +42,8 @@ interface Entry<T> {
   inFlight: Promise<void> | null;
   timer: ReturnType<typeof setInterval> | null;
   timerMs: number;
+  /** The params the timer loads with, so a return to the tab can re-ask. */
+  params: P | null;
 }
 
 export interface SharedPoller<P, T> {
@@ -78,9 +80,9 @@ export function createSharedPoller<P, T>(
   keyOf: (params: P) => string,
   load: (params: P) => Promise<T>,
 ): SharedPoller<P, T> {
-  const entries = new Map<string, Entry<T>>();
+  const entries = new Map<string, Entry<T, P>>();
 
-  const entryFor = (key: string): Entry<T> => {
+  const entryFor = (key: string): Entry<T, P> => {
     let e = entries.get(key);
     if (!e) {
       e = {
@@ -90,17 +92,18 @@ export function createSharedPoller<P, T>(
         inFlight: null,
         timer: null,
         timerMs: 0,
+        params: null,
       };
       entries.set(key, e);
     }
     return e;
   };
 
-  const emit = (e: Entry<T>) => {
+  const emit = (e: Entry<T, P>) => {
     for (const fn of [...e.listeners]) fn();
   };
 
-  const setState = (e: Entry<T>, next: PollState<T>) => {
+  const setState = (e: Entry<T, P>, next: PollState<T>) => {
     e.state = next;
     emit(e);
   };
@@ -145,6 +148,35 @@ export function createSharedPoller<P, T>(
     e.timer = setInterval(() => { void run(params); }, wanted);
   };
 
+  /**
+   * BACK TO THE TAB: re-ask every running feed whose last good load is older
+   * than its own interval, and restart its timer from now. A phone freezes a
+   * background tab's timers, so without this the page came back showing the
+   * games as they were when it was put away, until the next interval fired
+   * (Brandon, Dec 17 2026: "I keep having to refresh live scoring").
+   */
+  let resumeWired = false;
+  const resumeStale = () => {
+    if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+    const now = Date.now();
+    for (const e of entries.values()) {
+      if (!e.params || e.intervals.size === 0 || !e.timerMs) continue;
+      if (now - e.state.fetchedAt < e.timerMs) continue;
+      const params = e.params;
+      void run(params);
+      if (e.timer) clearInterval(e.timer);
+      e.timer = setInterval(() => { void run(params); }, e.timerMs);
+    }
+  };
+  const wireResume = () => {
+    if (resumeWired || typeof document === 'undefined' || typeof window === 'undefined') return;
+    resumeWired = true;
+    document.addEventListener('visibilitychange', resumeStale);
+    window.addEventListener('pageshow', (ev) => {
+      if ((ev as PageTransitionEvent).persisted) resumeStale();
+    });
+  };
+
   return {
     getState(params) {
       return entries.get(keyOf(params))?.state ?? (IDLE as unknown as PollState<T>);
@@ -154,6 +186,8 @@ export function createSharedPoller<P, T>(
       const key = keyOf(params);
       const e = entryFor(key);
       const id = ++subscriberSeq;
+      e.params = params;
+      wireResume();
       e.listeners.add(onChange);
       e.intervals.set(id, Math.max(1000, intervalMs));
       retime(params);

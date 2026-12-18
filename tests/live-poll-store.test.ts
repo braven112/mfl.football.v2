@@ -201,3 +201,65 @@ describe('mapWithConcurrency', () => {
     expect(out.map((r) => (r.status === 'fulfilled' ? r.value : null))).toEqual([1, 2]);
   });
 });
+
+describe('createSharedPoller — back to the tab', () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  /** A document/window pair that records listeners and lets a test flip visibility. */
+  function stubPage() {
+    const handlers: Record<string, Array<(e?: unknown) => void>> = {};
+    const add = (type: string, fn: (e?: unknown) => void) => {
+      (handlers[type] ??= []).push(fn);
+    };
+    const doc = { visibilityState: 'visible' as 'visible' | 'hidden', addEventListener: add };
+    vi.stubGlobal('document', doc);
+    vi.stubGlobal('window', { addEventListener: add });
+    const fire = (type: string, e?: unknown) => (handlers[type] ?? []).forEach((fn) => fn(e));
+    return { doc, fire };
+  }
+
+  it('re-asks a feed older than its interval the moment the tab is visible again', async () => {
+    const { doc, fire } = stubPage();
+    const load = vi.fn().mockResolvedValue({ n: 1 });
+    const poller = createSharedPoller<{ k: string }, { n: number }>((p) => p.k, load);
+    poller.subscribe({ k: 'a' }, 60_000, () => {});
+    await vi.advanceTimersByTimeAsync(0);
+    expect(load).toHaveBeenCalledTimes(1);
+
+    // The phone freezes the tab: time passes, no timer fires.
+    doc.visibilityState = 'hidden';
+    vi.setSystemTime(Date.now() + 10 * 60_000);
+    doc.visibilityState = 'visible';
+    fire('visibilitychange');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves a fresh feed alone on a quick tab switch', async () => {
+    const { fire } = stubPage();
+    const load = vi.fn().mockResolvedValue({ n: 1 });
+    const poller = createSharedPoller<{ k: string }, { n: number }>((p) => p.k, load);
+    poller.subscribe({ k: 'a' }, 60_000, () => {});
+    await vi.advanceTimersByTimeAsync(0);
+    vi.setSystemTime(Date.now() + 5_000);
+    fire('visibilitychange');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it('re-asks on a back/forward-cache restore (pageshow persisted)', async () => {
+    const { fire } = stubPage();
+    const load = vi.fn().mockResolvedValue({ n: 1 });
+    const poller = createSharedPoller<{ k: string }, { n: number }>((p) => p.k, load);
+    poller.subscribe({ k: 'a' }, 60_000, () => {});
+    await vi.advanceTimersByTimeAsync(0);
+    vi.setSystemTime(Date.now() + 5 * 60_000);
+    fire('pageshow', { persisted: true });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+});

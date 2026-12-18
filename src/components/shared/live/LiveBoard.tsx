@@ -72,6 +72,22 @@ import { useLeagueRules } from './rules-cache';
 /** Matches the cadence the board this replaces used. */
 const POLL_LIVE_MS = 25_000;
 const POLL_IDLE_MS = 90_000;
+/**
+ * A board older than this when the page opens, or when the owner comes back
+ * to the tab, is re-asked for at once instead of waiting out a 25 s / 90 s
+ * timer. An Android phone hands back a page it already had (tab restore, the
+ * back/forward cache, a reopened app) with the scores it held then, and
+ * "I keep having to refresh Live Scoring" (Brandon, Dec 17 2026) was that
+ * page sitting on old scores for up to a minute and a half.
+ */
+const STALE_ON_OPEN_MS = 15_000;
+/**
+ * The first failed poll in a row retries this soon, not a full cadence later.
+ * A phone waking up often drops the very first request (the radio is still
+ * coming back), and that one failure used to leave the old scores up for
+ * another 25-90 seconds.
+ */
+const RETRY_AFTER_FAILURE_MS = 4_000;
 
 export interface LiveBoardProps {
   board: Board;
@@ -407,12 +423,20 @@ export default function LiveBoard({
     if (!pollUrl) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout>;
+    // One request at a time. A return to the tab can land while a poll is
+    // still out, and two ticks would each arm a timer — two loops forever.
+    let inFlight = false;
+    let failuresInARow = 0;
 
     const tick = async () => {
+      if (inFlight) return;
+      inFlight = true;
       try {
         const res = await fetch(`${pollUrl}${pollUrl.includes('?') ? '&' : '?'}week=${board.week}`, {
           credentials: 'include',
           headers: { Accept: 'application/json' },
+          // Never a copy the browser kept: a restored tab must get today's scores.
+          cache: 'no-store',
         });
         const data = await res.json();
         if (cancelled) return;
@@ -422,28 +446,43 @@ export default function LiveBoard({
         // could not reach the feed" stay separate all the way to the screen.
         if (data && data.ok !== false) {
           boardReceivedAt.current = Date.now();
+          failuresInARow = 0;
           setBoard(pollShape === 'mfl-live' ? fromMflLiveBoard(data as MflLiveBoard) : (data as Board));
           setFeed({ status: 'ok', fetchedAt: Date.now() });
         } else {
           // A payload that arrived but says it is not ok is a FAILURE, not
           // silence. `res.ok` and a truthy `{}` are both worthless as guards.
+          failuresInARow += 1;
           setFeed((prev) => ({ status: 'error', fetchedAt: prev.fetchedAt }));
         }
       } catch {
         // Keep the last good board. A dropped poll must degrade to "numbers
         // from a minute ago", never to a blank screen.
-        if (!cancelled) setFeed((prev) => ({ status: 'error', fetchedAt: prev.fetchedAt }));
-      } finally {
         if (!cancelled) {
+          failuresInARow += 1;
+          setFeed((prev) => ({ status: 'error', fetchedAt: prev.fetchedAt }));
+        }
+      } finally {
+        inFlight = false;
+        if (!cancelled) {
+          clearTimeout(timer);
           const live = shouldPollLive(slateRef.current, isLive);
-          timer = setTimeout(tick, live ? POLL_LIVE_MS : POLL_IDLE_MS);
+          timer = setTimeout(
+            tick,
+            failuresInARow === 1 ? RETRY_AFTER_FAILURE_MS : live ? POLL_LIVE_MS : POLL_IDLE_MS,
+          );
         }
       }
     };
 
     // Polling is UNCONDITIONAL. A flag that can be wrong must never be able to
     // stop the board asking for a score; it only sets how often.
-    timer = setTimeout(tick, shouldPollLive(slateRef.current, isLive) ? POLL_LIVE_MS : POLL_IDLE_MS);
+    // ...except on OPEN with a board that is already old. A fresh server
+    // render waits for the timer as before; a page the phone handed back from
+    // its cache (stamped minutes or hours ago) asks right away.
+    timer = Date.now() - boardReceivedAt.current >= STALE_ON_OPEN_MS
+      ? setTimeout(tick, 0)
+      : setTimeout(tick, shouldPollLive(slateRef.current, isLive) ? POLL_LIVE_MS : POLL_IDLE_MS);
 
     /**
      * BACK FROM THE BACKGROUND: ask now, not when the frozen timer gets round
@@ -454,8 +493,8 @@ export default function LiveBoard({
      * a refresh "fixed" it only because a refresh is a fresh read.
      */
     const resume = () => {
-      if (cancelled || document.visibilityState !== 'visible') return;
-      if (Date.now() - boardReceivedAt.current < POLL_LIVE_MS) return;
+      if (cancelled || inFlight || document.visibilityState !== 'visible') return;
+      if (Date.now() - boardReceivedAt.current < STALE_ON_OPEN_MS) return;
       clearTimeout(timer);
       void tick();
     };
