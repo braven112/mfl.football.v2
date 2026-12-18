@@ -368,7 +368,7 @@ export interface LeagueDefinition {
    * teams (the rest are ranked and shown in their division lists). Absent →
    * every team gets a blurb, as TheLeague and the AFL always have.
    */
-  peckingOrder?: { topN?: number };
+  peckingOrder?: { topN?: number; /** No new issues are written while true (the Pecking Order job skips the league). */ paused?: boolean };
   /**
    * The league's own playoff seeding, when it is not TheLeague's "division
    * winners, then wild cards" ladder. `mad` is Archie's MAD POWER 99: each

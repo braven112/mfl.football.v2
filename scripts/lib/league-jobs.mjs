@@ -82,7 +82,7 @@ export const LEAGUE_JOBS = {
 
   // ── Columns: on by checkbox ────────────────────────────────────────────
   /** The Pecking Order (the "Power rankings" box). */
-  'pecking-order': (l) => syncs(l) && Boolean(l.features?.powerRankings),
+  'pecking-order': (l) => syncs(l) && Boolean(l.features?.powerRankings) && !l.peckingOrder?.paused,
   /** The Gauntlet. */
   'article:schedule-strength': writes('schedule-strength'),
   /** Release-day column: only where this site draws the schedule. */

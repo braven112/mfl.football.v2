@@ -41,8 +41,8 @@ describe('today’s leagues per job', () => {
     // Every league with a franchise history: it is also the site's one head-to-head.
     'league-history': ['theleague', 'afl-fantasy', 'archies', 'sandbox', 'gumbas'],
     'schedule-draw': ['theleague', 'afl-fantasy'],
-    'pecking-order': ['theleague', 'afl-fantasy', 'archies', 'sandbox'],
-    'article:schedule-strength': ['theleague', 'afl-fantasy', 'archies', 'sandbox'],
+    'pecking-order': ['theleague', 'afl-fantasy', 'sandbox'],
+    'article:schedule-strength': ['theleague', 'afl-fantasy', 'sandbox'],
     'article:schedule-release': ['theleague', 'afl-fantasy'],
     'article:matchup-preview': ['theleague', 'afl-fantasy', 'archies', 'sandbox'],
     'article:playoff-wrap': ['archies'],
