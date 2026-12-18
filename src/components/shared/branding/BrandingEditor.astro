@@ -13,6 +13,7 @@
 import { getLeagueBySlug, type CanonicalLeagueSlug } from '../../../config/leagues';
 import { BRANDING_LIMITS, EDITABLE_FIELDS } from '../../../utils/branding-edit.mjs';
 import TeamInfoKit from './TeamInfoKit.astro';
+import PersonaEditor from '../../schefter/PersonaEditor.astro';
 
 interface Props {
   leagueSlug: CanonicalLeagueSlug;
@@ -142,6 +143,12 @@ const groups = [
     </form>
 
     <p class="brand-ed__empty" id="brand-ed-empty">Pick a team to edit it.</p>
+  </div>
+
+  <!-- The league's own reporter is part of its brand (Brandon, 2026-12-17):
+       the same editor the league's /admin/news page carries. -->
+  <div class="brand-ed__persona">
+    <PersonaEditor navSlug={league.navSlug} />
   </div>
 </section>
 
@@ -474,5 +481,6 @@ const groups = [
   .brand-ed__status[data-kind='ok'] { color: var(--color-success-dark); }
   .brand-ed__status[data-kind='bad'] { color: var(--color-error-dark); }
   .brand-ed__empty { color: var(--content-text-muted); }
+  .brand-ed__persona { margin-top: 2rem; }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>

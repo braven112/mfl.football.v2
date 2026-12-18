@@ -21,7 +21,9 @@ import leagueConfigData from '../../data/theleague.config.json';
 import ThemeToggle from '../shared/ThemeToggle.astro';
 import { getLeaguePrefix, resolveLeaguePath } from '../../utils/nav-utils';
 import { loginUrlFor } from '../../utils/login-redirect';
-import { getLeagueByNavSlug, leagueClock } from '../../config/leagues';
+import { getLeagueById, getLeagueByNavSlug, leagueClock } from '../../config/leagues';
+import { getAuthUser } from '../../utils/auth';
+import { isPlatformAdmin } from '../../utils/league-admin';
 import { isSpotlightActive, spotlightNow } from '../../utils/feature-spotlight';
 import '../../styles/feature-spotlight.css';
 import { countryOptions } from '../../utils/broadcast-channels';
@@ -215,6 +217,16 @@ function getFooterLinkUrl(link: NavFooterLink): string {
 }
 
 const isAuthenticated = !!team;
+
+// Signed in, but with no team in THIS league: a site admin browsing a league
+// he does not play in, or an owner of another league on the shared host. The
+// verify prompt told them they were signed out (Brandon, 2026-12-17), so they
+// get their own row saying who they are, and a way to sign out.
+const sessionUser = isAuthenticated ? null : getAuthUser(Astro.request);
+const sessionName = sessionUser?.name?.trim() || 'your account';
+const sessionHint = isPlatformAdmin(sessionUser)
+  ? 'Site admin'
+  : `Your team is in ${getLeagueById(sessionUser?.leagueId ?? '')?.name ?? 'another league'}`;
 
 // Determine initial display state for commissioner toggle
 const showCommish = isCommissioner && isCommishMode;
@@ -410,8 +422,24 @@ const spotlightAccountMenu = showAccountMenu && isSpotlightActive(SPOTLIGHT_ID, 
     <div class="visually-hidden" aria-live="polite" role="status" aria-atomic="true" data-commish-announce></div>
   )}
 
+  {/* Signed in elsewhere: who you are here, and the way out. */}
+  {sessionUser && (
+    <div class="nav-footer__session">
+      <div class="nav-footer__verify-icon">
+        <svg class="nav-footer__icon" aria-hidden="true">
+          <use href={`${spriteUrl}#icon-user`}></use>
+        </svg>
+      </div>
+      <div class="nav-footer__verify-info">
+        <span class="nav-footer__verify-label">Signed in as {sessionName}</span>
+        <span class="nav-footer__verify-hint">{sessionHint}</span>
+      </div>
+      <button type="button" class="nav-footer__session-signout" data-signout>Sign out</button>
+    </div>
+  )}
+
   {/* Unauthenticated State: Verify Prompt */}
-  {!isAuthenticated && (
+  {!isAuthenticated && !sessionUser && (
     <a
       href={loginUrl}
       class="nav-footer__verify"
@@ -866,6 +894,37 @@ const spotlightAccountMenu = showAccountMenu && isSpotlightActive(SPOTLIGHT_ID, 
     outline: none;
     box-shadow: var(--nav-focus-ring, 0 0 0 2px #1c497c);
     outline-offset: var(--nav-focus-ring-offset, 2px);
+  }
+
+  .nav-footer__session {
+    display: flex;
+    align-items: center;
+    gap: var(--nav-spacing-md, 12px);
+    padding: var(--nav-spacing-md, 12px);
+    margin: calc(-1 * var(--nav-spacing-md, 12px));
+    margin-bottom: 0;
+    background: var(--nav-verify-bg, rgba(28, 73, 124, 0.05));
+    border: 1px solid var(--nav-verify-border, #1c497c);
+    border-radius: var(--nav-border-radius-md, 8px);
+    min-height: var(--nav-touch-target-min, 44px);
+  }
+
+  .nav-footer__session-signout {
+    flex-shrink: 0;
+    min-height: var(--nav-touch-target-min, 44px);
+    padding: 0 var(--nav-spacing-sm, 8px);
+    background: none;
+    border: 0;
+    color: var(--nav-verify-text, #1c497c);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .nav-footer__session-signout:focus-visible {
+    outline: none;
+    box-shadow: var(--nav-focus-ring, 0 0 0 2px #1c497c);
+    border-radius: var(--nav-border-radius-md, 8px);
   }
 
   .nav-footer__verify-icon {
