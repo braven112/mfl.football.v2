@@ -52,7 +52,7 @@ const rows = view ? view.rows.slice(0, SHOWN) : [];
 const paid = view?.paidPlaces ?? prizes.length;
 ---
 
-<section class="phf" aria-label="Playoffs and the Boss Bowl">
+<section class:list={['phf', { 'phf--solo': !(contest && bossBowlHref) }]} aria-label="The playoffs">
   <article class="ui-card phf__card phf__playoff" aria-labelledby="phf-playoff-title">
     <header class="phf__head">
       <h2 id="phf-playoff-title" class="fp-section-title">Playoff Standings</h2>
@@ -124,6 +124,8 @@ const paid = view?.paidPlaces ?? prizes.length;
     gap: 1.25rem;
     align-items: start;
   }
+  /* No contest beside it: the race takes the full width. */
+  .phf--solo { grid-template-columns: 1fr; }
   .phf__card {
     display: flex;
     flex-direction: column;
@@ -241,9 +243,9 @@ const paid = view?.paidPlaces ?? prizes.length;
   .phf__cta { align-self: flex-start; max-width: 100%; }
 
   @container (max-width: 1024px) {
-    .phf { grid-template-columns: minmax(0, 1fr) 300px; }
+    .phf:not(.phf--solo) { grid-template-columns: minmax(0, 1fr) 300px; }
   }
   @container (max-width: 880px) {
-    .phf { grid-template-columns: 1fr; }
+    .phf:not(.phf--solo) { grid-template-columns: 1fr; }
   }
 </style>
