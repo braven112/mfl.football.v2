@@ -322,8 +322,10 @@ const kicker = final
     text-transform: uppercase;
     color: var(--cpa-muted);
   }
-  .cpa-row--paid {
-    background: var(--cpa-gold-bg);
+  /* No fill behind the paid rows (Brandon 2026-12-18: it looked cramped);
+     the money line marks the cut and the paid ranks wear the gold. */
+  .cpa-row--paid .cpa-rank {
+    color: var(--cpa-gold);
   }
   .cpa-team {
     display: flex;
