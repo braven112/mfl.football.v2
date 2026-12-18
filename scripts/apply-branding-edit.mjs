@@ -11,6 +11,8 @@
  *   BRANDING_LEAGUE     registry slug, e.g. archies
  *   BRANDING_FRANCHISE  four-digit MFL franchise id
  *   BRANDING_PATCH      JSON object of changed fields
+ *   BRANDING_BATCH      instead of FRANCHISE + PATCH: JSON { "<id>": {patch} }
+ *                       for many teams in one commit (runBrandingBatch)
  *   BRANDING_DRY_RUN    "true" prints the result and writes nothing
  *
  * Validation repeats what /api/admin/branding did (src/utils/branding-edit.mjs),
@@ -61,8 +63,70 @@ export function runBrandingEdit({ leagueSlug, franchiseId, patchJson, dryRun = f
   return { written: true, file: league.configPath };
 }
 
+/**
+ * Publish many teams' edits as ONE commit — the commissioner's team-info file
+ * (src/utils/team-info-kit.mjs) can touch every team in a 99-team league, and
+ * 99 queued workflow runs would be 99 commits and 99 deploys. All or nothing:
+ * every team is validated against the file as it stands before any is written.
+ *
+ * @param {{ leagueSlug: string, batchJson: string, dryRun?: boolean, root?: string,
+ *   log?: { log: (...args: unknown[]) => void } }} opts
+ */
+export function runBrandingBatch({ leagueSlug, batchJson, dryRun = false, root = ROOT, log = console }) {
+  const league = getLeagueBySlug(leagueSlug);
+  if (!league) throw new Error(`Unknown league: ${leagueSlug}`);
+  if (!league.features?.brandingEditor) throw new Error(`${leagueSlug} does not have the branding editor turned on.`);
+
+  let batch;
+  try {
+    batch = JSON.parse(batchJson);
+  } catch {
+    throw new Error('BRANDING_BATCH is not valid JSON.');
+  }
+  if (!batch || typeof batch !== 'object' || Array.isArray(batch)) throw new Error('BRANDING_BATCH must map franchise ids to edits.');
+
+  const file = path.join(root, league.configPath);
+  let config = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const problems = [];
+  const applied = [];
+  for (const [franchiseId, input] of Object.entries(batch)) {
+    if (!/^\d{4}$/.test(franchiseId)) {
+      problems.push(`Bad franchise id: ${franchiseId}`);
+      continue;
+    }
+    const current = (config.teams ?? []).find((t) => t.franchiseId === franchiseId);
+    if (!current) {
+      problems.push(`No franchise ${franchiseId} in ${league.configPath}.`);
+      continue;
+    }
+    const checked = validateBrandingEdit(input, { leagueSlug, current });
+    if (!checked.ok) {
+      problems.push(`${franchiseId}: ${checked.errors.join(' ')}`);
+      continue;
+    }
+    config = applyBrandingEdit(config, franchiseId, checked.patch);
+    applied.push(franchiseId);
+  }
+  if (problems.length) throw new Error(`Rejected, nothing written: ${problems.join(' | ')}`);
+  if (dryRun) {
+    log.log(`Would update ${applied.length} team(s): ${applied.join(', ')}`);
+    return { written: false, teams: applied };
+  }
+  fs.writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
+  log.log(`Updated ${applied.length} team(s) in ${league.configPath}: ${applied.join(', ')}`);
+  return { written: true, file: league.configPath, teams: applied };
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   try {
+    if (process.env.BRANDING_BATCH) {
+      runBrandingBatch({
+        leagueSlug: process.env.BRANDING_LEAGUE ?? '',
+        batchJson: process.env.BRANDING_BATCH,
+        dryRun: process.env.BRANDING_DRY_RUN === 'true',
+      });
+      process.exit(0);
+    }
     runBrandingEdit({
       leagueSlug: process.env.BRANDING_LEAGUE ?? '',
       franchiseId: process.env.BRANDING_FRANCHISE ?? '',

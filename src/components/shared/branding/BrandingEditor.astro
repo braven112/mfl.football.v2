@@ -12,6 +12,7 @@
  */
 import { getLeagueBySlug, type CanonicalLeagueSlug } from '../../../config/leagues';
 import { BRANDING_LIMITS, EDITABLE_FIELDS } from '../../../utils/branding-edit.mjs';
+import TeamInfoKit from './TeamInfoKit.astro';
 
 interface Props {
   leagueSlug: CanonicalLeagueSlug;
@@ -40,10 +41,12 @@ const groups = [
   <header class="brand-ed__head">
     <h1>Team branding</h1>
     <p>
-      Every team's names, colours and marks. These started as suggestions from MFL; change anything.
+      Every team's names, colors and marks. These started as suggestions from MFL; change anything.
       A saved team is live across the site in about 2–3 minutes.
     </p>
   </header>
+
+  <TeamInfoKit leagueSlug={leagueSlug} />
 
   <script type="application/json" id="branding-editor-data" set:html={JSON.stringify({ teams: editable, limits: BRANDING_LIMITS }).replace(/</g, '\\u003c')} />
 
