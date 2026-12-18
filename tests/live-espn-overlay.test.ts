@@ -241,4 +241,14 @@ describe('ESPN is never laid over an MFL board from hours ago', () => {
     expect(src).toMatch(/overlayOn\s*=\s*overlayEnabled\s*&&\s*boardFreshForOverlay\(/);
     expect(src).toMatch(/boardReceivedAt\.current\s*=\s*Date\.now\(\)/);
   });
+
+  it('asks at once when the page OPENS on an old board, and never stacks two loops', () => {
+    // "I keep having to refresh Live Scoring" (Dec 17 2026): a page the phone
+    // handed back from its cache waited out a 25-90 s timer on old scores.
+    const src = readFileSync('src/components/shared/live/LiveBoard.tsx', 'utf8');
+    expect(src).toMatch(/Date\.now\(\)\s*-\s*boardReceivedAt\.current\s*>=\s*STALE_ON_OPEN_MS\s*\?\s*setTimeout\(tick,\s*0\)/);
+    expect(src).toMatch(/cache:\s*'no-store'/);
+    expect(src).toMatch(/if \(inFlight\) return;/);
+    expect(src).toMatch(/failuresInARow === 1 \? RETRY_AFTER_FAILURE_MS/);
+  });
 });
