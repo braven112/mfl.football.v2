@@ -12,6 +12,7 @@ import Breadcrumbs from './Breadcrumbs.astro';
 import SchefterReactionBar from './SchefterReactionBar.tsx';
 import GauntletArticleSection from './schedule-strength/GauntletArticleSection.astro';
 import MatchupPreviewSection from './matchup-preview/MatchupPreviewSection.astro';
+import CombinedPlayoffArticleSection from './combined-playoff/CombinedPlayoffArticleSection.astro';
 import { resolveLeaguePath } from '../../utils/nav-utils';
 import { getLeagueBySlug, type CanonicalLeagueSlug } from '../../config/leagues';
 import type { SchefterPost } from '../../types/schefter';
@@ -89,6 +90,15 @@ const formattedDate = new Date(post.timestamp).toLocaleDateString('en-US', {
         part="top"
       />
 
+      <!-- Combined-playoff preview (Archie's): the race board and the map lead the copy -->
+      <CombinedPlayoffArticleSection
+        race={post.playoffRace}
+        teams={teams as any}
+        leagueSlug={leagueSlug}
+        standingsHref={r(`${base}/playoff-standings`)}
+        part="top"
+      />
+
       <div class="sf-article__body">
         {articleParagraphs(post).map((paragraph) => <p set:html={paragraph} />)}
       </div>
@@ -98,6 +108,15 @@ const formattedDate = new Date(post.timestamp).toLocaleDateString('en-US', {
         visuals={post.matchupVisuals}
         teams={teams as any}
         leagueSlug={leagueSlug}
+        part="cards"
+      />
+
+      <!-- Combined-playoff preview: the contenders' cards, then Skins -->
+      <CombinedPlayoffArticleSection
+        race={post.playoffRace}
+        teams={teams as any}
+        leagueSlug={leagueSlug}
+        standingsHref={r(`${base}/playoff-standings`)}
         part="cards"
       />
 

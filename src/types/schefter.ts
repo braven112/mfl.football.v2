@@ -327,6 +327,12 @@ export interface SchefterPost {
    * (src/utils/matchup-preview-visuals.mjs).
    */
   matchupVisuals?: MatchupVisuals;
+  /**
+   * Combined-playoff Saturday preview (Archie's): the race, the contenders'
+   * cards and the Skins box, snapshotted when the column was written
+   * (scripts/article-editions/combined-playoff-preview.mjs).
+   */
+  playoffRace?: PlayoffRaceVisuals;
   /** Featured image path relative to /assets/schefter/ (articles only) */
   image?: string;
   /** Image alt text (articles only) */
@@ -754,4 +760,56 @@ export interface PlayoffScenarioSet {
   groupNames?: Record<string, string>;
   /** franchiseId → "W-L" or "W-L-T" before the final week. */
   records?: Record<string, string>;
+}
+
+/** One qualifier on the combined-playoff preview's race board. */
+export interface PlayoffRaceRow {
+  id: string;
+  seed: number;
+  tier: 'leader' | 'runnerUp' | 'wildCard';
+  rank: number;
+  move: number | null;
+  total: number;
+  weekPoints: Array<number | null>;
+  projectedTotal: number;
+  projectedRank: number;
+  prize: number;
+  /** Starters still to play in the week being previewed; null = unknown. */
+  left: number | null;
+}
+
+/** One finished Skins week, as the preview's ledger shows it. */
+export interface SkinsWeekSnapshot {
+  week: number;
+  bar: number;
+  pot: number;
+  winners: number;
+  winnerId: string | null;
+  payoutEach: number;
+  carriedOut: number;
+  high: { franchiseId: string; points: number } | null;
+}
+
+/** The combined-playoff preview's snapshot (post.playoffRace). */
+export interface PlayoffRaceVisuals {
+  /** 'playoffs' while the race is on; 'final' = the Skins finale after it. */
+  edition: 'playoffs' | 'final';
+  week: number;
+  weeks: number[];
+  prizes: number[];
+  moneyLine: number;
+  moneyLineProjected: number;
+  rows: PlayoffRaceRow[];
+  contenders: Array<{ franchiseId: string; story?: string[] }>;
+  skins: {
+    week: number;
+    bar: number | null;
+    pot: number | null;
+    carriedIn: number;
+    lastWeek: number;
+    overNow: Array<{ franchiseId: string; score: number; projected: number }>;
+    contenders: Array<{ franchiseId: string; score: number; projected: number }>;
+    recent: SkinsWeekSnapshot[];
+    story?: string[];
+  } | null;
 }

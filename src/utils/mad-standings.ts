@@ -18,6 +18,7 @@
  * (docs/claude/rules/standings-brackets-draft-order.md, rule 1.)
  */
 import type { LeagueDefinition } from '../config/leagues';
+import { madSeeds as madSeedsImpl } from './mad-seeds.mjs';
 
 export type MadSeeding = NonNullable<LeagueDefinition['standingsSeeding']>;
 export type MadTier = 'leader' | 'runnerUp' | 'wildCard' | 'field';
@@ -39,44 +40,8 @@ export function madSeeds(
   divisionOf: (franchiseId: string) => string | undefined,
   seeding: MadSeeding
 ): MadSeed[] {
-  // Position within its division, in feed order: 0 = leader, 1 = runner-up.
-  const seenInDivision = new Map<string, number>();
-  const leaders: string[] = [];
-  const runnersUp: string[] = [];
-  const rest: string[] = [];
-  for (const row of rowsInFeedOrder) {
-    const div = divisionOf(row.id) ?? '';
-    const place = seenInDivision.get(div) ?? 0;
-    seenInDivision.set(div, place + 1);
-    if (place === 0) leaders.push(row.id);
-    else if (place === 1) runnersUp.push(row.id);
-    else rest.push(row.id);
-  }
-
-  // A tier can only hold as many as the league seeds into it; any overflow
-  // (more divisions than configured) competes for the wild cards on merit,
-  // in feed order, like everyone else.
-  const byFeed = new Map(rowsInFeedOrder.map((r, i) => [r.id, i]));
-  const inFeedOrder = (ids: string[]) => ids.sort((a, b) => byFeed.get(a)! - byFeed.get(b)!);
-  const seededLeaders = leaders.slice(0, seeding.divisionLeaders);
-  const seededRunnersUp = runnersUp.slice(0, seeding.runnersUp);
-  const others = inFeedOrder([
-    ...leaders.slice(seeding.divisionLeaders),
-    ...runnersUp.slice(seeding.runnersUp),
-    ...rest,
-  ]);
-
-  const tiers: Array<[string[], MadTier]> = [
-    [seededLeaders, 'leader'],
-    [seededRunnersUp, 'runnerUp'],
-    [others.slice(0, seeding.wildCards), 'wildCard'],
-    [others.slice(seeding.wildCards), 'field'],
-  ];
-  const out: MadSeed[] = [];
-  for (const [ids, tier] of tiers) {
-    for (const id of ids) out.push({ id, seed: out.length + 1, tier });
-  }
-  return out;
+  // One implementation, shared with the article scripts (plain node).
+  return madSeedsImpl(rowsInFeedOrder, divisionOf, seeding);
 }
 
 /** How many teams the seeding puts in the playoffs. */

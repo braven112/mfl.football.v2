@@ -15,7 +15,9 @@
  *  - Projections are labelled as projections: this week's live projection
  *    plus the team's own regular-season average for every week not yet played.
  */
-import { madSeeds, type MadSeeding, type MadTier } from './mad-standings';
+import type { MadSeeding, MadTier } from './mad-standings';
+// The math lives in plain JS so the article scripts share it (one implementation).
+import * as core from './combined-playoff-core.mjs';
 
 export type PlayoffWeekState = 'final' | 'live' | 'upcoming';
 
@@ -79,89 +81,8 @@ export interface CombinedPlayoffView {
   paidPlaces: number;
 }
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
-
-function rankBy(rows: Array<{ id: string; seed: number }>, value: (id: string) => number): Map<string, number> {
-  const sorted = [...rows].sort((a, b) => value(b.id) - value(a.id) || a.seed - b.seed);
-  return new Map(sorted.map((r, i) => [r.id, i + 1]));
-}
-
 export function buildCombinedPlayoff(input: CombinedPlayoffInput): CombinedPlayoffView {
-  const { field, seeding, weeks, weekState, scores, seasonAverage, prizes } = input;
-  const divisionOf = new Map(field.rows.map((r) => [r.id, r.division]));
-  const meta = new Map(field.rows.map((r) => [r.id, r]));
-  const seeds = madSeeds(field.rows, (id) => divisionOf.get(id), seeding).filter((s) => s.tier !== 'field');
-
-  const started = weeks.some((w) => weekState[w] !== 'upcoming');
-  const complete = weeks.every((w) => weekState[w] === 'final');
-  const currentWeek =
-    weeks.find((w) => weekState[w] === 'live') ??
-    [...weeks].reverse().find((w) => weekState[w] === 'final') ??
-    null;
-  const lastFinal = [...weeks].reverse().find((w) => weekState[w] === 'final' && w !== currentWeek) ?? null;
-
-  const pointsIn = (w: number, id: string): number | null =>
-    weekState[w] === 'upcoming' ? null : (scores[w]?.[id]?.points ?? 0);
-
-  const totalThrough = (id: string, lastWeek: number) =>
-    weeks.filter((w) => w <= lastWeek).reduce((s, w) => s + (pointsIn(w, id) ?? 0), 0);
-
-  const base = seeds.map((s) => {
-    const weekPoints = weeks.map((w) => {
-      const p = pointsIn(w, s.id);
-      return p === null ? null : round2(p);
-    });
-    const total = round2(weekPoints.reduce<number>((a, p) => a + (p ?? 0), 0));
-    const projectedTotal = round2(
-      weeks.reduce((sum, w) => {
-        const state = weekState[w];
-        if (state === 'final') return sum + (scores[w]?.[s.id]?.points ?? 0);
-        if (state === 'live') {
-          const read = scores[w]?.[s.id];
-          return sum + Math.max(read?.projected ?? read?.points ?? 0, read?.points ?? 0);
-        }
-        return sum + (seasonAverage[s.id] ?? 0);
-      }, 0),
-    );
-    const playersLeft = currentWeek && weekState[currentWeek] === 'live' ? (scores[currentWeek]?.[s.id]?.playersLeft ?? null) : 0;
-    return { ...s, tier: s.tier as Exclude<MadTier, 'field'>, weekPoints, total, projectedTotal, playersLeft };
-  });
-
-  const totals = new Map(base.map((r) => [r.id, r.total]));
-  const rank = rankBy(base, (id) => totals.get(id)!);
-  const projected = new Map(base.map((r) => [r.id, r.projectedTotal]));
-  const projectedRank = rankBy(base, (id) => projected.get(id)!);
-  const prevRank = lastFinal === null ? null : rankBy(base, (id) => totalThrough(id, lastFinal));
-
-  const rows: CombinedPlayoffRow[] = base
-    .map((r) => ({
-      id: r.id,
-      seed: r.seed,
-      tier: r.tier,
-      vp: meta.get(r.id)?.vp,
-      record: meta.get(r.id)?.record,
-      weekPoints: r.weekPoints,
-      total: r.total,
-      rank: rank.get(r.id)!,
-      move: prevRank ? prevRank.get(r.id)! - rank.get(r.id)! : null,
-      playersLeft: r.playersLeft,
-      projectedTotal: r.projectedTotal,
-      projectedRank: projectedRank.get(r.id)!,
-      prize: started ? (prizes[rank.get(r.id)! - 1] ?? 0) : 0,
-    }))
-    .sort((a, b) => a.rank - b.rank);
-
-  const paidPlaces = prizes.length;
-  const byProjected = [...rows].sort((a, b) => a.projectedRank - b.projectedRank);
-  return {
-    rows,
-    currentWeek,
-    started,
-    complete,
-    moneyLine: rows[paidPlaces - 1]?.total ?? 0,
-    moneyLineProjected: byProjected[paidPlaces - 1]?.projectedTotal ?? 0,
-    paidPlaces,
-  };
+  return core.buildCombinedPlayoff(input) as CombinedPlayoffView;
 }
 
 /**
@@ -174,18 +95,10 @@ export function playoffWeekStates(
   now: Date,
   weekStart: (week: number) => Date,
 ): Record<number, PlayoffWeekState> {
-  const out: Record<number, PlayoffWeekState> = {};
-  for (const w of weeks) {
-    if (now >= weekStart(w + 1)) out[w] = 'final';
-    else if (now >= weekStart(w)) out[w] = 'live';
-    else out[w] = 'upcoming';
-  }
-  return out;
+  return core.playoffWeekStates(weeks, now, weekStart);
 }
 
 /** "1st", "2nd", "11th", "23rd". */
 export function ordinal(n: number): string {
-  const v = n % 100;
-  const s = ['th', 'st', 'nd', 'rd'];
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  return core.ordinal(n);
 }

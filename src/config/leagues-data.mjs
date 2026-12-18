@@ -904,6 +904,17 @@ export const LEAGUES = {
      */
     combinedPlayoff: { weeks: [15, 16, 17], qualifiersAfterWeek: 14, prizes: [2000, 1500, 1000, 500] },
     /**
+     * The weekly Skins game (2026 rule book): every team, every week through
+     * Week 18. The bar starts at 165; teams over it split the pot; nobody over
+     * = the pot carries over and the bar drops back to 165; after a paid week
+     * the bar is that week's high score. Pot $750 through Week 12, $1,000
+     * Weeks 13-18; anything still carried after Week 18 goes to the Boss Bowl
+     * (src/utils/skins.mjs). The Saturday preview covers it (Brandon, 2026-12-18).
+     */
+    skins: { startBar: 165, pots: [{ throughWeek: 12, amount: 750 }, { throughWeek: 18, amount: 1000 }], lastWeek: 18 },
+    /** Its teams span the US and Canada (the commissioner is in Winnipeg): maps frame North America (Brandon, 2026-12-18). */
+    mapFrame: /** @type {const} */ ('north-america'),
+    /**
      * MFL `playerLimitUnit: DIVISION`: each of the nine divisions is its own
      * player pool, so the same player is routinely on up to nine rosters at
      * once. "On another roster" proves nothing here (cut-player's preflight),

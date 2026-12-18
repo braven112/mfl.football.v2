@@ -1,0 +1,505 @@
+---
+/**
+ * The combined-playoff Saturday preview's visuals (Archie's, Brandon
+ * 2026-12-18), rendered from the snapshot the column carries
+ * (post.playoffRace, scripts/article-editions/combined-playoff-preview.mjs):
+ *
+ *   part="top"    the masthead, the race board with the money line, and the
+ *                 playoff teams on the hometown map
+ *   part="cards"  one card per contender (logo, name, hometown, division,
+ *                 seed, total) carrying the reporter's write-up, then Skins
+ *
+ * Names, logos and divisions come from the league's team config at render
+ * time and hometowns from the Owner Map store, so a team the commissioner
+ * renames or places in Team Branding shows the new details on every preview.
+ * Phone first: nothing here scrolls sideways.
+ */
+import type { CanonicalLeagueSlug } from '../../../config/leagues';
+import type { PlayoffRaceVisuals } from '../../../types/schefter';
+import { readHometowns } from '../../../utils/owner-hometowns';
+import { teamAccentVar } from '../../../utils/team-accent-css';
+import PeckingOrderMap from '../owner-map/PeckingOrderMap.astro';
+
+interface TeamLike {
+  franchiseId: string;
+  name: string;
+  nameMedium?: string;
+  nameShort?: string;
+  icon?: string;
+  division?: string;
+}
+
+interface Props {
+  race: PlayoffRaceVisuals | undefined;
+  teams: TeamLike[];
+  leagueSlug: CanonicalLeagueSlug;
+  /** The league's Playoff Standings page (resolved). */
+  standingsHref: string;
+  part: 'top' | 'cards';
+  /** Read hometowns and draw the map (false in Storybook, which has no Redis or session). */
+  live?: boolean;
+}
+
+const { race, teams, leagueSlug, standingsHref, part, live = true } = Astro.props;
+
+const byId = new Map(teams.map((t) => [t.franchiseId, t]));
+const nameOf = (id: string) => byId.get(id)?.nameMedium ?? byId.get(id)?.name ?? id;
+const iconOf = (id: string) => byId.get(id)?.icon ?? '';
+const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+const pts = (n: number) => n.toFixed(2);
+const ordinal = (n: number) => {
+  const v = n % 100;
+  const s = ['th', 'st', 'nd', 'rd'];
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+};
+const tierLabel = { leader: 'Division champion', runnerUp: 'Division runner-up', wildCard: 'Wild card' } as const;
+
+const rows = race?.rows ?? [];
+const paid = race?.prizes.length ?? 0;
+const final = race?.edition === 'final';
+const weekNo = race ? race.weeks.indexOf(race.week) + 1 : 0;
+// The board shows the money places and the closest chasers; the rest fold.
+const SHOWN = 10;
+const shown = rows.slice(0, SHOWN);
+const folded = rows.slice(SHOWN);
+// Before the first playoff kickoff every total is 0: the projection is the story.
+const anyPoints = rows.some((r) => r.total > 0);
+
+// Hometowns are read live (Redis); an outage just drops the lines and the map.
+const hometowns = live && race && part === 'cards' ? await readHometowns(leagueSlug).catch(() => ({})) : {};
+const homeOf = (id: string) => {
+  const h = (hometowns as Record<string, { name: string; region?: string }>)[id];
+  return h ? [h.name, h.region].filter(Boolean).join(', ') : null;
+};
+const mapTeams = new Map(teams.map((t) => [t.franchiseId, { name: t.nameMedium ?? t.name, icon: t.icon }]));
+const mapRankings = rows.map((r) => ({
+  rank: r.rank,
+  franchiseId: r.id,
+  previousRank: r.move == null ? null : r.rank + r.move,
+}));
+const skins = race?.skins ?? null;
+---
+
+{race && part === 'top' && (
+  <section class="cpa" aria-label={final ? 'Final playoff standings' : 'The playoff race'}>
+    <div class="cpa-mast">
+      <span class="cpa-kicker">{final ? 'Playoffs final · Skins finale' : `Playoffs · Week ${weekNo} of ${race.weeks.length}`}</span>
+      <p class="cpa-sub">
+        {final
+          ? 'Combined points over all three playoff weeks decided it.'
+          : 'No head-to-head: combined points over three weeks, top four get paid.'}
+      </p>
+    </div>
+
+    <div class="cpa-board" role="table" aria-label="Playoff race">
+      <div class="cpa-row cpa-row--head" role="row">
+        <span role="columnheader">Team</span>
+        <span role="columnheader" class="cpa-num">{final ? 'Final' : 'Total'}</span>
+        {!final && <span role="columnheader" class="cpa-num">Proj.</span>}
+      </div>
+      {shown.map((r, i) => (
+        <Fragment>
+          {i === paid && <div class="cpa-cut" role="presentation"><span>Money line · {anyPoints ? pts(race.moneyLine) : `proj. ${pts(race.moneyLineProjected)}`}</span></div>}
+          <div class:list={['cpa-row', { 'cpa-row--paid': r.rank <= paid }]} role="row" style={`--cpa-team: ${teamAccentVar(r.id)}`}>
+            <span class="cpa-team" role="cell">
+              <span class="cpa-rank">{r.rank}</span>
+              {iconOf(r.id) && <img src={iconOf(r.id)} alt="" width="28" height="28" loading="lazy" decoding="async" />}
+              <span class="cpa-name">{nameOf(r.id)}</span>
+              {r.move ? <span class:list={['cpa-move', r.move > 0 ? 'is-up' : 'is-down']}>{r.move > 0 ? '▲' : '▼'}{Math.abs(r.move)}</span> : null}
+            </span>
+            <span class="cpa-num" role="cell">
+              {pts(r.total)}
+              {final && r.prize ? <small class="cpa-prize">{money(r.prize)}</small> : null}
+            </span>
+            {!final && (
+              <span class="cpa-num cpa-proj" role="cell">
+                {pts(r.projectedTotal)}
+                <small>{ordinal(r.projectedRank)}</small>
+              </span>
+            )}
+          </div>
+        </Fragment>
+      ))}
+      {folded.length > 0 && (
+        <details class="cpa-more">
+          <summary>All {rows.length} playoff teams</summary>
+          {folded.map((r) => (
+            <div class="cpa-row" role="row" style={`--cpa-team: ${teamAccentVar(r.id)}`}>
+              <span class="cpa-team" role="cell">
+                <span class="cpa-rank">{r.rank}</span>
+                {iconOf(r.id) && <img src={iconOf(r.id)} alt="" width="28" height="28" loading="lazy" decoding="async" />}
+                <span class="cpa-name">{nameOf(r.id)}</span>
+              </span>
+              <span class="cpa-num" role="cell">{pts(r.total)}</span>
+              {!final && <span class="cpa-num cpa-proj" role="cell">{pts(r.projectedTotal)}<small>{ordinal(r.projectedRank)}</small></span>}
+            </div>
+          ))}
+        </details>
+      )}
+      <p class="cpa-note">
+        {!final && 'Projected = points so far plus projections for starters still to play and each team\'s season average for the weeks left. '}
+        <a class="cta-link" href={standingsHref}>Live playoff standings</a>
+      </p>
+    </div>
+
+    {live && <PeckingOrderMap
+      leagueSlug={leagueSlug}
+      rankings={mapRankings}
+      teams={mapTeams}
+      franchiseHref={() => standingsHref}
+      title="The playoff field on the map"
+    />}
+  </section>
+)}
+
+{race && part === 'cards' && (
+  <section class="cpa" aria-label="Contenders and Skins">
+    {race.contenders.length > 0 && (
+      <Fragment>
+        <h2 class="cpa-h">{final ? 'In the money' : 'The contenders'}</h2>
+        <div class="cpa-cards">
+          {race.contenders.map((c) => {
+            const r = rows.find((x) => x.id === c.franchiseId);
+            const home = homeOf(c.franchiseId);
+            const division = byId.get(c.franchiseId)?.division?.trim();
+            return (
+              <article class="ui-card cpa-card" style={`--cpa-team: ${teamAccentVar(c.franchiseId)}`}>
+                <header class="cpa-card__head">
+                  {iconOf(c.franchiseId) && <img class="cpa-card__logo" src={iconOf(c.franchiseId)} alt="" width="56" height="56" loading="lazy" decoding="async" />}
+                  <div class="cpa-card__id">
+                    <h3 class="cpa-card__name">{nameOf(c.franchiseId)}</h3>
+                    <p class="cpa-card__meta">
+                      {[home, division].filter(Boolean).join(' · ')}
+                    </p>
+                    {r && <p class="cpa-card__meta">Seed {r.seed} · {tierLabel[r.tier]}</p>}
+                  </div>
+                </header>
+                {r && (
+                  <dl class="cpa-card__stats">
+                    <div><dt>{final ? 'Finished' : 'Now'}</dt><dd>{ordinal(r.rank)} · {pts(r.total)}</dd></div>
+                    {final
+                      ? r.prize > 0 && <div><dt>Prize</dt><dd>{money(r.prize)}</dd></div>
+                      : <div><dt>Projected</dt><dd>{ordinal(r.projectedRank)} · {pts(r.projectedTotal)}</dd></div>}
+                    {!final && r.left != null && <div><dt>Left to play</dt><dd>{r.left}</dd></div>}
+                  </dl>
+                )}
+                {c.story?.map((p) => <p class="cpa-card__story">{p}</p>)}
+              </article>
+            );
+          })}
+        </div>
+      </Fragment>
+    )}
+
+    {skins && (
+      <div class="cpa-skins">
+        <h2 class="cpa-h">Skins · Week {skins.week}</h2>
+        {skins.bar != null && skins.pot != null && (
+          <div class="cpa-skins__now">
+            <div class="ui-card cpa-skins__box"><span class="cpa-skins__big">{pts(skins.bar)}</span><span class="cpa-skins__lbl">The bar</span></div>
+            <div class="ui-card cpa-skins__box"><span class="cpa-skins__big">{money(skins.pot)}</span><span class="cpa-skins__lbl">{skins.carriedIn ? `Pot (${money(skins.carriedIn)} carried over)` : 'The pot'}</span></div>
+          </div>
+        )}
+        {skins.story?.map((p) => <p class="cpa-card__story">{p}</p>)}
+        {skins.overNow.length > 0 && (
+          <p class="cpa-skins__line"><strong>Over the bar already:</strong> {skins.overNow.map((t) => `${nameOf(t.franchiseId)} ${pts(t.score)}`).join(', ')}</p>
+        )}
+        {skins.contenders.length > 0 && (
+          <ol class="cpa-skins__list" aria-label="Best projections this week">
+            {skins.contenders.slice(0, 5).map((t) => (
+              <li style={`--cpa-team: ${teamAccentVar(t.franchiseId)}`}>
+                {iconOf(t.franchiseId) && <img src={iconOf(t.franchiseId)} alt="" width="24" height="24" loading="lazy" decoding="async" />}
+                <span class="cpa-name">{nameOf(t.franchiseId)}</span>
+                <span class="cpa-num">{pts(t.score)} <small>proj. {pts(t.projected)}</small></span>
+              </li>
+            ))}
+          </ol>
+        )}
+        {skins.recent.length > 0 && (
+          <ul class="cpa-skins__ledger" aria-label="Recent Skins weeks">
+            {skins.recent.map((w) => (
+              <li>
+                <span class="cpa-skins__wk">Wk {w.week}</span>
+                <span>
+                  {w.winners === 0
+                    ? `Nobody over ${pts(w.bar)} · ${money(w.carriedOut)} carried over`
+                    : w.winners === 1 && w.winnerId
+                      ? `${nameOf(w.winnerId)} won ${money(w.pot)} alone`
+                      : `${w.winners} teams over ${pts(w.bar)} · ${money(w.payoutEach)} each`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  .cpa {
+    --cpa-ink: var(--sf-text-primary, #0f1419);
+    --cpa-muted: var(--sf-text-secondary, #4b5563);
+    --cpa-line: var(--sf-border, #e5e7eb);
+    --cpa-card: var(--sf-bg, #ffffff);
+    --cpa-gold: #a16207;
+    --cpa-gold-bg: rgba(202, 138, 4, 0.08);
+    --cpa-up: #15803d;
+    --cpa-down: #b91c1c;
+    /* Lines up with the article body's 1.25rem gutter. */
+    padding: 1.25rem 1.25rem 0;
+    color: var(--cpa-ink);
+  }
+  :global(html.dark) .cpa {
+    --cpa-ink: var(--sf-text-primary, #f3f4f6);
+    --cpa-muted: var(--sf-text-secondary, #a1a1aa);
+    --cpa-line: var(--sf-border, rgba(255, 255, 255, 0.12));
+    --cpa-card: var(--sf-bg, #16181d);
+    --cpa-gold: #fbbf24;
+    --cpa-gold-bg: rgba(251, 191, 36, 0.08);
+    --cpa-up: #22c55e;
+    --cpa-down: #f87171;
+  }
+  .cpa-num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .cpa-mast {
+    margin: 0 0 0.75rem;
+  }
+  .cpa-kicker {
+    display: inline-block;
+    font-size: var(--font-size-2xs);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--cpa-gold);
+  }
+  .cpa-sub {
+    margin: 0.2rem 0 0;
+    font-size: var(--font-size-sm);
+    color: var(--cpa-muted);
+  }
+  .cpa-board {
+    display: flex;
+    flex-direction: column;
+    margin: 0 0 1.25rem;
+  }
+  .cpa-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 4.75rem 5.25rem;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.25rem;
+    border-bottom: 1px solid var(--cpa-line);
+    font-size: var(--font-size-sm);
+  }
+  .cpa-row--head {
+    font-size: var(--font-size-2xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cpa-muted);
+  }
+  .cpa-row--paid {
+    background: var(--cpa-gold-bg);
+  }
+  .cpa-team {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+  .cpa-team img,
+  .cpa-skins__list img {
+    border-radius: 50%;
+    flex: none;
+    outline: 2px solid var(--cpa-team, transparent);
+  }
+  .cpa-rank {
+    width: 1.4rem;
+    flex: none;
+    font-weight: 700;
+    color: var(--cpa-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  /* Full team name, wrapping when it must: never an ellipsis (Brandon). */
+  .cpa-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+  }
+  .cpa-move {
+    flex: none;
+    font-size: var(--font-size-2xs);
+    font-weight: 700;
+  }
+  .cpa-move.is-up {
+    color: var(--cpa-up);
+  }
+  .cpa-move.is-down {
+    color: var(--cpa-down);
+  }
+  .cpa-proj small,
+  .cpa-prize {
+    display: block;
+    font-size: var(--font-size-2xs);
+    color: var(--cpa-muted);
+  }
+  .cpa-prize {
+    color: var(--cpa-gold);
+    font-weight: 700;
+  }
+  .cpa-cut {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.15rem 0;
+    font-size: var(--font-size-2xs);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cpa-gold);
+  }
+  .cpa-cut::after {
+    content: '';
+    flex: 1;
+    border-top: 2px dashed var(--cpa-gold);
+    opacity: 0.6;
+  }
+  .cpa-more summary {
+    cursor: pointer;
+    padding: 0.6rem 0.25rem;
+    font-weight: 600;
+    font-size: var(--font-size-sm);
+    min-height: var(--touch-target-min);
+    display: flex;
+    align-items: center;
+  }
+  .cpa-note {
+    margin: 0.6rem 0 0;
+    font-size: var(--font-size-xs);
+    color: var(--cpa-muted);
+  }
+  .cpa-h {
+    margin: 0.5rem 0 0.75rem;
+    font-size: var(--font-size-lg);
+  }
+  .cpa-cards {
+    display: grid;
+    gap: 0.75rem;
+  }
+  @media (min-width: 720px) {
+    .cpa-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .cpa-card {
+    padding: 0.9rem;
+  }
+  .cpa-card__head {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+  }
+  .cpa-card__logo {
+    border-radius: 50%;
+    flex: none;
+    outline: 2px solid var(--cpa-team, transparent);
+  }
+  .cpa-card__id {
+    min-width: 0;
+  }
+  .cpa-card__name {
+    margin: 0;
+    font-size: var(--font-size-base);
+  }
+  .cpa-card__meta {
+    margin: 0.1rem 0 0;
+    font-size: var(--font-size-xs);
+    color: var(--cpa-muted);
+  }
+  .cpa-card__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin: 0.75rem 0 0.5rem;
+  }
+  .cpa-card__stats dt {
+    font-size: var(--font-size-2xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--cpa-muted);
+  }
+  .cpa-card__stats dd {
+    margin: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .cpa-card__story {
+    margin: 0.5rem 0 0;
+    font-size: var(--font-size-base);
+    line-height: 1.5;
+  }
+  .cpa-skins {
+    margin-top: 0.5rem;
+  }
+  .cpa-skins__now {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin: 0 0 0.5rem;
+  }
+  .cpa-skins__box {
+    padding: 0.75rem;
+  }
+  .cpa-skins__big {
+    display: block;
+    font-size: var(--font-size-xl);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .cpa-skins__lbl {
+    font-size: var(--font-size-xs);
+    color: var(--cpa-muted);
+  }
+  .cpa-skins__line {
+    margin: 0.75rem 0 0;
+    font-size: var(--font-size-sm);
+  }
+  .cpa-skins__list {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+  }
+  .cpa-skins__list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--cpa-line);
+    font-size: var(--font-size-sm);
+  }
+  .cpa-skins__list small {
+    color: var(--cpa-muted);
+  }
+  .cpa-skins__ledger {
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+    font-size: var(--font-size-sm);
+    color: var(--cpa-muted);
+  }
+  .cpa-skins__ledger li {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.2rem 0;
+  }
+  .cpa-skins__wk {
+    flex: none;
+    width: 2.75rem;
+    font-weight: 700;
+  }
+</style>

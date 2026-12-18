@@ -389,6 +389,13 @@ export interface LeagueDefinition {
    * /<slug>/playoff-standings. Absent: the league has no such page.
    */
   combinedPlayoff?: { weeks: number[]; qualifiersAfterWeek: number; prizes: number[] };
+  /** A weekly Skins game over every team's score (src/utils/skins.mjs). */
+  skins?: { startBar: number; pots: Array<{ throughWeek: number; amount: number }>; lastWeek: number };
+  /**
+   * Where the league's hometown maps are framed: the lower 48 (default) or
+   * all of North America, for a league with Canadian teams (Archie's).
+   */
+  mapFrame?: 'us' | 'north-america';
   /**
    * An NFL-playoffs contest the league runs as its OWN MFL league (Archie's
    * Boss Bowl): an MFL "contest league" (`loadRosters: contest`) where every
