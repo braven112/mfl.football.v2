@@ -77,7 +77,7 @@ describe('readTeamInfoUpload', () => {
     expect(t.patch).toEqual({ nameShort: 'Dillos', aliases: ['Dillos', 'The Dills'], colorTertiary: '#ffffff' });
     expect(t.hometown?.text).toMatch(/^Austin, /);
     expect(t.note).toEqual({ ownerSince: 2011, pastNames: [{ name: 'Austin Armadillos', fromYear: 2005, toYear: 2010, logoUrl: '' }] });
-    expect(t.changes.map((c) => c.field)).toEqual(
+    expect(t.changes.map((c: { field: string }) => c.field)).toEqual(
       expect.arrayContaining(['nameShort', 'nicknames', 'colorTertiary', 'hometown', 'ownerSince', 'pastNames']),
     );
   });
