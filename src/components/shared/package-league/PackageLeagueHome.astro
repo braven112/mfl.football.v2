@@ -20,6 +20,8 @@
  */
 import LeagueHomePage from '../home/LeagueHomePage.astro';
 import PackageFrontPage from './PackageFrontPage.astro';
+import PlayoffHomeFeature from './PlayoffHomeFeature.astro';
+import { loadCombinedPlayoff } from '../../../utils/combined-playoff-load';
 import type { QuickLinkPage } from '../hp-sections/QuickLinks.astro';
 import WhatsNext from '../WhatsNext.astro';
 import DivisionStandings from './DivisionStandings.astro';
@@ -323,6 +325,24 @@ const heroLiveScoring =
 const showInstallBanner =
   !!mine && leagueHasFeature(league.slug, 'pushNotifications') && !(await readInstallState(league.id, mine));
 const testMode = !!Astro.url.searchParams.get('testDate');
+
+// A league that pays page by page (registry `navLinks`) and runs a combined
+// playoff leads its front page with the playoff race (and its playoff
+// contest), the pages it has bought — Archie's (Brandon, 2026-12-16). The
+// same reads as the Playoff Standings page, so the numbers always agree.
+const playoff =
+  frontPage && league.navLinks && league.combinedPlayoff && leagueNavAllows(league, '/playoff-standings')
+    ? await loadCombinedPlayoff(league, now).catch(() => null)
+    : null;
+const featureTeams = Object.fromEntries(config.teams.map((t) => [t.franchiseId, { name: t.name, icon: t.icon }]));
+const kickoffText = playoff
+  ? new Intl.DateTimeFormat('en-US', {
+      weekday: 'long',
+      month: 'short',
+      day: 'numeric',
+      timeZone: league.officialClock?.zone ?? 'America/Los_Angeles',
+    }).format(playoff.kickoff)
+  : '';
 ---
 
 {frontPage ? (
@@ -346,7 +366,23 @@ const testMode = !!Astro.url.searchParams.get('testDate');
     historyFeeds={historyFeeds}
     ytdScoreFeeds={ytdScoreFeeds}
     seasonYear={seasonYear}
-  />
+  >
+    {playoff && league.combinedPlayoff && (
+      <PlayoffHomeFeature
+        slot="feature"
+        view={playoff.view}
+        teams={featureTeams}
+        weeks={playoff.weeks}
+        weekState={playoff.weekState}
+        prizes={league.combinedPlayoff.prizes}
+        kickoffText={kickoffText}
+        qualifiersAfterWeek={league.combinedPlayoff.qualifiersAfterWeek}
+        playoffHref={r(`${base}/playoff-standings`)}
+        contest={league.playoffContest ? { name: league.playoffContest.name, shortName: league.playoffContest.shortName, prizes: league.playoffContest.prizes } : null}
+        bossBowlHref={league.playoffContest && leagueNavAllows(league, '/boss-bowl') ? r(`${base}/boss-bowl`) : null}
+      />
+    )}
+  </PackageFrontPage>
 ) : (
 <LeagueHomePage
   leagueSlug={league.slug}

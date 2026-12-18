@@ -271,4 +271,6 @@ const model: FrontPageModel = {
   cardsTitle={`This week in ${leagueName}`}
   overlays={overlays}
   wireHref={hasPage('/news') ? r(`${base}/news`) : null}
-/>
+>
+  <slot name="feature" slot="feature" />
+</FrontHomePage>
