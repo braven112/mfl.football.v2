@@ -103,10 +103,10 @@ describe('resolvePersona', () => {
     expect(existsSync(`public${BEAT_REPORTER_PERSONA.avatarUrl}`)).toBe(true);
   });
 
-  it("names Archie's reporter Archie's Face, in the house voice", async () => {
+  it("names Archie's reporter Archie, in the house voice", async () => {
     const { existsSync } = await import('node:fs');
     const persona = resolvePersona(LEAGUES.archies, null);
-    expect(persona.name).toBe("Archie's Face");
+    expect(persona.name).toBe('Archie');
     expect(persona.avatarUrl).toBe('/assets/logos/archies-head.png');
     expect(persona.voice).toBe(BEAT_REPORTER_PERSONA.voice);
     expect(persona.source).toBe('registry');

@@ -826,13 +826,13 @@ export const LEAGUES = {
      */
     logo: { light: '/assets/logos/archies-head.webp', dark: '/assets/logos/archies-head.webp' },
     /**
-     * The league's reporter (Ken, the commissioner, 2026-12-18): "Archie's
-     * Face", wearing the league's own mark. Name and avatar only — the voice
+     * The league's reporter (Ken, the commissioner, 2026-12-18; Brandon: just
+     * "Archie"), wearing the league's own mark. Name and avatar only — the voice
      * stays the house reporter's (src/utils/persona.mjs). PNG, not WebP: Slack's
      * icon_url does not take WebP. A persona saved on
      * Team Branding still wins over this.
      */
-    persona: { name: "Archie's Face", avatarUrl: '/assets/logos/archies-head.png' },
+    persona: { name: 'Archie', avatarUrl: '/assets/logos/archies-head.png' },
     shareCard: { name: "Archie's FFL", domain: 'mfl.football/archies', primary: '#1d3a6e' },
     /** The share-card mark: the OG renderer reads PNG/SVG only, not WebP. */
     logoOg: '/assets/logos/archies-head.png',
