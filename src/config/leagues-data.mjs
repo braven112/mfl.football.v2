@@ -802,6 +802,8 @@ export const LEAGUES = {
       'archies-standings',
       'archies-playoff-standings',
       'archies-live-scoring',
+      // Free this season, signed-in members only (Brandon, 2026-12-17).
+      'archies-owner-map',
       // Not a paid page: the commissioner's own tool, shown to him alone
       // (`commissionerOnly` in nav-config: owners never see it).
       'archies-team-branding',

@@ -39,6 +39,9 @@ export const PACKAGE_ROUTES = {
   'pecking-order/index.astro': 'powerRankings',
   'pecking-order/[year]/[week].astro': 'powerRankings',
   'admin/branding.astro': 'brandingEditor',
+  // Every team pinned on its hometown (Brandon, 2026-12-17): the shared
+  // Owner Map. Hometowns come from the commissioner's Team Branding page.
+  'owner-map.astro': 'brandingEditor',
   'rules.astro': 'rulesQa',
   'rules-chat.astro': 'rulesQa',
   'playoffs.astro': 'playoffs',

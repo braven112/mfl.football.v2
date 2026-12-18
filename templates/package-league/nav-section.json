@@ -72,6 +72,16 @@
       "description": "Every owner and the teams they ran"
     },
     {
+      "id": "__LEAGUE_SLUG__-owner-map",
+      "label": "Owner Map",
+      "icon": "users",
+      "path": "/owner-map",
+      "external": false,
+      "leagueOnly": "__LEAGUE_SLUG__",
+      "visibility": "owner",
+      "description": "Every team on its hometown"
+    },
+    {
       "id": "__LEAGUE_SLUG__-transactions",
       "label": "Transactions",
       "icon": "transactions-2",
