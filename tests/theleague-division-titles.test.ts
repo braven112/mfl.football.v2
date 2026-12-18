@@ -28,6 +28,10 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { getLeagueBySlug } from '../src/config/leagues-data.mjs';
 import { isSeasonComplete } from '../scripts/lib/theleague-season-complete.mjs';
+import {
+  getEntryBracketIds,
+  getEntryBracketParticipants,
+} from '../src/utils/playoff-entry-brackets.mjs';
 import { aliasDivisionName } from '../src/utils/historical-divisions';
 import leagueConfig from '../src/data/theleague.config.json';
 import franchiseHistory from '../data/theleague/derived/franchise-history.json';
@@ -389,20 +393,40 @@ describe('the division-winner ledger', () => {
     }
   });
 
-  it('credits no PLAYOFF APPEARANCES for an unfinished season either', () => {
+  it('credits no PLAYOFF APPEARANCES for an unfinished season beyond the seeded field', () => {
     // The division-title gate alone left the adjacent field churning: the
     // current year's bracket declares its size before a game is played, so the
     // participant inference would credit seven franchises a playoff appearance
     // in week 1 and reshuffle which seven every night. Both are gated now.
+    //
+    // Once the regular season ends MFL SEATS the championship bracket (real
+    // franchise ids, empty scores) before a playoff game is played. Those
+    // berths are settled, not inferred, so the writer credits them — and this
+    // test used to demand 'missed' for every unfinished-season row, which
+    // failed the derived-chain lane every night from the moment the 2026 field
+    // was seeded (Dec 2026). The rule is: mid-season, a berth only for a team
+    // MFL has actually seated in an entry bracket, and never a placement.
     for (const year of CHAMPION_BY_YEAR.keys()) {
       if (isSeasonComplete(year, CHAMPION_BY_YEAR.get(year), CURRENT_YEAR)) continue;
+      const bracketsPath = path.join(FEEDS_DIR, String(year), 'playoff-brackets.json');
+      const brackets = existsSync(bracketsPath)
+        ? JSON.parse(readFileSync(bracketsPath, 'utf8'))
+        : null;
+      const seated = getEntryBracketParticipants(
+        brackets,
+        getEntryBracketIds(THELEAGUE.slug, brackets)
+      );
       for (const [id, fr] of Object.entries<any>((franchiseHistory as any).franchises)) {
         const season = fr.yearByYear.find((y: any) => y.year === year);
         if (!season) continue;
+        // 'missed' stays allowed for a seated team: the feed and the derived
+        // file are committed by different lanes, so between the bracket sync
+        // and the next chain run the history legitimately lags the bracket.
+        const allowed = seated.has(id) ? ['missed', 'playoffs'] : ['missed'];
         expect(
-          season.playoffResult,
-          `${id} ${fr.currentName} claims a ${year} playoff result mid-season`
-        ).toBe('missed');
+          allowed,
+          `${id} ${fr.currentName} claims a ${year} playoff result mid-season: ${season.playoffResult}`
+        ).toContain(season.playoffResult);
       }
     }
   });

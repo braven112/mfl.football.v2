@@ -1,0 +1,163 @@
+---
+/**
+ * The header strip during a combined-score playoff (Archie's: Weeks 15-17,
+ * every qualifier's points added up, no head-to-head games). It replaces the
+ * score strip once the field is set, because MFL's schedule for those weeks is
+ * filler: its "games" don't count, so showing them up top was showing games
+ * that aren't real (Brandon, 2026-12-17).
+ *
+ * It reads like the Playoff Standings table: place, crest, team, total so far,
+ * with the money line after the last paid place. A signed-in owner outside the
+ * shown places is added at the end, so they always find their own team.
+ */
+import type { CombinedPlayoffView } from '../../../utils/combined-playoff';
+import type { FrontTeamArt } from './types';
+
+interface Props {
+  view: CombinedPlayoffView;
+  teams: Record<string, FrontTeamArt>;
+  /** e.g. "Week 15". */
+  weekLabel: string;
+  /** e.g. "Live", "Final", "Starts Thu". */
+  stateLabel: string;
+  href: string | null;
+  mine?: string | null;
+  limit?: number;
+}
+
+const { view, teams, weekLabel, stateLabel, href, mine = null, limit = 12 } = Astro.props;
+const shown = view.rows.slice(0, limit);
+const myRow = mine ? view.rows.find((r) => r.id === mine) : undefined;
+if (myRow && !shown.includes(myRow)) shown.push(myRow);
+const fmt = (n: number) => n.toFixed(1);
+---
+
+<nav class="pr-strip" aria-label={`Playoff standings, ${weekLabel}`}>
+  <div class="pr-strip__inner">
+    <div class="pr-strip__week">
+      <strong>Playoffs</strong>
+      <span>{weekLabel} · {stateLabel}</span>
+    </div>
+    <ol class="pr-strip__rows">
+      {shown.map((r, i) => {
+        const t = teams[r.id];
+        const afterMoney = i > 0 && shown[i - 1].rank === view.paidPlaces && r.rank > view.paidPlaces;
+        return (
+          <li class:list={['pr-strip__row', { 'pr-strip__row--paid': r.rank <= view.paidPlaces, 'pr-strip__row--mine': r.id === mine, 'pr-strip__row--line': afterMoney }]}>
+            <a class="pr-strip__team" href={href ?? t?.href}>
+              <span class="pr-strip__rank">{r.rank}</span>
+              {t?.icon || t?.crest ? (
+                <img
+                  class:list={['pr-strip__crest', { 'pr-strip__crest--round': t.round }]}
+                  src={t.icon || t.crest}
+                  alt=""
+                  width="20"
+                  height="20"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : <span class="pr-strip__crest" />}
+              <span class="pr-strip__name">{t?.name ?? r.id}</span>
+              <span class="pr-strip__total">{view.started ? fmt(r.total) : `#${r.seed}`}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+    {href && <a class="pr-strip__all" href={href}>Playoff Standings</a>}
+  </div>
+</nav>
+
+<style>
+  .pr-strip {
+    --pr-gold: #8a6500;
+    background: var(--content-bg);
+    color: var(--page-text);
+    border-bottom: 1px solid var(--content-border);
+  }
+  :global(html.dark) .pr-strip { --pr-gold: #ffd75e; }
+  .pr-strip__inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    align-items: stretch;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pr-strip__inner::-webkit-scrollbar { display: none; }
+  .pr-strip__week {
+    flex: none;
+    display: grid;
+    align-content: center;
+    gap: 0.1rem;
+    padding: 0.5rem 0.9rem;
+    border-right: 1px solid var(--content-border);
+  }
+  .pr-strip__week strong {
+    font-family: var(--font-display);
+    font-size: var(--font-size-lg);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+  .pr-strip__week span {
+    font-size: var(--font-size-3xs);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    opacity: 0.75;
+    white-space: nowrap;
+  }
+  .pr-strip__rows {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pr-strip__row {
+    flex: none;
+    display: grid;
+    align-items: center;
+    padding: 0 0.75rem;
+    border-right: 1px solid var(--content-border);
+  }
+  /* Gold marks the paid places; the money line is a gold rule after the last. */
+  .pr-strip__row--paid .pr-strip__total { color: var(--pr-gold); }
+  .pr-strip__row--line { border-left: 3px solid var(--pr-gold); }
+  .pr-strip__row--mine { background: var(--content-bg-muted); }
+  .pr-strip__team {
+    display: grid;
+    grid-template-columns: auto 1.25rem auto auto;
+    gap: 0.4rem;
+    align-items: center;
+    color: var(--page-text);
+    text-decoration: none;
+    font-size: var(--font-size-xs);
+  }
+  .pr-strip__team:hover { color: var(--page-text); text-decoration: none; }
+  .pr-strip__rank {
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-bold);
+    min-width: 1.1rem;
+    text-align: right;
+  }
+  .pr-strip__crest { width: 1.25rem; height: 1.25rem; object-fit: contain; }
+  .pr-strip__crest--round { border-radius: var(--radius-full); object-fit: cover; }
+  .pr-strip__name { white-space: nowrap; max-width: 7rem; overflow: hidden; text-overflow: ellipsis; }
+  .pr-strip__total {
+    font-family: var(--font-numeric);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--font-weight-bold);
+  }
+  .pr-strip__all {
+    flex: none;
+    display: grid;
+    place-items: center;
+    padding: 0 0.9rem;
+    margin-left: auto;
+    color: var(--page-text);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .pr-strip__all:hover { color: var(--page-text); text-decoration: underline; }
+</style>

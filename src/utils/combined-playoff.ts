@@ -59,7 +59,8 @@ export interface CombinedPlayoffRow {
   rank: number;
   /** Places gained (+) or lost (-) since the last completed week; null in the first week. */
   move: number | null;
-  playersLeft: number;
+  /** Starters still to play in the live week; null = no lineup read for this team (never shown as "Done"). */
+  playersLeft: number | null;
   projectedTotal: number;
   projectedRank: number;
   /** Dollars if the season ended now, else 0. */
@@ -122,7 +123,7 @@ export function buildCombinedPlayoff(input: CombinedPlayoffInput): CombinedPlayo
         return sum + (seasonAverage[s.id] ?? 0);
       }, 0),
     );
-    const playersLeft = currentWeek && weekState[currentWeek] === 'live' ? (scores[currentWeek]?.[s.id]?.playersLeft ?? 0) : 0;
+    const playersLeft = currentWeek && weekState[currentWeek] === 'live' ? (scores[currentWeek]?.[s.id]?.playersLeft ?? null) : 0;
     return { ...s, tier: s.tier as Exclude<MadTier, 'field'>, weekPoints, total, projectedTotal, playersLeft };
   });
 

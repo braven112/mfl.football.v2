@@ -50,7 +50,9 @@ const BEST_BALL_NAV_SLUGS = new Set<LeagueSlug>(
  */
 function linkMatchesLeague(link: NavLink, league: LeagueSlug): boolean {
   const entry = ALL_LEAGUES.find((l) => l.navSlug === league);
-  if (entry?.navLinks) return entry.navLinks.includes(link.id);
+  // An allowlist (the demo slots; a package league's paid-for pages) still
+  // never links a package page its features do not entitle.
+  if (entry?.navLinks) return entry.navLinks.includes(link.id) && packageLinkEntitled(link, entry);
   const tagged = link.leagueOnly ? leagueOnlyMatches(link.leagueOnly, league) : !BEST_BALL_NAV_SLUGS.has(league);
   return tagged && packageLinkEntitled(link, entry);
 }
@@ -65,6 +67,20 @@ function linkMatchesLeague(link: NavLink, league: LeagueSlug): boolean {
 function packageLinkEntitled(link: NavLink, entry: LeagueDefinition | undefined): boolean {
   if (!entry || !isPackageLeague(entry) || link.external || !link.path) return true;
   return !packageRouteForPath(link.path) || packageLeagueHasPath(entry, link.path);
+}
+
+/**
+ * Whether a league's nav allowlist (`navLinks`, the pages a client league has
+ * paid for) lets other surfaces link `path`. A league without an allowlist
+ * allows everything; with one, only a path some allowlisted nav link points
+ * at. The homepage asks this so it never promotes a page the nav hides.
+ */
+export function leagueNavAllows(entry: Pick<LeagueDefinition, 'navLinks'> | undefined, path: string): boolean {
+  if (!entry?.navLinks) return true;
+  const allowed = new Set(entry.navLinks);
+  return navConfig.sections.some((section) =>
+    section.links.some((link) => allowed.has(link.id) && link.path === path),
+  );
 }
 
 /** An AFL-tagged link or section also belongs to an AFL-family league. */
