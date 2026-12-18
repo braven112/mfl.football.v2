@@ -130,6 +130,8 @@ async function run(opts: {
   pf?: number[];
   config?: Record<string, number>;
   winnings?: Record<string, unknown>;
+  /** The page's clock, for the December/January Playoff Standings banner. */
+  date?: string;
 }) {
   let source = readFileSync(SOURCE, 'utf8');
   if (opts.config) {
@@ -183,6 +185,16 @@ async function run(opts: {
     String,
     RegExp,
     console,
+    ...(opts.date
+      ? {
+          Date: class extends Date {
+            constructor(...args: any[]) {
+              if (args.length) super(...(args as [any]));
+              else super(opts.date!);
+            }
+          },
+        }
+      : {}),
   });
   runInContext(source, ctx);
   await new Promise((r) => setTimeout(r, 0));
@@ -500,7 +512,8 @@ describe('module.html — the complete MESSAGE6 module', () => {
 
   it('links every team to its franchise page, root-relative', async () => {
     const { table } = await run({ withVp: true, config: { DIVISION_LEADER_SEEDS: 3, RUNNER_UP_SEEDS: 3, WILD_CARD_SEEDS: 2 } });
-    const links = all(table).filter((e) => e.tagName === 'A');
+    /* Team links only: the Playoff Standings banner is checked on its own. */
+    const links = all(table).filter((e) => e.tagName === 'A' && !e.className.split(' ').includes('mp99-promo'));
     /* Every qualifier tile and every field row, and nothing else. */
     expect(links.length).toBe(classCount(table, 'mp99-tile') + classCount(table, 'mp99-list-row'));
 
@@ -514,6 +527,19 @@ describe('module.html — the complete MESSAGE6 module', () => {
     }
     /* Each team links to ITSELF, not to a shared or off-by-one id. */
     expect(new Set(links.map((a) => a.getAttribute('href'))).size).toBe(links.length);
+  });
+
+  it('leads with a Playoff Standings banner in December and January only', async () => {
+    for (const date of ['2026-12-17T20:00:00-08:00', '2027-01-05T12:00:00-08:00']) {
+      const { body } = await run({ withVp: true, date });
+      const first = all(body[0]).find((e) => e.tagName === 'A');
+      expect(first?.className).toBe('mp99-promo');
+      expect(first?.getAttribute('href') ?? (first as any)?.href).toBe('https://mfl.football/archies/playoff-standings');
+    }
+    for (const date of ['2026-10-01T12:00:00-07:00', '2026-11-30T12:00:00-08:00']) {
+      const { table } = await run({ withVp: true, date });
+      expect(classCount(table, 'mp99-promo')).toBe(0);
+    }
   });
 
   it('caps the banner, which sits outside #madmen and is 1548px wide', () => {

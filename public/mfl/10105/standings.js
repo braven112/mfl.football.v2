@@ -29,6 +29,11 @@
   var RUNNER_UP_SEEDS       = 9;   // seeds 10-18 — one per division
   var WILD_CARD_SEEDS       = 12;  // seeds 19-30 — next best on Victory Points
 
+  /* The live Playoff Standings page (combined score, Weeks 15-17). A banner
+   * at the top of this module links to it during the playoff months
+   * (December and January). Set to '' to hide the banner. */
+  var PLAYOFF_STANDINGS_URL = 'https://mfl.football/archies/playoff-standings';
+
   /* Winnings, by MFL franchise id. MFL's accounting ledger for this league is
    * empty, so there is nothing to derive these from — they are the one figure
    * still entered by hand.
@@ -393,6 +398,27 @@
     return tr;
   }
 
+  /* A prominent link to the live Playoff Standings, first thing in the module,
+   * in December and January only (Brandon, 2026-12-17: owners land here from
+   * the MFL home page, so this is their way in). Opens in the same tab, top
+   * window, so it also works when MFL frames the module. */
+  function playoffBanner(now) {
+    var month = (now || new Date()).getMonth();
+    if (!PLAYOFF_STANDINGS_URL || (month !== 11 && month !== 0)) return null;
+    var tr = fullRow('mp99-promo-cell');
+    var a = el('a', 'mp99-promo');
+    a.href = PLAYOFF_STANDINGS_URL;
+    a.target = '_top';
+    var text = el('span', 'mp99-promo-text');
+    text.appendChild(el('span', 'mp99-promo-kicker', '\u25cf LIVE \u00b7 PLAYOFFS \u00b7 WEEKS 15\u201317'));
+    text.appendChild(el('span', 'mp99-promo-title', 'Playoff Standings'));
+    text.appendChild(el('span', 'mp99-promo-sub', 'All 30 teams, one combined score. Watch the race for the money live.'));
+    a.appendChild(text);
+    a.appendChild(el('span', 'mp99-promo-cta', 'See the race \u2192'));
+    tr.firstChild.appendChild(a);
+    return tr;
+  }
+
   function findTable() {
     return document.getElementById('wwwc') ||
            document.querySelector('#madmen table') ||
@@ -427,6 +453,9 @@
     retitleHeader(table);
     clearBody(table);
     var body = table.tBodies[0] || table;
+
+    var banner = playoffBanner();
+    if (banner) body.appendChild(banner);
 
     var byTier = { leader: [], second: [], wild: [], field: [] };
     model.entries.forEach(function (e) { byTier[e.tier].push(e); });
@@ -468,6 +497,8 @@
     if (!table) return;
     clearBody(table);
     var body = table.tBodies[0] || table;
+    var banner = playoffBanner();
+    if (banner) body.appendChild(banner);
     var tr = fullRow('mp99-error-cell', message);
     body.appendChild(tr);
     if (detail) {
