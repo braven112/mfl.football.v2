@@ -223,6 +223,7 @@ function getVisibleSections(): Array<NavSection & { _adminOnly?: boolean }> {
         if (link.leagueOnly && link.leagueOnly !== league) return false;
         if (link.siteOwnerOnly) return viewerIsSiteOwner;
         if (link.platformAdminOnly) return viewerIsPlatformAdmin;
+        if (link.commissionerOnly) return isCommissioner || viewerIsPlatformAdmin;
         if (link.visibility === 'admin' && isCommissioner) return true;
         return isLinkVisible(link, franchiseId, adminFranchiseIds);
       });

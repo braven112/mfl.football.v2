@@ -153,6 +153,22 @@
       "lede": "Thirty teams, three weeks, one combined score. Playoff Standings adds every point live, marks the money line under 4th place and shows exactly how far your team is from getting paid.",
       "image": "archies-playoff-standings.webp",
       "imageAlt": "Playoff Standings page with the prize strip, the three playoff weeks and the 30-team leaderboard"
+    },
+    {
+      "date": "2026-12-17",
+      "league": "both",
+      "type": "bug-fix",
+      "area": "live-scoring",
+      "impact": "user",
+      "summary": "Live Scoring now says when a team hasn't submitted a lineup and opens its roster, instead of showing that side of the matchup blank."
+    },
+    {
+      "date": "2026-12-16",
+      "league": "both",
+      "type": "bug-fix",
+      "area": "homepage",
+      "impact": "user",
+      "summary": "The homepage's Season Finale card now counts down to Week 14's Monday night and gives way to Playoffs Incoming once the week is over."
     }
   ]
 }

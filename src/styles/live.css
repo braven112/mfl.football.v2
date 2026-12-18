@@ -817,6 +817,16 @@ button.lv-card:focus-visible {
   padding: 0.5rem 0 0.8rem;
 }
 
+/* A side with no starters: MFL has no submitted lineup for it. Muted text, the
+   same voice as the ticker's empty note — information, not an error. */
+.lv-detail__nolineup {
+  margin: 0 0 0.4rem;
+  padding: 0 var(--lv-gutter);
+  font-size: var(--font-size-sm);
+  color: var(--content-text-muted);
+  text-align: center;
+}
+
 /* ── the matchup pair: two sides SHARING their row tracks ────────────────── */
 
 /**

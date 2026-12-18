@@ -99,6 +99,14 @@ export interface NavLink {
   platformAdminOnly?: boolean;
 
   /**
+   * Shown to the league's own commissioner (a commissioner login in THIS
+   * league) and to platform admins, whatever `visibility` says. For the
+   * commissioner's tools in a league with no admin franchise list, such as
+   * Archie's Team Branding page.
+   */
+  commissionerOnly?: boolean;
+
+  /**
    * Shown to the site owner alone, on his own franchise session in this
    * league (`isSiteOwnerIn`, src/utils/site-owner.ts), whatever `visibility`
    * says. For his personal pages (Matchup Planner), whose own gate no
