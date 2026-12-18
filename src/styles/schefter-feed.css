@@ -555,8 +555,9 @@ html.dark[data-league='afl'] .sf-post__link--external {
 
 /* ── Source Filter Tabs ── */
 .sf-source-tabs {
-  /* Kit: ui-pills owns the row (one swiping line on a phone). */
-  padding: 0 1rem;
+  /* Kit: ui-pills owns the row (one swiping line on a phone). Vertical room
+     so the pills don't sit on the header rule or the first post (Brandon 2026-12-18). */
+  padding: 0.75rem 1rem;
   margin: 0;
 }
 
@@ -716,7 +717,7 @@ html.dark[data-league='afl'] .sf-post__link--external {
   }
 
   .sf-source-tabs {
-    padding: 0 0.75rem;
+    padding: 0.75rem;
   }
 }
 
