@@ -64,7 +64,12 @@ export async function runLeague(slug, { year = getSeasonYear(), dryRun = false }
     return null;
   }
 
-  const input = buildOddsInput({ league: leagueJson, standings, schedule, format: league.playoffOdds });
+  // A league whose playoffs are a combined-score race (Archie's) ends its
+  // regular season at the qualifying week, not at MFL's lastRegularSeasonWeek:
+  // MFL's weeks after it are filler, and counting them showed "4 weeks left"
+  // and live odds during the playoffs (Brandon, 2026-12-17).
+  const lastRegularWeek = league.combinedPlayoff?.qualifiersAfterWeek;
+  const input = buildOddsInput({ league: leagueJson, standings, schedule, format: league.playoffOdds, lastRegularWeek });
   if (input.completedWeek < 1) {
     console.log(`  [${slug}] ${year}: no completed week yet — skipping`);
     return null;
