@@ -38,9 +38,11 @@ interface Props {
   fieldAfterWeek: number;
   /** The viewer's regular-season points per week, for the weeks still to come. */
   myAverage: number | null;
+  /** The league's MFL home page, where owners come from; null hides the link. */
+  mflHomeHref?: string | null;
 }
 
-const { view, teams, weeks, weekState, year, prizes, myId, kickoffText, readOk, fieldAfterWeek, myAverage } = Astro.props;
+const { view, teams, weeks, weekState, year, prizes, myId, kickoffText, readOk, fieldAfterWeek, myAverage, mflHomeHref = null } = Astro.props;
 
 const f1 = (n: number) => n.toFixed(1);
 const money = (n: number) => `$${n.toLocaleString('en-US')}`;
@@ -81,7 +83,10 @@ const meMessage = (() => {
 ---
 
 <div class="cp" data-cp-root data-live={live ? 'true' : 'false'} style={`--cp-weeks: ${view.started ? weeks.length : 1}`}>
-  <div class="cp-crumbs"><slot name="crumbs" /></div>
+  <div class="cp-crumbs">
+    <slot name="crumbs" />
+    {mflHomeHref && <a class="cta-link cp-mfl" href={mflHomeHref}>← Back to the league on MFL</a>}
+  </div>
   <header class="cp-head">
     <p class="cp-kicker">{year} Playoffs · Weeks {weeks[0]}–{weeks[weeks.length - 1]}</p>
     <h1 class="cp-title">Playoff Standings</h1>
@@ -274,8 +279,9 @@ const meMessage = (() => {
   }
 
   /* The trail sits in this page's own column, on the title's left edge. */
-  .cp-crumbs { padding: 0.75rem 0.25rem 0; }
+  .cp-crumbs { padding: 0.75rem 0.25rem 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; }
   .cp-crumbs:empty { display: none; }
+  .cp-mfl { font-size: var(--font-size-sm); white-space: nowrap; }
   .cp-head { padding: 0.25rem 0.25rem 0.5rem; }
   .cp-kicker {
     margin: 0;
