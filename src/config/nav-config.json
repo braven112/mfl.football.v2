@@ -274,6 +274,16 @@
           "description": "Every team's name, colours and marks"
         },
         {
+          "id": "archies-team-branding",
+          "label": "Team Branding",
+          "icon": "wrench",
+          "path": "/admin/branding",
+          "external": false,
+          "leagueOnly": "archies",
+          "commissionerOnly": true,
+          "description": "Commissioner only: every team's names, colors, logos and details, one team at a time or all at once from a file"
+        },
+        {
           "id": "archies-owner-activity",
           "label": "Owner Activity",
           "icon": "pulse",

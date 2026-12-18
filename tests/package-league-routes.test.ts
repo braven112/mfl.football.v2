@@ -19,7 +19,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ALL_LEAGUES, LEAGUES } from '../src/config/leagues-data.mjs';
 import { PACKAGE_ROUTES, isPackageLeague } from '../src/config/package-league-routes.mjs';
 import { KIT_DIR, syncDirectory, syncNav, syncPlan } from '../scripts/lib/package-kit.mjs';
-import { getVisibleLinks, leagueNavAllows } from '../src/utils/nav-utils';
+import { getVisibleLinks, getVisibleSections, leagueNavAllows } from '../src/utils/nav-utils';
 
 const ROOT = path.resolve(__dirname, '..');
 const PACKAGE_LEAGUES = ALL_LEAGUES.filter(isPackageLeague);
@@ -131,6 +131,20 @@ describe('the nav hides a package league link its features do not entitle', () =
     expect(visible()).toEqual(['/standings', '/playoff-standings', '/live-scoring']);
     LEAGUES.archies.features.liveScoring = false;
     expect(visible()).not.toContain('/live-scoring');
+  });
+
+  it("shows the commissioner's Team Branding link to him alone", () => {
+    // Brandon, 2026-12-17: the team-info page must be reachable by Archie's
+    // commissioner when he is signed in. `commissionerOnly` needs the role,
+    // so the role-less checks (signed out, owners) never show it.
+    const paths = (commissioner: boolean, platformAdmin = false) =>
+      getVisibleSections('archies', '0042', [], platformAdmin, commissioner)
+        .find((s) => s.id === 'archies')!
+        .links.map((l) => l.path);
+    expect(paths(true)).toContain('/admin/branding');
+    expect(paths(false, true)).toContain('/admin/branding');
+    expect(paths(false)).not.toContain('/admin/branding');
+    expect(visible()).not.toContain('/admin/branding');
   });
 
   it('and the homepage promotes only the allowlisted pages', () => {

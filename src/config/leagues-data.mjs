@@ -798,7 +798,14 @@ export const LEAGUES = {
      * (leagueNavAllows); the other pages still exist by URL. Add a link id
      * here when the league buys its page.
      */
-    navLinks: ['archies-standings', 'archies-playoff-standings', 'archies-live-scoring'],
+    navLinks: [
+      'archies-standings',
+      'archies-playoff-standings',
+      'archies-live-scoring',
+      // Not a paid page: the commissioner's own tool, shown to him alone
+      // (`commissionerOnly` in nav-config: owners never see it).
+      'archies-team-branding',
+    ],
     /** Pages come from the package-league set, entitled by `features` (package-league-routes.mjs). */
     pageKit: 'package',
     /**

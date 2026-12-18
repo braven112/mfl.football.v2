@@ -381,6 +381,11 @@ export function isLinkVisible(
   // default fails CLOSED (no admin links) rather than passing the raw map.
   adminFranchiseIds: string[] = []
 ): boolean {
+  // A commissioner's tool needs the viewer's ROLE, which this check does not
+  // have: callers that know it test `commissionerOnly` first. Everyone else
+  // is refused, so the link can never leak into a signed-out or owner view.
+  if (link.commissionerOnly) return false;
+
   // No visibility restriction means public
   if (!link.visibility || link.visibility === 'public') {
     return true;
@@ -515,6 +520,8 @@ export function getVisibleSections(
    * no franchise, so no admin-franchise list could have let them through.
    */
   platformAdmin = false,
+  /** The viewer is this league's commissioner: `commissionerOnly` links show to them (and platform admins). */
+  commissioner = false,
 ): NavSection[] {
   return navConfig.sections
     .filter(section => isSectionVisible(section, league, franchiseId, adminFranchiseIds))
@@ -523,6 +530,7 @@ export function getVisibleSections(
       links: section.links.filter(link => {
         if (!linkMatchesLeague(link, league)) return false;
         if (link.platformAdminOnly) return platformAdmin;
+        if (link.commissionerOnly) return commissioner || platformAdmin;
         return isLinkVisible(link, franchiseId, adminFranchiseIds);
       }),
     }));
