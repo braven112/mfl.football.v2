@@ -19,7 +19,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ALL_LEAGUES, LEAGUES } from '../src/config/leagues-data.mjs';
 import { PACKAGE_ROUTES, isPackageLeague } from '../src/config/package-league-routes.mjs';
 import { KIT_DIR, syncDirectory, syncNav, syncPlan } from '../scripts/lib/package-kit.mjs';
-import { getVisibleLinks } from '../src/utils/nav-utils';
+import { getVisibleLinks, leagueNavAllows } from '../src/utils/nav-utils';
 
 const ROOT = path.resolve(__dirname, '..');
 const PACKAGE_LEAGUES = ALL_LEAGUES.filter(isPackageLeague);
@@ -103,18 +103,47 @@ describe('unticking a feature', () => {
 
 describe('the nav hides a package league link its features do not entitle', () => {
   const saved = { ...LEAGUES.archies.features };
+  // Archie's paid-pages allowlist, set aside to test entitlement on its own.
+  const archies: { navLinks?: string[] } = LEAGUES.archies;
+  const savedNavLinks = archies.navLinks;
   afterEach(() => {
     Object.assign(LEAGUES.archies.features, saved);
+    archies.navLinks = savedNavLinks;
   });
-
-  it('even before the sync has run', () => {
+  const visible = () => {
     const nav = JSON.parse(readFileSync(path.join(ROOT, 'src/config/nav-config.json'), 'utf8'));
     const section = nav.sections.find((s: { id: string }) => s.id === 'archies');
-    const visible = () => getVisibleLinks(section, 'archies', null, []).map((l) => l.path);
+    return getVisibleLinks(section, 'archies', null, []).map((l) => l.path);
+  };
+
+  it('even before the sync has run', () => {
+    // Without the paid-pages allowlist, every entitled link shows.
+    delete archies.navLinks;
     expect(visible()).toContain('/pecking-order');
     LEAGUES.archies.features.powerRankings = false;
     expect(visible()).not.toContain('/pecking-order');
     expect(visible()).toContain('/schedule-strength');
+  });
+
+  it("and an allowlist (Archie's paid-for pages) narrows the nav without unlinking entitlement", () => {
+    // Brandon, 2026-12-16: Archie's nav carries only the pages the league paid
+    // for, plus Live Scoring, free this season (Playoff Standings bought 2026-12-17).
+    expect(visible()).toEqual(['/standings', '/playoff-standings', '/live-scoring']);
+    LEAGUES.archies.features.liveScoring = false;
+    expect(visible()).not.toContain('/live-scoring');
+  });
+
+  it('and the homepage promotes only the allowlisted pages', () => {
+    // PackageLeagueHome's hasPage asks this, so Archie's front page drops the
+    // news, Gauntlet, Pecking Order and transaction stories (Brandon, 2026-12-16).
+    for (const p of ['/standings', '/playoff-standings', '/live-scoring']) {
+      expect(leagueNavAllows(LEAGUES.archies, p), p).toBe(true);
+    }
+    for (const p of ['/news', '/pecking-order', '/transactions', '/rosters', '/brand', '/schedule-strength', '/boss-bowl']) {
+      expect(leagueNavAllows(LEAGUES.archies, p), p).toBe(false);
+    }
+    // A league with no allowlist (every other league) allows everything.
+    expect(leagueNavAllows({}, '/news')).toBe(true);
   });
 });
 

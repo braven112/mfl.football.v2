@@ -21,5 +21,7 @@ const { title, ...body } = Astro.props;
 ---
 
 <TheLeagueLayout title={title}>
-  <FrontPageBody {...body} />
+  <FrontPageBody {...body}>
+    <slot name="feature" slot="feature" />
+  </FrontPageBody>
 </TheLeagueLayout>
