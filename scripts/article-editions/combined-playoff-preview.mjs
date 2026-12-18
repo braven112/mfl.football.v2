@@ -41,6 +41,8 @@ import { ALIASES as NFL_CODE_ALIASES } from '../lib/nfl-logo-sources.mjs';
 const nflCode = (code) => (code ? NFL_CODE_ALIASES[String(code).toUpperCase()] ?? code : code);
 const money = (n) => `$${Math.round(n).toLocaleString('en-US')}`;
 const pts = (n) => Number(n).toFixed(2);
+/** A Skins split is paid to the cent ($2,000 / 21 = $95.24), so never round it to dollars. */
+const cents = (n) => (Number.isInteger(Number(n)) ? money(n) : `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 
 /** Opening paragraphs kept on the post: the cards and the board carry the rest. */
 const MAX_PARAGRAPHS = 3;
@@ -307,7 +309,7 @@ export async function buildRaceFactSheet(data, week, year, projectRoot, { league
     const recent = ledger.weeks.filter((w) => !skinsResult || w.week !== week).slice(-3);
     for (const w of recent) {
       const result = w.winners.length
-        ? `${w.winners.length === 1 ? `${nameOf(w.winners[0].franchiseId)} (${pts(w.winners[0].points)}) won it alone` : `${w.winners.length} teams cleared it and split it, ${money(w.payoutEach)} each`}; high score ${nameOf(w.high.franchiseId)} ${pts(w.high.points)}`
+        ? `${w.winners.length === 1 ? `${nameOf(w.winners[0].franchiseId)} (${pts(w.winners[0].points)}) won it alone` : `${w.winners.length} teams cleared it and split it, ${cents(w.payoutEach)} each`}; high score ${nameOf(w.high.franchiseId)} ${pts(w.high.points)}`
         : `nobody cleared it (high score ${nameOf(w.high.franchiseId)} ${pts(w.high.points)}), so ${money(w.carriedOut)} carried over`;
       lines.push(`  Week ${w.week}: bar ${pts(w.bar)}, pot ${money(w.pot)} — ${result}.`);
     }
@@ -316,7 +318,7 @@ export async function buildRaceFactSheet(data, week, year, projectRoot, { league
       lines.push(`  WEEK ${week} RESULT (final): the bar was ${pts(w.bar)} and the pot ${money(w.pot)}${w.carriedIn ? ` (${money(w.carriedIn)} of it carried over)` : ''}.`);
       if (w.winners.length) {
         const named = w.winners.slice(0, 12).map((x) => `${nameOf(x.franchiseId)} ${pts(x.points)}`).join(', ');
-        lines.push(`  ${w.winners.length === 1 ? 'One team cleared it and takes the whole pot' : `${w.winners.length} teams cleared it and split the pot, ${money(w.payoutEach)} each`}: ${named}${w.winners.length > 12 ? `, and ${w.winners.length - 12} more` : ''}.`);
+        lines.push(`  ${w.winners.length === 1 ? 'One team cleared it and takes the whole pot' : `${w.winners.length} teams cleared it and split the pot, ${cents(w.payoutEach)} each`}: ${named}${w.winners.length > 12 ? `, and ${w.winners.length - 12} more` : ''}.`);
       } else {
         lines.push(`  Nobody cleared it (high score ${nameOf(w.high.franchiseId)} ${pts(w.high.points)}), so ${money(w.carriedOut)} carries over.`);
       }

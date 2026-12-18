@@ -46,6 +46,8 @@ const byId = new Map(teams.map((t) => [t.franchiseId, t]));
 const nameOf = (id: string) => byId.get(id)?.nameMedium ?? byId.get(id)?.name ?? id;
 const iconOf = (id: string) => byId.get(id)?.icon ?? '';
 const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
+/** A Skins split is paid to the cent ($2,000 / 21 = $95.24), never rounded to dollars. */
+const cents = (n: number) => (Number.isInteger(Math.round(n * 100) / 100) ? money(n) : `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 const pts = (n: number) => n.toFixed(2);
 const ordinal = (n: number) => {
   const v = n % 100;
@@ -212,7 +214,7 @@ const kicker = final
         )}
         {skins.story?.map((p) => <p class="cpa-card__story">{p}</p>)}
         {skins.overNow.length > 0 && (
-          <p class="cpa-skins__line"><strong>{skins.result ? (skins.overNow.length === 1 ? 'Cleared the bar, takes the pot:' : `Cleared the bar, ${money((skins.pot ?? 0) / skins.overNow.length)} each:`) : 'Over the bar already:'}</strong> {skins.overNow.map((t) => `${nameOf(t.franchiseId)} ${pts(t.score)}`).join(', ')}</p>
+          <p class="cpa-skins__line"><strong>{skins.result ? (skins.overNow.length === 1 ? 'Cleared the bar, takes the pot:' : `Cleared the bar, ${cents((skins.pot ?? 0) / skins.overNow.length)} each:`) : 'Over the bar already:'}</strong> {skins.overNow.map((t) => `${nameOf(t.franchiseId)} ${pts(t.score)}`).join(', ')}</p>
         )}
         {skins.result && skins.overNow.length === 0 && skins.bar != null && skins.pot != null && (
           <p class="cpa-skins__line"><strong>Nobody cleared {pts(skins.bar)}:</strong> the {money(skins.pot)} carries over.</p>
@@ -241,7 +243,7 @@ const kicker = final
                     ? `Nobody over ${pts(w.bar)} · ${money(w.carriedOut)} carried over`
                     : w.winners === 1 && w.winnerId
                       ? `${nameOf(w.winnerId)} won ${money(w.pot)} alone`
-                      : `${w.winners} teams over ${pts(w.bar)} · ${money(w.payoutEach)} each`}
+                      : `${w.winners} teams over ${pts(w.bar)} · ${cents(w.payoutEach)} each`}
                 </span>
               </li>
             ))}
