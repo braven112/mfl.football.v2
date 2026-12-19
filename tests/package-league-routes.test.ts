@@ -128,8 +128,9 @@ describe('the nav hides a package league link its features do not entitle', () =
   it("and an allowlist (Archie's paid-for pages) narrows the nav without unlinking entitlement", () => {
     // Brandon, 2026-12-16: Archie's nav carries only the pages the league paid
     // for, plus Live Scoring, free this season (Playoff Standings bought 2026-12-17),
-    // and League News, the reporter's playoff articles, free this season (2026-12-18).
-    expect(visible()).toEqual(['/standings', '/playoff-standings', '/live-scoring', '/news']);
+    // and League News, the reporter's playoff articles, free this season (2026-12-18),
+    // and the Guides how-tos (2026-12-18).
+    expect(visible()).toEqual(['/standings', '/playoff-standings', '/live-scoring', '/news', '/guides']);
     LEAGUES.archies.features.liveScoring = false;
     expect(visible()).not.toContain('/live-scoring');
   });

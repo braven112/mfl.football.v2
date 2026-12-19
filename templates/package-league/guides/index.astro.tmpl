@@ -1,0 +1,11 @@
+---
+/**
+ * Guides index (__LEAGUE_SHORT__) — thin route wrapper.
+ * Shared implementation lives in components/shared/guides/GuidesIndexPage.
+ */
+import GuidesIndexPage from '../../../components/shared/guides/GuidesIndexPage.astro';
+
+export const prerender = false;
+---
+
+<GuidesIndexPage leagueSlug="__LEAGUE_SLUG__" title="Guides - __LEAGUE_SHORT__" />

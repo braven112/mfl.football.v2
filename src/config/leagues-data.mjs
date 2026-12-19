@@ -809,6 +809,9 @@ export const LEAGUES = {
       // Not a paid page: the commissioner's own tool, shown to him alone
       // (`commissionerOnly` in nav-config: owners never see it).
       'archies-team-branding',
+      // How-tos for the commissioner and members: News, Owner Map, Team
+      // Branding, Slack (Brandon, 2026-12-18).
+      'archies-guides',
     ],
     /** Pages come from the package-league set, entitled by `features` (package-league-routes.mjs). */
     pageKit: 'package',
