@@ -630,5 +630,159 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "find-league-news",
+    "title": "Find the league's articles",
+    "summary": "Where League News lives on the site, what Archie writes each week, and how to sign in.",
+    "featurePath": "/news",
+    "featureLabel": "Open League News",
+    "icon": "news",
+    "updated": "2026-12-18",
+    "leagues": [
+      "archies"
+    ],
+    "body": [
+      "Archie, the league's own reporter, writes about the playoff race and the skins pot every week. His articles live on this site, free for the rest of this season.",
+      {
+        "type": "list",
+        "heading": "Where to find them",
+        "items": [
+          "<strong>The homepage.</strong> The latest articles lead the <a href=\"/\">homepage</a>, newest first.",
+          "<strong>The menu.</strong> Open the menu on any page and tap <a href=\"/news\">League News</a> for every article in one place.",
+          "<strong>Slack, if your commissioner connects it.</strong> Each new article posts in the league's channel with a link to the full story."
+        ]
+      },
+      {
+        "type": "list",
+        "heading": "When they come out",
+        "items": [
+          "<strong>Saturday Playoff Preview, 11 AM PT.</strong> The combined-points race, the skins bar and pot, the contenders, and a map of the playoff field.",
+          "<strong>Tuesday Playoff Wrap, 10 AM PT.</strong> Where the race stands after the week, skins winners or carryover, and next week's bar and pot."
+        ]
+      },
+      {
+        "type": "list",
+        "heading": "Signing in",
+        "items": [
+          "<strong>Use your MFL login.</strong> Go to <a href=\"/login\">Sign in</a> and enter the same username and password you use on MyFantasyLeague.",
+          "<strong>Why sign in?</strong> Articles are open to everyone, but the Owner Map and the commissioner's tools only show up once you're signed in."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "owner-map-hometown",
+    "title": "Put your team on the Owner Map",
+    "summary": "Add your hometown so your team shows up on the league map and in Archie's articles.",
+    "featurePath": "/owner-map",
+    "featureLabel": "Open the Owner Map",
+    "icon": "users",
+    "updated": "2026-12-18",
+    "leagues": [
+      "archies"
+    ],
+    "body": [
+      "The Owner Map pins every team on the city it represents. It's fun on its own, and Archie uses it too: the playoff articles show a map of the field and mention where teams are from. The map is for signed-in members only.",
+      {
+        "type": "list",
+        "heading": "Add your own hometown",
+        "items": [
+          "<strong><a href=\"/login\">Sign in</a></strong> with your MFL username and password.",
+          "<strong>Open the <a href=\"/owner-map\">Owner Map</a></strong> from the menu.",
+          "<strong>Tap Pick hometown</strong> at the top, next to your team.",
+          "<strong>Type your city</strong> and choose it from the list. Your team is on the map right away. Tap <strong>Change</strong> any time to move it."
+        ]
+      },
+      {
+        "type": "list",
+        "heading": "For the commissioner",
+        "items": [
+          "<strong>Set any team.</strong> On the Owner Map, every team has a Pick button for you, so you can fill in owners who haven't done it themselves.",
+          "<strong>Or do all 99 at once</strong> on <a href=\"/admin/branding\">Team Branding</a>. See the Team Branding guide.",
+          "<strong>Get owners to do it.</strong> The quickest way is to post the Owner Map link in the league chat and ask everyone to add their city."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "team-branding",
+    "title": "Set up your teams on Team Branding",
+    "summary": "Commissioner only: set every team's hometown, names, colors and logo, plus the reporter, in one place.",
+    "featurePath": "/admin/branding",
+    "featureLabel": "Open Team Branding",
+    "icon": "wrench",
+    "updated": "2026-12-18",
+    "leagues": [
+      "archies"
+    ],
+    "body": [
+      "Team Branding is the commissioner's page for how every team looks and reads across the site. Archie's articles use all of it, so the more you fill in, the better they read. Only the commissioner sees it, in the menu once signed in.",
+      {
+        "type": "list",
+        "heading": "Edit one team",
+        "items": [
+          "<strong><a href=\"/login\">Sign in</a></strong> with the commissioner's MFL login and open <a href=\"/admin/branding\">Team Branding</a> from the menu.",
+          "<strong>Find a team</strong> and tap it to edit its hometown, team name, short name, abbreviation, colors and logo.",
+          "<strong>Tap Save team</strong>, then <strong>Publish changes</strong> when you're ready for it to go live."
+        ]
+      },
+      {
+        "type": "list",
+        "heading": "Fill in every team at once",
+        "items": [
+          "<strong>Download your team file</strong> from the Fill in every team at once section.",
+          "<strong>Fill it in</strong> by hand, or have your AI assistant (like Claude) fill it in for you.",
+          "<strong>Upload the filled-in file.</strong> We check every field and show you the changes first, so nothing goes live until you approve it."
+        ]
+      },
+      {
+        "type": "list",
+        "heading": "Logos",
+        "items": [
+          "<strong>Upload your own.</strong> Make a team logo yourself or with any free AI image tool, then upload it on the team's card."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "slack-articles",
+    "title": "Get Archie's articles in Slack",
+    "summary": "Commissioner only, optional: add a small bot so every new article posts in your league's Slack channel.",
+    "icon": "file-text",
+    "updated": "2026-12-18",
+    "leagues": [
+      "archies"
+    ],
+    "body": [
+      "This is optional and takes about 10 minutes. The bot can only post messages. It can't read your channels or DMs. You need to be an admin of the league's Slack workspace, or able to add apps to it.",
+      {
+        "type": "list",
+        "heading": "Create the bot",
+        "items": [
+          "<strong>Go to <a href=\"https://api.slack.com/apps\">Slack's app page</a></strong>, sign in, and click <strong>Create New App</strong>, then <strong>From scratch</strong>.",
+          "<strong>Name it MFL.football</strong> (you can rename it later), pick your league's workspace, and click <strong>Create App</strong>.",
+          "<strong>Give it permission to post.</strong> In the left menu, open <strong>OAuth &amp; Permissions</strong>. Under <strong>Bot Token Scopes</strong>, click <strong>Add an OAuth Scope</strong> and add <strong>chat:write</strong>, then add <strong>chat:write.customize</strong> (that one lets posts show Archie's name and picture).",
+          "<strong>Install it.</strong> At the top of the same page, click <strong>Install to Workspace</strong>, then <strong>Allow</strong>."
+        ]
+      },
+      {
+        "type": "list",
+        "heading": "Add it to your channel",
+        "items": [
+          "<strong>Open the channel</strong> where you want the articles, type <strong>/invite @MFL.football</strong> and send it."
+        ]
+      },
+      {
+        "type": "list",
+        "heading": "Send us two things",
+        "items": [
+          "<strong>The Bot User OAuth Token.</strong> It's on the OAuth &amp; Permissions page and starts with <strong>xoxb-</strong>.",
+          "<strong>The channel ID.</strong> Click the channel's name at the top of the channel. It's at the bottom of the About tab and starts with <strong>C</strong>.",
+          "<strong>Email both to Brandon.</strong> The token works like a password for the bot, so send it only to him. If it ever gets out, revoke it on the same page in one click."
+        ]
+      },
+      "Once we have them, each new article posts in that channel as Archie, with a link to the full story on the site."
+    ]
   }
 ]

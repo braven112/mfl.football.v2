@@ -294,6 +294,15 @@
           "description": "Commissioner only: every team's names, colors, logos and details, one team at a time or all at once from a file"
         },
         {
+          "id": "archies-guides",
+          "label": "Guides",
+          "icon": "file-text",
+          "path": "/guides",
+          "external": false,
+          "leagueOnly": "archies",
+          "description": "How to use the site, step by step"
+        },
+        {
           "id": "archies-owner-activity",
           "label": "Owner Activity",
           "icon": "pulse",
@@ -442,6 +451,15 @@
           "external": false,
           "leagueOnly": "sandbox",
           "description": "Ask the AI rules expert a rules question"
+        },
+        {
+          "id": "sandbox-guides",
+          "label": "Guides",
+          "icon": "file-text",
+          "path": "/guides",
+          "external": false,
+          "leagueOnly": "sandbox",
+          "description": "How to use the site, step by step"
         },
         {
           "id": "sandbox-owner-activity",

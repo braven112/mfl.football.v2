@@ -28,6 +28,10 @@ export const PACKAGE_ROUTES = {
   'brand/[team].astro': null,
   'whats-new/index.astro': null,
   'whats-new/[id].astro': null,
+  // How-to pages (Brandon, 2026-12-18: "guides on the site just like we have
+  // guides on the league"). Each guide names its leagues in guides.json.
+  'guides/index.astro': null,
+  'guides/[slug].astro': null,
   'import-rankings.astro': null,
   'front-office/trade-builder.astro': null,
   'lineup.astro': null,
