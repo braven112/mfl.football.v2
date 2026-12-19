@@ -31,6 +31,8 @@ import {
   widgetSecret,
 } from '../../../utils/beat-widget.mjs';
 
+import { APP_LEAGUE_THEMES } from '../../../config/mfl-live-app-league-themes.generated';
+
 export const prerender = false;
 
 // Each league's light-theme palette (src/themes/<id>.json), for the widget's colors.
@@ -41,12 +43,15 @@ const isHex = (v: unknown): v is string => typeof v === 'string' && /^#[0-9a-f]{
  * The widget wears the league's own two colors (Brandon, 2026-11-16): its
  * theme's primary and secondary, else its share-card color for both.
  */
-function leagueWidgetColors(league: { theme?: string; shareCard?: { primary?: string }; themeColor?: string }) {
+function leagueWidgetColors(league: { slug?: string; theme?: string; shareCard?: { primary?: string }; themeColor?: string }) {
   const light = (league.theme && THEME_LIGHT[`../../../themes/${league.theme}.json`]) || {};
   const fallback = [league.shareCard?.primary, league.themeColor].find(isHex);
   const primary = isHex(light['--color-primary']) ? light['--color-primary'] : fallback;
   const secondary = isHex(light['--color-secondary']) ? light['--color-secondary'] : primary;
-  return { primary, secondary };
+  // On a dark MFL page the widget wears the league's dark palette, the same
+  // one the app uses (generated from src/themes).
+  const dark = APP_LEAGUE_THEMES[(league as { slug?: string }).slug ?? '']?.colors;
+  return { primary, secondary, dark };
 }
 
 function headers(origin: string | null): Record<string, string> {

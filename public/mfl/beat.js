@@ -11,6 +11,26 @@
   // would frame it twice, so an older snippet that carries it loses it here.
   if (host.classList) host.classList.remove('report-wrapper');
   var root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
+  // Match the page: a dark MFL skin (Archie's) gets the dark widget. Reads the
+  // first painted background behind the widget, and again whenever the page
+  // switches its theme (a class or style change on <html> or <body>).
+  function paint() {
+    var dark = false;
+    for (var el = host.parentElement; el; el = el.parentElement) {
+      var c = getComputedStyle(el).backgroundColor.match(/[\d.]+/g);
+      if (!c || (c.length > 3 && +c[3] === 0)) continue;
+      dark = (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255 < 0.5;
+      break;
+    }
+    if (dark) host.setAttribute('data-bw-theme', 'dark'); else host.removeAttribute('data-bw-theme');
+  }
+  paint();
+  if (window.MutationObserver) {
+    var watch = new MutationObserver(paint);
+    [document.documentElement, document.body].forEach(function (n) {
+      if (n) watch.observe(n, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });
+    });
+  }
   var origin = new URL(me.src).origin;
   // A font face must be declared on the page, not in the shadow root. Our own
   // display face, served from our origin (its CORS header is in vercel.json).

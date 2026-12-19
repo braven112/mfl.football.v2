@@ -122,13 +122,13 @@ export function relativeTime(iso, now = Date.now()) {
  * Breaking red stays fixed: it means the same thing in every league.
  */
 export const WIDGET_CSS = `
-:host{display:block;margin-bottom:24px;--bw-p:#1d3a6e;--bw-s:#1d3a6e}
+:host{display:block;margin-bottom:24px;--bw-p:#1d3a6e;--bw-s:#1d3a6e;--bw-fill:var(--bw-p);--bw-on:#fff;--bw-card:#fff;--bw-raise:#f1f4f8;--bw-foot:#f8fafc;--bw-dot:#cbd5e1}
 *{box-sizing:border-box}
-.bw{--ink:#0f172a;--ink2:#334155;--dim:#64748b;--hair:#e9edf3;--tint:color-mix(in srgb,var(--bw-p) 5%,#fff);--display:"BW Display","UFC Sans Condensed","Roboto Condensed","Arial Narrow",sans-serif-condensed,system-ui,sans-serif;
-  max-width:760px;margin:0 auto;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff;border-radius:20px;overflow:hidden;text-align:left;
+.bw{--ink:#0f172a;--ink2:#334155;--dim:#64748b;--hair:#e9edf3;--tint:color-mix(in srgb,var(--bw-p) 5%,var(--bw-card));--display:"BW Display","UFC Sans Condensed","Roboto Condensed","Arial Narrow",sans-serif-condensed,system-ui,sans-serif;
+  max-width:760px;margin:0 auto;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bw-card);border-radius:20px;overflow:hidden;text-align:left;
   box-shadow:0 0 0 1px color-mix(in srgb,var(--bw-p) 12%,transparent),0 2px 4px rgba(15,23,42,.04),0 12px 28px -12px rgba(15,23,42,.14),0 36px 64px -36px rgba(15,23,42,.22)}
 .bw a{color:inherit;text-decoration:none}
-.bw-head{position:relative;display:flex;align-items:center;gap:14px;padding:20px 18px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--bw-p) 7%,#fff),#fff)}
+.bw-head{position:relative;display:flex;align-items:center;gap:14px;padding:20px 18px 16px;background:linear-gradient(180deg,color-mix(in srgb,var(--bw-p) 7%,var(--bw-card)),var(--bw-card))}
 .bw-head::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--bw-p),var(--bw-s) 55%,transparent)}
 .bw-head img{width:54px;height:54px;border-radius:50%;object-fit:cover;flex:none;padding:2px;background:linear-gradient(135deg,var(--bw-p),var(--bw-s))}
 .bw-head>div{min-width:0;padding-right:56px}
@@ -137,38 +137,38 @@ export const WIDGET_CSS = `
 .bw-new{position:absolute;top:14px;right:16px;padding:3px 10px;border-radius:999px;background:#dc2626;color:#fff;font-size:.7em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 6px 14px -6px rgba(220,38,38,.7)}
 .bw-new[hidden]{display:none}
 .bw-tab-in{position:absolute;opacity:0;pointer-events:none}
-.bw-tabs{display:flex;gap:4px;margin:14px 18px 4px;padding:4px;border-radius:12px;background:#f1f4f8;box-shadow:inset 0 0 0 1px var(--hair)}
+.bw-tabs{display:flex;gap:4px;margin:14px 18px 4px;padding:4px;border-radius:12px;background:var(--bw-raise);box-shadow:inset 0 0 0 1px var(--hair)}
 .bw-tabs label{flex:1;cursor:pointer;text-align:center;padding:8px 0;border-radius:9px;font-family:var(--display);font-weight:700;font-size:.95em;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);transition:background .15s,color .15s}
-#bw-tab-league:checked~.bw-tabs label[for=bw-tab-league],#bw-tab-all:checked~.bw-tabs label[for=bw-tab-all]{background:var(--bw-p);color:#fff;box-shadow:0 6px 14px -8px color-mix(in srgb,var(--bw-p) 80%,transparent)}
+#bw-tab-league:checked~.bw-tabs label[for=bw-tab-league],#bw-tab-all:checked~.bw-tabs label[for=bw-tab-all]{background:var(--bw-fill);color:var(--bw-on);box-shadow:0 6px 14px -8px color-mix(in srgb,var(--bw-p) 80%,transparent)}
 #bw-tab-league:focus-visible~.bw-tabs label[for=bw-tab-league],#bw-tab-all:focus-visible~.bw-tabs label[for=bw-tab-all]{outline:2px solid var(--bw-p);outline-offset:2px}
 #bw-tab-league:checked~.bw-list .bw-post:not(.bw-post--league){display:none}
 .bw-list{list-style:none;margin:0;padding:2px 0 0}
 .bw-post{padding:14px 18px;border-bottom:1px solid var(--hair)}
 .bw-post:last-child{border-bottom:0}
 .bw-link{display:flex;gap:12px;align-items:flex-start}
-.bw-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;background:#f1f4f8;box-shadow:0 0 0 2px #fff,0 0 0 3px color-mix(in srgb,var(--bw-p) 30%,transparent)}
-.bw-post--new .bw-avatar{box-shadow:0 0 0 2px #fff,0 0 0 4px #dc2626}
+.bw-avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;background:var(--bw-raise);box-shadow:0 0 0 2px var(--bw-card),0 0 0 3px color-mix(in srgb,var(--bw-p) 30%,transparent)}
+.bw-post--new .bw-avatar{box-shadow:0 0 0 2px var(--bw-card),0 0 0 4px #dc2626}
 .bw-post--new .bw-meta::after{content:"New";margin-left:8px;color:#dc2626;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:.9em}
 .bw-main{min-width:0;flex:1}
 .bw-meta{color:var(--dim);font-size:.78em;margin-bottom:3px}
 .bw-by{color:var(--ink);font-weight:700}
 .bw-badge{display:inline-block;margin-right:8px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;font-size:.9em;color:var(--bw-s)}
 .bw-badge--hot{color:#dc2626}
-.bw-badge::after{content:"";display:inline-block;width:3px;height:3px;margin-left:8px;border-radius:50%;background:#cbd5e1;vertical-align:middle}
+.bw-badge::after{content:"";display:inline-block;width:3px;height:3px;margin-left:8px;border-radius:50%;background:var(--bw-dot);vertical-align:middle}
 .bw-headline{font-family:var(--display);font-weight:700;font-size:1.3em;line-height:1.15;letter-spacing:.01em;margin:2px 0 5px;color:var(--ink)}
 .bw-body{margin:0;line-height:1.5;color:var(--ink2);white-space:pre-line}
 .bw-more::after{content:" →"}
 .bw-more{display:inline-block;margin-top:6px;font-weight:700;font-size:.88em;color:var(--bw-p)}
 .bw-link:hover .bw-headline,.bw-link:hover .bw-more{text-decoration:underline}
 .bw-link:focus-visible{outline:2px solid var(--bw-p);outline-offset:2px}
-.bw-foot{display:flex;justify-content:space-between;gap:8px;padding:13px 18px 15px;background:#f8fafc;border-top:1px solid var(--hair);font-size:.8em;color:var(--dim)}
+.bw-foot{display:flex;justify-content:space-between;gap:8px;padding:13px 18px 15px;background:var(--bw-foot);border-top:1px solid var(--hair);font-size:.8em;color:var(--dim)}
 .bw-foot a{color:var(--bw-p);font-weight:700}
 .bw-btn{display:inline-block;cursor:pointer;padding:11px 18px;border-radius:12px;font-weight:700;text-align:center;color:var(--bw-p);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bw-p) 30%,transparent)}
 .bw-ad{padding-bottom:18px}
 .bw-ad-pitch{margin:14px 18px 12px;line-height:1.5;color:var(--ink2)}
 .bw-ad-sample{margin:0 18px 8px;padding:12px 14px;border-radius:14px;background:var(--tint);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bw-p) 10%,transparent)}
 .bw-ad-actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 18px 0}
-.bw-ad .bw-btn--primary{background:var(--bw-p);color:#fff;box-shadow:0 8px 18px -10px var(--bw-p)}
+.bw-ad .bw-btn--primary{background:var(--bw-fill);color:var(--bw-on);box-shadow:0 8px 18px -10px var(--bw-p)}
 .bw-ad-note{margin:10px 18px 0;font-size:.85em;color:var(--dim)}
 `;
 
@@ -178,10 +178,41 @@ const HEX = /^#[0-9a-f]{6}$/i;
  * links, `secondary` for the small labels. Anything but a #rrggbb is ignored,
  * since the value lands inside CSS.
  */
-export function widgetCss({ primary, secondary } = {}) {
+export function widgetCss({ primary, secondary, dark } = {}) {
   const p = HEX.test(primary ?? '') ? primary : null;
   const s = HEX.test(secondary ?? '') ? secondary : p;
-  return p ? `${WIDGET_CSS}:host{--bw-p:${p};--bw-s:${s}}\n` : WIDGET_CSS;
+  const light = p ? `:host{--bw-p:${p};--bw-s:${s}}\n` : '';
+  return `${WIDGET_CSS}${light}${darkWidgetCss(dark)}`;
+}
+
+/** The neutral dark ramp, for a league with no dark palette of its own. */
+const DARK_DEFAULTS = {
+  card: '#262626',
+  border: '#3a3a3a',
+  text: '#ededed',
+  muted: '#9a9a9a',
+  accent: '#60a5fa',
+  onAccent: '#000000',
+  accentText: '#60a5fa',
+};
+
+/**
+ * The widget on a DARK MFL page (Archie's, Brandon 2026-12-18: "a dark mode
+ * site but the widget is white"). public/mfl/beat.js reads the page's own
+ * background and sets data-bw-theme="dark" on the host; this block then swaps
+ * in the league's dark palette (its app theme: card, text, accent), so the
+ * widget matches the site's dark mode rather than sitting on it as a white card.
+ * Only #rrggbb values reach the CSS.
+ */
+export function darkWidgetCss(dark = {}) {
+  const c = { ...DARK_DEFAULTS };
+  for (const k of Object.keys(c)) if (HEX.test(dark?.[k] ?? '')) c[k] = dark[k];
+  return (
+    `:host([data-bw-theme=dark]){--bw-p:${c.accentText};--bw-s:${c.accentText};--bw-fill:${c.accent};--bw-on:${c.onAccent};` +
+    `--bw-card:${c.card};--bw-raise:color-mix(in srgb,${c.text} 7%,${c.card});--bw-foot:color-mix(in srgb,#000 18%,${c.card});--bw-dot:${c.border}}\n` +
+    `:host([data-bw-theme=dark]) .bw{--ink:${c.text};--ink2:color-mix(in srgb,${c.text} 82%,${c.card});--dim:${c.muted};--hair:${c.border};` +
+    `box-shadow:0 0 0 1px ${c.border},0 12px 28px -12px rgba(0,0,0,.5)}\n`
+  );
 }
 
 /** Big news reads red in the feed, the one place it shows (no pinned strip; Brandon, 2026-11-16). */

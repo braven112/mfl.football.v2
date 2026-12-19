@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { LEAGUES } from '../src/config/leagues-data.mjs';
 import {
+  darkWidgetCss,
   widgetSnippet,
   widgetCss,
   WIDGET_CSS as BASE_CSS,
@@ -171,8 +172,19 @@ describe('league colors', () => {
   it('sets the league pair and ignores anything that is not a hex color', () => {
     expect(widgetCss({ primary: '#1c497c', secondary: '#2e8743' })).toContain(':host{--bw-p:#1c497c;--bw-s:#2e8743}');
     expect(widgetCss({ primary: '#1c497c' })).toContain('--bw-s:#1c497c');
-    expect(widgetCss({ primary: 'red;}body{display:none' })).toBe(BASE_CSS);
-    expect(widgetCss()).toBe(BASE_CSS);
+    expect(widgetCss({ primary: 'red;}body{display:none' })).toBe(BASE_CSS + darkWidgetCss());
+    expect(widgetCss()).toBe(BASE_CSS + darkWidgetCss());
+  });
+
+  it('carries a dark palette for dark MFL pages, hex values only', () => {
+    // Brandon, 2026-12-18: Archie's MFL site is dark and the widget was white.
+    const css = widgetCss({ primary: '#1d3a6e', dark: { card: '#262626', text: '#ededed', accent: '#44aaff', onAccent: '#000000', accentText: '#44aaff' } });
+    expect(css).toContain(':host([data-bw-theme=dark]){--bw-p:#44aaff');
+    expect(css).toContain('--bw-card:#262626');
+    expect(css).toContain('--bw-on:#000000');
+    expect(darkWidgetCss({ card: 'red;}body{display:none' })).toContain('--bw-card:#262626');
+    const loader = readFileSync('public/mfl/beat.js', 'utf8');
+    expect(loader).toContain("host.setAttribute('data-bw-theme', 'dark')");
   });
 
   it('loads the display face on the page, from our origin', () => {
