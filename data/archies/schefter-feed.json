@@ -2,6 +2,62 @@
   "$comment": "Archie's Fantasy Football League news feed. Starts empty; the weekly Gauntlet column is the first thing written here.",
   "posts": [
     {
+      "id": "sf_notebook_archies_20261218",
+      "timestamp": "2026-12-19T01:46:47.000Z",
+      "type": "transaction",
+      "transactionSubType": "NOTEBOOK",
+      "format": "notebook",
+      "tier": "minor",
+      "headline": "Around the league: Dec 18 notebook",
+      "body": "Notes from around the league today:\n- Freeze add the New York Giants defense\n- Freeze pick up RB, Josh Williams\n- Vikings claim RB, Raheim Sanders",
+      "franchiseIds": [
+        "0002",
+        "0047"
+      ],
+      "playerIds": [
+        "0517",
+        "17359",
+        "17062"
+      ],
+      "sourceTimestamp": "1797644807",
+      "items": [
+        {
+          "sourceTimestamp": "1797605488",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Freeze add the New York Giants defense",
+          "franchiseIds": [
+            "0002"
+          ],
+          "playerIds": [
+            "0517"
+          ]
+        },
+        {
+          "sourceTimestamp": "1797605553",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Freeze pick up RB, Josh Williams",
+          "franchiseIds": [
+            "0002"
+          ],
+          "playerIds": [
+            "17359"
+          ]
+        },
+        {
+          "sourceTimestamp": "1797644807",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Vikings claim RB, Raheim Sanders",
+          "franchiseIds": [
+            "0047"
+          ],
+          "playerIds": [
+            "17062"
+          ]
+        }
+      ],
+      "league": "archies"
+    },
+    {
       "id": "sf_2026_playoff_wrap_w14",
       "timestamp": "2026-12-18T08:24:38.277Z",
       "type": "article",
@@ -31918,6 +31974,6 @@
       }
     }
   ],
-  "lastScanTimestamp": "2026-12-18T05:05:10.713Z",
-  "lastProcessedMflTimestamp": "1797569838"
+  "lastScanTimestamp": "2026-12-19T02:04:41.664Z",
+  "lastProcessedMflTimestamp": "1797644807"
 }
