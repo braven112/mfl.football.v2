@@ -43,7 +43,10 @@ export const POST: APIRoute = async ({ request }) => {
   if (!FRANCHISE_ID.test(franchiseId)) return json({ success: false, message: 'Unknown team.' }, 400);
 
   const isCommissioner = isCommissionerOrAdminForLeague(user, league.id);
-  const setBy = user.franchiseId === franchiseId && !isCommissioner ? 'owner' : 'commissioner';
+  // Saving your OWN team is the owner's choice even when you are also the
+  // commissioner; otherwise a commissioner who owns a team would be prompted
+  // to set their city forever (src/utils/owner-map-prompt.ts).
+  const setBy = user.franchiseId === franchiseId ? 'owner' : 'commissioner';
   if (user.franchiseId !== franchiseId && !isCommissioner) {
     return json({ success: false, message: 'You can only set your own team’s hometown.' }, 403);
   }

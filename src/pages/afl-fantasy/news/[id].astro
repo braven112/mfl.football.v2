@@ -22,6 +22,7 @@ import '../../../styles/schefter-feed.css';
 import '../../../styles/schefter-article.css';
 import GauntletArticleSection from '../../../components/shared/schedule-strength/GauntletArticleSection.astro';
 import MatchupPreviewSection from '../../../components/shared/matchup-preview/MatchupPreviewSection.astro';
+import OwnerMapArticleLink from '../../../components/shared/owner-map/OwnerMapArticleLink.astro';
 import type { GauntletDerived } from '../../../utils/schedule-strength';
 import { getLeagueBySlug } from '../../../config/leagues';
 import { listLeagueData, loadLeagueData } from '../../../utils/league-data';
@@ -169,6 +170,9 @@ const formattedDate = new Date(post.timestamp).toLocaleDateString('en-US', {
           isAuthenticated={false}
         />
       </div>
+
+      <!-- Owner Map: the map is out of the menus, so every article links to it -->
+      <OwnerMapArticleLink leagueSlug="afl-fantasy" />
 
       <div class="sf-article__footer">
         <a href={r('/afl-fantasy/news')} class="sf-article__footer-link">

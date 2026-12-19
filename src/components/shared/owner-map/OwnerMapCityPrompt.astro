@@ -1,0 +1,294 @@
+---
+/**
+ * Homepage prompt: "Put your team on the Owner Map" (Brandon, 2026-12-19).
+ *
+ * The Owner Map is not in the league menus. This card is how an owner finds
+ * it: it shows ONLY to a signed-in owner of this league whose team's city
+ * the owner has not chosen (src/utils/owner-map-prompt.ts) and disappears
+ * for good once they have.
+ *
+ *   pick    → no city yet: one button straight into the picker.
+ *   confirm → the commissioner placed the team: "Looks right" saves that same
+ *             place as the owner's choice here, without leaving the page;
+ *             "Change" opens the picker.
+ *
+ * "Not now" snoozes it on this device for two weeks. The prompt at the foot
+ * of league articles is never snoozed, so the ask is never fully lost.
+ *
+ * The viewer's OWN team comes from the session via franchiseIdForLeague, not
+ * from the page's selected team (the AFL homepage can show another team's
+ * card), and both leagues have a franchise 0001.
+ */
+import { franchiseIdForLeague, getAuthUser, isAuthorizedForLeague } from '../../../utils/auth';
+import { getLeagueBySlug, type CanonicalLeagueSlug } from '../../../config/leagues';
+import { resolveLeaguePath } from '../../../utils/nav-utils';
+import { readHometowns } from '../../../utils/owner-hometowns';
+import { cityLabel } from '../../../utils/owner-map';
+import {
+  OWNER_MAP_PICK_QUERY,
+  OWNER_MAP_PROMPT_SNOOZE_DAYS,
+  ownerMapPromptDismissKey,
+  ownerMapPromptState,
+} from '../../../utils/owner-map-prompt';
+
+interface Props {
+  leagueSlug: CanonicalLeagueSlug;
+  teams: ReadonlyArray<{ franchiseId: string; name: string; icon?: string }>;
+}
+
+const { leagueSlug, teams } = Astro.props;
+const league = getLeagueBySlug(leagueSlug);
+const user = getAuthUser(Astro.request);
+const franchiseId = league && user && isAuthorizedForLeague(user, league.id) ? franchiseIdForLeague(user, league.id) : null;
+const team = franchiseId ? teams.find((t) => t.franchiseId === franchiseId) ?? null : null;
+const hometown = team ? (await readHometowns(leagueSlug))[team.franchiseId] ?? null : null;
+const state = team ? ownerMapPromptState(hometown) : null;
+
+const hideLeaguePrefix = Astro.locals.hideLeaguePrefix ?? false;
+const mapHref = resolveLeaguePath(`/${leagueSlug}/owner-map`, hideLeaguePrefix);
+const pickHref = `${mapHref}${OWNER_MAP_PICK_QUERY}`;
+---
+
+{state && team && (
+  <section
+    class="om-prompt ui-card"
+    data-om-prompt
+    data-league={leagueSlug}
+    data-dismiss-key={ownerMapPromptDismissKey(leagueSlug)}
+    data-snooze-days={OWNER_MAP_PROMPT_SNOOZE_DAYS}
+    aria-labelledby="om-prompt-title"
+  >
+    <div class="om-prompt__badge" aria-hidden="true">
+      {team.icon && <img class="om-prompt__logo" src={team.icon} alt="" width="44" height="44" />}
+      <span class="om-prompt__pin">
+        <svg viewBox="0 0 24 24" width="14" height="14" focusable="false"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+      </span>
+    </div>
+
+    <div class="om-prompt__copy" data-om-prompt-copy>
+      <p class="om-prompt__eyebrow">Owner Map</p>
+      {state === 'pick' ? (
+        <>
+          <h2 id="om-prompt-title" class="om-prompt__title">Put {team.name} on the map</h2>
+          <p class="om-prompt__text">Pick the city your team represents, usually where you grew up, and see where the rest of the league is from.</p>
+        </>
+      ) : (
+        <>
+          <h2 id="om-prompt-title" class="om-prompt__title">Is {team.name} from {cityLabel(hometown!)}?</h2>
+          <p class="om-prompt__text">Your commissioner placed you there on the Owner Map. Confirm it, or pick the city your team really represents.</p>
+        </>
+      )}
+      <p class="om-prompt__status" data-om-prompt-status role="status" hidden></p>
+    </div>
+
+    <div class="om-prompt__actions">
+      {state === 'pick' ? (
+        <a class="cta cta--primary" href={pickHref}>Pick your city</a>
+      ) : (
+        <>
+          <button
+            type="button"
+            class="cta cta--primary"
+            data-om-prompt-confirm
+            data-franchise={team.franchiseId}
+            data-name={hometown!.name}
+            data-region={hometown!.region}
+          >Looks right</button>
+          <a class="cta cta--ghost" href={pickHref}>Change</a>
+        </>
+      )}
+    </div>
+
+    <button type="button" class="om-prompt__dismiss" data-om-prompt-dismiss aria-label="Not now">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6L19 6.4 17.6 5 12 10.6Z"/></svg>
+    </button>
+  </section>
+)}
+
+<script>
+  const DAY_MS = 86_400_000;
+
+  // The card names its league, and that node is replaced on every swap, so a
+  // listener left by one league's homepage cannot act on another's
+  // (CLAUDE.md, astro:page-load gates).
+  document.addEventListener('astro:page-load', () => {
+    const card = document.querySelector<HTMLElement>('[data-om-prompt][data-league]');
+    if (!card || card.dataset.ready) return;
+    card.dataset.ready = '1';
+
+    const key = card.dataset.dismissKey ?? '';
+    const snoozeMs = Number(card.dataset.snoozeDays ?? '14') * DAY_MS;
+    try {
+      const until = Number(localStorage.getItem(key) ?? '0');
+      if (until > Date.now()) {
+        card.hidden = true;
+        return;
+      }
+    } catch {
+      /* private mode: always show */
+    }
+
+    card.querySelector('[data-om-prompt-dismiss]')?.addEventListener('click', () => {
+      try {
+        localStorage.setItem(key, String(Date.now() + snoozeMs));
+      } catch {
+        /* nothing to remember it in; hiding for this view is still right */
+      }
+      card.hidden = true;
+    });
+
+    const confirm = card.querySelector<HTMLButtonElement>('[data-om-prompt-confirm]');
+    const status = card.querySelector<HTMLElement>('[data-om-prompt-status]');
+    confirm?.addEventListener('click', async () => {
+      confirm.disabled = true;
+      try {
+        const res = await fetch(`/api/owner-map/hometown?league=${encodeURIComponent(card.dataset.league ?? '')}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            franchiseId: confirm.dataset.franchise,
+            name: confirm.dataset.name,
+            region: confirm.dataset.region,
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string };
+        if (!res.ok || !data.success) throw new Error(data.message || `Could not save (${res.status}).`);
+        card.classList.add('om-prompt--done');
+        card.querySelector('.om-prompt__actions')?.remove();
+        card.querySelector('[data-om-prompt-dismiss]')?.remove();
+        if (status) {
+          status.hidden = false;
+          status.textContent = 'Saved. Your team is on the map.';
+        }
+      } catch (error) {
+        confirm.disabled = false;
+        if (status) {
+          status.hidden = false;
+          status.textContent = error instanceof Error ? error.message : String(error);
+        }
+      }
+    });
+  });
+</script>
+
+<style>
+  .om-prompt {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 0 1rem;
+    padding: 1rem 3rem 1rem 1rem;
+    border: var(--style-card-border, 1px solid var(--content-border));
+    border-left: 4px solid var(--league-accent, var(--color-primary));
+    box-shadow: var(--style-card-shadow, none);
+    border-radius: var(--card-radius, 8px);
+    background:
+      radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--league-accent, var(--color-primary)) 10%, transparent), transparent 60%),
+      var(--card-bg);
+  }
+  .om-prompt[hidden] {
+    display: none;
+  }
+  .om-prompt__badge {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border: 2px solid var(--league-accent, var(--color-primary));
+    border-radius: 50%;
+    background: var(--content-bg);
+  }
+  .om-prompt__logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: contain;
+  }
+  .om-prompt__pin {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--card-bg);
+    border-radius: 50%;
+    background: var(--league-accent, var(--color-primary));
+    color: var(--league-palette-on-accent, #fff);
+  }
+  .om-prompt__copy {
+    flex: 1;
+    min-width: 0;
+  }
+  .om-prompt__eyebrow {
+    margin: 0 0 0.125rem;
+    font-size: var(--font-size-xs, 0.75rem);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--league-accent-fg, var(--league-accent, var(--color-primary)));
+  }
+  .om-prompt__title {
+    margin: 0;
+    font-size: var(--font-size-lg, 1.125rem);
+    line-height: 1.25;
+  }
+  .om-prompt__text {
+    margin: 0.25rem 0 0;
+    color: var(--content-text-muted);
+    line-height: 1.4;
+  }
+  .om-prompt__status {
+    margin: 0.5rem 0 0;
+    font-weight: 600;
+  }
+  .om-prompt__actions {
+    flex: none;
+    display: flex;
+    gap: 0.5rem;
+  }
+  .om-prompt__dismiss {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--content-text-muted);
+    cursor: pointer;
+  }
+  .om-prompt__dismiss:hover,
+  .om-prompt__dismiss:focus-visible {
+    background: var(--content-bg-muted);
+    color: var(--page-text);
+  }
+  /* A phone stacks the logo, the words and the buttons, and the buttons take
+     the full width (same shape as the Owner Map's own "your team" card). */
+  @media (max-width: 600px) {
+    .om-prompt {
+      flex-direction: column;
+      align-items: flex-start;
+      padding-right: 1rem;
+    }
+    .om-prompt__copy {
+      padding-right: 2rem;
+    }
+    .om-prompt__actions {
+      align-self: stretch;
+    }
+    .om-prompt__actions > :global(*) {
+      flex: 1;
+      justify-content: center;
+      text-align: center;
+    }
+  }
+</style>

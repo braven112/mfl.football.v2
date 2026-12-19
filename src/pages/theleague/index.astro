@@ -26,6 +26,7 @@ import HpStandingsCompact from '../../components/theleague/hp-sections/HpStandin
 import HpUnsignedFaCard from '../../components/theleague/hp-sections/HpUnsignedFaCard.astro';
 import HpAuctionsCard from '../../components/theleague/hp-sections/HpAuctionsCard.astro';
 import HpQuickLinks from '../../components/theleague/hp-sections/HpQuickLinks.astro';
+import OwnerMapCityPrompt from '../../components/shared/owner-map/OwnerMapCityPrompt.astro';
 import WhatsNewRow from '../../components/shared/WhatsNewRow.astro';
 import PlayerDetailsModal from '../../components/shared/PlayerDetailsModal.astro';
 import { getAuthUser, franchiseIdForLeague, isCommissionerOrAdminForLeague } from '../../utils/auth';
@@ -1037,6 +1038,8 @@ const labels = await getPersonaLabels('theleague');
         activeRosterCount={activeRosterCount}
         thisWeek={myTeamWeekWithPlayoff}
       />
+
+      <OwnerMapCityPrompt leagueSlug={THELEAGUE.slug} teams={allTeams} />
 
       {homepagePlayoffs && (
         <PlayoffOutlookLive spec={homepagePlayoffs.spec} leagueId={homepagePlayoffs.leagueId} year={homepagePlayoffs.year} />

@@ -259,6 +259,15 @@ const modes = [
     root.dataset.ownerMapReady = '1';
     unmountPicker = mountHometownPicker(root);
     mountHometownImport(root);
+    // ?pick=mine, from the homepage prompt and the article link
+    // (src/utils/owner-map-prompt.ts): open the picker on the viewer's own
+    // team, then drop the param so a reload or Back does not reopen it.
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('pick') === 'mine') {
+      url.searchParams.delete('pick');
+      history.replaceState(history.state, '', url);
+      root.querySelector<HTMLButtonElement>('.owner-map__mine [data-owner-map-pick]')?.click();
+    }
     mountOwnerMap(root)
       .then((dispose) => {
         unmount = dispose;
