@@ -131,6 +131,9 @@ const formatUpdated = (date: string) =>
     /* Kit: ui-card supplies the shared card surface; what follows is this card's own look. */
     display: flex;
     gap: 0.75rem;
+    /* border-box: with content-box, height: 100% plus the padding and border
+       made each card 34px taller than its grid cell, so it ran under the next. */
+    box-sizing: border-box;
     height: 100%;
     padding: var(--spacing-md, 1rem);
     border: var(--style-card-border, 1px solid var(--card-border));
