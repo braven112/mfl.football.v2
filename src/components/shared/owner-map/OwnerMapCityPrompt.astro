@@ -58,7 +58,7 @@ const pickHref = `${mapHref}${OWNER_MAP_PICK_QUERY}`;
     data-snooze-days={OWNER_MAP_PROMPT_SNOOZE_DAYS}
     aria-labelledby="om-prompt-title"
   >
-    <div class="om-prompt__badge" aria-hidden="true">
+    <div class="om-prompt__crest" aria-hidden="true">
       {team.icon && <img class="om-prompt__logo" src={team.icon} alt="" width="44" height="44" />}
       <span class="om-prompt__pin">
         <svg viewBox="0 0 24 24" width="14" height="14" focusable="false"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
@@ -190,7 +190,7 @@ const pickHref = `${mapHref}${OWNER_MAP_PICK_QUERY}`;
   .om-prompt[hidden] {
     display: none;
   }
-  .om-prompt__badge {
+  .om-prompt__crest {
     position: relative;
     flex: none;
     display: grid;
