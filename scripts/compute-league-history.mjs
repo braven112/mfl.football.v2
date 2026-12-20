@@ -81,8 +81,12 @@ for (const year of years) {
     .filter((n) => Number.isFinite(n) && n > 0);
   const firstPlayoffWeek = starts.length ? Math.min(...starts) : Infinity;
   if (Number.isFinite(firstPlayoffWeek)) firstPlayoffWeeks[Number(year)] = firstPlayoffWeek;
+  // A league whose pairings after some week are filler (registry
+  // `realGamesThroughWeek`, Archie's) keeps only its real games.
+  const realThrough = Number.isFinite(league?.realGamesThroughWeek) ? league.realGamesThroughWeek : Infinity;
   games.push(
     ...gamesFromSchedule(schedule, { nameOf: (id) => id, year: Number(year), firstPlayoffWeek, toArray })
+      .filter((g) => g.week <= realThrough)
   );
 }
 

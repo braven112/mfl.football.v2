@@ -392,6 +392,15 @@ export interface LeagueDefinition {
   /** A weekly Skins game over every team's score (src/utils/skins.mjs). */
   skins?: { startBar: number; pots: Array<{ throughWeek: number; amount: number }>; lastWeek: number };
   /**
+   * History posts to the league's chat + News: which career milestones
+   * (absent = all) and whether league records post the day they fall.
+   */
+  historyPosts?: { careerMilestones?: string[]; records?: boolean };
+  /** Last week of a season with real head-to-head games; later pairings are filler and History ignores them. */
+  realGamesThroughWeek?: number;
+  /** Features on as a free taste this season, beyond what the league bought (turn off when it ends). */
+  freeThisSeason?: string[];
+  /**
    * Where the league's hometown maps are framed: the lower 48 (default) or
    * all of North America, for a league with Canadian teams (Archie's).
    */
