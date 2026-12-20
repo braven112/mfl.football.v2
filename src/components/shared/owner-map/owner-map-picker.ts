@@ -35,7 +35,7 @@ const fold = (text: string) =>
 
 const placeLabel = (row: PlaceRow) =>
   row[4] === 'state'
-    ? `${row[0]} (the whole state, pinned at its middle)`
+    ? `${row[0]} (the whole ${row[1] === 'Canada' ? 'province' : 'state'}, pinned at its middle)`
     : row[4] === 'country'
       ? `${row[0]} (the whole country, pinned at its middle)`
       : `${row[0]}, ${row[1]}`;

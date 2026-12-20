@@ -34,3 +34,15 @@ describe('where the nudge shows', () => {
     expect(readFileSync(`src/pages/${slug}/news/[id].astro`, 'utf8')).toContain('<OwnerMapArticleLink');
   });
 });
+
+describe('Canadian provinces (Brandon, 2026-12-19)', () => {
+  it('every province and territory is a place, like a US state', async () => {
+    const { placeFromText } = await import('../src/utils/owner-hometowns');
+    for (const name of ['Alberta', 'British Columbia', 'Manitoba', 'New Brunswick', 'Newfoundland and Labrador', 'Nova Scotia', 'Ontario', 'Prince Edward Island', 'Quebec', 'Saskatchewan', 'Northwest Territories', 'Nunavut', 'Yukon']) {
+      const bare = placeFromText(name);
+      expect(bare?.[1], name).toBe('Canada');
+      expect(bare?.[4], name).toBe('state');
+      expect(placeFromText(`${name}, Canada`), name).toEqual(bare);
+    }
+  });
+});
