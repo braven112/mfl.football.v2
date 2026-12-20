@@ -25,6 +25,7 @@
 import type { AuthUser } from './auth';
 import { isCommissionerOrAdmin, isAuthorizedForLeague } from './auth';
 import { getLeagueById, getLeagueBySlug, type LeagueDefinition } from '../config/leagues';
+import { normalizeFranchiseId } from './franchise-id.mjs';
 
 /** MFL account names with settings access to every league. Lowercase. */
 export const PLATFORM_ADMIN_USERNAMES: readonly string[] = ['braven112'];
@@ -99,7 +100,7 @@ export function resolveViewAsUser(
 ): { user: AuthUser | null; viewingAs: string | null } {
   const own = user ?? null;
   if (!own || !requested || !isPlatformAdmin(own)) return { user: own, viewingAs: null };
-  const id = /^\d+$/.test(requested.trim()) ? requested.trim().padStart(4, '0') : requested.trim();
+  const id = normalizeFranchiseId(requested);
   if (!franchiseIds.includes(id)) return { user: own, viewingAs: null };
   return { user: { ...own, leagueId: league.id, franchiseId: id, role: 'owner' }, viewingAs: id };
 }

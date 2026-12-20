@@ -122,6 +122,11 @@ style: a colour theme carries no fonts. Plan: `docs/plans/site-styles.md`.
   (the Primetime standings board, the Primetime free-agents page, the
   front-page homepage). Reach for a token first; the per-file count of
   branches is a shrink-only baseline.
+- **A package league's homepage LAYOUT is its own setting, not the style.**
+  Primetime defaults to the news-led front page, but registry `homeLayout:
+  'league'` keeps the Primetime style and renders the shared league homepage
+  (hero + news rail with the My News tab) instead. Archie's runs that way
+  (Brandon, 2026-12-19); Sandbox keeps the front page.
 - Guard: `tests/site-styles.test.ts` — generated CSS fresh, every style names
   every token, no overlap with the colour-theme contract, Editorial all null,
   the layout sets the attribute, no raw title stripe, no raw neutral card outline, the branch baseline
