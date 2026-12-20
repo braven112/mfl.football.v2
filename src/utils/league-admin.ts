@@ -78,3 +78,28 @@ export function resolveAdministeredLeague(
 function getLeagueByIdSafe(id: string | null | undefined): LeagueDefinition | null {
   return id ? (getLeagueById(id) ?? null) : null;
 }
+
+/** The query parameter a platform admin uses to preview a page as one of a league's owners. */
+export const VIEW_AS_PARAM = 'viewAs';
+
+/**
+ * The session a page should RENDER for, when a platform admin previews a
+ * league as one of its owners (`?viewAs=<franchiseId>`).
+ *
+ * Display only. The returned user never reaches an API: every write still
+ * reads the real signed cookie, so previewing as an owner cannot act as them.
+ * Anyone who is not a platform admin, or a franchise the league does not
+ * have, gets their own session back unchanged.
+ */
+export function resolveViewAsUser(
+  user: AuthUser | null | undefined,
+  league: LeagueDefinition,
+  franchiseIds: readonly string[],
+  requested: string | null | undefined,
+): { user: AuthUser | null; viewingAs: string | null } {
+  const own = user ?? null;
+  if (!own || !requested || !isPlatformAdmin(own)) return { user: own, viewingAs: null };
+  const id = /^\d+$/.test(requested.trim()) ? requested.trim().padStart(4, '0') : requested.trim();
+  if (!franchiseIds.includes(id)) return { user: own, viewingAs: null };
+  return { user: { ...own, leagueId: league.id, franchiseId: id, role: 'owner' }, viewingAs: id };
+}

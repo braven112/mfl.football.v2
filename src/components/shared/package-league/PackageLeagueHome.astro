@@ -57,6 +57,8 @@ import { readInstallState } from '../../../utils/app-install-state';
 import { showTestDriveHero } from '../../../utils/live-scoring-test-drive';
 import type { SchefterPost } from '../../../types/schefter';
 import { liveRostersFeed } from '../../../utils/rosters/live-rosters-feed';
+import { isPlatformAdmin, resolveViewAsUser, VIEW_AS_PARAM } from '../../../utils/league-admin';
+import AdminViewAsBar from './AdminViewAsBar.astro';
 
 interface Props {
   leagueSlug: CanonicalLeagueSlug;
@@ -123,8 +125,21 @@ const base = `/${league.slug}`;
 // ?testDate= drives every date-dependent section, as on the other homepages.
 const now = parseTestDate(Astro.url.searchParams.get('testDate')) ?? new Date();
 
-const authUser = getAuthUser(Astro.request);
+const sessionUser = getAuthUser(Astro.request);
+// A platform admin can preview the page as any owner (`?viewAs=<franchiseId>`)
+// — display only; writes still use the real signed session.
+const showViewAsBar = isPlatformAdmin(sessionUser);
+const { user: authUser, viewingAs } = resolveViewAsUser(
+  sessionUser,
+  league,
+  config.teams.map((t) => t.franchiseId),
+  Astro.url.searchParams.get(VIEW_AS_PARAM),
+);
 const mine = franchiseIdForLeague(authUser, league.id);
+const viewAsKeep: Record<string, string> = Astro.url.searchParams.get('testDate')
+  ? { testDate: Astro.url.searchParams.get('testDate')! }
+  : {};
+const viewAsTeams = config.teams.map((t) => ({ franchiseId: t.franchiseId, name: t.name }));
 const teamsById: Record<string, PackageTeam> = Object.fromEntries(config.teams.map((t) => [t.franchiseId, t]));
 const teamSlugs = Object.fromEntries(config.teams.map((t) => [t.franchiseId, franchiseSlug(t)]));
 const teamHref = (id: string) =>
@@ -323,7 +338,7 @@ const heroLiveScoring =
 // installed the app, and only when the league sends notifications — the
 // banner exists to make them reachable (the same rule as the AFL's).
 const showInstallBanner =
-  !!mine && leagueHasFeature(league.slug, 'pushNotifications') && !(await readInstallState(league.id, mine));
+  !!mine && !viewingAs && leagueHasFeature(league.slug, 'pushNotifications') && !(await readInstallState(league.id, mine));
 const testMode = !!Astro.url.searchParams.get('testDate');
 
 // A league that pays page by page (registry `navLinks`) and runs a combined
@@ -367,6 +382,7 @@ const kickoffText = playoff
     ytdScoreFeeds={ytdScoreFeeds}
     seasonYear={seasonYear}
   >
+    {showViewAsBar && <AdminViewAsBar slot="admin" teams={viewAsTeams} viewingAs={viewingAs} keep={viewAsKeep} />}
     {playoff && league.combinedPlayoff && (
       <PlayoffHomeFeature
         slot="feature"
@@ -419,6 +435,7 @@ const kickoffText = playoff
     emptyText: rail.emptyText ?? `Nothing on the wire yet. The Gauntlet lands every Wednesday.`,
   }}
 >
+  {showViewAsBar && <AdminViewAsBar slot="before-hero" teams={viewAsTeams} viewingAs={viewingAs} keep={viewAsKeep} />}
   <PackageTeamSnapshot
     slot="snapshot"
     snapshot={snapshot}
