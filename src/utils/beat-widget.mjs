@@ -332,7 +332,8 @@ export function renderAdWidget({ origin, avatar, name = 'Max Insider' }) {
   );
 }
 
-/** The paste-in snippet for a league's Home Page Message. */
+/** The paste-in snippet for a league's Home Page Message. A class, not an
+ *  id: the same snippet may be pasted twice (desktop and phone layouts). */
 export function widgetSnippet({ origin, key }) {
-  return `<div id="beat-reporter"></div>\n<script src="${origin}/mfl/beat.js" data-key="${key}" defer></script>`;
+  return `<div class="beat-reporter"></div>\n<script src="${origin}/mfl/beat.js" data-key="${key}" defer></script>`;
 }

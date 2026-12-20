@@ -883,9 +883,11 @@ export const LEAGUES = {
      * Schefter scanner (scripts/lib/schefter-leagues.mjs): Max Insider's quick
      * news posts on adds, drops, claims, trades and IR (Brandon, Nov 2026).
      * Feed only: Slack carries the Gauntlet alone, and every chat lane is off,
-     * so none of these env names is set. `nflNews: false` keeps the ESPN
-     * reporters, NFL Wire, Doc Rivers and Vegas Vic out — this feed is the
-     * league's own reporter's.
+     * so none of these env names is set. The NFL news lanes (ESPN reporters,
+     * NFL Wire, Doc Rivers, Vegas Vic) were off at first; Brandon turned them
+     * on 2026-12-20 so the MFL widget's All tab carries NFL news like
+     * TheLeague's and the AFL's. The reporter's own posts still lead the
+     * League / My News tab.
      */
     schefter: {
       // "Notable + daily notebook" (Brandon, Nov 2026): 99 teams move too many
@@ -904,7 +906,6 @@ export const LEAGUES = {
         directGroupMe: false,
         groupmeListen: false,
         rogerReplies: false,
-        nflNews: false,
       },
     },
     /** Redraft league re-created on MFL over the summer — the AFL's clock. */

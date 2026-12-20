@@ -3435,8 +3435,7 @@ for (const league of LEAGUES) {
     // Scan trade bait (per-franchise availability listings → rumor-mill tips)
     totalPosts += await scanTradeBait(league);
     // The NFL news lanes (ESPN reporters, NFL Wire, Doc Rivers, Vegas Vic)
-    // run unless a league opts out with `lanes.nflNews: false` — Archie's
-    // feed is its own reporter's alone (Brandon, Nov 2026).
+    // run unless a league opts out with `lanes.nflNews: false`.
     const nflNews = league.features.nflNews !== false;
     // Scan ESPN contributors
     if (nflNews) totalPosts += await scanEspn(league);

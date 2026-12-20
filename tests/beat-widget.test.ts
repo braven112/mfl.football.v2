@@ -197,6 +197,22 @@ describe('league colors', () => {
   });
 });
 
+describe('one copy per layout', () => {
+  // Brandon, 2026-12-20: Archie's MFL page put the widget in a phones-only
+  // box (visible-xs), so desktop owners never saw it. A page may now carry a
+  // desktop copy and a phone copy; each script fills the box right before it,
+  // and a hidden copy waits until it shows before calling us.
+  it('fills the box before its own script, and loads only a shown copy', () => {
+    const loader = readFileSync('public/mfl/beat.js', 'utf8');
+    expect(loader).toContain('me.previousElementSibling');
+    expect(loader).toContain("prev.classList.contains('beat-reporter')");
+    const snip = widgetSnippet({ origin: 'https://mfl.football', key: 'k' });
+    expect(snip).toContain('<div class="beat-reporter"></div>');
+    expect(snip).not.toContain('id=');
+    expect(loader).toContain('getClientRects().length > 0');
+  });
+});
+
 describe('own card', () => {
   it('never wears the skin report-wrapper, which would frame the card twice', () => {
     expect(widgetSnippet({ origin: 'https://mfl.football', key: 'k' })).not.toContain('report-wrapper');
