@@ -1,5 +1,25 @@
 # Franchise History Pages — Insights
 
+## 2026-12-20 — A league's late-season pairings can be filler: `realGamesThroughWeek`
+
+**Context:** Archie's plays real head-to-head games Weeks 1-14 only; its
+playoffs are combined points and Skins needs no opponent, but MFL keeps
+pairing teams through Week 18 and its standings count those "wins". Career
+totals, milestones and the Record Book were all carrying filler results.
+
+**Insight:** MFL's `lastRegularSeasonWeek` cannot be trusted as "last real
+week" for a league whose format lives outside MFL. Brandon's ruling: history
+counts real games only.
+
+**Resolution:** registry `realGamesThroughWeek` (Archie's: 14).
+`compute-franchise-history` recounts W-L-T from the schedule and points from
+weekly results through that week (replacing MFL's standings record), and
+`compute-league-history` drops later games, so the ledger, owner tenures and
+League History dataset agree. Column helpers (`team-history.mjs`,
+`league-records.mjs`) take the same week so an article never quotes a number
+the History pages contradict. Points scored in filler weeks are excluded too,
+so a playoff-week score cannot set the all-time week record.
+
 ## 2026-10-25 — A head-to-head record has one source, and it is not `matchupHistory`
 
 **Context:** Brandon caught one rivalry reading 16-14 on the index and 13-14 on
