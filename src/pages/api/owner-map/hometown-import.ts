@@ -10,12 +10,13 @@
  * All or nothing: a list with any bad line saves none of it and says which
  * lines, so a commissioner fixes the list rather than guessing what landed.
  *
- * Commissioner only, for the session's own league; `?league=` is a check,
+ * The session league's commissioner, or a platform admin for any league
+ * (resolveAdministeredLeague): for a commissioner `?league=` is a check,
  * never an input (both leagues have a franchise 0001).
  */
 import type { APIRoute } from 'astro';
-import { getAuthUser, isCommissionerOrAdminForLeague } from '../../../utils/auth';
-import { getLeagueById } from '../../../config/leagues';
+import { getAuthUser } from '../../../utils/auth';
+import { resolveAdministeredLeague } from '../../../utils/league-admin';
 import { handledFailure, json, unauthorized } from '../../../utils/api-response';
 import { parseHometownImport, writeHometowns } from '../../../utils/owner-hometowns';
 
@@ -26,15 +27,12 @@ const MAX_CHARS = 20_000;
 export const POST: APIRoute = async ({ request }) => {
   const user = getAuthUser(request);
   if (!user) return unauthorized({ success: false, message: 'Sign in to import hometowns.' });
-  const league = user.leagueId ? getLeagueById(user.leagueId) : null;
-  if (!league) return unauthorized({ success: false, message: 'This session has no recognized league.' });
-  const requested = new URL(request.url).searchParams.get('league');
-  if (requested && requested !== league.slug) {
-    return unauthorized({ success: false, message: `You're signed in to a different league than this page.` });
+  const target = resolveAdministeredLeague(user, new URL(request.url).searchParams.get('league'));
+  if (!target.ok) {
+    const message = target.status === 403 ? 'Only the commissioner can import hometowns.' : target.error;
+    return json({ success: false, message }, target.status);
   }
-  if (!isCommissionerOrAdminForLeague(user, league.id)) {
-    return json({ success: false, message: 'Only the commissioner can import hometowns.' }, 403);
-  }
+  const league = target.league;
 
   let body: { text?: unknown; franchiseIds?: unknown };
   try {

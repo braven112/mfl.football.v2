@@ -10,6 +10,7 @@
 import OwnerMapPage from '../../components/shared/owner-map/OwnerMapPage.astro';
 import { franchiseIdForLeague, getAuthUser, isAuthorizedForLeague, isCommissionerOrAdminForLeague } from '../../utils/auth';
 import { readHometowns } from '../../utils/owner-hometowns';
+import { isPlatformAdmin } from '../../utils/league-admin';
 import { getLeagueBySlug } from '../../config/leagues';
 import type { OwnerTenuresFile } from '../../types/owner-tenures';
 import type { OwnerMapHistory } from '../../utils/owner-map';
@@ -28,7 +29,8 @@ export const prerender = false;
 const LEAGUE = getLeagueBySlug('theleague')!;
 
 const user = getAuthUser(Astro.request);
-if (!user || !isAuthorizedForLeague(user, LEAGUE.id)) {
+const admin = isPlatformAdmin(user);
+if (!user || (!admin && !isAuthorizedForLeague(user, LEAGUE.id))) {
   return Astro.redirect('/theleague');
 }
 const hometowns = await readHometowns(LEAGUE.slug);
@@ -41,5 +43,5 @@ const hometowns = await readHometowns(LEAGUE.slug);
   historyData={historyData}
   myFranchiseId={franchiseIdForLeague(user, LEAGUE.id)}
   hometowns={hometowns}
-  canEditAll={isCommissionerOrAdminForLeague(user, LEAGUE.id)}
+  canEditAll={admin || isCommissionerOrAdminForLeague(user, LEAGUE.id)}
 />
