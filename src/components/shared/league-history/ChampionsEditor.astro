@@ -1,0 +1,243 @@
+---
+/**
+ * League History — the commissioner's champions editor
+ * (src/utils/champions-edit.mjs, /api/admin/champions).
+ *
+ * For a league whose title race runs outside MFL's playoff brackets: one row
+ * per season, pick the champion (and, if you like, the runner-up) from that
+ * season's own teams. Saving publishes through history-champions.yml, and
+ * every History surface (owner pages, franchise titles, the Owner Map's
+ * Champions view) shows it once the History chain has run. Seasons MFL's own
+ * playoffs decided are shown locked.
+ *
+ * Rendered by the admin/champions route, which owns the gate.
+ */
+import { getLeagueBySlug, type CanonicalLeagueSlug } from '../../../config/leagues';
+import type { championSeasons } from '../../../utils/champions-edit.mjs';
+
+interface Props {
+  leagueSlug: CanonicalLeagueSlug;
+  seasons: ReturnType<typeof championSeasons>;
+}
+
+const { leagueSlug, seasons } = Astro.props;
+const league = getLeagueBySlug(leagueSlug)!;
+const nameIn = (season: Props['seasons'][number], id: string | null) =>
+  season.teams.find((t) => t.franchiseId === id)?.name ?? '';
+const editable = seasons.filter((s) => !s.locked).length;
+---
+
+<section class="champs-ed" id="champions-editor" data-league={league.slug} aria-labelledby="champs-ed-title">
+  <header class="champs-ed__head">
+    <h1 id="champs-ed-title">Champions</h1>
+    <p>
+      Name each season's champion and runner-up. They show up on the owner and franchise pages, the Owner Map and
+      everywhere else {league.name} titles are counted, about 30 minutes after you save. Come back after each season
+      to add the new champion.
+    </p>
+  </header>
+
+  {seasons.length === 0 ? (
+    <p class="champs-ed__empty">No seasons on file for this league yet.</p>
+  ) : (
+    <form class="champs-ed__form" id="champs-ed-form" novalidate>
+      <ul class="champs-ed__list">
+        {seasons.map((s) => (
+          <li class="champs-ed__season" data-year={s.year} data-champion={s.champion ?? ''} data-runner-up={s.runnerUp ?? ''}>
+            <div class="champs-ed__year">
+              <h2>{s.year}</h2>
+              {s.locked ? (
+                <span class="champs-ed__tag" data-kind="locked">From MFL's playoffs</span>
+              ) : s.champion ? (
+                <span class="champs-ed__tag" data-kind="set">Set</span>
+              ) : (
+                <span class="champs-ed__tag" data-kind="open">Not set</span>
+              )}
+            </div>
+            {s.locked ? (
+              <p class="champs-ed__locked">
+                <strong>{nameIn(s, s.champion)}</strong>
+                {s.runnerUp && <span> over {nameIn(s, s.runnerUp)}</span>}
+              </p>
+            ) : (
+              <div class="champs-ed__fields">
+                <label class="champs-ed__field">
+                  <span>Champion</span>
+                  <select name={`champion-${s.year}`} data-role="champion">
+                    <option value="">No champion yet</option>
+                    {s.teams.map((t) => (
+                      <option value={t.franchiseId} selected={t.franchiseId === s.champion}>{t.name}</option>
+                    ))}
+                  </select>
+                </label>
+                <label class="champs-ed__field">
+                  <span>Runner-up <em>(optional)</em></span>
+                  <select name={`runner-up-${s.year}`} data-role="runnerUp">
+                    <option value="">None</option>
+                    {s.teams.map((t) => (
+                      <option value={t.franchiseId} selected={t.franchiseId === s.runnerUp}>{t.name}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      {editable > 0 && (
+        <div class="champs-ed__actions">
+          <button type="submit" class="cta cta--primary" id="champs-ed-save" disabled>Save champions</button>
+          <p class="champs-ed__status" id="champs-ed-status" role="status" aria-live="polite"></p>
+        </div>
+      )}
+      <ul class="champs-ed__errors" id="champs-ed-errors" hidden></ul>
+    </form>
+  )}
+</section>
+
+<script>
+  type Edit = { year: number; champion: string; runnerUp: string };
+
+  function initChampionsEditor() {
+    const root = document.querySelector<HTMLElement>('#champions-editor[data-league]');
+    const form = root?.querySelector<HTMLFormElement>('#champs-ed-form');
+    if (!root || !form || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    const save = form.querySelector<HTMLButtonElement>('#champs-ed-save');
+    const status = form.querySelector<HTMLElement>('#champs-ed-status');
+    const errorsEl = form.querySelector<HTMLElement>('#champs-ed-errors')!;
+    const rows = Array.from(form.querySelectorAll<HTMLElement>('.champs-ed__season')).filter((r) => r.querySelector('select'));
+
+    const valueOf = (row: HTMLElement, role: string) =>
+      row.querySelector<HTMLSelectElement>(`select[data-role="${role}"]`)?.value ?? '';
+    const changed = (): Edit[] =>
+      rows
+        .map((row) => ({
+          year: Number(row.dataset.year),
+          champion: valueOf(row, 'champion'),
+          runnerUp: valueOf(row, 'runnerUp'),
+          was: [row.dataset.champion ?? '', row.dataset.runnerUp ?? ''],
+        }))
+        .filter((e) => e.champion !== e.was[0] || e.runnerUp !== e.was[1])
+        .map(({ year, champion, runnerUp }) => ({ year, champion, runnerUp }));
+
+    const setStatus = (msg: string, kind: 'ok' | 'bad' | 'muted' = 'muted') => {
+      if (!status) return;
+      status.textContent = msg;
+      status.dataset.kind = kind;
+    };
+    const showErrors = (list: string[]) => {
+      errorsEl.replaceChildren(
+        ...list.map((m) => {
+          const li = document.createElement('li');
+          li.textContent = m;
+          return li;
+        }),
+      );
+      errorsEl.hidden = list.length === 0;
+    };
+    const refresh = () => {
+      const n = changed().length;
+      if (save) save.disabled = n === 0;
+      setStatus(n ? `${n} season${n === 1 ? '' : 's'} changed.` : '');
+    };
+
+    form.addEventListener('change', () => {
+      showErrors([]);
+      refresh();
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const entries = changed();
+      if (!entries.length || !save) return;
+      const bad = entries.filter((x) => x.champion && x.champion === x.runnerUp).map((x) => `${x.year}: the champion and runner-up must be different teams.`);
+      const orphan = entries.filter((x) => !x.champion && x.runnerUp).map((x) => `${x.year}: pick a champion before a runner-up.`);
+      if (bad.length || orphan.length) return showErrors([...bad, ...orphan]);
+
+      save.disabled = true;
+      setStatus('Saving…');
+      try {
+        const res = await fetch(`/api/admin/champions?league=${encodeURIComponent(root.dataset.league || '')}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ entries }),
+        });
+        const body = (await res.json().catch(() => ({}))) as { ok?: boolean; errors?: string[] };
+        if (!res.ok || !body.ok) {
+          showErrors(body.errors?.length ? body.errors : ['Could not save. Try again.']);
+          setStatus('');
+          save.disabled = false;
+          return;
+        }
+        for (const row of rows) {
+          row.dataset.champion = valueOf(row, 'champion');
+          row.dataset.runnerUp = valueOf(row, 'runnerUp');
+        }
+        setStatus('Saved. The History pages and the Owner Map update in about 30 minutes.', 'ok');
+      } catch {
+        showErrors(['Could not reach the site. Check your connection and try again.']);
+        setStatus('');
+        save.disabled = false;
+      }
+    });
+  }
+
+  document.addEventListener('astro:page-load', initChampionsEditor);
+</script>
+
+<style is:global>
+  .champs-ed { max-width: 760px; margin: 0 auto; padding: 1rem 1rem 3rem; color: var(--page-text); }
+  .champs-ed__head h1 { margin: 0.5rem 0 0.25rem; }
+  .champs-ed__head p { margin: 0 0 1.25rem; color: var(--content-text-muted); max-width: 60ch; }
+  .champs-ed__empty { color: var(--content-text-muted); }
+  .champs-ed__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+  .champs-ed__season {
+    background: var(--card-bg);
+    border: 1px solid var(--content-border);
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+  }
+  .champs-ed__year { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.6rem; }
+  .champs-ed__year h2 { margin: 0; font-size: var(--font-size-lg); }
+  .champs-ed__tag {
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--content-bg-muted);
+    color: var(--content-text-muted);
+    white-space: nowrap;
+  }
+  .champs-ed__tag[data-kind='set'] { background: color-mix(in srgb, var(--color-success-dark) 14%, transparent); color: var(--color-success-dark); }
+  .champs-ed__locked { margin: 0; color: var(--content-text-muted); }
+  .champs-ed__locked strong { color: var(--page-text); }
+  .champs-ed__fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  @media (max-width: 560px) { .champs-ed__fields { grid-template-columns: 1fr; } }
+  .champs-ed__field { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; font-size: var(--font-size-sm); font-weight: 600; }
+  .champs-ed__field em { font-style: normal; font-weight: 400; color: var(--content-text-muted); }
+  .champs-ed__field select {
+    width: 100%;
+    min-height: var(--touch-target-min);
+    padding: 0.5rem 0.6rem;
+    border-radius: 10px;
+    border: 1px solid var(--content-border);
+    background: var(--content-bg);
+    color: var(--page-text);
+    font: inherit;
+    font-weight: 400;
+  }
+  .champs-ed__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  .champs-ed__status { margin: 0; font-size: var(--font-size-sm); color: var(--content-text-muted); }
+  .champs-ed__status:empty { display: none; }
+  .champs-ed__status[data-kind='ok'] { color: var(--color-success-dark); }
+  .champs-ed__errors { margin: 0.75rem 0 0; padding-left: 1.1rem; color: var(--color-error-dark); font-size: var(--font-size-sm); }
+</style>

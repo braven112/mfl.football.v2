@@ -69,8 +69,11 @@ const modes = [
   ...(mapData.conferences.length ? [{ id: 'conference', label: 'Conferences' }] : []),
   ...(mapData.myFranchiseId ? [{ id: 'mine', label: 'My division' }] : []),
   { id: 'rivalries', label: 'Rivalries' },
-  { id: 'champions', label: 'Champions' },
-  { id: 'playoffs', label: 'Playoff teams' },
+  // Only once the league has titles / playoff finishes on record: a league
+  // whose title race runs outside MFL (Archie's) has none until its
+  // commissioner names them (admin/champions), and an empty view reads as broken.
+  ...(pins.some((pin) => pin.titles.length) ? [{ id: 'champions', label: 'Champions' }] : []),
+  ...(pins.some((pin) => pin.playoffs.length) ? [{ id: 'playoffs', label: 'Playoff teams' }] : []),
   { id: 'tenure', label: 'Owner tenure' },
   { id: 'hometown', label: 'Hometowns' },
 ];

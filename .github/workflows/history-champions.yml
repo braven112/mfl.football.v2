@@ -1,0 +1,82 @@
+name: History Champions
+
+# Publishes a commissioner's champions edit (League History): validates it
+# again, writes the league's championship-history.json, commits, then starts
+# the Derived History Chain so owner pages, franchise titles and the Owner
+# Map's Champions view all pick it up. For leagues whose title race runs
+# outside MFL's playoff brackets (Archie's). Dispatched by
+# /api/admin/champions; can also be run by hand, which is why the script
+# re-validates instead of trusting its input.
+on:
+  workflow_dispatch:
+    inputs:
+      league:
+        description: "Registry slug, e.g. archies"
+        required: true
+        type: string
+      entries:
+        description: "JSON array of { year, champion, runnerUp? } (champion \"\" clears a season)"
+        required: true
+        type: string
+      requested_by:
+        description: "Who asked (for the commit message)"
+        required: false
+        type: string
+      dry_run:
+        description: "Validate and print only"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  # QUEUE, never cancel: two saves a minute apart are two commits.
+  group: history-champions
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ssh-key: ${{ secrets.DEPLOY_KEY }}
+          # The branch TIP when this run starts, so a queued second save is
+          # applied on top of the first.
+          ref: ${{ github.ref_name }}
+          fetch-depth: 1
+
+      - name: Setup pnpm + Node + install
+        uses: ./.github/actions/setup
+
+      - name: Apply the edit
+        env:
+          # Inputs travel as env vars, never interpolated into the script.
+          CHAMPIONS_LEAGUE: ${{ inputs.league }}
+          CHAMPIONS_ENTRIES: ${{ inputs.entries }}
+          CHAMPIONS_DRY_RUN: ${{ inputs.dry_run }}
+        run: node scripts/apply-champions-edit.mjs
+
+      - name: Commit and push
+        if: ${{ inputs.dry_run == false }}
+        uses: ./.github/actions/commit-push
+        with:
+          check-paths: data
+          add-paths: data
+          commit-message: "chore: champions edit — ${{ inputs.league }}"
+          no-changes-message: "Champions already matched — nothing to commit."
+          pull-rebase: 'true'
+
+      # The chain is the one lane that may commit the derived history files
+      # (tests/derived-chain-lane.test.ts), so start it rather than recompute
+      # here. It reads the file just committed on this branch.
+      - name: Start the Derived History Chain
+        if: ${{ inputs.dry_run == false }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_REF: ${{ github.ref_name }}
+        run: gh workflow run derived-history-chain.yml --ref "$TARGET_REF"

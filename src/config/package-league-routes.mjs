@@ -62,6 +62,10 @@ export const PACKAGE_ROUTES = {
   'rivalries/[pair].astro': 'leagueHistory',
   'owners/index.astro': 'leagueHistory',
   'owners/[slug].astro': 'leagueHistory',
+  // The commissioner names each season's champion where MFL's brackets don't
+  // (Brandon, 2026-12-19: Archie's title race runs outside MFL). Part of
+  // League History, and of the Team Branding editor that hosts the Owner Map.
+  'admin/champions.astro': ['leagueHistory', 'brandingEditor'],
   // Every league, always: private to site admins by default (owner-activity-access.ts).
   'activity.astro': null,
   // Every package league; linked only where the registry has a playoffOdds
@@ -96,6 +100,7 @@ const DATA_GATES = {
 /** Whether a route is entitled by these features (and the History-only cut). */
 function entitles(route, feature, features, historyOnly) {
   if (feature === null) return !historyOnly || HISTORY_ONLY_ROUTES.has(route);
+  if (Array.isArray(feature)) return feature.some((f) => Boolean(features?.[f]));
   return Boolean(features?.[feature]);
 }
 
