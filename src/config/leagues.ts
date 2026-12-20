@@ -494,6 +494,14 @@ export interface LeagueDefinition {
    * Distinct from `theme`, which names the league's colour PALETTE.
    */
   siteTheme?: SiteTheme;
+  /**
+   * The homepage's LAYOUT, independent of the site style. `'front'` is the
+   * news-led front page Primetime brought; `'league'` is the shared league
+   * homepage (hero + news rail with its My News tab), dressed in whichever
+   * site style the league wears. Absent: Primetime gets `'front'`, Editorial
+   * `'league'`. Archie's runs `'league'` in Primetime (Brandon, 2026-12-19).
+   */
+  homeLayout?: 'front' | 'league';
   /** Short display name for tight spaces (the site header). */
   shortName?: string;
   /** The league's mark for the shared header and layout, per theme. */

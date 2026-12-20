@@ -824,6 +824,11 @@ export const LEAGUES = {
      * homepage included (docs/plans/site-styles.md).
      */
     siteTheme: 'primetime',
+    /**
+     * The shared league homepage (hero + news rail with the My News tab) in
+     * Primetime dress, not the news-led front page (Brandon, 2026-12-19).
+     */
+    homeLayout: 'league',
     /** Short display name for the site header (the full name is too long there). */
     shortName: "Archie's",
     /**
