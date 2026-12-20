@@ -110,7 +110,7 @@ export const DESTINATIONS = {
   'sunday-ticket': { path: '/sunday-ticket', label: 'the Sunday Ticket board', leagues: BOTH },
   lineup: { path: '/lineup', label: 'your lineup', leagues: withPackageLeagues('/lineup') },
   'pecking-order': { path: '/pecking-order', label: 'the pecking order', leagues: withPackageLeagues('/pecking-order') },
-  rivalries: { path: '/rivalries', label: 'the rivalry pages', leagues: BOTH },
+  rivalries: { path: '/rivalries', label: 'the rivalry pages', leagues: withPackageLeagues('/rivalries') },
   franchises: { path: '/franchises', label: 'the franchise histories', leagues: withPackageLeagues('/franchises') },
   'draft-predictor': { path: '/draft/order', label: 'the draft order', leagues: BOTH },
   calendar: { path: '/calendar', label: 'the league calendar', leagues: withPackageLeagues('/calendar') },

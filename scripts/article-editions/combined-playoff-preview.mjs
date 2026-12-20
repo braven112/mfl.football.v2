@@ -24,7 +24,7 @@
  */
 
 import path from 'node:path';
-import { loadJSON, tryLoadJSON, flipName, normalizePosition, formatDefName, resolveDataDir } from '../article-utils/data-loaders.mjs';
+import { loadJSON, tryLoadJSON, flipName, normalizePosition, formatDefName, resolveDataDir, resolveMainRepo } from '../article-utils/data-loaders.mjs';
 import { buildCachedSystem } from '../article-utils/ai-client.mjs';
 import { articlePrompt } from '../article-utils/article-prompts.mjs';
 import { primaryLink, featureLink, linkList } from '../article-utils/article-links.mjs';
@@ -36,6 +36,7 @@ import { weekSoFar } from '../../src/utils/matchup-preview-live.mjs';
 import { selectWeekMatchups, nflWeekGames } from '../../src/utils/nfl-week-games.mjs';
 import { plainText } from '../../src/utils/article-paragraphs.mjs';
 import { placeLabel } from '../../src/utils/hometown-geo.mjs';
+import { teamHistories, teamHistoryLine } from '../../src/utils/league-history/team-history.mjs';
 import { ALIASES as NFL_CODE_ALIASES } from '../lib/nfl-logo-sources.mjs';
 
 const nflCode = (code) => (code ? NFL_CODE_ALIASES[String(code).toUpperCase()] ?? code : code);
@@ -115,6 +116,16 @@ async function loadNflWeekGames(projectRoot, year, league, week) {
     if (games.length) return games;
   }
   return [];
+}
+
+/**
+ * The League History dataset's facts for this season's teams, or null when
+ * the league has none (a column without history still runs).
+ */
+async function loadTeamHistory(projectRoot, league, lastWeek) {
+  const file = path.join(resolveMainRepo(projectRoot), LEAGUES[league].dataPath, 'derived', 'league-history.json');
+  const ds = await tryLoadJSON(file);
+  return ds?.seasons?.length ? teamHistories(ds, { lastWeek }) : null;
 }
 
 // ── The fact sheet ──────────────────────────────────────────────────────
@@ -211,6 +222,13 @@ export async function buildRaceFactSheet(data, week, year, projectRoot, { league
   const hometowns = await loadHometowns(league);
   const homeText = (id) => (hometowns[id] ? placeLabel(hometowns[id]) : null);
 
+  // Each contender's own past (Brandon, 2026-12-20): with no head-to-head
+  // games there is no series record to quote, so the history is the team's.
+  // Records stop at the league's last real week (registry
+  // `realGamesThroughWeek`): the pairings after it are filler.
+  const realThrough = reg.realGamesThroughWeek ?? null;
+  const history = await loadTeamHistory(projectRoot, league, realThrough);
+
   const playoffWeekNo = playoffWeeks.indexOf(week) + 1;
   const lines = [];
   const header = wrap
@@ -291,6 +309,8 @@ export async function buildRaceFactSheet(data, week, year, projectRoot, { league
     lines.push(`TEAM ${i + 1}: ${nameOf(id)}`);
     lines.push(`  ${ordinal(r.rank)} now with ${pts(r.total)}${inPlayoffs ? `, projected ${ordinal(r.projectedRank)} at ${pts(r.projectedTotal)}` : ''}. Seed ${r.seed} (${r.tier === 'leader' ? 'division champion' : r.tier === 'runnerUp' ? 'division runner-up' : 'wild card'}${r.record ? `, ${r.record} in the regular season` : ''}). ${divisionName(id)}.`);
     if (wrap && weekIdx >= 0 && r.weekPoints[weekIdx] != null) lines.push(`  Week ${week}: ${pts(r.weekPoints[weekIdx])} points, ${ordinal(weekRank.get(id))} of the ${view.rows.length} playoff teams that week.`);
+    const past = teamHistoryLine(history?.teams.get(id), { currentYear: year, realThroughWeek: realThrough });
+    if (past) lines.push(`  History: ${past}`);
     const home = homeText(id);
     if (home) lines.push(`  Hometown: ${home} (the city the team represents, chosen by its owner; never "based in" or where the owner lives).`);
     if (inPlayoffs && t) {
@@ -301,6 +321,12 @@ export async function buildRaceFactSheet(data, week, year, projectRoot, { league
     }
   });
   lines.push('');
+
+  if (history?.leagueRecordWeek) {
+    const rw = history.leagueRecordWeek;
+    lines.push(`LEAGUE HISTORY: records go back to ${history.firstSeason}${realThrough ? ` and count regular-season Weeks 1-${realThrough} only` : ''}. The highest single-week score in league history is ${pts(rw.points)} by ${rw.name} (Week ${rw.week}, ${rw.year}).${realThrough ? ' A playoff-week score does not count toward it, but one that tops it is worth a line.' : ' A score that beats it is a new league record; one that comes close is worth a line.'}${history.titlesOnRecord ? '' : ' Past champions are not on record yet: say nothing about titles, won or unwon.'}`);
+    lines.push('');
+  }
 
   // ── Skins ──
   if (ledger) {

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Post owner career milestones to each league's GroupMe and news feed, in
- * Schefter's voice. The franchise lane no longer posts these marks
+ * Post owner career milestones to each league's chat (GroupMe, or Slack for a
+ * league with `historyPosts`) and news feed, in the reporter's voice. The franchise lane no longer posts these marks
  * (OWNER_SCOPED_BADGES, scripts/lib/franchise-milestone-posts.mjs).
  *
  * Runs at the end of the Derived History Chain lane, after the freshly
@@ -26,7 +26,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ALL_LEAGUES, leagueUrl } from '../src/config/leagues-data.mjs';
-import { chatConfigFor } from './lib/chat.mjs';
+import { chatConfigFor, slackSenderFor } from './lib/chat.mjs';
+import { loadLeaguePersona } from './lib/persona-store.mjs';
 import { postToGroupMeCapped } from './lib/groupme-capped.mjs';
 import { getRedisConfig, redisCommand } from './lib/redis.mjs';
 import { mergeFeedIntoRedis, readFeedFromRedis } from './lib/schefter-feed-store.mjs';
@@ -45,13 +46,26 @@ export const MILESTONE_KIND = 'career-milestone';
 
 const readJson = (p) => (fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null);
 
-/** Leagues that get this lane: a GroupMe chat and an owner-tenures file. */
+/**
+ * Leagues that get this lane: a chat (GroupMe, or Slack for a league that asks
+ * for history posts) and an owner-tenures file.
+ */
 export function milestoneLeagues(leagues = ALL_LEAGUES, exists = fs.existsSync) {
-  return leagues.filter(
-    (l) =>
-      chatConfigFor(l)?.provider === 'groupme' &&
-      exists(path.join(ROOT, l.dataPath, 'derived', 'owner-tenures.json')),
-  );
+  return leagues.filter((l) => {
+    const provider = chatConfigFor(l)?.provider;
+    const chatOk = provider === 'groupme' || (provider === 'slack' && Boolean(/** @type {any} */ (l).historyPosts));
+    return chatOk && exists(path.join(ROOT, l.dataPath, 'derived', 'owner-tenures.json'));
+  });
+}
+
+/**
+ * The milestone ids a league announces: its registry list
+ * (`historyPosts.careerMilestones`), or every one. Archie's takes the win
+ * marks only (Brandon, 2026-12-20).
+ */
+export function milestoneIdsFor(league) {
+  const ids = /** @type {any} */ (league)?.historyPosts?.careerMilestones;
+  return Array.isArray(ids) ? new Set(ids) : null;
 }
 
 export const claimKey = (navSlug, key) => `groupme:${navSlug}:milestone:${key}`;
@@ -105,7 +119,8 @@ async function main() {
       continue;
     }
     const tenures = readJson(path.join(ROOT, league.dataPath, 'derived', 'owner-tenures.json'));
-    const fresh = newMilestones(tenures, known);
+    const allowed = milestoneIdsFor(league);
+    const fresh = newMilestones(tenures, known).filter((f) => !allowed || allowed.has(f.milestone.id));
     if (fresh.length === 0) {
       console.log(`${tag} Nothing new.`);
       continue;
@@ -119,15 +134,24 @@ async function main() {
     }
 
     const chat = chatConfigFor(league);
-    const botEnv = chat?.provider === 'groupme' ? chat.botEnv : '';
+    const botEnv = chat?.provider === 'groupme' ? chat.botEnv : chat?.provider === 'slack' ? chat.tokenEnv : '';
     const botId = process.env[botEnv];
+    // A Slack league posts as its persona (Archie's: "Archie"). GroupMe
+    // leagues keep their own sender and never read the persona.
+    const slackSend = chat?.provider === 'slack'
+      ? slackSenderFor(league, { persona: await loadLeaguePersona(league.slug, { log: console }) })
+      : null;
+    // Playoff trips are not on record in a league that lists only win marks
+    // (its playoffs run outside MFL), so the copy leaves them out.
+    const withPlayoffs = !allowed || [...allowed].some((id) => id.startsWith('playoffs-'));
     for (const { key, owner, milestone } of fresh) {
       const text = milestoneText({
         owner,
         milestone,
         ownerUrl: owner.slug ? leagueUrl(league, `/owners/${owner.slug}`) : null,
+        withPlayoffs,
       });
-      const post = buildOwnerMilestonePost({ league, owner, milestone, now: new Date() });
+      const post = buildOwnerMilestonePost({ league, owner, milestone, now: new Date(), withPlayoffs });
       const legacyId = legacyFeedPostId(owner.currentFranchiseId, milestone.id);
       if (dryRun) {
         console.log(`${tag} [dry-run] ${key}\n--- chat ---\n${text}\n--- feed ---\n${post.headline}\n${post.body}\n(skipped in the feed if ${legacyId ?? 'n/a'} exists)\n`);
@@ -150,6 +174,7 @@ async function main() {
         botId,
         text,
         checkStatus: true,
+        ...(slackSend ? { send: slackSend } : {}),
         onMissingBotId: () => console.warn(`${tag} ${botEnv} not set.`),
         onPosted: () => console.log(`${tag} Posted ${key}.`),
         onHttpError: (status) => console.warn(`${tag} GroupMe HTTP ${status} for ${key}.`),

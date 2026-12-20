@@ -64,6 +64,7 @@ import {
   hasDeclaredEntryBrackets,
 } from '../src/utils/playoff-entry-brackets.mjs';
 import { getLeagueBySlug } from '../src/config/leagues-data.mjs';
+import { gamesFromSchedule } from '../src/utils/record-book.mjs';
 import { isPackageLeague } from '../src/config/package-league-routes.mjs';
 import { buildAttributor } from '../src/utils/owner-tenures.mjs';
 
@@ -774,8 +775,11 @@ for (const year of years) {
   // Points for, summed from the regular season's weekly scores — only for a
   // target that asks for it, and only used where the standings row has no `pf`.
   const weeklyPointsFor = new Map();
-  if (TARGET.pointsFromWeeklyResults && weeklyResults?.weeks) {
-    const lastRegular = parseNum(leagueJson?.league?.lastRegularSeasonWeek) || Infinity;
+  // A league whose late-season pairings are filler (registry
+  // `realGamesThroughWeek`, Archie's) counts only the real weeks.
+  const realThrough = Number.isFinite(LEAGUE.realGamesThroughWeek) ? LEAGUE.realGamesThroughWeek : null;
+  if ((TARGET.pointsFromWeeklyResults || realThrough) && weeklyResults?.weeks) {
+    const lastRegular = realThrough ?? (parseNum(leagueJson?.league?.lastRegularSeasonWeek) || Infinity);
     for (const week of weeklyResults.weeks) {
       if (parseNum(week.week) > lastRegular) continue;
       for (const [id, score] of Object.entries(week.scores ?? {})) {
@@ -786,8 +790,28 @@ for (const year of years) {
 
   // Build standings rows. IMPORTANT: this array stays in MFL's feed order —
   // see the division-titles block below, which depends on it.
+  // Real games only: W-L-T recounted from the schedule's results through the
+  // league's last real week, instead of MFL's standings (which count filler).
+  const realRecord = new Map();
+  if (realThrough) {
+    for (const g of gamesFromSchedule(schedule, { nameOf: (id) => id, year, toArray })) {
+      if (g.week > realThrough) continue;
+      const rec = (id) => {
+        if (!realRecord.has(id)) realRecord.set(id, { w: 0, l: 0, t: 0 });
+        return realRecord.get(id);
+      };
+      if (g.tie && g.winnerScore === g.loserScore) {
+        rec(g.winnerId).t += 1;
+        rec(g.loserId).t += 1;
+      } else {
+        rec(g.winnerId).w += 1;
+        rec(g.loserId).l += 1;
+      }
+    }
+  }
+
   const standingsRows = toArray(standings.leagueStandings.franchise).map((f) => {
-    const { w, l, t } = parseOverallRecord(f);
+    const { w, l, t } = realThrough ? realRecord.get(f.id) ?? { w: 0, l: 0, t: 0 } : parseOverallRecord(f);
     const divTriple = parseRecord(f.divwlt);
     return {
       franchiseId: f.id,
@@ -795,7 +819,7 @@ for (const year of years) {
       wins: w,
       losses: l,
       ties: t,
-      pointsFor: f.pf == null && weeklyPointsFor.has(f.id) ? Math.round(weeklyPointsFor.get(f.id) * 100) / 100 : parseNum(f.pf),
+      pointsFor: (realThrough || f.pf == null) && weeklyPointsFor.has(f.id) ? Math.round(weeklyPointsFor.get(f.id) * 100) / 100 : parseNum(f.pf),
       h2hPct: parseNum(f.h2hpct),
       allPlayPct: parseNum(f.all_play_pct),
       divisionId: divisionMap.get(f.id),
