@@ -205,7 +205,10 @@ describe('one copy per layout', () => {
   it('fills the box before its own script, and loads only a shown copy', () => {
     const loader = readFileSync('public/mfl/beat.js', 'utf8');
     expect(loader).toContain('me.previousElementSibling');
-    expect(loader).toContain('/^beat-reporter/.test(prev.id)');
+    expect(loader).toContain("prev.classList.contains('beat-reporter')");
+    const snip = widgetSnippet({ origin: 'https://mfl.football', key: 'k' });
+    expect(snip).toContain('<div class="beat-reporter"></div>');
+    expect(snip).not.toContain('id=');
     expect(loader).toContain('getClientRects().length > 0');
   });
 });

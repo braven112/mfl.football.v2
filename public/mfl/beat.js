@@ -5,12 +5,13 @@
   if (!me) return;
   var m = location.pathname.match(/\/home\/(\d+)/) || location.search.match(/[?&]L=(\d+)/i);
   if (!m) return;
-  // A page may carry two copies, one per layout (Archie's: the desktop
-  // sidebar and the phone column, each inside MFL's hidden-xs / visible-xs
-  // boxes). Each script fills the box right before it, so the copies never
-  // fight over one id.
+  // A page may carry the same snippet twice, one per layout (Archie's: the
+  // desktop sidebar and the phone column, inside MFL's hidden-xs / visible-xs
+  // boxes). So the box is a CLASS, and each script fills the box right before
+  // it. An older snippet's id="beat-reporter" box still works.
   var prev = me.previousElementSibling;
-  var host = prev && /^beat-reporter/.test(prev.id) ? prev : document.getElementById('beat-reporter');
+  var mine = prev && (prev.id === 'beat-reporter' || (prev.classList && prev.classList.contains('beat-reporter')));
+  var host = mine ? prev : document.getElementById('beat-reporter');
   if (!host) { host = document.createElement('div'); me.parentNode.insertBefore(host, me); }
   // The widget is its own card. The skin's .report-wrapper (padding, shadow)
   // would frame it twice, so an older snippet that carries it loses it here.
