@@ -31,6 +31,7 @@ import { getPersonaLabels } from '../../utils/persona-server';
 // src/utils/live-scoring-test-drive.ts.
 import { showTestDriveHero } from '../../utils/live-scoring-test-drive';
 import AflTeamSnapshot from '../../components/afl/hp-sections/AflTeamSnapshot.astro';
+import OwnerMapCityPrompt from '../../components/shared/owner-map/OwnerMapCityPrompt.astro';
 import { resolveLeaguePath } from '../../utils/nav-utils';
 import PlayoffOutlookLive from '../../components/shared/playoffs/PlayoffOutlookLive.astro';
 import PlayoffSideStrip from '../../components/shared/playoffs/PlayoffSideStrip.astro';
@@ -596,6 +597,8 @@ const aflTopPlayers = await loadLeagueData<TopPlayersFile>(`${AFL.dataPath}/deri
     variant={inSeasonVariant ? 'in-season' : 'offseason'}
     thisWeek={myTeamWeekWithPlayoff}
   />
+
+  <OwnerMapCityPrompt slot="snapshot" leagueSlug={AFL.slug} teams={aflConfig.teams} />
 
   {homepagePlayoffs && (
     <PlayoffOutlookLive slot="snapshot" spec={homepagePlayoffs.spec} leagueId={homepagePlayoffs.leagueId} year={homepagePlayoffs.year} />

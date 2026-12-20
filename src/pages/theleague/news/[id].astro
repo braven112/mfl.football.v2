@@ -22,6 +22,7 @@ import '../../../styles/schefter-feed.css';
 import '../../../styles/schefter-article.css';
 import GauntletArticleSection from '../../../components/shared/schedule-strength/GauntletArticleSection.astro';
 import MatchupPreviewSection from '../../../components/shared/matchup-preview/MatchupPreviewSection.astro';
+import OwnerMapArticleLink from '../../../components/shared/owner-map/OwnerMapArticleLink.astro';
 import type { GauntletDerived } from '../../../utils/schedule-strength';
 import leagueConfig from '../../../data/theleague.config.json';
 import { listLeagueData, loadLeagueData } from '../../../utils/league-data';
@@ -264,6 +265,9 @@ function gradeColor(grade: string): string {
           isAuthenticated={false}
         />
       </div>
+
+      <!-- Owner Map: the map is out of the menus, so every article links to it -->
+      <OwnerMapArticleLink leagueSlug="theleague" />
 
       <!-- Back to feed -->
       <div class="sf-article__footer">

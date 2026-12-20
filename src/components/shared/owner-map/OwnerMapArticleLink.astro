@@ -1,0 +1,107 @@
+---
+/**
+ * The Owner Map link at the foot of every league article (Brandon,
+ * 2026-12-19): the map stays out of the menus, so articles are one of the
+ * two ways in (the homepage prompt, OwnerMapCityPrompt, is the other).
+ *
+ * Signed-in members of the league only, like the map itself: anyone else
+ * would be bounced off the map's sign-in gate, so for them this renders
+ * nothing. An owner whose own team's city the owner hasn't chosen gets the
+ * ask instead of the plain link, and it opens the picker on their team.
+ */
+import { franchiseIdForLeague, getAuthUser, isAuthorizedForLeague } from '../../../utils/auth';
+import { getLeagueBySlug, type CanonicalLeagueSlug } from '../../../config/leagues';
+import { resolveLeaguePath } from '../../../utils/nav-utils';
+import { readHometowns } from '../../../utils/owner-hometowns';
+import { OWNER_MAP_PICK_QUERY, ownerMapPromptState } from '../../../utils/owner-map-prompt';
+
+interface Props {
+  leagueSlug: CanonicalLeagueSlug;
+}
+
+const { leagueSlug } = Astro.props;
+const league = getLeagueBySlug(leagueSlug);
+const user = getAuthUser(Astro.request);
+const canSee = !!league && !!user && isAuthorizedForLeague(user, league.id);
+const franchiseId = canSee ? franchiseIdForLeague(user, league!.id) : null;
+const state = franchiseId ? ownerMapPromptState((await readHometowns(leagueSlug))[franchiseId]) : null;
+
+const hideLeaguePrefix = Astro.locals.hideLeaguePrefix ?? false;
+const mapHref = resolveLeaguePath(`/${leagueSlug}/owner-map`, hideLeaguePrefix);
+const href = state ? `${mapHref}${OWNER_MAP_PICK_QUERY}` : mapHref;
+const title = state === 'pick' ? 'Put your team on the Owner Map' : state === 'confirm' ? 'Is your Owner Map city right?' : 'Where is every team from?';
+const text =
+  state === 'pick'
+    ? 'Pick the city your team represents and see where the rest of the league is from.'
+    : state === 'confirm'
+      ? 'Your commissioner placed your team. Confirm it or pick the right city.'
+      : 'See the hometown every team in the league represents.';
+const cta = state === 'pick' ? 'Pick your city' : state === 'confirm' ? 'Confirm your city' : 'Open the Owner Map';
+---
+
+{canSee && (
+  <aside class="om-article-link" aria-label="Owner Map">
+    <span class="om-article-link__pin" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="18" height="18" focusable="false"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>
+    </span>
+    <div class="om-article-link__copy">
+      <p class="om-article-link__title">{title}</p>
+      <p class="om-article-link__text">{text}</p>
+    </div>
+    <a class="cta cta--ghost om-article-link__cta" href={href}>{cta}</a>
+  </aside>
+)}
+
+<style>
+  .om-article-link {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    margin: 0 1.25rem 1.25rem;
+    padding: 0.875rem 1rem;
+    border: var(--style-card-border, 1px solid var(--content-border));
+    border-radius: var(--card-radius, 8px);
+    background:
+      radial-gradient(120% 160% at 0% 0%, color-mix(in srgb, var(--league-accent, var(--color-primary)) 9%, transparent), transparent 60%),
+      var(--content-bg-muted);
+  }
+  .om-article-link__pin {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--league-accent, var(--color-primary));
+    color: var(--league-palette-on-accent, #fff);
+  }
+  .om-article-link__copy {
+    flex: 1;
+    min-width: 0;
+  }
+  .om-article-link__title {
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .om-article-link__text {
+    margin: 0.125rem 0 0;
+    font-size: var(--font-size-sm, 0.875rem);
+    color: var(--content-text-muted);
+    line-height: 1.4;
+  }
+  .om-article-link__cta {
+    flex: none;
+  }
+  @media (max-width: 600px) {
+    .om-article-link {
+      flex-wrap: wrap;
+      margin: 0 0.75rem 1rem;
+    }
+    .om-article-link__cta {
+      flex-basis: 100%;
+      justify-content: center;
+      text-align: center;
+    }
+  }
+</style>

@@ -224,8 +224,8 @@ const modes = [
         <h2 id="owner-map-picker-title" class="owner-map-picker__title" data-picker-title>Hometown</h2>
         <button type="button" class="owner-map__panel-close" data-picker-close aria-label="Close">×</button>
       </div>
-      <p class="owner-map-picker__hint">The city the team represents, usually where its owner grew up. A whole state or country works too.</p>
-      <label class="owner-map-picker__label" for="owner-map-picker-input">City or state</label>
+      <p class="owner-map-picker__hint">The city the team represents, usually where its owner grew up. A whole state, province or country works too.</p>
+      <label class="owner-map-picker__label" for="owner-map-picker-input">City, state or province</label>
       <input
         id="owner-map-picker-input"
         class="owner-map-picker__input"
@@ -259,6 +259,15 @@ const modes = [
     root.dataset.ownerMapReady = '1';
     unmountPicker = mountHometownPicker(root);
     mountHometownImport(root);
+    // ?pick=mine, from the homepage prompt and the article link
+    // (src/utils/owner-map-prompt.ts): open the picker on the viewer's own
+    // team, then drop the param so a reload or Back does not reopen it.
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('pick') === 'mine') {
+      url.searchParams.delete('pick');
+      history.replaceState(history.state, '', url);
+      root.querySelector<HTMLButtonElement>('.owner-map__mine [data-owner-map-pick]')?.click();
+    }
     mountOwnerMap(root)
       .then((dispose) => {
         unmount = dispose;

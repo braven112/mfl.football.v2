@@ -11,12 +11,14 @@
  *
  * What goes in:
  *   - every US state, placed at its middle (for "pin the middle of New Mexico")
+ *   - every Canadian province and territory, the same way (Brandon, 2026-12-19:
+ *     Archie's has owners across the prairies who gave only a province)
  *   - every other country, placed at its middle (for an owner whose city is not known yet)
  *   - every US town of 1,000 people or more (the smallest the source has)
  *   - every city elsewhere of 100,000 or more
  *
  * Each row is [name, region, lat, lng, kind] where region is a state code for
- * a US city, 'US' for a state, a country name for a city elsewhere and empty
+ * a US city, 'US' for a state, 'Canada' for a province, a country name for a city elsewhere and empty
  * for a country, and kind is 'city', 'state' or 'country'. Sorted
  * by population so the search can return the first matches it finds.
  */
@@ -51,6 +53,30 @@ const STATE_CODES = {
 
 const round = (n) => Math.round(n * 1000) / 1000;
 
+/**
+ * Canada's provinces and territories, region 'Canada', kind 'state' so they
+ * behave exactly like a US state. No bundled atlas has province outlines, so
+ * the middles are written here: the geographic centre of each province's
+ * mainland (Newfoundland and Labrador's on the island of Newfoundland, where
+ * nearly everyone lives; the territories' near their southern population
+ * belt rather than out in the Arctic islands).
+ */
+const CANADA_PROVINCES = [
+  ['Alberta', 55.0, -115.0],
+  ['British Columbia', 53.7, -127.6],
+  ['Manitoba', 54.9, -97.4],
+  ['New Brunswick', 46.5, -66.2],
+  ['Newfoundland and Labrador', 48.6, -56.0],
+  ['Nova Scotia', 45.0, -63.0],
+  ['Ontario', 50.0, -85.0],
+  ['Prince Edward Island', 46.4, -63.2],
+  ['Quebec', 52.9, -73.5],
+  ['Saskatchewan', 54.4, -106.0],
+  ['Northwest Territories', 63.0, -119.0],
+  ['Nunavut', 66.0, -95.0],
+  ['Yukon', 63.0, -135.5],
+];
+
 /** Area-weighted centroid of a state's or country's largest ring: its mainland. */
 function stateMiddle(geometry) {
   const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates;
@@ -81,6 +107,9 @@ for (const f of feature(states, states.objects.states).features) {
   if (!code) continue;
   const middle = stateMiddle(f.geometry);
   rows.push({ row: [f.properties.name, 'US', round(middle.lat), round(middle.lng), 'state'], population: Infinity });
+}
+for (const [name, lat, lng] of CANADA_PROVINCES) {
+  rows.push({ row: [name, 'Canada', lat, lng, 'state'], population: Infinity });
 }
 for (const f of feature(world, world.objects.countries).features) {
   const name = f.properties.name;

@@ -25,7 +25,7 @@ export type PlaceRow = [string, string, number, number, PlaceKind];
 
 export interface StoredHometown {
   name: string;
-  /** A US state code for a city, 'US' for a state, a country name for a city abroad, '' for a country. */
+  /** A US state code for a city, 'US' for a state, 'Canada' for a province, a country name for a city abroad, '' for a country. */
   region: string;
   lat: number;
   lng: number;
@@ -43,7 +43,7 @@ export function findPlace(name: string, region: string): PlaceRow | null {
 
 /**
  * A place as a person types it: "Seattle, WA", "Toronto, Canada", "Florida"
- * (a state), "Australia" (a country). Splits on the LAST comma, so a name
+ * (a state), "Alberta" (a province), "Australia" (a country). Splits on the LAST comma, so a name
  * with a comma in it still reads. Exact names only: the import is for a list
  * someone checked, not a search.
  */
@@ -51,7 +51,7 @@ export function placeFromText(text: string): PlaceRow | null {
   const trimmed = text.trim();
   const comma = trimmed.lastIndexOf(',');
   if (comma > 0) return findPlace(trimmed.slice(0, comma).trim(), trimmed.slice(comma + 1).trim());
-  return findPlace(trimmed, 'US') ?? findPlace(trimmed, '');
+  return findPlace(trimmed, 'US') ?? findPlace(trimmed, 'Canada') ?? findPlace(trimmed, '');
 }
 
 export interface HometownImport {
