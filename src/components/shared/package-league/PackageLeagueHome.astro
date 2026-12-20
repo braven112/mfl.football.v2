@@ -136,9 +136,13 @@ const { user: authUser, viewingAs } = resolveViewAsUser(
   Astro.url.searchParams.get(VIEW_AS_PARAM),
 );
 const mine = franchiseIdForLeague(authUser, league.id);
-const viewAsKeep: Record<string, string> = Astro.url.searchParams.get('testDate')
-  ? { testDate: Astro.url.searchParams.get('testDate')! }
-  : {};
+// Carry the other preview params through the picker's GET form.
+const viewAsKeep: Record<string, string> = Object.fromEntries(
+  ['testDate', 'theme'].flatMap((k) => {
+    const v = Astro.url.searchParams.get(k);
+    return v ? [[k, v]] : [];
+  }),
+);
 const viewAsTeams = config.teams.map((t) => ({ franchiseId: t.franchiseId, name: t.name }));
 const teamsById: Record<string, PackageTeam> = Object.fromEntries(config.teams.map((t) => [t.franchiseId, t]));
 const teamSlugs = Object.fromEntries(config.teams.map((t) => [t.franchiseId, franchiseSlug(t)]));
@@ -153,7 +157,8 @@ const signInHref = loginUrlForRequest(Astro, league);
 // front page (PackageFrontPage), Editorial the classic shared page. One
 // setting for the whole site (registry `siteTheme`, or a `?theme=` preview).
 const frontPage =
-  resolveSiteTheme(league.slug, Astro.locals.siteThemePreview) === 'primetime' && league.homeLayout !== 'league';
+  (league.homeLayout ?? (resolveSiteTheme(league.slug, Astro.locals.siteThemePreview) === 'primetime' ? 'front' : 'league')) ===
+  'front';
 
 // ── Results-shaped data: the SEASON year ─────────────────────────────────────
 const seasonYear = getCurrentSeasonYear(now);

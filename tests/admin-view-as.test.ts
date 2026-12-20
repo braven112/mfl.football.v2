@@ -4,9 +4,10 @@ import { getLeagueBySlug } from '../src/config/leagues';
 import type { AuthUser } from '../src/utils/auth';
 
 const archies = getLeagueBySlug('archies')!;
+const theleagueId = getLeagueBySlug('theleague')!.id;
 const ids = ['0001', '0002', '0099'];
-const admin: AuthUser = { id: 'a', name: 'braven112', franchiseId: '0001', leagueId: '13522', role: 'owner' };
-const owner: AuthUser = { id: 'b', name: 'someone', franchiseId: '0005', leagueId: '13522', role: 'commissioner' };
+const admin: AuthUser = { id: 'a', name: 'braven112', franchiseId: '0001', leagueId: theleagueId, role: 'owner' };
+const owner: AuthUser = { id: 'b', name: 'someone', franchiseId: '0005', leagueId: theleagueId, role: 'commissioner' };
 
 describe('resolveViewAsUser', () => {
   it('lets a platform admin render as one of the league\'s owners', () => {
