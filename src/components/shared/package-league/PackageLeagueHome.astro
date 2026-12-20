@@ -420,6 +420,7 @@ const kickoffText = playoff
   }}
   quickLinksAuthenticated={!!authUser}
   quickLinks={quickLinks}
+  showQuickLinks={league.homeExplore !== false}
   whatsNew={hasPage('/whats-new') ? {
     entries: whatsNew,
     basePath: hide ? '' : base,

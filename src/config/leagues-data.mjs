@@ -829,6 +829,8 @@ export const LEAGUES = {
      * Primetime dress, not the news-led front page (Brandon, 2026-12-19).
      */
     homeLayout: 'league',
+    /** No Explore tiles: don't advertise every page yet (Brandon, 2026-12-19). */
+    homeExplore: false,
     /** Short display name for the site header (the full name is too long there). */
     shortName: "Archie's",
     /**

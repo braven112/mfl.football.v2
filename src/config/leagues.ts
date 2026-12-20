@@ -502,6 +502,11 @@ export interface LeagueDefinition {
    * `'league'`. Archie's runs `'league'` in Primetime (Brandon, 2026-12-19).
    */
   homeLayout?: 'front' | 'league';
+  /**
+   * `false` hides the homepage's Explore section (the page-directory tiles),
+   * so a league is not shown every page before it has them. Absent: shown.
+   */
+  homeExplore?: boolean;
   /** Short display name for tight spaces (the site header). */
   shortName?: string;
   /** The league's mark for the shared header and layout, per theme. */

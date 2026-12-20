@@ -75,6 +75,8 @@ interface Props {
   quickLinksAuthenticated?: boolean;
   /** QuickLinks' cards, for a league with no page-directory entries; omit to read the directory. */
   quickLinks?: QuickLinkPage[];
+  /** False hides the Explore section (a pay-per-page league must not advertise pages it hasn't bought). */
+  showQuickLinks?: boolean;
   /** WhatsNewRow's props, less `count` (always two); null for a league with no What's New page. */
   whatsNew: Record<string, unknown> | null;
   testMode: boolean;
@@ -100,6 +102,7 @@ const {
   hero,
   quickLinksAuthenticated,
   quickLinks,
+  showQuickLinks = true,
   whatsNew,
   testMode,
   rail,
@@ -159,7 +162,7 @@ const {
       {topPlayers && <TopPlayersPromo leagueSlug={leagueSlug} data={topPlayers} />}
       <slot name="extras" />
 
-      <QuickLinks league={leagueSlug} isAuthenticated={quickLinksAuthenticated} pages={quickLinks} />
+      {showQuickLinks && <QuickLinks league={leagueSlug} isAuthenticated={quickLinksAuthenticated} pages={quickLinks} />}
 
       <slot name="whats-next" />
 
