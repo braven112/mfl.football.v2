@@ -13,6 +13,7 @@
 import { getLeagueBySlug, type CanonicalLeagueSlug } from '../../../config/leagues';
 import { BRANDING_LIMITS, EDITABLE_FIELDS } from '../../../utils/branding-edit.mjs';
 import TeamInfoKit from './TeamInfoKit.astro';
+import { resolveLeaguePath } from '../../../utils/nav-utils';
 import PersonaEditor from '../../schefter/PersonaEditor.astro';
 
 interface Props {
@@ -45,7 +46,7 @@ const groups = [
       Every team's names, colors and marks. These started as suggestions from MFL; change anything.
       A saved team is live across the site in about 2–3 minutes.
     </p>
-    <p><a class="cta-link" href={`/${league.navSlug}/admin/champions`}>Name each season's champions →</a></p>
+    <p><a class="cta-link" href={resolveLeaguePath(`/${league.slug}/admin/champions`, Astro.locals.hideLeaguePrefix ?? false)}>Name each season's champions →</a></p>
   </header>
 
   <TeamInfoKit leagueSlug={leagueSlug} />

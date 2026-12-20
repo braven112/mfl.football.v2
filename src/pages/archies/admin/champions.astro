@@ -24,7 +24,7 @@ if (!user) return Astro.redirect(loginUrlForRequest(Astro, league));
 if (!canAdministerLeague(user, league)) {
   return Astro.rewrite(forbiddenPathFor(league, isCommissionerOrAdmin(user) ? 'league' : 'commissioner'));
 }
-const history: any = await loadLeagueData(`${league.dataPath}/derived/league-history.json`);
+const history: any = await loadLeagueData(`${league.dataPath}/derived/league-history.json`).catch(() => null);
 const seasons = championSeasons(history);
 ---
 
