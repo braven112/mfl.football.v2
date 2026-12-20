@@ -276,5 +276,6 @@ const model: FrontPageModel = {
   overlays={overlays}
   wireHref={hasPage('/news') ? r(`${base}/news`) : null}
 >
+  <slot name="admin" slot="admin" />
   <slot name="feature" slot="feature" />
 </FrontHomePage>
