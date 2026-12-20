@@ -57,6 +57,8 @@ import { readInstallState } from '../../../utils/app-install-state';
 import { showTestDriveHero } from '../../../utils/live-scoring-test-drive';
 import type { SchefterPost } from '../../../types/schefter';
 import { liveRostersFeed } from '../../../utils/rosters/live-rosters-feed';
+import { isPlatformAdmin, resolveViewAsUser, VIEW_AS_PARAM } from '../../../utils/league-admin';
+import AdminViewAsBar from './AdminViewAsBar.astro';
 
 interface Props {
   leagueSlug: CanonicalLeagueSlug;
@@ -123,8 +125,25 @@ const base = `/${league.slug}`;
 // ?testDate= drives every date-dependent section, as on the other homepages.
 const now = parseTestDate(Astro.url.searchParams.get('testDate')) ?? new Date();
 
-const authUser = getAuthUser(Astro.request);
+const sessionUser = getAuthUser(Astro.request);
+// A platform admin can preview the page as any owner (`?viewAs=<franchiseId>`)
+// — display only; writes still use the real signed session.
+const showViewAsBar = isPlatformAdmin(sessionUser);
+const { user: authUser, viewingAs } = resolveViewAsUser(
+  sessionUser,
+  league,
+  config.teams.map((t) => t.franchiseId),
+  Astro.url.searchParams.get(VIEW_AS_PARAM),
+);
 const mine = franchiseIdForLeague(authUser, league.id);
+// Carry the other preview params through the picker's GET form.
+const viewAsKeep: Record<string, string> = Object.fromEntries(
+  ['testDate', 'theme'].flatMap((k) => {
+    const v = Astro.url.searchParams.get(k);
+    return v ? [[k, v]] : [];
+  }),
+);
+const viewAsTeams = config.teams.map((t) => ({ franchiseId: t.franchiseId, name: t.name }));
 const teamsById: Record<string, PackageTeam> = Object.fromEntries(config.teams.map((t) => [t.franchiseId, t]));
 const teamSlugs = Object.fromEntries(config.teams.map((t) => [t.franchiseId, franchiseSlug(t)]));
 const teamHref = (id: string) =>
@@ -137,7 +156,9 @@ const signInHref = loginUrlForRequest(Astro, league);
 // The league's site style picks the homepage: Primetime renders the news-led
 // front page (PackageFrontPage), Editorial the classic shared page. One
 // setting for the whole site (registry `siteTheme`, or a `?theme=` preview).
-const frontPage = resolveSiteTheme(league.slug, Astro.locals.siteThemePreview) === 'primetime';
+const frontPage =
+  (league.homeLayout ?? (resolveSiteTheme(league.slug, Astro.locals.siteThemePreview) === 'primetime' ? 'front' : 'league')) ===
+  'front';
 
 // ── Results-shaped data: the SEASON year ─────────────────────────────────────
 const seasonYear = getCurrentSeasonYear(now);
@@ -323,7 +344,7 @@ const heroLiveScoring =
 // installed the app, and only when the league sends notifications — the
 // banner exists to make them reachable (the same rule as the AFL's).
 const showInstallBanner =
-  !!mine && leagueHasFeature(league.slug, 'pushNotifications') && !(await readInstallState(league.id, mine));
+  !!mine && !viewingAs && leagueHasFeature(league.slug, 'pushNotifications') && !(await readInstallState(league.id, mine));
 const testMode = !!Astro.url.searchParams.get('testDate');
 
 // A league that pays page by page (registry `navLinks`) and runs a combined
@@ -331,7 +352,7 @@ const testMode = !!Astro.url.searchParams.get('testDate');
 // contest), the pages it has bought — Archie's (Brandon, 2026-12-16). The
 // same reads as the Playoff Standings page, so the numbers always agree.
 const playoff =
-  frontPage && league.navLinks && league.combinedPlayoff && leagueNavAllows(league, '/playoff-standings')
+  league.navLinks && league.combinedPlayoff && leagueNavAllows(league, '/playoff-standings')
     ? await loadCombinedPlayoff(league, now).catch(() => null)
     : null;
 const featureTeams = Object.fromEntries(config.teams.map((t) => [t.franchiseId, { name: t.name, icon: t.icon }]));
@@ -367,6 +388,7 @@ const kickoffText = playoff
     ytdScoreFeeds={ytdScoreFeeds}
     seasonYear={seasonYear}
   >
+    {showViewAsBar && <AdminViewAsBar slot="admin" teams={viewAsTeams} viewingAs={viewingAs} keep={viewAsKeep} />}
     {playoff && league.combinedPlayoff && (
       <PlayoffHomeFeature
         slot="feature"
@@ -419,6 +441,7 @@ const kickoffText = playoff
     emptyText: rail.emptyText ?? `Nothing on the wire yet. The Gauntlet lands every Wednesday.`,
   }}
 >
+  {showViewAsBar && <AdminViewAsBar slot="before-hero" teams={viewAsTeams} viewingAs={viewingAs} keep={viewAsKeep} />}
   <PackageTeamSnapshot
     slot="snapshot"
     snapshot={snapshot}
@@ -431,14 +454,30 @@ const kickoffText = playoff
     rosterSize={rosterSize}
   />
 
-  <PackagePeckingOrderCard
+  {playoff && league.combinedPlayoff && (
+    <PlayoffHomeFeature
+      slot="after-snapshot"
+      view={playoff.view}
+      teams={featureTeams}
+      weeks={playoff.weeks}
+      weekState={playoff.weekState}
+      prizes={league.combinedPlayoff.prizes}
+      kickoffText={kickoffText}
+      qualifiersAfterWeek={league.combinedPlayoff.qualifiersAfterWeek}
+      playoffHref={r(`${base}/playoff-standings`)}
+      contest={league.playoffContest ? { name: league.playoffContest.name, shortName: league.playoffContest.shortName, prizes: league.playoffContest.prizes } : null}
+      bossBowlHref={league.playoffContest && leagueNavAllows(league, '/boss-bowl') ? r(`${base}/boss-bowl`) : null}
+    />
+  )}
+
+  {(!league.navLinks || hasPage('/pecking-order')) && <PackagePeckingOrderCard
     slot="after-snapshot"
     issue={latestIssue}
     teams={teamsById}
     teamHref={teamHref}
     columnHref={r(`${base}/pecking-order`)}
     mine={mine}
-  />
+  />}
 
   <WhatsNext slot="whats-next" timeline={timeline} maxCards={2} calendarHref={hasPage('/calendar') ? r(`${base}/calendar`) : null} />
 
@@ -480,7 +519,7 @@ const kickoffText = playoff
     </section>
   )}
 
-  <section slot="extras" class="ui-card pkg-home__card" aria-labelledby="pkg-home-tx">
+  {(!league.navLinks || hasPage('/transactions')) && <section slot="extras" class="ui-card pkg-home__card" aria-labelledby="pkg-home-tx">
     <div class="pkg-home__section-head">
       <h2 id="pkg-home-tx">Recent transactions</h2>
       {hasPage('/transactions') && <a class="pkg-home__more" href={r(`${base}/transactions`)}>All transactions →</a>}
@@ -506,7 +545,7 @@ const kickoffText = playoff
     ) : (
       <p class="pkg-home__empty">No transactions yet this season.</p>
     )}
-  </section>
+  </section>}
 </LeagueHomePage>
 )}
 

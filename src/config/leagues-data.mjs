@@ -804,6 +804,9 @@ export const LEAGUES = {
       'archies-live-scoring',
       // The reporter's playoff articles, free this season (Brandon, 2026-12-18).
       'archies-news',
+      // History pages (League History, Record Book, Rivalries, owners), free
+      // for the rest of the 2026 season (Brandon, 2026-12-20).
+      'archies-history',
       // Free this season, signed-in members only (Brandon, 2026-12-17).
       'archies-owner-map',
       // Not a paid page: the commissioner's own tool, shown to him alone
@@ -821,6 +824,11 @@ export const LEAGUES = {
      * homepage included (docs/plans/site-styles.md).
      */
     siteTheme: 'primetime',
+    /**
+     * The shared league homepage (hero + news rail with the My News tab) in
+     * Primetime dress, not the news-led front page (Brandon, 2026-12-19).
+     */
+    homeLayout: 'league',
     /** Short display name for the site header (the full name is too long there). */
     shortName: "Archie's",
     /**
@@ -968,6 +976,31 @@ export const LEAGUES = {
     /** Slack only. Secrets are set per environment; see the plan doc's setup section. */
     chat: { provider: 'slack', tokenEnv: 'SLACK_ARCHIES_BOT_TOKEN', channelEnv: 'SLACK_ARCHIES_CHANNEL_ID' },
     /**
+     * History posts to the league's chat and News (Brandon, 2026-12-20):
+     * career WIN milestones only (scripts/post-owner-milestones.mjs; the
+     * playoff-trip and seasons marks wait on the league's own champions), and
+     * league records the day they fall (scripts/post-league-records.mjs:
+     * highest single-week score ever, biggest Skins payout of the season).
+     * Absent on a league = every career milestone, no record posts.
+     */
+    historyPosts: { careerMilestones: ['wins-100', 'wins-200', 'wins-300'], records: true },
+    /**
+     * The last week of a season with REAL head-to-head games. MFL keeps pairing
+     * teams through Week 18, but after Week 14 those games are filler (the
+     * playoffs are combined points, Skins needs no opponent). History counts
+     * only Weeks 1-14: records, points, the League History games, every career
+     * total and milestone (Brandon, 2026-12-20). Read by
+     * scripts/compute-franchise-history.mjs and compute-league-history.mjs.
+     */
+    realGamesThroughWeek: 14,
+    /**
+     * Features switched on as a free taste beyond what the league bought,
+     * for the rest of the 2026 season (Brandon, 2026-12-20: League History).
+     * Turn each one back off when the season ends, unless the league buys it.
+     * The archetype tests compare the league to its preset without these.
+     */
+    freeThisSeason: ['leagueHistory'],
+    /**
      * TODO(commissioner): the trade deadline is not confirmed. `null` means
      * "no deadline known" — callers already handle it, and inventing a date
      * would put a wrong one in front of 99 owners.
@@ -988,7 +1021,8 @@ export const LEAGUES = {
       rulesQa: false,
       playoffs: false,
       franchisePages: true,
-      leagueHistory: false,
+      /** Free for the rest of the 2026 season (Brandon, 2026-12-20). */
+      leagueHistory: true,
       liveLineups: false,
       autoSub: false,
       /** The news feed carries The Gauntlet. */

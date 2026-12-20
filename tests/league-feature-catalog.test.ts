@@ -39,6 +39,18 @@ const MFL_ARCHIES = {
   bestLineup: 'No', playerLimitUnit: 'DIVISION', franchises: teams(99), history: seasons(6),
 };
 
+
+/**
+ * A league's features as bought: a feature it has on as a free taste this
+ * season (registry `freeThisSeason`) is compared as off.
+ */
+function boughtFeatures(slug: string): Record<string, boolean> {
+  const l = (LEAGUES as Record<string, { features: Record<string, boolean>; freeThisSeason?: string[] }>)[slug];
+  const out = { ...l.features };
+  for (const k of l.freeThisSeason ?? []) out[k] = false;
+  return out;
+}
+
 describe('feature catalog', () => {
   it('has exactly one entry per registry feature flag', () => {
     expect(new Set(FEATURE_KEYS).size).toBe(FEATURE_KEYS.length);
@@ -79,7 +91,7 @@ describe('archetype presets', () => {
       const league = (LEAGUES as Record<string, { features: Record<string, boolean>; archetype: string }>)[example];
       expect(league, `${key} example ${example}`).toBeDefined();
       expect(league.archetype, example).toBe(key);
-      expect(league.features, `${example} vs ${key} preset`).toEqual(ARCHETYPES[key].features);
+      expect(boughtFeatures(example), `${example} vs ${key} preset`).toEqual(ARCHETYPES[key].features);
     }
   });
 
@@ -111,8 +123,7 @@ describe('suggestLeagueSetup', () => {
   it.each(cases)('pre-ticks exactly what %s runs today', (slug, mfl, archetype) => {
     const s = suggestLeagueSetup(mfl);
     expect(s.archetype).toBe(archetype);
-    const registry = (LEAGUES as Record<string, { features: Record<string, boolean> }>)[slug].features;
-    expect(toRegistryFeatures(s.features)).toEqual(registry);
+    expect(toRegistryFeatures(s.features)).toEqual(boughtFeatures(slug));
   });
 
   it('gives every box a reason', () => {

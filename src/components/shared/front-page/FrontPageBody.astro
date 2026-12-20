@@ -47,6 +47,8 @@ const showTop = !hasFeature || model.headlines.length > 0;
     <ScoreStrip strip={model.strip} teams={model.teams} allHref={model.stripHref} />
   )}
 
+  <slot name="admin" />
+
   <TeamBand band={model.band} signInHref={model.signInHref} leagueName={model.leagueName} />
 
   <slot name="feature" />

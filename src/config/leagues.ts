@@ -392,6 +392,15 @@ export interface LeagueDefinition {
   /** A weekly Skins game over every team's score (src/utils/skins.mjs). */
   skins?: { startBar: number; pots: Array<{ throughWeek: number; amount: number }>; lastWeek: number };
   /**
+   * History posts to the league's chat + News: which career milestones
+   * (absent = all) and whether league records post the day they fall.
+   */
+  historyPosts?: { careerMilestones?: string[]; records?: boolean };
+  /** Last week of a season with real head-to-head games; later pairings are filler and History ignores them. */
+  realGamesThroughWeek?: number;
+  /** Features on as a free taste this season, beyond what the league bought (turn off when it ends). */
+  freeThisSeason?: string[];
+  /**
    * Where the league's hometown maps are framed: the lower 48 (default) or
    * all of North America, for a league with Canadian teams (Archie's).
    */
@@ -485,6 +494,14 @@ export interface LeagueDefinition {
    * Distinct from `theme`, which names the league's colour PALETTE.
    */
   siteTheme?: SiteTheme;
+  /**
+   * The homepage's LAYOUT, independent of the site style. `'front'` is the
+   * news-led front page Primetime brought; `'league'` is the shared league
+   * homepage (hero + news rail with its My News tab), dressed in whichever
+   * site style the league wears. Absent: Primetime gets `'front'`, Editorial
+   * `'league'`. Archie's runs `'league'` in Primetime (Brandon, 2026-12-19).
+   */
+  homeLayout?: 'front' | 'league';
   /** Short display name for tight spaces (the site header). */
   shortName?: string;
   /** The league's mark for the shared header and layout, per theme. */

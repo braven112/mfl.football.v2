@@ -202,6 +202,24 @@
           "description": "Every club's all-time record, rivals and trades"
         },
         {
+          "id": "archies-rivalries",
+          "label": "Rivalries",
+          "icon": "rivalry",
+          "path": "/rivalries",
+          "external": false,
+          "leagueOnly": "archies",
+          "description": "Every head-to-head, hottest first"
+        },
+        {
+          "id": "archies-owners",
+          "label": "Owners",
+          "icon": "users",
+          "path": "/owners",
+          "external": false,
+          "leagueOnly": "archies",
+          "description": "Every owner and the teams they ran"
+        },
+        {
           "id": "archies-owner-map",
           "label": "Team Map",
           "icon": "users",
@@ -246,6 +264,15 @@
           "external": false,
           "leagueOnly": "archies",
           "description": "The league's news feed"
+        },
+        {
+          "id": "archies-history",
+          "label": "History",
+          "icon": "scroll",
+          "path": "/history",
+          "external": false,
+          "leagueOnly": "archies",
+          "description": "Every season since 2021, the Record Book, rivalries and Ask the History"
         },
         {
           "id": "archies-gauntlet",

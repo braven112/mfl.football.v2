@@ -171,24 +171,29 @@ export function milestoneHeadline({ owner, milestone }) {
   return `${team} ${HEADLINE[milestone.stat](milestone.at)}`;
 }
 
-/** One-line body: whose career it is, the record, and Schefter's flavor line. */
-export function milestoneBody({ owner, milestone }) {
+/**
+ * One-line body: whose career it is, the record, and Schefter's flavor line.
+ * A league with no owner names on record (Archie's: MFL holds none) names the
+ * team instead; `withPlayoffs: false` drops the playoff-trip count where the
+ * league's playoffs are not on record.
+ */
+export function milestoneBody({ owner, milestone, withPlayoffs = true }) {
   const stats = careerStats(owner);
-  const since = owner.yearStart ? `, owner since ${owner.yearStart},` : '';
-  return (
-    `${owner.displayName}${since} is ${record(stats)} all time across ${stats.seasons} seasons, ` +
-    `with ${stats.playoffAppearances} playoff trips. ${FLAVOR[milestone.id] ?? ''}`
-  ).trim();
+  const who = owner.displayName
+    ? `${owner.displayName}${owner.yearStart ? `, owner since ${owner.yearStart},` : ''}`
+    : `${currentTeamName(owner) || 'The team'}${owner.yearStart ? `, in the league since ${owner.yearStart},` : ''}`;
+  const playoffs = withPlayoffs ? `, with ${stats.playoffAppearances} playoff trips` : '';
+  return `${who} is ${record(stats)} all time across ${stats.seasons} seasons${playoffs}. ${FLAVOR[milestone.id] ?? ''}`.trim();
 }
 
 /**
  * The chat message. Plain text; the URL goes LAST on its own line so nothing
  * trails it (GroupMe autolinks a following period — league-urls.md).
  *
- * @param {{ owner: any, milestone: { id: string, stat: string, at: number }, ownerUrl?: string | null }} args
+ * @param {{ owner: any, milestone: { id: string, stat: string, at: number }, ownerUrl?: string | null, withPlayoffs?: boolean }} args
  */
-export function milestoneText({ owner, milestone, ownerUrl = null }) {
-  const lines = [`MILESTONE: ${milestoneHeadline({ owner, milestone })}.`, milestoneBody({ owner, milestone })];
+export function milestoneText({ owner, milestone, ownerUrl = null, withPlayoffs = true }) {
+  const lines = [`MILESTONE: ${milestoneHeadline({ owner, milestone })}.`, milestoneBody({ owner, milestone, withPlayoffs })];
   if (ownerUrl) lines.push(ownerUrl);
   return lines.join('\n');
 }
@@ -197,9 +202,9 @@ export function milestoneText({ owner, milestone, ownerUrl = null }) {
  * The news-feed post. Deterministic id per league + owner + milestone, so a
  * re-run merges into the same post rather than adding a second.
  *
- * @param {{ league: { slug: string, navSlug: string }, owner: any, milestone: any, now: Date }} args
+ * @param {{ league: { slug: string, navSlug: string }, owner: any, milestone: any, now: Date, withPlayoffs?: boolean }} args
  */
-export function buildOwnerMilestonePost({ league, owner, milestone, now }) {
+export function buildOwnerMilestonePost({ league, owner, milestone, now, withPlayoffs = true }) {
   const chip = CHIP[milestone.id] ?? { name: milestone.id, icon: '🏅' };
   const stats = careerStats(owner);
   return {
@@ -209,7 +214,7 @@ export function buildOwnerMilestonePost({ league, owner, milestone, now }) {
     transactionSubType: 'milestone',
     tier: milestone.id === 'wins-300' ? 'breaking' : 'standard',
     headline: milestoneHeadline({ owner, milestone }),
-    body: milestoneBody({ owner, milestone }),
+    body: milestoneBody({ owner, milestone, withPlayoffs }),
     authorId: 'claude',
     franchiseIds: owner.currentFranchiseId ? [owner.currentFranchiseId] : [],
     league: league.navSlug,

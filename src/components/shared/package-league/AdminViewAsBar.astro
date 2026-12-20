@@ -1,0 +1,65 @@
+---
+/**
+ * Platform-admin bar: preview this homepage as any of the league's owners
+ * (`?viewAs=<franchiseId>`, resolved by `resolveViewAsUser`). A plain GET form,
+ * so it needs no client script and survives every ClientRouter swap.
+ *
+ * Rendered only for a platform admin. Display only: the page renders for the
+ * picked owner, but every write still uses the admin's own signed session.
+ */
+import { VIEW_AS_PARAM } from '../../../utils/league-admin';
+
+interface Props {
+  teams: Array<{ franchiseId: string; name: string }>;
+  viewingAs: string | null;
+  /** Query parameters to carry through the form (e.g. testDate). */
+  keep?: Record<string, string>;
+}
+
+const { teams, viewingAs, keep = {} } = Astro.props;
+const sorted = [...teams].sort((a, b) => a.name.localeCompare(b.name));
+const current = viewingAs ? teams.find((t) => t.franchiseId === viewingAs) : null;
+---
+
+<form class="avb" method="get" aria-label="Admin: view this page as an owner">
+  {Object.entries(keep).map(([k, v]) => <input type="hidden" name={k} value={v} />)}
+  <span class="avb__label">
+    {current ? <>Viewing as <strong>{current.name}</strong></> : 'View as owner'}
+  </span>
+  <select class="avb__select" name={VIEW_AS_PARAM} aria-label="Team to view as">
+    <option value="" selected={!viewingAs}>Myself</option>
+    {sorted.map((t) => (
+      <option value={t.franchiseId} selected={t.franchiseId === viewingAs}>{t.name}</option>
+    ))}
+  </select>
+  <button class="cta cta--primary avb__go" type="submit">View</button>
+</form>
+
+<style>
+  .avb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.6rem 0.9rem;
+    margin-bottom: 0.75rem;
+    background: var(--card-bg);
+    border: 1px dashed var(--content-border);
+    border-radius: var(--radius-lg);
+    font-size: var(--font-size-sm);
+    color: var(--content-text-muted);
+  }
+  .avb__label strong { color: var(--page-text); }
+  .avb__select {
+    flex: 1 1 8rem;
+    min-width: 0;
+    max-width: 22rem;
+    padding: 0.4rem 0.5rem;
+    background: var(--card-bg);
+    color: var(--page-text);
+    border: 1px solid var(--content-border);
+    border-radius: var(--radius-md);
+    font: inherit;
+  }
+  .avb__go { padding-block: 0.4rem; }
+</style>
