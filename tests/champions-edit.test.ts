@@ -20,7 +20,7 @@ const history = {
     { y: 2026, pw: null, teams: { '0001': { n: 'Rhinos', r: 'M' }, '0003': { n: 'Kings', r: 'M' } } },
   ],
 };
-const seasons = championSeasons(history);
+const seasons = championSeasons(history as unknown as Parameters<typeof championSeasons>[0]);
 
 describe('championSeasons', () => {
   it('lists every season newest first, locking the ones MFL playoffs decided', () => {
@@ -64,7 +64,7 @@ describe('applyChampionEdits', () => {
       ],
       seasons,
     );
-    expect(out.$comment).toBe('hi');
+    expect((out as Record<string, unknown>).$comment).toBe('hi');
     expect(out.championships).toEqual([
       { year: 2020, champion: '0009' },
       { year: 2026, champion: '0003', championName: 'Kings', runnerUp: '0001', runnerUpName: 'Rhinos', source: 'commissioner' },

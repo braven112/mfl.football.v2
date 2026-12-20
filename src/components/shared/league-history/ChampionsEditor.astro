@@ -108,7 +108,7 @@ const editable = seasons.filter((s) => !s.locked).length;
     const save = form.querySelector<HTMLButtonElement>('#champs-ed-save');
     const status = form.querySelector<HTMLElement>('#champs-ed-status');
     const errorsEl = form.querySelector<HTMLElement>('#champs-ed-errors')!;
-    const rows = [...form.querySelectorAll<HTMLElement>('.champs-ed__season')].filter((r) => r.querySelector('select'));
+    const rows = Array.from(form.querySelectorAll<HTMLElement>('.champs-ed__season')).filter((r) => r.querySelector('select'));
 
     const valueOf = (row: HTMLElement, role: string) =>
       row.querySelector<HTMLSelectElement>(`select[data-role="${role}"]`)?.value ?? '';
