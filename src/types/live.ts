@@ -189,6 +189,14 @@ export interface LivePanel {
   status: LiveLeagueStatus;
   matchups: LiveMatchup[];
   /**
+   * Set only when these scores are an EARLIER confirmed read, served because
+   * MFL refused the current one (epoch ms of that read). The server-side half
+   * of the island's hold (`src/utils/live/stale.ts`): it is what lets a FRESH
+   * page load show the last scores, labelled, instead of "Couldn't read this
+   * league". Absent means the scores are current.
+   */
+  heldSince?: number;
+  /**
    * Decimal places this league shows fantasy points with — MFL's own
    * `precision` league setting. Absent where it could not be read; the board
    * then shows `DEFAULT_SCORE_PRECISION`.

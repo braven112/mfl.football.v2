@@ -241,8 +241,9 @@ which is exactly why the split exists — verify parsing offline against
   feed we READ, and substituting older scores for either would invent a state
   MFL did not report. The memory is keyed `(week, league)` — the week picker
   swaps the board without remounting, and both leagues have a franchise `0001`
-  — and it lives in the island, so a cold load whose SSR assembly failed still
-  shows the error card. Guard: `tests/live-stale-fallback.test.ts`.
+  — and it lives in the island. A cold load is covered server-side since
+  2026-12-19 (see "The 20s cache was per LAMBDA" below). Guard:
+  `tests/live-stale-fallback.test.ts`.
 - **"Icon" is MFL's word, not a size — and only the rung that EARNED a crop
   may be cropped.** The identity ladder (`mfl-live-identity.ts`) has four rungs
   now: a league we run, then **the mark the franchise uploaded to MFL**, then
@@ -332,6 +333,29 @@ which is exactly why the split exists — verify parsing offline against
   avoid. The cache is process-level, so a suite asserting on WHICH URL was
   fetched must call `clearLiveScoringPayloadCache()` per case or it tests its
   own ordering. Guard: `tests/live-scoring-read-load.test.ts`.
+- **The 20s cache was per LAMBDA, and that is what kept failing (2026-12-19).**
+  Playoff Saturday, Week 15: TheLeague's Live Scoring said "Couldn't read this
+  league" for minutes at a time while MFL answered an outside client in ~3s.
+  The logs showed our reads timing out at 8s, failing to connect and getting
+  the HTML throttle page, from pdx1, sfo1, iad1 and cle1 at once — each region
+  a cold cache, so the request rate scaled with VIEWERS. And a playoff-week
+  refresh was 8 requests for TheLeague (liveScoring + the bracket list + all
+  six brackets, three of which had not started), which is why it clustered on
+  playoff Saturdays. Three rules now, all in `loadLiveScoringPayload`:
+  (1) the read is SHARED through Redis (`mfl:live:v1:*`) — a copy under 20s
+  is served as is, otherwise one server takes a 15s `SET NX` claim and
+  refreshes while everyone else serves the copy; the claim is never released
+  early, so it is also the site-wide floor between two MFL reads of one
+  league-week, including after a failed one (no instant-retry spiral);
+  (2) when MFL refuses, the last good copy is served for up to
+  `STALE_HOLD_MS` with `heldSince` set, which rides onto `LivePanel.heldSince`
+  so a FRESH page load shows the scores with `LvStaleNotice` instead of the
+  error card (the island hold could never reach a cold load); (3) brackets
+  that have not started by the week are never fetched, and a week's bracket
+  games are cached 5 minutes (complete reads only), so a steady-state playoff
+  refresh is ONE request. No Redis degrades to the old per-process behaviour.
+  A new `liveScoring` reader outside the listed exceptions fails the scan.
+  Guard: `tests/live-scoring-shared-read.test.ts`.
 - **A page must never fetch its OWN API to render itself.** The live-scoring
   page's SSR first paint called `https://<our domain>/api/live-scoring?…` —
   our own edge, over the public internet, from inside the render. On

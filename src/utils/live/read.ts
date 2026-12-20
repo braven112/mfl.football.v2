@@ -217,6 +217,7 @@ export async function readLeagueLive(input: ReadLeagueLiveInput): Promise<LiveBo
     year,
     ok: payload.ok,
     snapshot: payload,
+    heldSince: payload.heldSince,
     projections,
     viewerFranchiseId,
     surface,
@@ -325,6 +326,13 @@ export interface BuildBoardInput {
    * projections are untouched. Pinned by `tests/mfl-live-standings-store.test.ts`.
    */
   mflOnly?: boolean;
+  /**
+   * When these scores were confirmed, if they are an EARLIER read served
+   * because MFL refused this one (`LiveScoringPayload.heldSince`). Copied onto
+   * the panel so a fresh page load labels them, the same way a poll that lost
+   * the league already does in the island (`resolvePanelViews`).
+   */
+  heldSince?: number;
 }
 
 /**
@@ -511,6 +519,7 @@ export function buildBoardFromSnapshot(input: BuildBoardInput): LiveBoard {
   };
   const scorePrecision = slug ? registryScorePrecision(slug) : undefined;
   if (scorePrecision !== undefined) panel.scorePrecision = scorePrecision;
+  if (input.heldSince) panel.heldSince = input.heldSince;
 
   return {
     ok,

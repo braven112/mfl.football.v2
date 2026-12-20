@@ -37,10 +37,13 @@
  * from another game entirely. Per league because both registry leagues have a
  * franchise `0001` and a cross-league board holds several panels at once.
  *
- * In the ISLAND, and nowhere else: this is session memory, so a fresh page
- * load whose server-side assembly failed still shows the error card. That is
- * accepted — the alternative is a per-user server cache of every league's
- * scores, which is a durability problem for a display bug.
+ * In the ISLAND for a poll. A fresh page load has no island memory, and that
+ * gap turned out to be the failure owners actually hit: on 2026-12-19 (a
+ * playoff Saturday) MFL throttled our servers for minutes at a time and every
+ * page load printed "Couldn't read this league". So the SERVER now holds too —
+ * not per user, but one shared last-good read per league-week in Redis
+ * (`loadLiveScoringPayload`), which arrives here as an `ok` panel carrying
+ * `heldSince` and is drawn exactly like an island-held one, label and all.
  */
 import type { LivePanel } from '../../types/live';
 
@@ -119,8 +122,15 @@ export function resolvePanelViews(input: {
        * A re-render cannot forge one, and a poll cannot reuse one.
        */
       const seen = memory.get(key);
-      if (!seen || seen.panel !== panel) memory.set(key, { panel, at: now });
-      return { panel, heldSince: null };
+      /**
+       * A panel the SERVER already held (`panel.heldSince`) is an earlier read
+       * MFL refused to refresh. It is remembered at the time it was READ, not
+       * the time it arrived, so the hold and its label both count from the
+       * real confirmation — never from a poll that merely re-delivered it.
+       */
+      const at = panel.heldSince ?? now;
+      if (!seen || seen.panel !== panel) memory.set(key, { panel, at });
+      return { panel, heldSince: panel.heldSince ?? null };
     }
 
     // Every other status is an answer we READ. Only a read we could not make
