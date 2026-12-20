@@ -237,6 +237,14 @@
     },
     {
       "date": "2026-12-19",
+      "league": "both",
+      "type": "bug-fix",
+      "area": "live-scoring",
+      "impact": "user",
+      "summary": "Live Scoring no longer drops to \"Couldn't read this league\" on busy game days; if MFL stalls, you see the last scores with their time."
+    },
+    {
+      "date": "2026-12-19",
       "league": "archies",
       "type": "new-feature",
       "area": "admin",
