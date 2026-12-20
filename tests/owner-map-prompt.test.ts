@@ -5,6 +5,7 @@
  * owner, or they would be nudged forever.
  */
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ownerMapPromptState } from '../src/utils/owner-map-prompt';
 
@@ -24,7 +25,7 @@ describe('ownerMapPromptState', () => {
 describe('hometown API', () => {
   const api = readFileSync('src/pages/api/owner-map/hometown.ts', 'utf8');
   it("records a save of the caller's own team as the owner's, even for a commissioner", () => {
-    expect(api).toMatch(/const setBy = user\.franchiseId === franchiseId \? 'owner' : 'commissioner'/);
+    expect(api).toMatch(/const setBy = ownTeam \? 'owner' : 'commissioner'/);
   });
 });
 
@@ -44,5 +45,21 @@ describe('Canadian provinces (Brandon, 2026-12-19)', () => {
       expect(bare?.[4], name).toBe('state');
       expect(placeFromText(`${name}, Canada`), name).toEqual(bare);
     }
+  });
+});
+
+describe('Owner Map: platform admins can load hometowns in any league', () => {
+  const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8');
+  it('both hometown APIs resolve the league through the platform-admin helper', () => {
+    expect(read('src/pages/api/owner-map/hometown-import.ts')).toMatch(/resolveAdministeredLeague\(/);
+    const one = read('src/pages/api/owner-map/hometown.ts');
+    expect(one).toMatch(/isPlatformAdmin\(user\)/);
+    expect(one).toMatch(/resolveAdministeredLeague\(/);
+    expect(one).toMatch(/franchiseIdForLeague\(user, league\.id\)/);
+  });
+  it.each(['theleague', 'afl-fantasy', 'archies', 'sandbox'])('%s Owner Map lets a platform admin in and edit all', (slug) => {
+    const src = read(`src/pages/${slug}/owner-map.astro`);
+    expect(src).toMatch(/isPlatformAdmin\(user\)/);
+    expect(src).toMatch(/canEditAll=\{admin \|\|/);
   });
 });
