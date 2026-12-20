@@ -1,0 +1,33 @@
+---
+/**
+ * Champions editor (Gumbas) — thin route: the gate and the dataset read
+ * live here (a component cannot redirect). The editor is
+ * components/shared/league-history/ChampionsEditor; it names each season's
+ * champion where MFL's playoff brackets don't (src/utils/champions-edit.mjs).
+ *
+ * Commissioner of this league, or a platform admin (src/utils/league-admin.ts).
+ */
+export const prerender = false;
+
+import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
+import ChampionsEditor from '../../../components/shared/league-history/ChampionsEditor.astro';
+import { getAuthUser, isCommissionerOrAdmin } from '../../../utils/auth';
+import { canAdministerLeague } from '../../../utils/league-admin';
+import { loginUrlForRequest, forbiddenPathFor } from '../../../utils/login-redirect';
+import { loadLeagueData } from '../../../utils/league-data';
+import { championSeasons } from '../../../utils/champions-edit.mjs';
+import { getLeagueBySlug } from '../../../config/leagues';
+
+const league = getLeagueBySlug('gumbas')!;
+const user = getAuthUser(Astro.request);
+if (!user) return Astro.redirect(loginUrlForRequest(Astro, league));
+if (!canAdministerLeague(user, league)) {
+  return Astro.rewrite(forbiddenPathFor(league, isCommissionerOrAdmin(user) ? 'league' : 'commissioner'));
+}
+const history: any = await loadLeagueData(`${league.dataPath}/derived/league-history.json`);
+const seasons = championSeasons(history);
+---
+
+<TheLeagueLayout title="Champions — Admin">
+  <ChampionsEditor leagueSlug="gumbas" seasons={seasons} />
+</TheLeagueLayout>
