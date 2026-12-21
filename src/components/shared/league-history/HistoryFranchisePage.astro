@@ -35,6 +35,10 @@ import { toBroadcastPair } from '../../../utils/draft-broadcast';
 import { canonicalRivalryPair } from '../../../utils/rivalries';
 import { recordBook, resultLabel } from '../../../utils/league-history/records.mjs';
 import { franchiseHistory } from '../../../utils/league-history/franchise.mjs';
+import HistoryAllTimeTeam from './HistoryAllTimeTeam.astro';
+import { allTimeTeam, lineupSlots } from '../../../utils/league-history/all-time-team.mjs';
+import { loadLeagueData } from '../../../utils/league-data';
+import { getGlobalPlayerMap, getPlayerMap, preloadPlayerIdentity } from '../../../utils/player-map';
 
 interface Entity {
   key: string;
@@ -137,6 +141,43 @@ const ownerOnly = Astro.url.searchParams.get('view') !== 'all';
 const h = franchiseHistory(ix, franchiseId, { ownerOnly }) as History;
 const pageHref = r(`/franchises/${franchiseId}`);
 const ownerLabel = h.owner && !h.owner.key.startsWith('slot:') ? h.owner.name : 'Current owner';
+
+// The all-time team: the best player at each spot of the league's own MFL
+// lineup, over the seasons this view covers (Brandon, 2026-12-20). Built from
+// the history files, so every History league has it; a league without the
+// player file or the lineup setting simply has no section.
+const latestYear = h.seasons.at(-1)?.y ?? (data as any)?.lastSeason;
+const [historyPlayers, leagueSettings] = await Promise.all([
+  loadLeagueData<any>(`${league.dataPath}/derived/league-history-players.json`).catch(() => null),
+  latestYear ? loadLeagueData<any>(`${league.dataPath}/mfl-feeds/${latestYear}/league.json`).catch(() => null) : null,
+  latestYear ? preloadPlayerIdentity([latestYear]).catch(() => undefined) : undefined,
+]);
+const slots = lineupSlots((leagueSettings?.league ?? leagueSettings)?.starters);
+// Today's feed first (an active player's ESPN headshot), then every season
+// the league has played (a retired player's MFL photo and real position).
+// A league with no identity file reads as no photos, never a broken page.
+const safeMap = (read: () => Map<string, any>) => {
+  try {
+    return read();
+  } catch {
+    return new Map<string, any>();
+  }
+};
+const currentPlayers = latestYear ? safeMap(() => getPlayerMap(latestYear)) : new Map<string, any>();
+const pastPlayers = safeMap(() => getGlobalPlayerMap(leagueSlug));
+const identityOf = (pid: string) => currentPlayers.get(pid) ?? pastPlayers.get(pid);
+const allTime =
+  historyPlayers && slots
+    ? allTimeTeam({
+        ix,
+        players: historyPlayers,
+        franchiseId,
+        years: h.seasons.map((s) => s.y),
+        slots,
+        positionOf: (pid: string) => pastPlayers.get(pid)?.position,
+      })
+    : {};
+const hasAllTime = Object.values(allTime).some((lineup: any) => lineup.some((e: any) => e.player));
 
 // The viewer's own franchise, by the same holding match the Record Book uses.
 const authUser = getAuthUser(Astro.request);
@@ -317,6 +358,14 @@ const priorNames = [
         </p>
       )}
     </section>
+
+    {hasAllTime && (
+      <section class="hf-section" aria-labelledby="hf-all-time">
+        <p class="hf-section__kicker">Best at every spot</p>
+        <h2 class="hf-section__title" id="hf-all-time">All-time team</h2>
+        <HistoryAllTimeTeam teams={allTime} identityOf={identityOf} />
+      </section>
+    )}
 
     <section class="hf-plaques" aria-label="Career">
       <div class="hf-plaque hf-plaque--lead">
