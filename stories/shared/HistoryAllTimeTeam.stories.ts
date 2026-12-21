@@ -5,7 +5,7 @@ import { variantKey } from '../../src/utils/league-history/all-time-team.mjs';
 /**
  * A franchise's all-time team: the best player it ever had at each spot of
  * the league's MFL lineup, with pills for Career / Best season, Starts only /
- * All points, Regular season / With playoffs and Total points / Per game. The pills are radio inputs,
+ * All points, Regular season / Playoffs only and Total points / Per game. The pills are radio inputs,
  * so every combination is in the markup and CSS shows one.
  */
 export default {
@@ -32,11 +32,11 @@ const career = [
   { slot: { key: 'RB', label: 'RB' }, player: pick('13604', 'Christian McCaffrey', 'RB', 1820.4, 2017, 2024, 98) },
   { slot: { key: 'WR', label: 'WR' }, player: pick('13589', 'Cooper Kupp', 'WR', 1350.2, 2017, 2023, 81) },
   { slot: { key: 'TE', label: 'TE' }, player: pick('12175', 'Travis Kelce', 'TE', 2666.3, 2014, 2025, 146) },
-  { slot: { key: 'PK', label: 'K' }, player: pick('12956', 'Justin Tucker', 'PK', 980.4, 2013, 2023, 120) },
-  { slot: { key: 'DEF', label: 'DEF' }, player: pick('0512', 'Baltimore Ravens', 'DEF', 812.0, 2015, 2025, 90) },
   { slot: { key: 'FLEX1', label: 'Flex' }, player: pick('13130', 'Davante Adams', 'WR', 1290.0, 2016, 2023, 88) },
   { slot: { key: 'FLEX2', label: 'Flex' }, player: pick('14836', 'Jonathan Taylor', 'RB', 1104.5, 2020, 2025, 70) },
   { slot: { key: 'FLEX3', label: 'Flex' }, player: null },
+  { slot: { key: 'PK', label: 'K' }, player: pick('12956', 'Justin Tucker', 'PK', 980.4, 2013, 2023, 120) },
+  { slot: { key: 'DEF', label: 'DEF' }, player: pick('0512', 'Baltimore Ravens', 'DEF', 812.0, 2015, 2025, 90) },
 ];
 
 const teams = Object.fromEntries(

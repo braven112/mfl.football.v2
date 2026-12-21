@@ -5,7 +5,7 @@
  * starting lineup (engine: src/utils/league-history/all-time-team.mjs).
  *
  * Four pill pairs switch the view (Brandon, 2026-12-21): Career / Best
- * season, Starts only / All points, Regular season / With playoffs, Total
+ * season, Starts only / All points, Regular season / Playoffs only, Total
  * points / Per game. Every
  * combination is rendered on the server and the pills are radio inputs, so
  * the page stays zero client JS: the section shows the one lineup whose four
@@ -56,7 +56,7 @@ const count = (p: Pick, points: string) =>
 const GROUPS = [
   { name: 'att-mode', label: 'Count', options: [['career', 'Career'], ['season', 'Best season']] },
   { name: 'att-points', label: 'Points', options: [['starts', 'Starts only'], ['all', 'All points']] },
-  { name: 'att-weeks', label: 'Weeks', options: [['regular', 'Regular season'], ['playoffs', 'With playoffs']] },
+  { name: 'att-weeks', label: 'Weeks', options: [['regular', 'Regular season'], ['playoffs', 'Playoffs only']] },
   { name: 'att-rate', label: 'Rank by', options: [['total', 'Total points'], ['avg', 'Per game']] },
 ] as const;
 ---
@@ -98,7 +98,6 @@ const GROUPS = [
           const id = identityOf(player.pid);
           return (
             <li class="ui-card hf-att__card">
-              <span class="hf-att__slot">{slot.label}</span>
               <PlayerCell
                 class="hf-att__player"
                 name={player.name}
@@ -112,9 +111,12 @@ const GROUPS = [
                 {v.rate === 'avg' ? fmt1(player.avg) : fmt1(player.points)}
                 <span class="hf-att__unit">{v.rate === 'avg' ? 'per game' : 'pts'}</span>
               </span>
-              <span class="hf-att__sub">
-                {span(player)} · {count(player, v.points)}
-                {v.rate === 'avg' ? ` · ${Math.round(player.points).toLocaleString('en-US')} pts` : ` · ${fmt1(player.avg)} per game`}
+              <span class="hf-att__foot">
+                <span class="hf-att__slot">{slot.label}</span>
+                <span class="hf-att__sub">
+                  {span(player)} · {count(player, v.points)}
+                  {v.rate === 'avg' ? ` · ${Math.round(player.points).toLocaleString('en-US')} pts` : ` · ${fmt1(player.avg)} PPG`}
+                </span>
               </span>
             </li>
           );
@@ -179,26 +181,39 @@ const GROUPS = [
     display: none;
   }
 
+  /* Player cell and points on top; the lineup spot and the numbers under it,
+     so the name gets the card's full width on a phone (Brandon, 2026-12-21). */
   .hf-att__card {
     display: grid;
-    grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 0.75rem;
-    row-gap: 0.125rem;
+    row-gap: 0.375rem;
     padding: 0.625rem 0.875rem;
     border-radius: var(--radius-lg, 16px);
   }
   .hf-att__card--empty {
-    grid-template-columns: 2.75rem minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
     min-height: 3.5rem;
   }
+  .hf-att__foot {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
   /* The lineup spot, the Set Lineup slot column's job. */
+  /* As wide as the player cell's 40px avatar, so it sits right under it. */
   .hf-att__slot {
-    grid-row: span 2;
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-    min-height: 1.75rem;
+    min-width: 40px;
+    min-height: 1.375rem;
+    padding: 0 0.375rem;
+    box-sizing: border-box;
     color: var(--history-gold);
     font-size: var(--font-size-2xs);
     font-weight: var(--font-weight-bold);
@@ -207,9 +222,6 @@ const GROUPS = [
     background: var(--history-gold-wash);
     border-radius: var(--radius-full);
   }
-  .hf-att__card--empty .hf-att__slot {
-    grid-row: auto;
-  }
   .hf-att__none {
     color: var(--content-text-muted);
   }
@@ -217,8 +229,7 @@ const GROUPS = [
     min-width: 0;
   }
   .hf-att__sub {
-    grid-column: 2 / -1;
-    padding-left: calc(40px + 0.75rem);
+    min-width: 0;
     color: var(--content-text-muted);
     font-size: var(--font-size-xs);
     font-variant-numeric: tabular-nums;

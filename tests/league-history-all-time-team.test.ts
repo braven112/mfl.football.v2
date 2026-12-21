@@ -24,10 +24,10 @@ const STARTERS = {
 };
 
 describe('lineupSlots', () => {
-  it("reads the AFL / TheLeague lineup: six fixed spots and three RB/WR/TE flex", () => {
+  it("reads the AFL / TheLeague lineup: six fixed spots and three RB/WR/TE flex, K and DEF listed last", () => {
     const slots = lineupSlots(STARTERS)!;
-    expect(slots.map((s) => s.label)).toEqual(['QB', 'RB', 'WR', 'TE', 'K', 'DEF', 'Flex', 'Flex', 'Flex']);
-    expect(slots.at(-1)!.positions).toEqual(['RB', 'WR', 'TE']);
+    expect(slots.map((s) => s.label)).toEqual(['QB', 'RB', 'WR', 'TE', 'Flex', 'Flex', 'Flex', 'K', 'DEF']);
+    expect(slots[6].positions).toEqual(['RB', 'WR', 'TE']);
   });
 
   it('gives a position with a minimum of two two spots, and no flex when the minimums fill the count', () => {
@@ -92,9 +92,10 @@ describe('allTimeTeam', () => {
     expect(t[1].player.points).toBe(30); // the other team's 99 never counts
   });
 
-  it('adding the playoffs counts playoff weeks', () => {
+  it('playoffs only counts playoff weeks and nothing else', () => {
     const t = team()[variantKey('career', 'starts', 'playoffs')];
-    expect(t[0].player).toMatchObject({ name: 'Qb Two', points: 75, firstYear: 2020, lastYear: 2021 });
+    expect(t[0].player).toMatchObject({ name: 'Qb Two', points: 50, firstYear: 2020, lastYear: 2020, weeks: 1 });
+    expect(t[1].player).toBeNull(); // no receiver started a playoff week
   });
 
   it('all points counts bench weeks; starts only does not', () => {
@@ -103,8 +104,8 @@ describe('allTimeTeam', () => {
   });
 
   it('best season ranks single seasons, and a player fills one spot only', () => {
-    const t = team()[variantKey('season', 'starts', 'playoffs')];
-    expect(t[0].player).toMatchObject({ name: 'Qb Two', year: 2020, points: 50 });
+    const t = team()[variantKey('season', 'starts', 'regular')];
+    expect(t[0].player).toMatchObject({ name: 'Qb One', year: 2020, points: 40 });
     expect(new Set(t.filter((e) => e.player).map((e) => e.player.pid)).size).toBe(t.filter((e) => e.player).length);
   });
 
@@ -113,10 +114,10 @@ describe('allTimeTeam', () => {
   });
 
   it('per game ranks by average, with a minimum of games so one big week cannot win', () => {
-    const t = team()[variantKey('career', 'starts', 'playoffs', 'avg')];
-    // Qb Two: 75 over 2 starts (37.5) beats Qb One: 40 over 2 (20); both reach
-    // the minimum, which a two-season run caps at half the most games played.
-    expect(t[0].player).toMatchObject({ name: 'Qb Two', avg: 37.5 });
+    const t = team()[variantKey('career', 'starts', 'regular', 'avg')];
+    // Qb Two: 25 in 1 start; Qb One: 20 a start over 2. The minimum here is
+    // half the most games anyone played (1), so the better average wins.
+    expect(t[0].player).toMatchObject({ name: 'Qb Two', avg: 25 });
   });
 
   it("covers only the view's seasons", () => {

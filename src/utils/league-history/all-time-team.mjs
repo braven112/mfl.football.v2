@@ -20,7 +20,8 @@
  *   ranks single seasons.
  * - points: `starts` counts only the weeks he was in the lineup; `all` also
  *   counts the weeks he sat on the bench.
- * - weeks: the regular season by default; `playoffs` adds playoff weeks.
+ * - weeks: the regular season by default; `playoffs` counts playoff weeks
+ *   only (Brandon, 2026-12-21: "playoffs only").
  * - rate: `total` ranks by points; `avg` by points per game (per start, or
  *   per rostered week with all points), with a minimum of games
  *   (MIN_GAMES_FOR_AVERAGE).
@@ -48,8 +49,8 @@ export const positionLabel = (pos) => ({ PK: 'K', DEF: 'DEF' })[pos] ?? pos;
 /**
  * The lineup's spots from MFL's `starters` setting:
  * `{ count: '9', position: [{ name: 'QB', limit: '1' }, { name: 'RB', limit: '1-4' }, …] }`.
- * Returns `[{ key, label, positions, flex }]`, fixed spots first in MFL's order,
- * then one `Flex` spot per starter the minimums leave over. Null when the
+ * Returns `[{ key, label, positions, flex }]`: the fixed spots in MFL's order,
+ * one `Flex` spot per starter the minimums leave over, then K and DEF. Null when the
  * setting is missing or unreadable.
  */
 export function lineupSlots(starters) {
@@ -72,10 +73,14 @@ export function lineupSlots(starters) {
   }
   const count = Number.parseInt(starters?.count ?? '', 10);
   const flex = Number.isFinite(count) ? Math.max(0, count - minimums) : 0;
-  const slots = [...fixed];
+  const flexSlots = [];
   for (let i = 0; i < flex && flexible.length; i++) {
-    slots.push({ key: `FLEX${flex > 1 ? i + 1 : ''}`, label: 'Flex', positions: [...flexible], flex: true });
+    flexSlots.push({ key: `FLEX${flex > 1 ? i + 1 : ''}`, label: 'Flex', positions: [...flexible], flex: true });
   }
+  // Listed the way a roster reads (Brandon, 2026-12-21): the skill spots, the
+  // flex, then kicker and defense.
+  const last = (s) => s.positions[0] === 'PK' || s.positions[0] === 'DEF';
+  const slots = [...fixed.filter((s) => !last(s)), ...flexSlots, ...fixed.filter(last)];
   return slots.length ? slots : null;
 }
 
@@ -169,7 +174,7 @@ export function allTimeTeam({ ix, players, franchiseId, years, slots, positionOf
         const agg = new Map();
         for (const r of rows) {
           if (points === 'starts' && !r.started) continue;
-          if (weeks === 'regular' && r.playoff) continue;
+          if (weeks === 'regular' ? r.playoff : !r.playoff) continue;
           const k = mode === 'career' ? r.pid : `${r.pid}|${r.y}`;
           let a = agg.get(k);
           if (!a) {
