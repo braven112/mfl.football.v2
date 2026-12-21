@@ -20,7 +20,10 @@
  *   ranks single seasons.
  * - points: `starts` counts only the weeks he was in the lineup; `all` also
  *   counts the weeks he sat on the bench.
- * - playoffs: the regular season by default; `true` adds playoff weeks.
+ * - weeks: the regular season by default; `playoffs` adds playoff weeks.
+ * - rate: `total` ranks by points; `avg` by points per game (per start, or
+ *   per rostered week with all points), with a minimum of games
+ *   (MIN_GAMES_FOR_AVERAGE).
  *   Consolation games and weeks with no game never count (the franchise
  *   page's own rule, franchise.mjs).
  *
@@ -76,11 +79,19 @@ export function lineupSlots(starters) {
   return slots.length ? slots : null;
 }
 
-/** The variant keys, in pill order: mode × points × weeks. */
+/** The variant keys, in pill order: mode × points × weeks × rate. */
 export const ALL_TIME_MODES = ['career', 'season'];
 export const ALL_TIME_POINTS = ['starts', 'all'];
 export const ALL_TIME_WEEKS = ['regular', 'playoffs'];
-export const variantKey = (mode, points, weeks) => `${mode}-${points}-${weeks}`;
+export const ALL_TIME_RATES = ['total', 'avg'];
+export const variantKey = (mode, points, weeks, rate = 'total') => `${mode}-${points}-${weeks}-${rate}`;
+
+/**
+ * Per game needs a body of work, or one huge week tops the list: about a
+ * season for a career, half a season for a single season (less in a run too
+ * short to reach it). A spot nobody qualifies for takes the best average anyway.
+ */
+export const MIN_GAMES_FOR_AVERAGE = { career: 16, season: 8 };
 
 /**
  * Every variant of one franchise's all-time team.
@@ -98,7 +109,7 @@ export const variantKey = (mode, points, weeks) => `${mode}-${points}-${weeks}`;
  *   whose name file carries none the lineup uses (MFL relabels some retired
  *   players `XX`; Adrian Peterson is one).
  * @returns {Record<string, Array<{ slot: { key: string, label: string }, player: null | {
- *   pid: string, name: string, position: string, points: number, weeks: number, nflTeam: string | null,
+ *   pid: string, name: string, position: string, points: number, avg: number, weeks: number, nflTeam: string | null,
  *   firstYear: number, lastYear: number, seasons: number, year: number | null,
  * } }>>} variant key → one entry per spot (player null when nobody qualifies).
  */
@@ -169,39 +180,48 @@ export function allTimeTeam({ ix, players, franchiseId, years, slots, positionOf
           a.weeks++;
           a.years.add(r.y);
         }
-        const ranked = [...agg.values()]
-          .map((a) => {
-            const ys = [...a.years].sort((x, z) => x - z);
-            return {
-              pid: a.pid,
-              name: nameOf(a.pid),
-              position: a.pos,
-              points: r2(a.points),
-              weeks: a.weeks,
-              firstYear: ys[0],
-              lastYear: ys.at(-1),
-              seasons: ys.length,
-              year: mode === 'season' ? ys[0] : null,
-              nflTeam: nflTeamOf(a.pid, ys),
-            };
-          })
+        const cands = [...agg.values()].map((a) => {
+          const ys = [...a.years].sort((x, z) => x - z);
+          return {
+            pid: a.pid,
+            name: nameOf(a.pid),
+            position: a.pos,
+            points: r2(a.points),
+            avg: a.weeks ? r2(a.points / a.weeks) : 0,
+            weeks: a.weeks,
+            firstYear: ys[0],
+            lastYear: ys.at(-1),
+            seasons: ys.length,
+            year: mode === 'season' ? ys[0] : null,
+            nflTeam: nflTeamOf(a.pid, ys),
+          };
+        });
+        for (const rate of ALL_TIME_RATES) {
+          const key = rate === 'avg' ? 'avg' : 'points';
           // Highest first; a tie goes to the earlier season, then the name, so the pick is stable.
-          .sort((x, z) => z.points - x.points || x.firstYear - z.firstYear || x.name.localeCompare(z.name));
-
-        const used = new Set();
-        const pick = (positions) => {
-          const hit = ranked.find((c) => !used.has(c.pid) && positions.includes(c.position) && c.points > 0);
-          if (hit) used.add(hit.pid);
-          return hit ?? null;
-        };
-        // Fixed spots first, then flex, so the flex takes the best of what is left.
-        const filled = new Map();
-        for (const s of slots) if (!s.flex) filled.set(s.key, pick(s.positions));
-        for (const s of slots) if (s.flex) filled.set(s.key, pick(s.positions));
-        out[variantKey(mode, points, weeks)] = slots.map((s) => ({
-          slot: { key: s.key, label: s.label },
-          player: filled.get(s.key) ?? null,
-        }));
+          const ranked = cands
+            .filter((c) => c.points > 0)
+            .sort((x, z) => z[key] - x[key] || x.firstYear - z.firstYear || x.name.localeCompare(z.name));
+          // A short ownership run cannot reach the full minimum: then half the
+          // most games anyone played here stands in for it.
+          const most = Math.max(0, ...cands.map((c) => c.weeks));
+          const min = rate === 'avg' ? Math.min(MIN_GAMES_FOR_AVERAGE[mode], Math.ceil(most / 2)) : 0;
+          const used = new Set();
+          const pick = (positions) => {
+            const open = (c) => !used.has(c.pid) && positions.includes(c.position);
+            const hit = ranked.find((c) => open(c) && c.weeks >= min) ?? ranked.find(open) ?? null;
+            if (hit) used.add(hit.pid);
+            return hit;
+          };
+          // Fixed spots first, then flex, so the flex takes the best of what is left.
+          const filled = new Map();
+          for (const s of slots) if (!s.flex) filled.set(s.key, pick(s.positions));
+          for (const s of slots) if (s.flex) filled.set(s.key, pick(s.positions));
+          out[variantKey(mode, points, weeks, rate)] = slots.map((s) => ({
+            slot: { key: s.key, label: s.label },
+            player: filled.get(s.key) ?? null,
+          }));
+        }
       }
     }
   }

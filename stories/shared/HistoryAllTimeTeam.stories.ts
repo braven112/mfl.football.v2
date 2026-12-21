@@ -5,7 +5,7 @@ import { variantKey } from '../../src/utils/league-history/all-time-team.mjs';
 /**
  * A franchise's all-time team: the best player it ever had at each spot of
  * the league's MFL lineup, with pills for Career / Best season, Starts only /
- * All points and Regular season / With playoffs. The pills are radio inputs,
+ * All points, Regular season / With playoffs and Total points / Per game. The pills are radio inputs,
  * so every combination is in the markup and CSS shows one.
  */
 export default {
@@ -19,6 +19,7 @@ const pick = (pid: string, name: string, position: string, points: number, first
   name,
   position,
   points,
+  avg: Math.round((points / weeks) * 100) / 100,
   weeks,
   firstYear,
   lastYear,
@@ -40,7 +41,9 @@ const career = [
 
 const teams = Object.fromEntries(
   ['career', 'season'].flatMap((m) =>
-    ['starts', 'all'].flatMap((p) => ['regular', 'playoffs'].map((w) => [variantKey(m, p, w), career])),
+    ['starts', 'all'].flatMap((p) =>
+      ['regular', 'playoffs'].flatMap((w) => ['total', 'avg'].map((r) => [variantKey(m, p, w, r), career])),
+    ),
   ),
 );
 

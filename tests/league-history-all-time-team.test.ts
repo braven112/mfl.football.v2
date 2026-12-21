@@ -112,6 +112,13 @@ describe('allTimeTeam', () => {
     expect(team()[variantKey('career', 'starts', 'regular')][2].player.position).toBe('RB');
   });
 
+  it('per game ranks by average, with a minimum of games so one big week cannot win', () => {
+    const t = team()[variantKey('career', 'starts', 'playoffs', 'avg')];
+    // Qb Two: 75 over 2 starts (37.5) beats Qb One: 40 over 2 (20); both reach
+    // the minimum, which a two-season run caps at half the most games played.
+    expect(t[0].player).toMatchObject({ name: 'Qb Two', avg: 37.5 });
+  });
+
   it("covers only the view's seasons", () => {
     const t = team([2021])[variantKey('career', 'starts', 'regular')];
     expect(t[0].player).toMatchObject({ name: 'Qb Two', points: 25 });
@@ -136,6 +143,15 @@ describe('the committed data', () => {
       expect(t).toHaveLength(9);
       expect(t.every((e) => e.player && e.player.points > 0)).toBe(true);
       expect(new Set(t.map((e) => e.player!.pid)).size).toBe(9);
+      // Per game: everyone has at least a season of games (MIN_GAMES_FOR_AVERAGE).
+      const avg = allTimeTeam({
+        ix: recordBook(history).ix,
+        players: read('derived/league-history-players.json'),
+        franchiseId: '0001',
+        years: history.seasons.map((s: any) => s.y),
+        slots,
+      })[variantKey('career', 'starts', 'regular', 'avg')];
+      expect(avg.every((e) => e.player && e.player.weeks >= 16)).toBe(true);
       // Each wears the NFL club he played for here, not where he ended up.
       expect(t.filter((e) => e.player!.nflTeam).length).toBeGreaterThanOrEqual(8);
     });

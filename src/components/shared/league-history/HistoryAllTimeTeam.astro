@@ -4,13 +4,14 @@
  * highest-scoring player it ever had at each spot of the league's own MFL
  * starting lineup (engine: src/utils/league-history/all-time-team.mjs).
  *
- * Three pill pairs switch the view (Brandon, 2026-12-21): Career / Best
- * season, Starts only / All points, Regular season / With playoffs. Every
+ * Four pill pairs switch the view (Brandon, 2026-12-21): Career / Best
+ * season, Starts only / All points, Regular season / With playoffs, Total
+ * points / Per game. Every
  * combination is rendered on the server and the pills are radio inputs, so
- * the page stays zero client JS: the section shows the one lineup whose three
+ * the page stays zero client JS: the section shows the one lineup whose four
  * values are all checked (`:has()` below).
  */
-import { ALL_TIME_MODES, ALL_TIME_POINTS, ALL_TIME_WEEKS, positionLabel, variantKey } from '../../../utils/league-history/all-time-team.mjs';
+import { ALL_TIME_MODES, ALL_TIME_POINTS, ALL_TIME_RATES, ALL_TIME_WEEKS, positionLabel, variantKey } from '../../../utils/league-history/all-time-team.mjs';
 import PlayerCell from '../PlayerCell.astro';
 
 interface Pick {
@@ -18,6 +19,7 @@ interface Pick {
   name: string;
   position: string;
   points: number;
+  avg: number;
   weeks: number;
   firstYear: number;
   lastYear: number;
@@ -41,7 +43,9 @@ const identityOf = (pid: string) => identities[pid];
 const fmt1 = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const variants = ALL_TIME_MODES.flatMap((mode: string) =>
   ALL_TIME_POINTS.flatMap((points: string) =>
-    ALL_TIME_WEEKS.map((weeks: string) => ({ mode, points, weeks, key: variantKey(mode, points, weeks) })),
+    ALL_TIME_WEEKS.flatMap((weeks: string) =>
+      ALL_TIME_RATES.map((rate: string) => ({ mode, points, weeks, rate, key: variantKey(mode, points, weeks, rate) })),
+    ),
   ),
 ).filter((v: { key: string }) => teams[v.key]);
 
@@ -53,6 +57,7 @@ const GROUPS = [
   { name: 'att-mode', label: 'Count', options: [['career', 'Career'], ['season', 'Best season']] },
   { name: 'att-points', label: 'Points', options: [['starts', 'Starts only'], ['all', 'All points']] },
   { name: 'att-weeks', label: 'Weeks', options: [['regular', 'Regular season'], ['playoffs', 'With playoffs']] },
+  { name: 'att-rate', label: 'Rank by', options: [['total', 'Total points'], ['avg', 'Per game']] },
 ] as const;
 ---
 
@@ -79,8 +84,8 @@ const GROUPS = [
       ))}
     </div>
 
-    {variants.map((v: { mode: string; points: string; weeks: string; key: string }) => (
-      <ol class="hf-att__lineup" data-mode={v.mode} data-points={v.points} data-weeks={v.weeks}>
+    {variants.map((v: { mode: string; points: string; weeks: string; rate: string; key: string }) => (
+      <ol class="hf-att__lineup" data-mode={v.mode} data-points={v.points} data-weeks={v.weeks} data-rate={v.rate}>
         {teams[v.key].map(({ slot, player }) => {
           if (!player) {
             return (
@@ -104,10 +109,13 @@ const GROUPS = [
                 espnId={id?.nflEspnId ?? undefined}
               />
               <span class="hf-att__points">
-                {fmt1(player.points)}
-                <span class="hf-att__unit">pts</span>
+                {v.rate === 'avg' ? fmt1(player.avg) : fmt1(player.points)}
+                <span class="hf-att__unit">{v.rate === 'avg' ? 'per game' : 'pts'}</span>
               </span>
-              <span class="hf-att__sub">{span(player)} · {count(player, v.points)}</span>
+              <span class="hf-att__sub">
+                {span(player)} · {count(player, v.points)}
+                {v.rate === 'avg' ? ` · ${Math.round(player.points).toLocaleString('en-US')} pts` : ` · ${fmt1(player.avg)} per game`}
+              </span>
             </li>
           );
         })}
@@ -165,7 +173,9 @@ const GROUPS = [
   .hf-att:has(#att-points-starts:checked) .hf-att__lineup:not([data-points='starts']),
   .hf-att:has(#att-points-all:checked) .hf-att__lineup:not([data-points='all']),
   .hf-att:has(#att-weeks-regular:checked) .hf-att__lineup:not([data-weeks='regular']),
-  .hf-att:has(#att-weeks-playoffs:checked) .hf-att__lineup:not([data-weeks='playoffs']) {
+  .hf-att:has(#att-weeks-playoffs:checked) .hf-att__lineup:not([data-weeks='playoffs']),
+  .hf-att:has(#att-rate-total:checked) .hf-att__lineup:not([data-rate='total']),
+  .hf-att:has(#att-rate-avg:checked) .hf-att__lineup:not([data-rate='avg']) {
     display: none;
   }
 
