@@ -87,7 +87,7 @@ export const variantKey = (mode, points, weeks) => `${mode}-${points}-${weeks}`;
  *
  * @param {{
  *   ix: any,
- *   players: { players?: Record<string, [string, string]>, weeks?: Array<[number, number, string, string, number, number]> } | null,
+ *   players: { players?: Record<string, [string, string]>, nflTeams?: Record<string, Record<string, string>>, weeks?: Array<[number, number, string, string, number, number]> } | null,
  *   franchiseId: string,
  *   years: Iterable<number>,
  *   slots: Array<{ key: string, label: string, positions: string[], flex?: boolean }>,
@@ -98,7 +98,7 @@ export const variantKey = (mode, points, weeks) => `${mode}-${points}-${weeks}`;
  *   whose name file carries none the lineup uses (MFL relabels some retired
  *   players `XX`; Adrian Peterson is one).
  * @returns {Record<string, Array<{ slot: { key: string, label: string }, player: null | {
- *   pid: string, name: string, position: string, points: number, weeks: number,
+ *   pid: string, name: string, position: string, points: number, weeks: number, nflTeam: string | null,
  *   firstYear: number, lastYear: number, seasons: number, year: number | null,
  * } }>>} variant key → one entry per spot (player null when nobody qualifies).
  */
@@ -129,6 +129,15 @@ export function allTimeTeam({ ix, players, franchiseId, years, slots, positionOf
     return found;
   };
   const nameOf = (pid) => players.players?.[pid]?.[0] ?? pid;
+  // The NFL club he played for in his latest season here (the season itself
+  // in season mode), walking back a year when a season's file lacks him.
+  const nflTeamOf = (pid, years) => {
+    for (let i = years.length - 1; i >= 0; i--) {
+      const code = players.nflTeams?.[years[i]]?.[pid];
+      if (code) return code;
+    }
+    return null;
+  };
 
   // Raw rows for this franchise in view, with their week kind.
   const rows = [];
@@ -173,6 +182,7 @@ export function allTimeTeam({ ix, players, franchiseId, years, slots, positionOf
               lastYear: ys.at(-1),
               seasons: ys.length,
               year: mode === 'season' ? ys[0] : null,
+              nflTeam: nflTeamOf(a.pid, ys),
             };
           })
           // Highest first; a tie goes to the earlier season, then the name, so the pick is stable.

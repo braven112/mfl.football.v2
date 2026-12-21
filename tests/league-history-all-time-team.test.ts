@@ -136,6 +136,8 @@ describe('the committed data', () => {
       expect(t).toHaveLength(9);
       expect(t.every((e) => e.player && e.player.points > 0)).toBe(true);
       expect(new Set(t.map((e) => e.player!.pid)).size).toBe(9);
+      // Each wears the NFL club he played for here, not where he ended up.
+      expect(t.filter((e) => e.player!.nflTeam).length).toBeGreaterThanOrEqual(8);
     });
   }
 });

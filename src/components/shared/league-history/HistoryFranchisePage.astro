@@ -178,6 +178,14 @@ const allTime =
       })
     : {};
 const hasAllTime = Object.values(allTime).some((lineup: any) => lineup.some((e: any) => e.player));
+// Only the picked players' photos travel to the section.
+const allTimeIdentities: Record<string, { headshot?: string; nflEspnId?: string | null; nflTeam?: string }> = {};
+for (const lineup of Object.values(allTime) as any[]) {
+  for (const e of lineup) {
+    const id = e.player ? identityOf(e.player.pid) : undefined;
+    if (id) allTimeIdentities[e.player.pid] = { headshot: id.headshot, nflEspnId: id.nflEspnId, nflTeam: id.nflTeam };
+  }
+}
 
 // The viewer's own franchise, by the same holding match the Record Book uses.
 const authUser = getAuthUser(Astro.request);
@@ -363,7 +371,7 @@ const priorNames = [
       <section class="hf-section" aria-labelledby="hf-all-time">
         <p class="hf-section__kicker">Best at every spot</p>
         <h2 class="hf-section__title" id="hf-all-time">All-time team</h2>
-        <HistoryAllTimeTeam teams={allTime} identityOf={identityOf} />
+        <HistoryAllTimeTeam teams={allTime} identities={allTimeIdentities} />
       </section>
     )}
 
