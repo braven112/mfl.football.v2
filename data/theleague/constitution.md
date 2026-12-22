@@ -44,7 +44,7 @@
 | --- | --- |
 | Offseason free agency ends | One day before the kickoff of the NFL season |
 | League trading deadline | The Friday before **Week 11** at 8:45pm PT |
-| In-season free agency ends | After the conclusion of **Week 16** |
+| In-season free agency ends | After the conclusion of **Week 17** |
 
 ## Division Setup
 
@@ -97,7 +97,7 @@
 - Contracts are between 1-5 years and cannot be traded.
 - Contracts transfer with the player if traded.
 - Players without a contract cannot be traded.
-- Rookies are assigned a 5-year contract unless adjusted before the third Sunday in August.
+- Rookies are assigned a **4-year contract** unless the team declares a shorter one by the [rookie contract deadline](#important-dates) in August. 1st-round picks also carry a [5th-year team option](#first-round-team-option).
 - Teams must have enough cap space for drafted rookies. If not, the player must be signed and then released with a 50% cap hit (based on a one-year contract).
 - Free agents receive a default 1-year contract. Longer contracts must be submitted within:
   - 24 hours during the season
@@ -248,7 +248,7 @@ Each team may apply one Franchise tag to any player whose contract has expired:
 
 ## First-Round Team Option
 
-- All 1st-round draft picks are signed to a 4-year rookie contract with a **5th-year team option**.
+- In addition to the 4-year rookie contract, every 1st-round draft pick has a **5th-year team option**.
 - **Team Option Terms:**
   - The 5th-year salary is based on the **average of the top 10 salaries** at the player's position.
   - This team option provides one additional contract year, bringing the maximum length to 5 years.

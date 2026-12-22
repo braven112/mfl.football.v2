@@ -105,7 +105,7 @@ The RB, WR and TE spots are a shared flex pool with at least one starter at each
 
 The League will hold a draft annually. Only players not listed as keepers are eligible to be selected. The two conferences draft separately: the American League drafts live on the Saturday, and the National League starts its email draft at 9:00am PT on the Sunday.
 
-The draft consists of **9 rounds** and follows a traditional NFL-style format. The base draft order is determined by the final standings from Week 13 of the previous season, with the conference champion automatically receiving the 12th pick in their conference. Any ties will be broken using the league’s official standings tiebreaker rules.
+The draft consists of **9 rounds** and follows a traditional NFL-style format. The base draft order is determined by the previous season’s final regular-season standings, with the conference champion automatically receiving the 12th pick in their conference. Any ties will be broken using the league’s official standings tiebreaker rules.
 
 During the NIT, teams can earn improved draft position. Points are awarded based on base draft position, ranging from 12 points for the worst record to 1 point for the conference champion. The top 5 NIT finishers leaguewide receive an additional 1.5 points. The first round will be reordered by total points earned. Rounds 2 through 9 keep the base order. In the event of a tie, the team with the higher original draft position will receive the higher pick.
 
@@ -265,6 +265,7 @@ This side competition runs independently from the standard league standings and 
 - **Top 4 teams in the Premier League** win money.
 - **Bottom 2 teams in the Premier League** are automatically relegated to the D-League.
 - **Top 2 teams in the D-League** are promoted to the Premier League.
+- **New owners start in the D-League**, even if the franchise they take over was in the Premier League.
 - In the event of a tie for any prize, the winnings are split evenly.
 
 ### Promotion/Relegation Playoff
