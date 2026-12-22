@@ -1,0 +1,260 @@
+---
+/**
+ * The franchise's all-time team on the League History franchise page: the
+ * highest-scoring player it ever had at each spot of the league's own MFL
+ * starting lineup (engine: src/utils/league-history/all-time-team.mjs).
+ *
+ * Four pill pairs switch the view (Brandon, 2026-12-21): Career / Best
+ * season, Starts only / All points, Regular season / Playoffs only, Total
+ * points / Per game. Every
+ * combination is rendered on the server and the pills are radio inputs, so
+ * the page stays zero client JS: the section shows the one lineup whose four
+ * values are all checked (`:has()` below).
+ */
+import { ALL_TIME_MODES, ALL_TIME_POINTS, ALL_TIME_RATES, ALL_TIME_WEEKS, positionLabel, variantKey } from '../../../utils/league-history/all-time-team.mjs';
+import PlayerCell from '../PlayerCell.astro';
+
+interface Pick {
+  pid: string;
+  name: string;
+  position: string;
+  points: number;
+  avg: number;
+  weeks: number;
+  firstYear: number;
+  lastYear: number;
+  seasons: number;
+  year: number | null;
+  /** His NFL club in his latest season here (all-time-team.mjs). */
+  nflTeam?: string | null;
+}
+type Lineup = Array<{ slot: { key: string; label: string }; player: Pick | null }>;
+
+interface Props {
+  /** variant key → lineup, from allTimeTeam(). */
+  teams: Record<string, Lineup>;
+  /** MFL id → what the photo needs (player-map identity), for headshots and a defense's club. */
+  identities?: Record<string, { headshot?: string; nflEspnId?: string | null; nflTeam?: string }>;
+}
+
+const { teams, identities = {} } = Astro.props as Props;
+const identityOf = (pid: string) => identities[pid];
+
+const fmt1 = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const variants = ALL_TIME_MODES.flatMap((mode: string) =>
+  ALL_TIME_POINTS.flatMap((points: string) =>
+    ALL_TIME_WEEKS.flatMap((weeks: string) =>
+      ALL_TIME_RATES.map((rate: string) => ({ mode, points, weeks, rate, key: variantKey(mode, points, weeks, rate) })),
+    ),
+  ),
+).filter((v: { key: string }) => teams[v.key]);
+
+const span = (p: Pick) => (p.year != null ? `${p.year}` : p.firstYear === p.lastYear ? `${p.firstYear}` : `${p.firstYear}–${p.lastYear}`);
+const count = (p: Pick, points: string) =>
+  `${p.weeks} ${points === 'starts' ? (p.weeks === 1 ? 'start' : 'starts') : p.weeks === 1 ? 'week' : 'weeks'}`;
+
+const GROUPS = [
+  { name: 'att-mode', label: 'Count', options: [['career', 'Career'], ['season', 'Best season']] },
+  { name: 'att-points', label: 'Points', options: [['starts', 'Starts only'], ['all', 'All points']] },
+  { name: 'att-weeks', label: 'Weeks', options: [['regular', 'Regular season'], ['playoffs', 'Playoffs only']] },
+  { name: 'att-rate', label: 'Rank by', options: [['total', 'Total points'], ['avg', 'Per game']] },
+] as const;
+---
+
+{variants.length > 0 && (
+  <div class="hf-att">
+
+    <div class="ui-pills hf-att__pills">
+      {GROUPS.map((g) => (
+        <div class="hf-att__group" role="radiogroup" aria-label={g.label}>
+          {g.options.map(([value, label], i) => (
+            <>
+              <input
+                class="hf-att__radio"
+                type="radio"
+                name={g.name}
+                id={`${g.name}-${value}`}
+                value={value}
+                checked={i === 0}
+              />
+              <label class="ui-pill hf-att__pill" for={`${g.name}-${value}`}>{label}</label>
+            </>
+          ))}
+        </div>
+      ))}
+    </div>
+
+    {variants.map((v: { mode: string; points: string; weeks: string; rate: string; key: string }) => (
+      <ol class="hf-att__lineup" data-mode={v.mode} data-points={v.points} data-weeks={v.weeks} data-rate={v.rate}>
+        {teams[v.key].map(({ slot, player }) => {
+          if (!player) {
+            return (
+              <li class="ui-card hf-att__card hf-att__card--empty">
+                <span class="hf-att__slot">{slot.label}</span>
+                <span class="hf-att__none">Nobody yet</span>
+              </li>
+            );
+          }
+          const id = identityOf(player.pid);
+          return (
+            <li class="ui-card hf-att__card">
+              <PlayerCell
+                class="hf-att__player"
+                name={player.name}
+                headshot={id?.headshot}
+                position={player.position === 'DEF' ? 'DEF' : positionLabel(player.position)}
+                nflTeam={player.nflTeam ?? id?.nflTeam}
+                mflId={player.pid}
+                espnId={id?.nflEspnId ?? undefined}
+              />
+              <span class="hf-att__points">
+                {v.rate === 'avg' ? fmt1(player.avg) : fmt1(player.points)}
+                <span class="hf-att__unit">{v.rate === 'avg' ? 'per game' : 'pts'}</span>
+              </span>
+              <span class="hf-att__foot">
+                <span class="hf-att__slot">{slot.label}</span>
+                <span class="hf-att__sub">
+                  {span(player)} · {count(player, v.points)}
+                  {v.rate === 'avg' ? ` · ${Math.round(player.points).toLocaleString('en-US')} pts` : ` · ${fmt1(player.avg)} PPG`}
+                </span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+    ))}
+  </div>
+)}
+
+<style>
+  /* The section and its title are HistoryFranchisePage's; this is the body. */
+  .hf-att__pills {
+    margin: 0 0 0.75rem;
+    gap: 0.75rem;
+  }
+  /* Positioned, so the hidden radios stay inside the row instead of widening the page. */
+  .hf-att__group {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    gap: 0.375rem;
+  }
+  /* The radio stays in the tab order and the accessibility tree; its label is the pill. */
+  .hf-att__radio {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* The kit's selected-pill look (pill.css), for a checked radio. */
+  .hf-att__radio:checked + .hf-att__pill {
+    background: color-mix(in srgb, var(--ui-pill-tone, var(--color-primary)) 12%, var(--content-bg));
+    border-color: var(--ui-pill-tone, var(--color-primary));
+    color: var(--ui-pill-ink, var(--pill-on-ink));
+  }
+  .hf-att__radio:focus-visible + .hf-att__pill {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+
+  /* One lineup at a time: hide every lineup whose mode, points or weeks is not the checked one. */
+  .hf-att__lineup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .hf-att:has(#att-mode-career:checked) .hf-att__lineup:not([data-mode='career']),
+  .hf-att:has(#att-mode-season:checked) .hf-att__lineup:not([data-mode='season']),
+  .hf-att:has(#att-points-starts:checked) .hf-att__lineup:not([data-points='starts']),
+  .hf-att:has(#att-points-all:checked) .hf-att__lineup:not([data-points='all']),
+  .hf-att:has(#att-weeks-regular:checked) .hf-att__lineup:not([data-weeks='regular']),
+  .hf-att:has(#att-weeks-playoffs:checked) .hf-att__lineup:not([data-weeks='playoffs']),
+  .hf-att:has(#att-rate-total:checked) .hf-att__lineup:not([data-rate='total']),
+  .hf-att:has(#att-rate-avg:checked) .hf-att__lineup:not([data-rate='avg']) {
+    display: none;
+  }
+
+  /* Player cell and points on top; the lineup spot and the numbers under it,
+     so the name gets the card's full width on a phone (Brandon, 2026-12-21). */
+  .hf-att__card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    row-gap: 0.375rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-lg, 16px);
+  }
+  .hf-att__card--empty {
+    grid-template-columns: auto minmax(0, 1fr);
+    min-height: 3.5rem;
+  }
+  .hf-att__foot {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  /* The lineup spot, the Set Lineup slot column's job. */
+  /* As wide as the player cell's 40px avatar, so it sits right under it. */
+  .hf-att__slot {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 1.375rem;
+    padding: 0 0.375rem;
+    box-sizing: border-box;
+    color: var(--history-gold);
+    font-size: var(--font-size-2xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: var(--history-gold-wash);
+    border-radius: var(--radius-full);
+  }
+  .hf-att__none {
+    color: var(--content-text-muted);
+  }
+  .hf-att__player {
+    min-width: 0;
+  }
+  .hf-att__sub {
+    min-width: 0;
+    color: var(--content-text-muted);
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .hf-att__points {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .hf-att__unit {
+    color: var(--content-text-muted);
+    font-family: inherit;
+    font-size: var(--font-size-2xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  @media (min-width: 640px) {
+    .hf-att__lineup {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

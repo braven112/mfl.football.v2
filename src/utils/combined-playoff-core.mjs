@@ -128,3 +128,42 @@ export function ordinal(n) {
   const s = ['th', 'st', 'nd', 'rd'];
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
+
+/**
+ * The weeks that were playoff weeks for one team, as `year|week` keys: a
+ * combined-score playoff has no playoff games for the history files to flag.
+ * Only teams playing for the championship count; a lower tier is a consolation
+ * event, like the AFL's NIT (Brandon, 2026-12-21). From `qualifiersSince` on,
+ * the frozen field seeds the team in; before it, `past` lists each week's
+ * teams (src/data/playoff-fields/<slug>-past.json). A season with neither
+ * counts for nobody.
+ *
+ * @param {{
+ *   rules: { weeks: number[], qualifiersSince?: number } | null | undefined,
+ *   seeding: { divisionLeaders: number, runnersUp: number, wildCards: number } | null | undefined,
+ *   fields: Record<number, { rows: Array<{ id: string, division: string }> } | null | undefined>,
+ *   past?: { seasons?: Record<string, { weeks: Record<string, string[]> }> } | null,
+ *   franchiseId: string,
+ *   years: Iterable<number>,
+ * }} input
+ * @returns {Set<string>}
+ */
+export function combinedPlayoffWeekKeys({ rules, seeding, fields, past, franchiseId, years }) {
+  /** @type {Set<string>} */
+  const out = new Set();
+  if (!rules) return out;
+  for (const y of years) {
+    if (y < (rules.qualifiersSince ?? -Infinity)) {
+      const weeks = past?.seasons?.[y]?.weeks ?? {};
+      for (const w of rules.weeks) if (weeks[w]?.includes(franchiseId)) out.add(`${y}|${w}`);
+    } else {
+      const field = fields[y];
+      if (!field || !seeding) continue;
+      const divisionOf = new Map(field.rows.map((r) => [r.id, r.division]));
+      const seed = madSeeds(field.rows, (id) => divisionOf.get(id), seeding).find((s) => s.id === franchiseId);
+      if (!seed || seed.tier === 'field') continue;
+      for (const w of rules.weeks) out.add(`${y}|${w}`);
+    }
+  }
+  return out;
+}

@@ -387,8 +387,11 @@ export interface LeagueDefinition {
    * `qualifiersAfterWeek`, by scripts/freeze-playoff-field.mjs, because MFL
    * keeps adding the playoff weeks' games to its standings. Read by
    * /<slug>/playoff-standings. Absent: the league has no such page.
+   * `qualifiersSince` is the first season with a frozen field; the teams that
+   * played for the title before it are in playoff-fields/<slug>-past.json. The
+   * franchise All-Time Team reads both.
    */
-  combinedPlayoff?: { weeks: number[]; qualifiersAfterWeek: number; prizes: number[] };
+  combinedPlayoff?: { weeks: number[]; qualifiersAfterWeek: number; prizes: number[]; qualifiersSince?: number };
   /** A weekly Skins game over every team's score (src/utils/skins.mjs). */
   skins?: { startBar: number; pots: Array<{ throughWeek: number; amount: number }>; lastWeek: number };
   /**

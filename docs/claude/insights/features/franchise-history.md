@@ -1,5 +1,23 @@
 # Franchise History Pages — Insights
 
+## 2026-12-21 — A playoff that MFL never recorded has to be written down
+
+**Context:** the franchise All-Time Team has a "Playoffs only" view. Archie's
+playoffs are combined points, so its history has no playoff games to find.
+Brandon's rulings: Weeks 15-17 count, and only for teams playing for the title;
+lower tiers are like the AFL's NIT.
+
+**Insight:** the field differs by season and only 2025 (bylaws) and 2026 (rule
+book, frozen field) are documented. The 2021-2024 fields were inferred by
+testing cutoffs against the finishers listed on the league's MFL home pages and
+the Weeks 15-17 pairings. The first reading, "every team before 2026", was wrong.
+
+**Resolution:** `src/data/playoff-fields/archies-past.json` lists each season's
+teams with its basis; correct a season there. `compute-league-history-players`
+keeps the playoff weeks, which the Week 14 cutoff would otherwise drop on the
+next rebuild. Also: MFL's `starters.count` can be a range (`1-9`), so read its
+top, and cap flex picks at each position's limit.
+
 ## 2026-12-20 — A league's late-season pairings can be filler: `realGamesThroughWeek`
 
 **Context:** Archie's plays real head-to-head games Weeks 1-14 only; its

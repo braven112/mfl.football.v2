@@ -12,7 +12,9 @@
  * the optimal lineup) and players.json (name and position). A week counts only
  * once league-history.json has its games, so a week still being played never
  * enters the record (the same gate the team questions use), which is why this
- * runs after compute-league-history.mjs.
+ * runs after compute-league-history.mjs. A combined-score playoff (registry
+ * `combinedPlayoff`) has no games there, so its weeks count once MFL has
+ * posted that week's results in the season's schedule.
  *
  * TheLeague's doubleheader weeks list a lineup once per game; it is one score,
  * so a player-week is kept once.
@@ -39,6 +41,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getLeagueBySlug } from '../src/config/leagues-data.mjs';
 import { writeJsonIfChanged } from './lib/canonical-json.mjs';
+import { gamesFromSchedule } from '../src/utils/record-book.mjs';
 import { derivedVersion } from './lib/derived-versions.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -121,10 +124,18 @@ for (const year of years) {
   const weeks = readJson(path.join(dir, 'weekly-results-raw.json'));
   if (!Array.isArray(weeks)) continue;
   const y = Number(year);
+  const playoffWeeks = new Set(league.combinedPlayoff?.weeks ?? []);
+  const playoffFinal = new Set(
+    playoffWeeks.size
+      ? gamesFromSchedule(readJson(path.join(dir, 'schedule.json')), { nameOf: (id) => id, year: y, toArray })
+          .map((g) => g.week)
+          .filter((w) => playoffWeeks.has(w))
+      : [],
+  );
   for (const entry of weeks) {
     const wr = entry?.weeklyResults ?? entry;
     const wk = Number(wr?.week);
-    if (!finalWeeks.has(`${y}|${wk}`)) continue;
+    if (!finalWeeks.has(`${y}|${wk}`) && !playoffFinal.has(wk)) continue;
     const seen = new Set();
     // Two shapes (backfill-historical-feeds.mjs): `matchup[].franchise[]`, and
     // the flat `franchise[]` MFL returns for archive-year weeks, which has no

@@ -333,7 +333,7 @@ describe('the week being played right now', () => {
   // team's scores in it — the shape of a week where only Thursday is in.
   const facts = new Map([2025, 2026].map((y) => [y, loadSeasonFacts(FEEDS, y)]));
   const full = facts.get(2026)!;
-  const liveWeekNo = lastCompletedWeek(full.scores);
+  const liveWeekNo = Math.min(lastCompletedWeek(full.scores), 14); // the simulator only plays a live week in the regular season
   const currentWeek = liveWeekNo - 1;
   const thursdayTeam = [...full.scores.get(liveWeekNo)!]
     .filter(([, pts]) => pts !== 0)
