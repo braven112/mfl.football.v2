@@ -83,6 +83,7 @@ async function overridesFor(configTeams: ConfigTeam[]) {
 }
 
 beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('no network in unit tests')));
   vi.mocked(readLeagueLive).mockClear();
 });
 
