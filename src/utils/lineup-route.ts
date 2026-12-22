@@ -17,6 +17,9 @@
  * CLAUDE.md "Year rollover — two independent clocks").
  *
  * GET  ?week=N → { week, rosters } for the session user's franchise
+ * GET  ?week=N&check=mfl → { week, mflAnswering } — is MFL's lineup record
+ *      readable again? Polled by Set Lineup after a failed read, so the owner
+ *      learns MFL is back without reloading blindly (lineups.md).
  * POST {week, starters[9]} → submits lineup to MFL with the owner's cookie
  * (never commish credentials), through submitLineupToMfl (lineup-write.ts),
  * which the MFL Football app's /api/mfl-live/lineup shares.
@@ -34,6 +37,7 @@ import { buildMflExportUrl } from './mfl-url';
 import { json } from './api-response';
 import { getLeagueBySlug, type CanonicalLeagueSlug } from '../config/leagues';
 import { saveLineupOrder } from './lineup-slot-order';
+import { payloadCarriesAnyWeek } from './lineup-sources';
 
 export function createLineupRoute(slug: CanonicalLeagueSlug): { GET: APIRoute; POST: APIRoute } {
   const league = getLeagueBySlug(slug);
@@ -95,6 +99,21 @@ export function createLineupRoute(slug: CanonicalLeagueSlug): { GET: APIRoute; P
 
       if (isNaN(week) || week < 1 || week > 22) {
         return json({ error: 'Invalid week.' }, 400);
+      }
+
+      // The recovery probe: one small public export, no owner cookie. "MFL
+      // answered with a week" is the same test the page uses to call a read
+      // failed, so the two can't disagree about whether MFL is back.
+      if (url.searchParams.get('check') === 'mfl') {
+        const probeUrl = buildMflExportUrl({
+          type: 'weeklyResults',
+          leagueId: league.id,
+          year,
+          params: { W: week },
+        });
+        const probeRes = await fetch(probeUrl, { signal: AbortSignal.timeout(6000) }).catch(() => null);
+        const probe = probeRes?.ok ? await probeRes.json().catch(() => null) : null;
+        return json({ week, mflAnswering: payloadCarriesAnyWeek(probe) });
       }
 
       // Fetch rosters from MFL to get current starters

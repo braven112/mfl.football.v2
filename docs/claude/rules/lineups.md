@@ -55,6 +55,15 @@ week switch is a full page reload. Three things that bit us (owner report,
   on an empty projection map the sort is a no-op and the fill is roster
   order. Same reasoning as the rosters fallback: absent evidence is not
   evidence of absence.
+- **…but a failed read must never leave a dead button.** On AFL Week 16
+  (2026-12-22) one MFL stall greyed Submit for the whole visit and the owner
+  could not set a lineup. Two things now stand between a stall and a
+  stranded owner: the page re-asks for the week-scoped `weeklyResults` once
+  when no live source carried a week, and `read-failed` on an open week sets
+  `canSubmitBlind`, which arms a "Submit anyway" button behind a `confirm()`
+  that says all nine slots will be replaced. `canSubmitEdits` stays false
+  there, so a draft built on the guessed base still never persists. Pinned in
+  `tests/lineup-sources.test.ts`.
 
 
 ## The bench is a DERIVED VIEW of the slots, not a list

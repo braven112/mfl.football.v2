@@ -30,7 +30,7 @@ import { loadLiveInjuryMap } from '../../../utils/mfl-injuries-live-map';
 import '../../../styles/injury-indicator.css';
 import type { LeagueDefinition } from '../../../config/leagues';
 import type { AuthUser } from '../../../utils/auth';
-import { findWeekMatchups, preloadLineupFeeds, resolveRostersPayload, resolveLineupFillState, resolveWeekLineup, resolvePlayerName } from '../../../utils/lineup-sources';
+import { findWeekMatchups, payloadCarriesAnyWeek, preloadLineupFeeds, resolveRostersPayload, resolveLineupFillState, resolveWeekLineup, resolvePlayerName } from '../../../utils/lineup-sources';
 import LineupGameStrip from '../LineupGameStrip.astro';
 import { isCommissionerOrAdmin } from '../../../utils/auth';
 import AutoSubPanel from './AutoSubPanel.astro';
@@ -161,9 +161,20 @@ const liveRostersData = rostersRes?.ok ? await rostersRes.json().catch(() => nul
 // empty roster renders every slot as "Tap to set".
 await lineupFeedsReady;
 const rostersData = resolveRostersPayload(liveRostersData, league.slug, leagueYear);
-const weekResultsData = weekResultsRes?.ok ? await weekResultsRes.json().catch(() => null) : null;
+let weekResultsData = weekResultsRes?.ok ? await weekResultsRes.json().catch(() => null) : null;
 const projData = projRes?.ok ? await projRes.json().catch(() => null) : null;
 const weeklyData = weeklyRes?.ok ? await weeklyRes.json().catch(() => null) : null;
+// Neither lineup source answered (a stall, or MFL's HTTP-200 throttle body):
+// ask once more for the small week-scoped record before telling the owner we
+// couldn't read their lineup. One transient stall used to be enough to lock
+// Submit for the whole visit (AFL Week 16, 2026-12-22). Only the failure path
+// pays the extra wait, and it is bounded by its own abort.
+if (!payloadCarriesAnyWeek(weekResultsData) && !payloadCarriesAnyWeek(weeklyData)) {
+  await new Promise((r) => setTimeout(r, 600));
+  const retryRes = await fetch(`${mflBase}?TYPE=weeklyResults&L=${MFL_LEAGUE_ID}&W=${week}&JSON=1`, { signal: AbortSignal.timeout(6000) }).catch(() => null);
+  const retryData = retryRes?.ok ? await retryRes.json().catch(() => null) : null;
+  if (payloadCarriesAnyWeek(retryData)) weekResultsData = retryData;
+}
 const fpaData = fpaRes?.ok ? await fpaRes.json().catch(() => null) : null;
 const playersData = playersRes?.ok ? await playersRes.json().catch(() => null) : null;
 const nflSchedData = nflSchedRes?.ok ? await nflSchedRes.json().catch(() => null) : null;
@@ -497,6 +508,7 @@ const benchRoster = selectBenchPlayers(roster, slots);
 
 const canSubmitUnsaved = fillState.canSubmitUnsaved;
 const canSubmitEdits = fillState.canSubmitEdits;
+const canSubmitBlind = fillState.canSubmitBlind;
 // The server-rendered button comes from the SAME resolver the client uses, so
 // the pre-hydration state can't disagree with the post-hydration one.
 const initialSubmitState = resolveSubmitButtonState({
@@ -506,6 +518,7 @@ const initialSubmitState = resolveSubmitButtonState({
   canSubmitEdits,
   canSubmitUnsaved,
   fromCache: lineupFromCache && hasStarters,
+  canSubmitBlind,
 });
 const fillIsProjected = fillState.fillIsProjected;
 
@@ -725,6 +738,9 @@ const lineupPayload = {
   // (the owner would be editing a projection they believe is theirs) and on a
   // week MFL can't take a lineup for.
   canSubmitEdits,
+  // The read failed but the week is open: a confirmed "Submit anyway" is
+  // offered instead of a dead button (utils/lineup-submit-state.ts).
+  canSubmitBlind,
   // Up to a day old, so the button must not read a flat "Lineup Saved".
   lineupFromCache: lineupFromCache && hasStarters,
   // What the slots represent — a saved draft from a different mode was built
@@ -843,9 +859,11 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
             : fillState.mode === 'saved-partial'
               ? `This is your submitted Week ${week} lineup, but at least one of those players is no longer on your roster, so their slot shows empty.`
               : fillState.mode === 'saved-from-cache'
-            ? `We couldn't confirm your current Week ${week} lineup with MFL, so this is the one we last synced — if you changed it today, that change may not be shown. Reload before submitting.`
+            ? `MyFantasyLeague isn't responding right now, so this is the Week ${week} lineup we last synced from it. That's on MFL's end, not this site. If you changed your lineup today, that change may not show here; try reloading in a few minutes before submitting.`
             : fillState.mode === 'read-failed'
-            ? `MFL didn't answer when we asked what lineup you have saved for Week ${week}, so these slots are this page's own fill — not your lineup. Reload before submitting, or you could overwrite a lineup you already set.`
+            ? (canSubmitBlind
+              ? `MyFantasyLeague isn't responding right now, so we couldn't load the Week ${week} lineup you have saved there. That's on MFL's end, not this site, and it usually clears up in a few minutes, so try reloading then. Until it does, these slots are only a suggested fill, not your lineup. Can't wait? Set all nine slots and tap Submit anyway.`
+              : `MyFantasyLeague isn't responding right now, so we couldn't load your Week ${week} lineup. That's on MFL's end, not this site, and it usually clears up in a few minutes. These slots are only a suggested fill, not your lineup.`)
             : fillState.mode === 'past-unset'
               ? `No lineup was submitted for Week ${week}. Week ${week} is over, so these slots are just a view of your roster.`
               : !fillState.canSubmitUnsaved && fillIsProjected
@@ -1161,6 +1179,8 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
     let stopRankingsWatch: (() => void) | null = null;
     /** Auto-sub's "pick a backup" request rides on `document`, which outlives a swap. */
     let stopBackupWatch: (() => void) | null = null;
+    /** The "is MFL back?" poll after a failed read; a timer outlives a swap. */
+    let stopMflRecoveryWatch: (() => void) | null = null;
 
     function init() {
       // Drop the previous page's global registrations before building this
@@ -1173,6 +1193,8 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
       stopRankingsWatch = null;
       stopBackupWatch?.();
       stopBackupWatch = null;
+      stopMflRecoveryWatch?.();
+      stopMflRecoveryWatch = null;
 
 
       // ---------------------------------------------------------------------------
@@ -1365,6 +1387,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
           canSubmitEdits: data.canSubmitEdits,
           canSubmitUnsaved: data.canSubmitUnsaved,
           fromCache: data.lineupFromCache,
+          canSubmitBlind: data.canSubmitBlind,
         });
 
         submitBtn.className = state.className;
@@ -2080,6 +2103,17 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
         // of a silent revert. (Blocking the submit outright was tried and is
         // worse: the outage is on MFL's export, submitting uses its import, and
         // the owner would be stranded before kickoff with no way to clear it.)
+        // We never learned what MFL holds, so the slots are this page's own
+        // fill plus whatever the owner changed. Same informed choice as the
+        // cached case below, worded for what is actually unknown.
+        if (data.canSubmitBlind && !confirm(
+          `MyFantasyLeague isn't responding, so we can't see the Week ${data.week} lineup you already have saved there. `
+          + `Submitting replaces all nine starters with exactly what's on screen. If you set a different lineup on MFL, it will be overwritten.\n\n`
+          + `Waiting a few minutes and reloading usually fixes this. Submit anyway?`
+        )) {
+          return;
+        }
+
         if (data.lineupFromCache && !confirm(
           `We couldn't confirm your current Week ${data.week} lineup with MFL, so this page is showing the last one we synced. `
           + `Submitting replaces all nine starters with what's on screen — any change you made on MFL since then will be undone.\n\n`
@@ -2116,7 +2150,17 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
             // must stop hedging with "Saved (last sync)" — and a draft saved
             // after this point belongs to the new base, not the old one.
             data.lineupFromCache = false;
+            // The blind base is gone too: MFL now holds what's on screen, so
+            // later edits are ordinary edits (and may be drafted again).
+            const wasBlind = data.canSubmitBlind;
+            data.canSubmitBlind = false;
+            data.canSubmitEdits = true;
             data.fillMode = 'saved';
+            stopMflRecoveryWatch?.();
+            stopMflRecoveryWatch = null;
+            // Saved over a lineup we never saw: say so, so the owner checks it
+            // once MFL is answering again (Brandon, 2026-12-22).
+            if (wasBlind) setTimeout(() => showToast('Saved. MFL was acting up, so double-check your lineup in a few minutes.'), 2000);
             unsavedNote?.remove();
             try { localStorage.removeItem(STORAGE_KEY); } catch {}
 
@@ -2483,6 +2527,73 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
       // ---------------------------------------------------------------------------
       loadDraft();
       updateSubmitBar();
+      // ---------------------------------------------------------------------------
+      // MFL recovery — after a failed read, keep asking whether MFL is back
+      // ---------------------------------------------------------------------------
+      // MFL's stalls usually clear in a few minutes. Rather than leave the
+      // owner guessing when to reload, ask our own probe every 30 s (up to ten
+      // times while the tab is visible). When MFL answers: an untouched page
+      // reloads itself and then says so; a page with edits keeps them and is
+      // told to reload and double-check. Either way the owner is told to
+      // double-check, because what they saw until now was not their lineup.
+      const recoveredKey = `lineup-mfl-recovered:${leagueSlug}:${data.week}`;
+      const noteIcon = '<svg class="lineup-unsaved-note__icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 4.75v4M8 11.1v.15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+      let recovered = false;
+      try { recovered = sessionStorage.getItem(recoveredKey) === '1'; sessionStorage.removeItem(recoveredKey); } catch {}
+      if (recovered && data.fillMode !== 'read-failed') {
+        const note = document.createElement('p');
+        note.className = 'lineup-unsaved-note';
+        note.setAttribute('role', 'status');
+        note.innerHTML = noteIcon;
+        const span = document.createElement('span');
+        span.textContent = `MyFantasyLeague was slow to answer, so we tried again and this is now your saved Week ${data.week} lineup. Double-check it before kickoff.`;
+        note.appendChild(span);
+        pageRoot.querySelector('.lineup-starters')?.before(note);
+      }
+      if (data.fillMode === 'read-failed' && data.canSubmitBlind) {
+        let timer: number | undefined;
+        let tries = 0;
+        let stopped = false;
+        const schedule = () => { timer = window.setTimeout(probe, 30_000); };
+        const onMflBack = () => {
+          if (countChanges() === 0) {
+            try { sessionStorage.setItem(recoveredKey, '1'); } catch {}
+            location.reload();
+            return;
+          }
+          const span = unsavedNote?.querySelector('span');
+          if (!unsavedNote || !span) return;
+          unsavedNote.classList.remove('lineup-unsaved-note--warn');
+          span.textContent = `MyFantasyLeague is responding again. Reload to load the Week ${data.week} lineup you have saved there and double-check it before submitting — the changes you made here will be cleared. `;
+          const reload = document.createElement('button');
+          reload.type = 'button';
+          reload.className = 'cta-link';
+          reload.textContent = 'Reload now';
+          reload.addEventListener('click', () => {
+            try { sessionStorage.setItem(recoveredKey, '1'); } catch {}
+            location.reload();
+          });
+          span.appendChild(reload);
+          announce('MyFantasyLeague is responding again. Reload to load your saved lineup.');
+        };
+        async function probe() {
+          if (stopped || !pageRoot!.isConnected) return;
+          if (document.hidden) { schedule(); return; }
+          tries++;
+          let answering = false;
+          try {
+            const res = await fetch(`${lineupApi}?week=${data.week}&check=mfl`, { cache: 'no-store' });
+            const body = res.ok ? await res.json() : null;
+            answering = body?.mflAnswering === true;
+          } catch {}
+          if (stopped || !pageRoot!.isConnected) return;
+          if (answering) { onMflBack(); return; }
+          if (tries < 10) schedule();
+        }
+        schedule();
+        stopMflRecoveryWatch = () => { stopped = true; if (timer) clearTimeout(timer); };
+      }
+
       // A problem MFL refuses EVERY lineup over opens the sheet by itself —
       // once per session for the same problem, so it isn't a nag on every
       // visit. Smaller problems wait behind the badge.
