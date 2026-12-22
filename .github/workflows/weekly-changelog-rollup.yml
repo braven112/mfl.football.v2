@@ -1,31 +1,14 @@
 name: Weekly Changelog Rollup
 
 on:
-  # THE RELEASE TAG IS THE REAL TRIGGER. `/promote` pushes `vYYYY.MM.DD`
-  # immediately after fast-forwarding `main` to `staging`, so the article lands
-  # the same day as the code and cannot precede it.
-  #
-  # Note this fixes a LATE announcement, not an early one — the reasoning in
-  # docs/plans/staging-release-process.md is out of date and the correction is
-  # written up in scripts/changelog-rollup-gate.mjs. This job runs on `main` and
-  # reads MAIN's queue, so it never sees an unpromoted feature's entry; what it
-  # sees is a release's worth of entries arriving all at once at the promotion,
-  # with nothing to publish them until the following Monday.
+  # A `v*` tag publishes the week's article early, for a release worth
+  # announcing the day it ships. Nothing pushes one automatically.
   push:
     tags:
       - 'v*'
 
-  # The cron is a FLOOR, not a second publisher. Bug fixes, cron and
-  # data-pipeline fixes bypass the train and go straight to `main`, and they
-  # stage changelog entries like anything else; a week of pure hotfixes has no
-  # promotion to wait for and still deserves its article.
-  #
-  # It publishes only when nothing is waiting on `staging`. That check is
-  # scripts/changelog-rollup-gate.mjs and it is not optional: the article id is
-  # `weekly-rollup-<monday>` and the rollup will not publish a second one for
-  # the same week, so a cron firing the night before a promotion BURNS THE
-  # WEEK'S ID ON HOTFIXES ALONE and pushes the release's own entries to the
-  # Monday after.
+  # The normal publisher. It never consults the `staging` branch: that branch is
+  # a display slot for PR previews, so being ahead of `main` means nothing.
   schedule:
     # Every Monday at 8 PM PT (Tuesday 4 AM UTC)
     - cron: "0 4 * * 2"
@@ -38,8 +21,7 @@ on:
 # non-fast-forward and the RELEASE run is the one that loses its notification.
 #
 # Never cancel: a superseded run here is one that has already published an
-# article and not yet pushed it. Queue instead, same reasoning as
-# staging-merge-down.yml.
+# article and not yet pushed it. Queue instead.
 concurrency:
   group: weekly-changelog-rollup
   cancel-in-progress: false
@@ -63,28 +45,17 @@ jobs:
       - name: Setup pnpm + Node + install
         uses: ./.github/actions/setup
 
-      # Decides whether a SCHEDULED run should publish at all. A tag push or a
-      # manual dispatch always does. Fails open by design — see the script.
-      - name: Should this run publish?
-        id: gate
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node ./scripts/changelog-rollup-gate.mjs --trigger "${{ github.event_name }}"
-
       - name: Run weekly changelog rollup
-        if: steps.gate.outputs.publish == 'true'
         run: node ./scripts/weekly-changelog-rollup.mjs
 
-      # Did an article actually land? `publish == true` is not the same thing:
-      # the rollup exits 0 without writing when the staging queue is empty, and
-      # again when this week's id is already taken (its `alreadyPublished`
+      # Did an article actually land? A green rollup is not the same thing: it
+      # exits 0 without writing when the staging queue is empty, and again when this week's id is already taken (its `alreadyPublished`
       # guard). Notifying on either would push owners at an article this run did
       # not write — a stale one, tagged to replace the copy they already got.
       # whats-new.json changing is the honest signal, and it is read BEFORE the
       # cap step, which also writes that file.
       - name: Did a new article land?
         id: published
-        if: steps.gate.outputs.publish == 'true'
         run: |
           if git diff --quiet -- src/data/whats-new.json; then
             echo "new=false" >> "$GITHUB_OUTPUT"
@@ -92,7 +63,7 @@ jobs:
             echo "new=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # EVERY run, not just the ones that publish, and not just the skip path.
+      # EVERY run, not just the ones that publish.
       #
       # `enforceWhatsNewCap` may hold an entry PAST the 40-item cap while its
       # hero window is still open — correct, since the cap bounds the bundle

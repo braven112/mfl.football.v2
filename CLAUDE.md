@@ -218,7 +218,7 @@ URL through `src/utils/url-guard.ts#validatePublicUrl`.
 
 ## Releasing to production — `/live`, every time
 
-`main` IS production: the staging branch was retired 2026-12-22, PRs merge
+`main` IS production: staging stopped being a release step 2026-12-22, PRs merge
 straight into `main`, and a merge is a release. **Every release runs `/live`'s
 steps, whether or not anyone typed `/live`** (Brandon, 2026-12-22): "ship it",
 "release", "merge it", "push to prod" all mean `/live`. The only other way in is
@@ -227,9 +227,9 @@ its gate proves is artwork only). This is enforced by GitHub, not by
 memory: each command writes a marker into the PR body when its steps are done,
 and `main` requires the **Release steps** check that reads it, with only the
 bots' deploy key allowed past — not admins, so not a Claude session acting as
-Brandon either. Never write the marker without running the steps. Before you
-send Brandon a preview link, point the staging addresses at that PR so he stays
-signed in (`docs/claude/staging-sites.md` § Which deployment they show).
+Brandon either. Never write the marker without running the steps. When
+Brandon must be signed in to test a PR, put it on the staging addresses;
+otherwise send the ordinary preview link (`docs/claude/staging-sites.md` § Which deployment they show).
 
 ## Preview builds require an open PR
 
@@ -241,8 +241,8 @@ branch built four times in 19 minutes. Production is gated in exactly one
 case: a roster-sync commit marked `[league-data: <overlay>]` whose every
 changed file the live league-data pointer carries is already serving, so it
 skips (`liveDataOnly`, phase 2 of the data-sync plan). Anything else in range
-builds. No branch other than `demo` is exempt: the staging addresses show PR
-previews by alias and cost no build (`docs/claude/staging-sites.md`).
+builds. Two branches are exempt: `demo`, and `staging`, the display slot that
+holds a copy of the PR being tested (`docs/claude/staging-sites.md`).
 
 - A skipped build shows as **`CANCELED`**, not as its own status. The build log
   is the only place it says why (`[ignore-build] SKIP — no open PR for …`).

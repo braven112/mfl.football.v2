@@ -3,10 +3,10 @@
 Stable staging hostnames for TheLeague and the AFL, so a browser session
 survives a deploy.
 
-**Since 2026-12-22 there is no staging branch.** PRs merge straight into
+**Since 2026-12-22 staging is not a release step.** PRs merge straight into
 `main`, which is production, and the staging hosts are the **test slot**: they
-show whichever PR preview Brandon is testing, so he stays signed in from one
-PR to the next (Brandon, 2026-12-22). See *Which deployment they show* below.
+show the PR Brandon needs to be SIGNED IN to test. Anything he can check
+signed out goes on its ordinary preview link instead (Brandon, 2026-12-22). See *Which deployment they show* below.
 
 ## Why they exist
 
@@ -59,33 +59,39 @@ separation from `domains`/`canonicalDomain`/`vercel.json`, in both directions).
 
 ## Which deployment they show
 
-The hosts follow no branch. Each one is a Vercel alias, pointed by hand at the
-PR preview being tested, so the session cookie (set on the HOST) survives from
-one PR to the next.
+All three domains follow the `staging` branch in Vercel, and that branch is a
+display slot: it holds a copy of the PR being tested and nothing else. The host
+never changes, so the session cookie survives from one PR to the next.
 
-**Before sending Brandon a preview link, point every staging host at that PR's
-newest READY preview deployment:**
+**Use it only when the change needs a signed-in owner or commissioner to test**
+(Set Lineup, My Team, admin pages). Otherwise send the ordinary
+`*.vercel.app` preview link and skip all of this. To put a PR on the slot:
 
-1. Find the deployment: Vercel `list_deployments` for project
-   `prj_Ab677jUnJXlKpHmVLaAYeJIbdG9E`, `branch` = the PR's branch, newest with
-   state `READY`. (No `VERCEL_TOKEN` exists in the repo's secrets, so this is a
-   Claude step through the Vercel MCP, not a workflow.)
-2. For EACH host `stagingHosts()` returns (`src/config/leagues-data.mjs` —
-   never a typed list), call Vercel `assign_alias` with that deployment id and
-   `{"alias": "<host>"}`. The alias moves off whatever it pointed at before.
-3. Link the exact page on each league's staging host (`stagingDomains[0]`,
+1. Rebase the PR's branch onto `origin/main` and push it as usual.
+2. `git push --force origin HEAD:refs/heads/staging`. Force is right here and
+   only here: the slot's old contents are a copy of some other PR.
+3. Wait for the `staging` deployment to be `READY` (about 3 minutes; Vercel
+   `list_deployments`, project `prj_Ab677jUnJXlKpHmVLaAYeJIbdG9E`, `branch`
+   `staging`) and check its commit is the one you pushed.
+4. Link the exact page on each league's staging host (`stagingDomains[0]`,
    with the league prefix dropped; `staging.mfl.football/<slug>/…` for a league
    without its own), and say which PR is on the slot.
 
 Rules that come with a single slot:
 
+- **Nothing is ever released from it.** No PR targets `staging`, nothing merges
+  into it, and it is never merged or fast-forwarded into `main`. Being ahead of
+  `main` means only that a PR is being tested.
 - **One PR at a time.** Each preview message names the PR on the slot;
-  "put #1234 on staging" moves it. A second slot (`staging2.*`) is a
+  "put #1234 on staging" replaces it. A second slot (`staging2.*`) is a
   registry + DNS + Vercel change, only if Brandon asks for one.
-- **A push to the PR makes a NEW deployment, and the alias does not follow.**
-  Re-point the slot after each push you want him to see.
-- **It costs no build.** The alias reuses the preview the PR already built;
-  `scripts/vercel-ignore-build.mjs` no longer exempts any staging branch.
+- **A push to the PR does not move the slot.** Repeat step 2 after each push
+  you want him to see.
+- **It costs one extra preview build each time**, so fill it when the change is
+  ready to look at, not on every push. `TEST_SLOT_BRANCH` in
+  `scripts/vercel-ignore-build.mjs` is what lets the branch build with no PR.
+- Vercel's `assign_alias` would avoid that build, but it answers 403 to our
+  sessions (tried 2026-12-22).
 
 ## Release steps
 
@@ -118,9 +124,8 @@ Not doable from code — Vercel's MCP surface has no domain or env-var tool.
 1. **DNS:** at each registrar, `CNAME staging → cname.vercel-dns.com` for
    `theleague.us`, `afl-fantasy.com`, `mfl.football`.
 2. **Vercel → project `mfl.football.v2` → Settings → Domains:** add all three
-   `staging.*` hosts with **no Git Branch**. A git branch on the domain would
-   re-pin it to that branch's newest deployment on every push and undo the
-   alias (*Which deployment they show*).
+   `staging.*` hosts with **Git Branch = `staging`** (*Which deployment they show*).
+   Don't clear it, and don't delete the branch.
 3. **Preview env vars:** confirm the **Preview** scope carries `JWT_SECRET` and
    the Upstash credentials (Production and Preview are separate scopes; a new
    environment inherits nothing). `JWT_SECRET` is the one that must be set —

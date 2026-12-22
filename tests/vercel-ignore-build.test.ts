@@ -15,7 +15,7 @@ import { execFileSync } from 'child_process';
 import { mkdtempSync, copyFileSync, rmSync, realpathSync, symlinkSync, readFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { decide, liveDataOnly, BUILD, SKIP, DEMO_BRANCH } from '../scripts/vercel-ignore-build.mjs';
+import { decide, liveDataOnly, BUILD, SKIP, DEMO_BRANCH, TEST_SLOT_BRANCH } from '../scripts/vercel-ignore-build.mjs';
 
 /** Minimal preview env with everything the PR lookup needs. */
 const previewEnv = (overrides: Record<string, string> = {}) => ({
@@ -94,12 +94,23 @@ describe('the actual policy', () => {
     expect(code).toBe(SKIP);
   });
 
-  it('gates the retired staging branch like any other — the staging sites follow PR previews now', async () => {
-    // Staging was retired 2026-12-22; staging.theleague.us and its siblings are
-    // aliased to whichever PR preview is being tested (docs/claude/staging-sites.md),
-    // so a push to a `staging` branch with no PR must not cost a build.
-    const { code } = await decide(previewEnv({ VERCEL_GIT_COMMIT_REF: 'staging' }), stubFetch([]));
-    expect(code).toBe(SKIP);
+  it('builds the staging test slot with no PR, without asking GitHub', async () => {
+    // The staging.* domains follow this branch, and the PR on it is a copy, so
+    // it never has an open PR of its own (docs/claude/staging-sites.md).
+    let called = false;
+    const spy: typeof fetch = async () => {
+      called = true;
+      return stubFetch([])();
+    };
+    const { code, reason } = await decide(previewEnv({ VERCEL_GIT_COMMIT_REF: TEST_SLOT_BRANCH }), spy);
+    expect(code).toBe(BUILD);
+    expect(reason).toContain(TEST_SLOT_BRANCH);
+    expect(called).toBe(false);
+
+    for (const ref of [`${TEST_SLOT_BRANCH}-2`, `claude/${TEST_SLOT_BRANCH}`]) {
+      const lookalike = await decide(previewEnv({ VERCEL_GIT_COMMIT_REF: ref }), stubFetch([]));
+      expect(lookalike.code, `${ref} must not inherit the slot exemption`).toBe(SKIP);
+    }
   });
 
   it('builds the demo branch with no PR, without asking GitHub — the demo sites alias it', async () => {
