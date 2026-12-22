@@ -2,7 +2,7 @@
  * One chat message when several deadlines land in the same run.
  *
  * TheLeague's "Declare Contracts / Cut to 22" and "Offseason FA Closes" are
- * both the third Sunday in August, so their 7-day touches fire on the same
+ * both the August cutdown day, so their 7-day touches fire on the same
  * day and the chat got two back-to-back Roger monologues. Two bot messages in
  * a row is how a chat gets muted, which costs far more than the second message
  * was worth.

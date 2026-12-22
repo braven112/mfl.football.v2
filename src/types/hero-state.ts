@@ -23,7 +23,7 @@ export type SeasonPhase =
   | 'draft-announced'     // Mon after NFL Draft → rookie draft starts
   | 'draft-live'          // Rookie draft start → draft completes
   | 'udfa-window'         // Draft completes → +7 days
-  | 'cut-watch'           // Jun 1 → 3rd Sun of Aug (early=P3 ambient, final 30d=P1 urgent)
+  | 'cut-watch'           // Jun 1 → August cutdown (early=P3 ambient, final 30d=P1 urgent)
   | 'preseason-countdown' // FA close → NFL kickoff
   | 'regular-season'      // NFL kickoff → end of Week 14
   | 'trade-deadline'      // Friday before Week 11 (24h override)

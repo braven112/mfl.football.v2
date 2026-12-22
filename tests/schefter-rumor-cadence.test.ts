@@ -152,8 +152,8 @@ describe('awake window — draft weekend through the championship', () => {
     const { startIso } = leagueAwakeWindow(2026);
     // Labor Day 2026 is Sep 7; the AFL's NL email draft is the Sunday eight
     // days before it. The anchor is the AFL's calendar and the window takes no
-    // slug — TheLeague's own Cut to 22 is `third-sunday-august` (2026-08-16),
-    // a fortnight earlier, so it stays loud through its own deadlines. A known
+    // slug — TheLeague's own Cut to 22 is `august-cutdown` (2026-08-23),
+    // a week earlier, so it stays loud through its own deadlines. A known
     // gap, not a design goal: see AWAKE_START_OFFSET_FROM_LABOR_DAY_DAYS.
     expect(startIso).toBe('2026-08-30');
     expect(startIso).toBe(shiftIsoDate(laborDayIsoDate(2026), -8));

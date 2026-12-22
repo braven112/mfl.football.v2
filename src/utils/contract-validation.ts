@@ -6,36 +6,15 @@
 import type { ContractValidationResult, ContractValidationError } from '../types/contracts';
 import type { DeclarationType } from '../types/contract-eligibility';
 import { LEAGUES } from '../config/leagues';
+import { getAugustCutdownDate } from './august-cutdown-date.mjs';
 
 // League season starts on February 15th
 const SEASON_START_MONTH = 2; // February (0-indexed would be 1, but JS uses 0-indexed, so 2 for March would be 2... actually Feb is 1)
 const SEASON_START_DAY = 15;
 
 /**
- * Calculate the 3rd Sunday in August for the current year
- * Used for the offseason contract deadline
- */
-function getThirdSundayInAugust(year: number): Date {
-  const august1 = new Date(year, 7, 1); // August is month 7 (0-indexed)
-  let dayOfWeek = august1.getDay();
-
-  // Calculate first Sunday
-  const daysToFirstSunday = (7 - dayOfWeek) % 7 || 7;
-  const firstSunday = new Date(year, 7, 1 + daysToFirstSunday);
-
-  // Third Sunday is 2 weeks later
-  const thirdSunday = new Date(firstSunday);
-  thirdSunday.setDate(thirdSunday.getDate() + 14);
-
-  // Set to 8:45 PM PT
-  thirdSunday.setHours(20, 45, 0, 0);
-
-  return thirdSunday;
-}
-
-/**
  * Check if current date is within offseason contract setting window
- * Offseason: February 15 - 3rd Sunday in August (or 3 weeks before first Sunday game, whichever is later) at 8:45pm PT
+ * https://www.theleague.us/rules#important-dates
  */
 function isInOffseasonWindow(now: Date = new Date()): boolean {
   const year = now.getFullYear();
@@ -43,8 +22,7 @@ function isInOffseasonWindow(now: Date = new Date()): boolean {
   // Season start: February 15 at midnight PT
   const seasonStart = new Date(year, 1, 15, 0, 0, 0, 0); // Month 1 is February
 
-  // Season end: 3rd Sunday in August at 8:45 PM PT
-  const seasonEnd = getThirdSundayInAugust(year);
+  const seasonEnd = getAugustCutdownDate(year);
 
   return now >= seasonStart && now <= seasonEnd;
 }
@@ -88,14 +66,19 @@ export function getContractWindow(now: Date = new Date()): {
 
   return {
     inWindow: false,
-    reason: 'Contract setting is only allowed during offseason (Feb 15 - 3rd Sunday in Aug) or in-season (Weeks 1-17)',
+    reason: 'Contract setting is only allowed during offseason (Feb 15 to the August roster cutdown) or in-season (Weeks 1-17)',
   };
 }
+
+// https://www.theleague.us/rules#salary-caps-contracts
+const MAX_CONTRACT_YEARS = 5;
+// https://www.theleague.us/rules#rookie-extensions
+const MAX_YEARS_AFTER_ROOKIE_EXTENSION = 6;
 
 /**
  * Validate contract years
  */
-function validateContractYears(newYears: number): ContractValidationError[] {
+function validateContractYears(newYears: number, maxYears: number): ContractValidationError[] {
   const errors: ContractValidationError[] = [];
 
   if (!Number.isInteger(newYears)) {
@@ -112,10 +95,10 @@ function validateContractYears(newYears: number): ContractValidationError[] {
     });
   }
 
-  if (newYears > 5) {
+  if (newYears > maxYears) {
     errors.push({
       field: 'contractYears',
-      message: 'Contract years cannot exceed 5',
+      message: `Contract years cannot exceed ${maxYears}`,
     });
   }
 
@@ -179,7 +162,8 @@ export function validateContractSubmission(
   }
 
   // Validate new contract years
-  errors.push(...validateContractYears(newYears));
+  const maxYears = type === 'rookie-extension' ? MAX_YEARS_AFTER_ROOKIE_EXTENSION : MAX_CONTRACT_YEARS;
+  errors.push(...validateContractYears(newYears, maxYears));
 
   // Check if in valid window
   const windowStatus = getContractWindow(now);

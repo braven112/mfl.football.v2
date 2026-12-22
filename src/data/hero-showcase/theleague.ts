@@ -423,7 +423,7 @@ function dailyPick(pool, date, seedKey, keyOf) {
             ['draft-announced', 'Mon after NFL Draft → rookie draft'],
             ['draft-live', 'Rookie draft start → draft completes'],
             ['udfa-window', 'Draft completes → +7 days'],
-            ['cut-watch', 'Jun 1 → 3rd Sun of Aug'],
+            ['cut-watch', 'Jun 1 → August cutdown'],
             ['preseason-countdown', 'FA close → NFL kickoff'],
             ['regular-season', 'NFL kickoff → end of Week 14'],
             ['trade-deadline', 'Friday before Week 11 (24h override)'],

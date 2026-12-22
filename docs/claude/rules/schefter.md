@@ -937,8 +937,8 @@ three trade rumors a day on top of it reads as spam.
   Draft Saturday (LD − 9) on purpose, so the loud cadence still gets AL draft
   morning; `-12` is the offset that would cover the whole weekend.
 - **The window is LEAGUE-AGNOSTIC and the anchor is the AFL's calendar.**
-  TheLeague's own roster crunch is a fortnight earlier — Declare Contracts /
-  Cut to 22 and Offseason FA Closes are both `third-sunday-august` (2026-08-16)
+  TheLeague's own roster crunch is one to two weeks earlier — Declare Contracts /
+  Cut to 22 and Offseason FA Closes are both `august-cutdown` (2026-08-23)
   — so it stays loud through its own deadlines and goes quiet on the AFL's
   draft weekend. Known gap, deliberately not papered over: `leagueAwakeWindow`
   takes no slug, and a per-league window is the fix if it ever bites. Anchored at

@@ -85,7 +85,7 @@ event dates in the past. Fixing one does not fix the other.
 
      **Each lane sends at most ONE message per run**, however many deadlines
      are due. TheLeague's "Declare Contracts / Cut to 22" and "Offseason FA
-     Closes" are both the third Sunday in August, so their 7-day touches fire
+     Closes" are both the August cutdown day, so their 7-day touches fire
      together and the chat got two back-to-back Roger monologues. The scanner
      now sorts posts into lanes and sends once per lane;
      `scripts/lib/reminder-digest.mjs` renders the merged copy (a list plus

@@ -15,10 +15,7 @@ export function isRegularSeasonOrPlayoffs(week) {
 }
 
 /**
- * Cut watch window: July 15 through the August cutdown deadline (3rd Sunday
- * of August — day 15-21 depending on the year, NOT a fixed Aug 16; a fixed
- * end date ends the window before the deadline in most years, silencing the
- * deadline-week and deadline-day articles). Teams must trim to 22-man
+ * Cut watch window: July 15 through the August cutdown deadline. Teams must trim to 22-man
  * active rosters by the cutdown.
  */
 export function isCutWindow(now = new Date()) {

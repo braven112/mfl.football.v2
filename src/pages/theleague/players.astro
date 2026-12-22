@@ -407,7 +407,7 @@ const auctionMap = new Map<string, { bid: number; franchise: string; status: str
 }
 const hasAuctionData = auctionMap.size > 0;
 
-// Auction season: 3rd Thursday of March through 3rd Sunday of August.
+// Auction season: 3rd Thursday of March through the August cutdown.
 // `?testDate=YYYY-MM-DD` (nowRef, defined above) overrides "now" so the
 // phase-aware row action (Bid vs Add) can be previewed in the browser. It
 // shifts date COMPARISONS only — MFL feed loading stays keyed to the real
@@ -1270,7 +1270,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
   let auctionFreshnessTimer = null;
   let countdownTimer = null;
   const changedPlayerIds = new Set();
-  // 3rd Sunday of August, 8:45 PM PT — resolved on the server from the same
+  // The August cutdown, resolved on the server from the same
   // auction window that gates every other auction surface here.
   const AUCTION_END = auctionEndMs;
   const BID_WINDOW_MS = 36 * 60 * 60 * 1000; // 36-hour bid timer, resets only when proxy bid is exceeded

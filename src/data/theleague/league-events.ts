@@ -161,7 +161,7 @@ export const THE_LEAGUE_EVENTS: LeagueEventDefinition[] = [
     description: 'Set contract years for rookies and trim roster to 22 active',
     icon: 'clipboard',
     category: 'draft',
-    startDate: { type: 'computed', rule: 'third-sunday-august' },
+    startDate: { type: 'computed', rule: 'august-cutdown' },
     actionLinks: [
       {
         label: 'Manage Roster',
@@ -178,7 +178,7 @@ export const THE_LEAGUE_EVENTS: LeagueEventDefinition[] = [
     description: 'No new auctions can start after this date. Remaining bids and live auctions will finish.',
     icon: 'podium-persona',
     category: 'free-agency',
-    startDate: { type: 'computed', rule: 'third-sunday-august' },
+    startDate: { type: 'computed', rule: 'august-cutdown' },
     urgencyDays: 7,
     sortOrder: 11,
   },

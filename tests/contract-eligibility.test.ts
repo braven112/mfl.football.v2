@@ -22,7 +22,7 @@ import corpus from './fixtures/mfl-transaction-strings.json';
 
 // Helper: create a date in a specific contract window
 function offseasonDate(year = 2026): Date {
-  // March 15 is safely in offseason (Feb 15 - 3rd Sunday Aug)
+  // March 15 is safely in offseason (Feb 15 to the August cutdown)
   return new Date(year, 2, 15, 12, 0, 0);
 }
 
@@ -32,7 +32,7 @@ function inSeasonDate(year = 2025): Date {
 }
 
 function betweenWindowsDate(year = 2026): Date {
-  // August 25 falls after the 3rd Sunday in August and before Sept. 1
+  // August 25 falls after the August cutdown and before Sept. 1
   return new Date(year, 7, 25, 12, 0, 0);
 }
 
@@ -668,6 +668,15 @@ describe('constitution prices and priority', () => {
 
   it('prices a franchise tag at a 20% raise when that beats the top-3 average', () => {
     expect(tagFor('10000000', 9_000_000)).toMatchObject({ tagSalary: 12_000_000, tagBasis: '20% increase' });
+  });
+
+  it.each(['RC', 'TO'])('prices a rookie extension on a %s deal with the top-5 average formula', (contractInfo) => {
+    const result = getPlayerEligibility(
+      '14867', '0001', makeRosterPlayer({ salary: '1000000', contractYear: '2', contractInfo }), [], makePlayerInfo(),
+      2026, new Date('2026-06-15T20:00:00Z'), { extensionSalaries: { WR: 8_500_000 } },
+    );
+    // $1M + ($8.5M × 2 ÷ 4)
+    expect(result).toMatchObject({ extensionSalary: 5_250_000, extensionYears: 4 });
   });
 
   it('offers a just-acquired player a new contract before a franchise tag', () => {

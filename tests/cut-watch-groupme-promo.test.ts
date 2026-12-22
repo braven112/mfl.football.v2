@@ -67,8 +67,8 @@ describe('buildGroupMePromo (cut-watch)', () => {
     expect(text).toMatch(/^🚨 CUT WATCH/);
     expect(text).toContain('Midwestside Connection: 6 over the 22-man limit');
     expect(text).toContain('2 teams still need to shed 8 players combined');
-    // Deadline is data-driven (3rd Sunday of August = Aug 16 in 2026).
-    expect(text).toContain('Cutdown is Aug 16');
+    // Deadline is data-driven (Aug 23 in 2026).
+    expect(text).toContain('Cutdown is Aug 23');
     // Canonical (cookie-safe) host — leagueOrigin, never bare domains[0] —
     // and NO redundant /theleague prefix: the apex host serves the bare path,
     // so the prefixed form only resolves via a 301 (leagueUrl strips it).
@@ -220,11 +220,11 @@ describe('buildFactSheet (cut-watch)', () => {
 });
 
 describe('isCutWindow', () => {
-  it('runs through the actual cutdown day (3rd Sunday of August), not a fixed Aug 16', () => {
+  it('runs through the actual cutdown day , not a fixed date', () => {
     expect(isCutWindow(new Date(2028, 7, 20))).toBe(true);  // 2028 cutdown = Aug 20
     expect(isCutWindow(new Date(2028, 7, 21))).toBe(false);
-    expect(isCutWindow(new Date(2026, 7, 16))).toBe(true);  // 2026 cutdown = Aug 16
-    expect(isCutWindow(new Date(2026, 7, 17))).toBe(false);
+    expect(isCutWindow(new Date(2026, 7, 23))).toBe(true);  // 2026 cutdown = Aug 23
+    expect(isCutWindow(new Date(2026, 7, 24))).toBe(false);
     expect(isCutWindow(new Date(2026, 6, 15))).toBe(true);  // opens Jul 15
     expect(isCutWindow(new Date(2026, 6, 14))).toBe(false);
   });

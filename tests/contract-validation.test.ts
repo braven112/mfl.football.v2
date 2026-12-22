@@ -55,4 +55,21 @@ describe('validateContractSubmission', () => {
     expect(result.valid).toBe(false);
     expect(result.errors.some(error => error.message.includes('only available for TO contracts'))).toBe(true);
   });
+
+  const addYears = (type: 'rookie-extension' | 'new-acquisition', from: number, to: number) =>
+    validateContractSubmission('13522', from, to, '14867', '0001', {
+      type,
+      currentContractInfo: 'RC',
+      now: new Date(2026, 5, 15, 12, 0, 0),
+    }).valid;
+
+  it('lets a rookie extension in Year 1 run 6 years (4 + 2), and nothing longer', () => {
+    expect(addYears('rookie-extension', 4, 6)).toBe(true);
+    expect(addYears('rookie-extension', 5, 7)).toBe(false);
+  });
+
+  it('keeps every other declaration at 5 years', () => {
+    expect(addYears('new-acquisition', 1, 5)).toBe(true);
+    expect(addYears('new-acquisition', 1, 6)).toBe(false);
+  });
 });
