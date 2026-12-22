@@ -42,13 +42,20 @@ export const SKIP = 0;
 
 /**
  * The branch the custom-site demo (`*.demo.mfl.football`) is aliased to — a
- * pinned site that must not go stale, and the one exemption from the no-PR
- * gate. A code constant rather than a Vercel env var, per CLAUDE.md "Feature
+ * pinned site that must not go stale, so it is exempt from the no-PR gate. A code constant rather than a Vercel env var, per CLAUDE.md "Feature
  * flags — code, not GitHub Actions variables". Must equal `DEMO_BRANCH` in
  * src/utils/deploy-environment.ts (pinned by tests/demo-isolation.test.ts).
  * See docs/plans/custom-site-demo.md.
  */
 export const DEMO_BRANCH = 'demo';
+
+/**
+ * The test slot: the branch the staging.* domains follow in Vercel. A copy of
+ * the PR being tested is force-pushed here so its preview answers on a fixed
+ * host and the session cookie survives. It never has a PR of its own, so the
+ * gate would cancel it. Not a release step: docs/claude/staging-sites.md.
+ */
+export const TEST_SLOT_BRANCH = 'staging';
 
 const GITHUB_API = 'https://api.github.com';
 
@@ -136,11 +143,12 @@ export async function decide(env = process.env, fetchImpl = globalThis.fetch, gi
   if (ref === 'main') return build('branch is main');
 
   // The demo site's branch. Checked before the network call so a GitHub outage
-  // can never stop a demo-site deploy. (The staging sites follow whichever PR
-  // preview is being tested, so they need no branch of their own:
-  // docs/claude/staging-sites.md.)
+  // can never stop a demo-site deploy.
   if (ref === DEMO_BRANCH) {
     return build(`branch is ${DEMO_BRANCH} (demo-site alias target)`);
+  }
+  if (ref === TEST_SLOT_BRANCH) {
+    return build(`branch is ${TEST_SLOT_BRANCH} (staging-sites test slot)`);
   }
 
   const base = env.GITHUB_API_BASE || GITHUB_API;

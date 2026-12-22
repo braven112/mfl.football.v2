@@ -73,13 +73,14 @@ Push the current worktree branch to GitHub for a Vercel preview deployment, then
    → [https://{hostname}/theleague?myteam=0001](https://{hostname}/theleague?myteam=0001)
    ```
 
-7. **Put the PR on the staging addresses** — so Brandon stays signed in.
-   Point every staging host at this preview with Vercel `assign_alias`
+7. **Only if testing it needs a sign-in, put the PR on the staging addresses**
+   (otherwise the preview link above is enough).
+   `git push --force origin HEAD:refs/heads/staging`, wait for that deployment
    (`docs/claude/staging-sites.md` § Which deployment they show), then link the
    page on each league's staging host (`staging.theleague.us/<page>`,
    `staging.afl-fantasy.com/<page>`, `staging.mfl.football/<slug>/<page>` for
    other leagues) and say which PR is on them. One PR at a time; a later push
-   needs the alias moved again.
+   needs the copy pushed again.
 
 ## Notes
 
