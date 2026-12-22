@@ -18,7 +18,10 @@ import type { TopPlayersFile } from '../../types/top-players';
 export const prerender = false;
 
 const league = getLeagueBySlug('archies')!;
-const data = (await loadLeagueData(`${league.dataPath}/derived/top-players.json`)) as unknown as TopPlayersFile;
+const data = (await loadLeagueData(`${league.dataPath}/derived/top-players.json`)) as unknown as TopPlayersFile | null;
+// Production serves derived files from the live data pointer, so a new league's
+// file is missing until its first sync.
+if (!data) return Astro.rewrite('/_not-found');
 const basePath = resolveLeaguePath(
   '/archies/top-players',
   Astro.locals.hideLeaguePrefix ?? false
