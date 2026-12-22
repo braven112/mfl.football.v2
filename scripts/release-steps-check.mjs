@@ -4,8 +4,9 @@
  *
  * `main` IS production: since the staging branch was retired (2026-12-22),
  * a merge is a release. Brandon's rule is that every release runs `/live`'s
- * steps — or `/hotfix`'s when production is broken right now — whether or not
- * anyone typed the command. Each of those commands writes a marker into the PR
+ * steps — or `/hotfix`'s when production is broken right now, or
+ * `/publish-assets`' for a diff its gate proves is artwork only — whether or
+ * not anyone typed the command. Each of those commands writes a marker into the PR
  * body once its steps are done, and the "Release steps" check
  * (.github/workflows/release-steps.yml) fails any PR into `main` that lacks
  * one.
@@ -26,7 +27,7 @@ import { realpathSync } from 'fs';
 import { pathToFileURL } from 'url';
 
 /** The lanes that may release, and the marker each writes. */
-export const RELEASE_LANES = ['live', 'hotfix'];
+export const RELEASE_LANES = ['live', 'hotfix', 'publish-assets'];
 
 /** The exact marker a lane writes into the PR body. */
 export function releaseMarker(lane) {

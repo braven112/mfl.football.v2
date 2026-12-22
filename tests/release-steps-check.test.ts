@@ -14,7 +14,7 @@ const ROOT = resolve(__dirname, '..');
 const read = (p: string) => readFileSync(resolve(ROOT, p), 'utf-8');
 
 describe('checkReleaseSteps', () => {
-  it('passes a PR that /live or /hotfix marked', () => {
+  it('passes a PR that a release command marked', () => {
     for (const lane of RELEASE_LANES) {
       const res = checkReleaseSteps(`## Summary\n\nStuff.\n\n${releaseMarker(lane)}\n`);
       expect(res.ok).toBe(true);

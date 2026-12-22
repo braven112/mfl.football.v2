@@ -222,7 +222,8 @@ URL through `src/utils/url-guard.ts#validatePublicUrl`.
 straight into `main`, and a merge is a release. **Every release runs `/live`'s
 steps, whether or not anyone typed `/live`** (Brandon, 2026-12-22): "ship it",
 "release", "merge it", "push to prod" all mean `/live`. The only other way in is
-`/hotfix`, for production broken right now. This is enforced by GitHub, not by
+`/hotfix`, for production broken right now (and `/publish-assets`, for a diff
+its gate proves is artwork only). This is enforced by GitHub, not by
 memory: each command writes a marker into the PR body when its steps are done,
 and `main` requires the **Release steps** check that reads it, with only the
 bots' deploy key allowed past — not admins, so not a Claude session acting as

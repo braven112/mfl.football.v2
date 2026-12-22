@@ -95,6 +95,7 @@ anyone typed the command (Brandon, 2026-12-22).
 
 - `/live` step 8b and `/hotfix` write `<!-- release-steps: live -->` /
   `<!-- release-steps: hotfix -->` into the PR body once their steps are done.
+  `/publish-assets` writes its own, only for a diff its gate proves is artwork.
 - `.github/workflows/release-steps.yml` runs `scripts/release-steps-check.mjs`
   on every PR into `main` and fails without a marker. Guard:
   `tests/release-steps-check.test.ts`.
