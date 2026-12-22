@@ -42,6 +42,7 @@ import { resolveThrowbackIdentity } from '../../../utils/throwback-identity';
 import { isThrowbackWeekForScope, type ThrowbackScope } from '../../../utils/throwback-scope';
 import { getThrowbackFranchiseBrand } from '../../../utils/franchise-brand';
 import { lineupApiPath, lineupDraftStorageKey } from '../../../utils/lineup-page-keys';
+import { readQueuedLineup } from '../../../utils/lineup-retry-queue';
 import { findIrViolations } from '../../../utils/lineup-ir-violations';
 import { buildMflOptionUrl } from '../../../utils/mfl-url';
 import { getAllThrowbackPreferences } from '../../../utils/throwback-store';
@@ -132,6 +133,10 @@ const mflBase = `https://api.myfantasyleague.com/${leagueYear}/export`;
 const lineupFeedsReady = preloadLineupFeeds(league.slug as Parameters<typeof preloadLineupFeeds>[0], leagueYear).catch(
   (err) => console.error('[lineup] committed feed preload failed:', err),
 );
+
+// A lineup this owner submitted while MFL was down, still waiting to be sent
+// (utils/lineup-retry-queue.ts). STARTED here, awaited later; never throws.
+const queuedLineupRead = readQueuedLineup(MFL_LEAGUE_ID, user.franchiseId);
 
 // Parallel data fetches (all 9 run concurrently to avoid waterfall)
 const [rostersRes, projRes, weeklyRes, fpaRes, playersRes, liveOdds, weekResultsRes, nflSchedRes, leagueSchedRes] = await Promise.all([
@@ -509,6 +514,8 @@ const benchRoster = selectBenchPlayers(roster, slots);
 const canSubmitUnsaved = fillState.canSubmitUnsaved;
 const canSubmitEdits = fillState.canSubmitEdits;
 const canSubmitBlind = fillState.canSubmitBlind;
+const queuedLineupAny = await queuedLineupRead;
+const queuedLineup = queuedLineupAny && queuedLineupAny.week === week ? queuedLineupAny : null;
 // The server-rendered button comes from the SAME resolver the client uses, so
 // the pre-hydration state can't disagree with the post-hydration one.
 const initialSubmitState = resolveSubmitButtonState({
@@ -741,6 +748,8 @@ const lineupPayload = {
   // The read failed but the week is open: a confirmed "Submit anyway" is
   // offered instead of a dead button (utils/lineup-submit-state.ts).
   canSubmitBlind,
+  // A lineup submitted while MFL was down that we are still re-sending.
+  queuedLineup,
   // Up to a day old, so the button must not read a flat "Lineup Saved".
   lineupFromCache: lineupFromCache && hasStarters,
   // What the slots represent — a saved draft from a different mode was built
@@ -862,8 +871,8 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
             ? `MyFantasyLeague isn't responding right now, so this is the Week ${week} lineup we last synced from it. That's on MFL's end, not this site. If you changed your lineup today, that change may not show here; try reloading in a few minutes before submitting.`
             : fillState.mode === 'read-failed'
             ? (canSubmitBlind
-              ? `MyFantasyLeague isn't responding right now, so we couldn't load the Week ${week} lineup you have saved there. That's on MFL's end, not this site, and it usually clears up in a few minutes, so try reloading then. Until it does, these slots are only a suggested fill, not your lineup. Can't wait? Set all nine slots and tap Submit anyway.`
-              : `MyFantasyLeague isn't responding right now, so we couldn't load your Week ${week} lineup. That's on MFL's end, not this site, and it usually clears up in a few minutes. These slots are only a suggested fill, not your lineup.`)
+              ? `MyFantasyLeague isn't responding right now, so we couldn't load the Week ${week} lineup you have saved there. That's on MFL's end, not this site, and it usually clears up in a few minutes. You can still set your lineup and tap Submit anyway: if MFL can't take it yet, we'll keep trying and send it once MFL is back.`
+              : `MyFantasyLeague isn't responding right now, so we couldn't load your Week ${week} lineup. That's on MFL's end, not this site, and it usually clears up in a few minutes.`)
             : fillState.mode === 'past-unset'
               ? `No lineup was submitted for Week ${week}. Week ${week} is over, so these slots are just a view of your roster.`
               : !fillState.canSubmitUnsaved && fillIsProjected
@@ -872,6 +881,16 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
                 ? `No lineup submitted for Week ${week} yet — these slots are filled with the best projected lineup. Submit to lock it in.`
                 : `No lineup submitted for Week ${week} yet, and MFL has no projections for it, so these slots are just your roster in order. Set them before submitting.`}
         </span>
+      </p>
+    )}
+
+    {queuedLineup && (
+      <p class="lineup-unsaved-note lineup-unsaved-note--warn lineup-queued-note" role="status">
+        <svg class="lineup-unsaved-note__icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
+          <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M8 4.75v4M8 11.1v.15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span>{`The Week ${week} lineup you submitted while MyFantasyLeague was down has NOT gone through yet. We're still trying. You can also tap Submit to try again yourself. Check back here to make sure it went through.`}</span>
       </p>
     )}
 
@@ -2106,7 +2125,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
         // We never learned what MFL holds, so the slots are this page's own
         // fill plus whatever the owner changed. Same informed choice as the
         // cached case below, worded for what is actually unknown.
-        if (data.canSubmitBlind && !confirm(
+        if (data.canSubmitBlind && !data.queuedLineup && !confirm(
           `MyFantasyLeague isn't responding, so we can't see the Week ${data.week} lineup you already have saved there. `
           + `Submitting replaces all nine starters with exactly what's on screen. If you set a different lineup on MFL, it will be overwritten.\n\n`
           + `Waiting a few minutes and reloading usually fixes this. Submit anyway?`
@@ -2136,6 +2155,26 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
 
           const result = await res.json();
 
+          // MFL is down: NOT submitted, but held and re-sent by the server
+          // until MFL answers (utils/lineup-retry-queue.ts). Say so plainly and
+          // leave the button live so the owner can try again themselves.
+          if (res.status === 202 && result.queued) {
+            data.queuedLineup = { week: data.week, starters: starterIds, queuedAt: new Date().toISOString() };
+            // The server sends it now; reloading the page underneath would
+            // only show MFL's old lineup while the queued one is in flight.
+            stopMflRecoveryWatch?.();
+            stopMflRecoveryWatch = null;
+            showQueuedNote(result.error);
+            watchQueuedLineup();
+            submitBtn.className = 'lineup-submit lineup-submit--error';
+            submitBtn.removeAttribute('aria-busy');
+            submitText.textContent = 'Not submitted yet — Try again';
+            submitBtn.disabled = false;
+            haptic('heavy');
+            announce(result.error);
+            return;
+          }
+
           if (res.ok && result.success) {
             for (let i = 0; i < currentSlots.length; i++) {
               originalSlots[i].playerId = currentSlots[i].playerId;
@@ -2153,6 +2192,9 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
             // The blind base is gone too: MFL now holds what's on screen, so
             // later edits are ordinary edits (and may be drafted again).
             const wasBlind = data.canSubmitBlind;
+            // MFL took it, so nothing is waiting any more (the server cleared it too).
+            data.queuedLineup = null;
+            pageRoot!.querySelector('.lineup-queued-note')?.remove();
             data.canSubmitBlind = false;
             data.canSubmitEdits = true;
             data.fillMode = 'saved';
@@ -2537,20 +2579,81 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
       // told to reload and double-check. Either way the owner is told to
       // double-check, because what they saw until now was not their lineup.
       const recoveredKey = `lineup-mfl-recovered:${leagueSlug}:${data.week}`;
-      const noteIcon = '<svg class="lineup-unsaved-note__icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 4.75v4M8 11.1v.15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+
+      /** The "NOT submitted yet, we're still trying" note, created or reused. */
+      function showQueuedNote(message: string) {
+        let note = pageRoot!.querySelector<HTMLElement>('.lineup-queued-note');
+        if (!note) {
+          note = document.createElement('p');
+          note.className = 'lineup-unsaved-note lineup-unsaved-note--warn lineup-queued-note';
+          note.setAttribute('role', 'status');
+          note.innerHTML = noteIconSvg;
+          note.appendChild(document.createElement('span'));
+          pageRoot!.querySelector('.lineup-starters')?.before(note);
+        }
+        note.querySelector('span')!.textContent = message;
+      }
+
+      /**
+       * Follow a held lineup until the server stops holding it, then show what
+       * MFL actually has — sent and refused both end here, and only a fresh
+       * read tells them apart. Without this an open page would go on saying
+       * "NOT submitted" after it had been.
+       */
+      function watchQueuedLineup() {
+        stopMflRecoveryWatch?.();
+        let stopped = false;
+        let timer = window.setTimeout(tick, 30_000);
+        stopMflRecoveryWatch = () => { stopped = true; clearTimeout(timer); };
+        async function tick() {
+          if (stopped || !pageRoot!.isConnected) return;
+          let done = false;
+          if (!document.hidden) {
+            try {
+              const res = await fetch(`${lineupApi}?week=${data.week}&check=queued`, { cache: 'no-store' });
+              done = res.ok && (await res.json())?.queued === false;
+            } catch {}
+          }
+          if (stopped || !pageRoot!.isConnected) return;
+          if (!done) { timer = window.setTimeout(tick, 30_000); return; }
+          const held = (data.queuedLineup?.starters ?? []) as string[];
+          if (currentSlots.some((s, i) => s.playerId !== held[i])) {
+            // Edited since: never throw those changes away with a reload.
+            showQueuedNote(`MyFantasyLeague is responding again. Reload to see the Week ${data.week} lineup it has saved, or tap Submit to send what's on screen.`);
+            return;
+          }
+          try { sessionStorage.setItem(recoveredKey, '1'); } catch {}
+          location.reload();
+        }
+      }
+
+      // A lineup still waiting to be sent is what the owner chose: show it in
+      // the slots (armed to resubmit) rather than MFL's older one.
+      const queued = data.queuedLineup as { starters: string[] } | null;
+      if (queued && Array.isArray(queued.starters) && queued.starters.length === currentSlots.length) {
+        const next = currentSlots.map((slot, i) =>
+          slot.locked || !rosterMap.has(queued.starters[i]) ? slot.playerId : queued.starters[i]);
+        const ids = next.filter(Boolean);
+        if (new Set(ids).size === ids.length) {
+          next.forEach((pid, i) => { currentSlots[i].playerId = pid; });
+          updateSubmitBar();
+        }
+      }
+      const noteIconSvg = '<svg class="lineup-unsaved-note__icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M8 4.75v4M8 11.1v.15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
       let recovered = false;
       try { recovered = sessionStorage.getItem(recoveredKey) === '1'; sessionStorage.removeItem(recoveredKey); } catch {}
-      if (recovered && data.fillMode !== 'read-failed') {
+      if (recovered && (data.fillMode === 'saved' || data.fillMode === 'saved-partial')) {
         const note = document.createElement('p');
         note.className = 'lineup-unsaved-note';
         note.setAttribute('role', 'status');
-        note.innerHTML = noteIcon;
+        note.innerHTML = noteIconSvg;
         const span = document.createElement('span');
         span.textContent = `MyFantasyLeague was slow to answer, so we tried again and this is now your saved Week ${data.week} lineup. Double-check it before kickoff.`;
         note.appendChild(span);
         pageRoot.querySelector('.lineup-starters')?.before(note);
       }
-      if (data.fillMode === 'read-failed' && data.canSubmitBlind) {
+      if (queued) watchQueuedLineup();
+      else if (data.fillMode === 'read-failed' && data.canSubmitBlind) {
         let timer: number | undefined;
         let tries = 0;
         let stopped = false;

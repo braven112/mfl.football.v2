@@ -64,6 +64,14 @@ week switch is a full page reload. Three things that bit us (owner report,
   that says all nine slots will be replaced. `canSubmitEdits` stays false
   there, so a draft built on the guessed base still never persists. Pinned in
   `tests/lineup-sources.test.ts`.
+- **A submit MFL could not take is held, not lost** (Brandon, 2026-12-22).
+  A transient failure (timeout, unreachable, unexpected reply; never a 422
+  refusal or a staging block) is queued by `lineup-retry-queue.ts` with the
+  owner's cookie sealed, answered 202 `{ queued }`, and re-sent by the
+  every-minute `/api/cron/lineup-retry` until MFL answers; a push says set or
+  refused. The page must say the lineup has NOT gone through and keep Submit
+  live, and any later successful submit cancels the held one so an older
+  lineup never follows a newer one. Pinned in `tests/lineup-retry-queue.test.ts`.
 
 
 ## The bench is a DERIVED VIEW of the slots, not a list

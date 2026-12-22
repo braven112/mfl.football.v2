@@ -356,7 +356,7 @@
       "type": "bug-fix",
       "area": "lineups",
       "impact": "user",
-      "summary": "When MFL stops responding, Set Lineup now says it's MFL, retries on its own, and still lets you submit your lineup instead of locking the button."
+      "summary": "When MFL stops responding, Set Lineup now says it's MFL, and lets you submit anyway. If MFL can't take it yet, we hold your lineup and keep trying."
     }
   ]
 }

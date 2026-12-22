@@ -490,7 +490,7 @@ describe('a failed read never strands the owner (AFL Week 16, 2026-12-22)', () =
 
   it('the page confirms before a blind submit', () => {
     const src = readFileSync('src/components/shared/lineup/LineupPage.astro', 'utf8');
-    expect(src.includes('if (data.canSubmitBlind && !confirm(')).toBe(true);
+    expect(src.includes('if (data.canSubmitBlind && !data.queuedLineup && !confirm(')).toBe(true);
   });
 });
 
