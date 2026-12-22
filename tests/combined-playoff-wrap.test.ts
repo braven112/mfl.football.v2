@@ -38,7 +38,9 @@ describe('combined-playoff Wednesday wrap-up (Archie\'s)', () => {
   });
 
   it('refuses to write before the week\'s final scores are in', async () => {
-    expect(await build(results, 15)).toBeNull();
+    // The committed file gains Week 15's real scores once it is played.
+    const throughWeek14 = { ...results, weeks: results.weeks.filter((w: any) => Number(w.week) <= 14) };
+    expect(await build(throughWeek14, 15)).toBeNull();
   });
 
   it('reports the finished week as final, with the Skins result and next week\'s bar', async () => {

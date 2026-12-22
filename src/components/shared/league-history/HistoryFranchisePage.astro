@@ -37,6 +37,7 @@ import { recordBook, resultLabel } from '../../../utils/league-history/records.m
 import { franchiseHistory } from '../../../utils/league-history/franchise.mjs';
 import HistoryAllTimeTeam from './HistoryAllTimeTeam.astro';
 import { allTimeTeam, lineupSlots } from '../../../utils/league-history/all-time-team.mjs';
+import { combinedPlayoffWeekKeys } from '../../../utils/combined-playoff-core.mjs';
 import { loadLeagueData } from '../../../utils/league-data';
 import { getGlobalPlayerMap, getPlayerMap, preloadPlayerIdentity } from '../../../utils/player-map';
 
@@ -152,6 +153,20 @@ const [historyPlayers, leagueSettings] = await Promise.all([
   latestYear ? loadLeagueData<any>(`${league.dataPath}/mfl-feeds/${latestYear}/league.json`).catch(() => null) : null,
   latestYear ? preloadPlayerIdentity([latestYear]).catch(() => undefined) : undefined,
 ]);
+// A combined-score playoff (Archie's) has no playoff games to find in the
+// history, so its playoff weeks come from the league's rules and frozen fields
+// (Brandon, 2026-12-21: "Archies does have playoff weeks ... use those").
+const playoffRules = league.combinedPlayoff;
+const playoffFields = Object.fromEntries(
+  await Promise.all(
+    h.seasons
+      .filter((s) => playoffRules && s.y >= (playoffRules.qualifiersSince ?? 0))
+      .map(async ({ y }) => [
+        y,
+        await loadLeagueData<any>(`src/data/playoff-fields/${league.slug}-${y}.json`).catch(() => null),
+      ]),
+  ),
+);
 const slots = lineupSlots((leagueSettings?.league ?? leagueSettings)?.starters);
 // Today's feed first (an active player's ESPN headshot), then every season
 // the league has played (a retired player's MFL photo and real position).
@@ -175,6 +190,13 @@ const allTime =
         years: h.seasons.map((s) => s.y),
         slots,
         positionOf: (pid: string) => pastPlayers.get(pid)?.position,
+        playoffWeeks: combinedPlayoffWeekKeys({
+          rules: playoffRules,
+          seeding: league.standingsSeeding,
+          fields: playoffFields,
+          franchiseId,
+          years: h.seasons.map((s) => s.y),
+        }),
       })
     : {};
 const hasAllTime = Object.values(allTime).some((lineup: any) => lineup.some((e: any) => e.player));

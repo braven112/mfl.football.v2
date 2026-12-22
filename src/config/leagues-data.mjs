@@ -944,7 +944,13 @@ export const LEAGUES = {
      * three weeks: the commissioner dropped the Bottom 10 elimination
      * (Brandon, 2026-12-15). Tier A prizes: $2,000 / $1,500 / $1,000 / $500.
      */
-    combinedPlayoff: { weeks: [15, 16, 17], qualifiersAfterWeek: 14, prizes: [2000, 1500, 1000, 500] },
+    combinedPlayoff: {
+      weeks: [15, 16, 17],
+      qualifiersAfterWeek: 14,
+      prizes: [2000, 1500, 1000, 500],
+      // Through 2025 every team was in a playoff tier (2025 bylaws, Tiers A-D).
+      qualifiersSince: 2026,
+    },
     /**
      * The weekly Skins game (2026 rule book): every team, every week through
      * Week 18. The bar starts at 165; teams over it split the pot; nobody over

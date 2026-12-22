@@ -49,9 +49,14 @@ export const positionLabel = (pos) => ({ PK: 'K', DEF: 'DEF' })[pos] ?? pos;
 /**
  * The lineup's spots from MFL's `starters` setting:
  * `{ count: '9', position: [{ name: 'QB', limit: '1' }, { name: 'RB', limit: '1-4' }, …] }`.
- * Returns `[{ key, label, positions, flex }]`: the fixed spots in MFL's order,
- * one `Flex` spot per starter the minimums leave over, then K and DEF. Null when the
+ * A range such as `1-9` (Archie's) is read at its top: a full lineup.
+ * Returns `[{ key, label, positions, flex, max }]`: the fixed spots in MFL's order,
+ * one `Flex` spot per starter the minimums leave over, then K and DEF. `max` is
+ * the most starters each flex position may have in all. Null when the
  * setting is missing or unreadable.
+ *
+ * @param {any} starters
+ * @returns {Array<{ key: string, label: string, positions: string[], flex: boolean, max?: Record<string, number> }> | null}
  */
 export function lineupSlots(starters) {
   const raw = starters?.position;
@@ -59,6 +64,7 @@ export function lineupSlots(starters) {
   if (!list.length) return null;
   const fixed = [];
   const flexible = [];
+  const max = {};
   let minimums = 0;
   for (const p of list) {
     const pos = normalizePos(p.name);
@@ -66,16 +72,17 @@ export function lineupSlots(starters) {
       .split('-')
       .map((n) => Number.parseInt(n, 10));
     const min = Number.isFinite(lo) ? lo : 0;
-    const max = Number.isFinite(hi) ? hi : min;
+    const most = Number.isFinite(hi) ? hi : min;
     minimums += min;
     for (let i = 0; i < min; i++) fixed.push({ key: `${pos}${min > 1 ? i + 1 : ''}`, label: positionLabel(pos), positions: [pos], flex: false });
-    if (max > min) flexible.push(pos);
+    max[pos] = most;
+    if (most > min) flexible.push(pos);
   }
-  const count = Number.parseInt(starters?.count ?? '', 10);
+  const count = Number.parseInt(String(starters?.count ?? '').split('-').at(-1), 10);
   const flex = Number.isFinite(count) ? Math.max(0, count - minimums) : 0;
   const flexSlots = [];
   for (let i = 0; i < flex && flexible.length; i++) {
-    flexSlots.push({ key: `FLEX${flex > 1 ? i + 1 : ''}`, label: 'Flex', positions: [...flexible], flex: true });
+    flexSlots.push({ key: `FLEX${flex > 1 ? i + 1 : ''}`, label: 'Flex', positions: [...flexible], flex: true, max });
   }
   // Listed the way a roster reads (Brandon, 2026-12-21): the skill spots, the
   // flex, then kicker and defense.
@@ -106,19 +113,22 @@ export const MIN_GAMES_FOR_AVERAGE = { career: 16, season: 8 };
  *   players: { players?: Record<string, [string, string]>, nflTeams?: Record<string, Record<string, string>>, weeks?: Array<[number, number, string, string, number, number]> } | null,
  *   franchiseId: string,
  *   years: Iterable<number>,
- *   slots: Array<{ key: string, label: string, positions: string[], flex?: boolean }>,
+ *   slots: Array<{ key: string, label: string, positions: string[], flex?: boolean, max?: Record<string, number> }>,
  *   positionOf?: (pid: string) => string | null | undefined,
+ *   playoffWeeks?: Set<string>,
  * }} input
  *   years: the seasons the page's view covers (the current owner's run, or
  *   every season of the slot). positionOf: a fallback position for a player
  *   whose name file carries none the lineup uses (MFL relabels some retired
- *   players `XX`; Adrian Peterson is one).
+ *   players `XX`; Adrian Peterson is one). playoffWeeks: `year|week` keys that
+ *   were playoff weeks for this team though no game says so (a combined-score
+ *   playoff has none; combined-playoff-core.mjs combinedPlayoffWeekKeys).
  * @returns {Record<string, Array<{ slot: { key: string, label: string }, player: null | {
  *   pid: string, name: string, position: string, points: number, avg: number, weeks: number, nflTeam: string | null,
  *   firstYear: number, lastYear: number, seasons: number, year: number | null,
  * } }>>} variant key → one entry per spot (player null when nobody qualifies).
  */
-export function allTimeTeam({ ix, players, franchiseId, years, slots, positionOf = () => null }) {
+export function allTimeTeam({ ix, players, franchiseId, years, slots, positionOf = () => null, playoffWeeks = new Set() }) {
   const out = {};
   if (!players?.weeks || !slots?.length) return out;
   const inView = new Set(years);
@@ -134,6 +144,7 @@ export function allTimeTeam({ ix, players, franchiseId, years, slots, positionOf
     const rank = { playoffs: 3, regular: 2, consolation: 1 };
     if (!prev || rank[g.kind] > rank[prev]) kinds.set(k, g.kind);
   }
+  for (const k of playoffWeeks) kinds.set(k, 'playoffs');
 
   const posCache = new Map();
   const posOf = (pid) => {
@@ -212,16 +223,22 @@ export function allTimeTeam({ ix, players, franchiseId, years, slots, positionOf
           const most = Math.max(0, ...cands.map((c) => c.weeks));
           const min = rate === 'avg' ? Math.min(MIN_GAMES_FOR_AVERAGE[mode], Math.ceil(most / 2)) : 0;
           const used = new Set();
-          const pick = (positions) => {
-            const open = (c) => !used.has(c.pid) && positions.includes(c.position);
+          const atPos = {};
+          const pick = ({ positions, max }) => {
+            // A flex never takes a position past the league's limit (Archie's: two QBs).
+            const open = (c) =>
+              !used.has(c.pid) && positions.includes(c.position) && (atPos[c.position] ?? 0) < (max?.[c.position] ?? Infinity);
             const hit = ranked.find((c) => open(c) && c.weeks >= min) ?? ranked.find(open) ?? null;
-            if (hit) used.add(hit.pid);
+            if (hit) {
+              used.add(hit.pid);
+              atPos[hit.position] = (atPos[hit.position] ?? 0) + 1;
+            }
             return hit;
           };
           // Fixed spots first, then flex, so the flex takes the best of what is left.
           const filled = new Map();
-          for (const s of slots) if (!s.flex) filled.set(s.key, pick(s.positions));
-          for (const s of slots) if (s.flex) filled.set(s.key, pick(s.positions));
+          for (const s of slots) if (!s.flex) filled.set(s.key, pick(s));
+          for (const s of slots) if (s.flex) filled.set(s.key, pick(s));
           out[variantKey(mode, points, weeks, rate)] = slots.map((s) => ({
             slot: { key: s.key, label: s.label },
             player: filled.get(s.key) ?? null,

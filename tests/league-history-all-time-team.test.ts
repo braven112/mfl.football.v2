@@ -9,6 +9,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { allTimeTeam, lineupSlots, variantKey } from '../src/utils/league-history/all-time-team.mjs';
+import { getLeagueBySlug } from '../src/config/leagues';
+import { combinedPlayoffWeekKeys } from '../src/utils/combined-playoff-core.mjs';
 import { recordBook } from '../src/utils/league-history/records.mjs';
 
 const STARTERS = {
@@ -33,6 +35,21 @@ describe('lineupSlots', () => {
   it('gives a position with a minimum of two two spots, and no flex when the minimums fill the count', () => {
     const slots = lineupSlots({ count: '3', position: [{ name: 'QB', limit: '1' }, { name: 'WR', limit: '2' }] })!;
     expect(slots.map((s) => s.key)).toEqual(['QB', 'WR1', 'WR2']);
+  });
+
+  it("reads a ranged count at its top (Archie's 1-9), with each position's limit on the flex", () => {
+    const slots = lineupSlots({
+      count: '1-9',
+      position: [
+        { name: 'QB', limit: '1-2' },
+        { name: 'RB', limit: '1-5' },
+        { name: 'WR', limit: '1-5' },
+        { name: 'TE', limit: '1-5' },
+        { name: 'Def', limit: '1' },
+      ],
+    })!;
+    expect(slots.map((s) => s.label)).toEqual(['QB', 'RB', 'WR', 'TE', 'Flex', 'Flex', 'Flex', 'Flex', 'DEF']);
+    expect(slots[4].max).toMatchObject({ QB: 2, RB: 5 });
   });
 
   it('is null with no setting', () => {
@@ -157,4 +174,50 @@ describe('the committed data', () => {
       expect(t.filter((e) => e.player!.nflTeam).length).toBeGreaterThanOrEqual(8);
     });
   }
+});
+
+describe("Archie's combined-score playoff", () => {
+  const league = getLeagueBySlug('archies')!;
+  const field = JSON.parse(readFileSync('src/data/playoff-fields/archies-2026.json', 'utf8'));
+  const keys = (franchiseId: string, years: number[], fields: Record<number, any> = { 2026: field }) =>
+    [...combinedPlayoffWeekKeys({ rules: league.combinedPlayoff, seeding: league.standingsSeeding, fields, franchiseId, years })];
+
+  it('counts Weeks 15-17 for exactly the 30 qualifiers from 2026 on', () => {
+    const inField = field.rows.filter((r: any) => keys(r.id, [2026]).length);
+    expect(inField).toHaveLength(30);
+    expect(keys(inField[0].id, [2026])).toEqual(['2026|15', '2026|16', '2026|17']);
+  });
+
+  it('counts them for every team before 2026, when all were in a playoff tier', () => {
+    const out = field.rows.find((r: any) => !keys(r.id, [2026]).length);
+    expect(keys(out.id, [2025, 2026])).toEqual(['2025|15', '2025|16', '2025|17']);
+  });
+
+  it('counts nothing for a season whose field was never frozen, or a league without the format', () => {
+    expect(keys(field.rows[0].id, [2027])).toEqual([]);
+    expect(combinedPlayoffWeekKeys({ rules: undefined, seeding: undefined, fields: {}, franchiseId: '0001', years: [2025] }).size).toBe(0);
+  });
+
+  it('fills a playoffs only lineup from those weeks, leaves the regular season alone, and starts at most two QBs', () => {
+    const read = (p: string) => JSON.parse(readFileSync(`data/archies/${p}`, 'utf8'));
+    const history = read('derived/league-history.json');
+    const players = read('derived/league-history-players.json');
+    const settings = read(`mfl-feeds/${history.lastSeason}/league.json`);
+    const input = {
+      ix: recordBook(history).ix,
+      players,
+      franchiseId: '0014',
+      years: [2025],
+      slots: lineupSlots((settings.league ?? settings).starters)!,
+    };
+    const before = allTimeTeam(input);
+    const after = allTimeTeam({ ...input, playoffWeeks: new Set(keys('0014', [2025])) });
+    const regular = variantKey('career', 'starts', 'regular');
+    const playoffs = variantKey('career', 'starts', 'playoffs');
+    expect(before[playoffs].every((e) => !e.player)).toBe(true);
+    expect(after[playoffs][0].player).not.toBeNull();
+    expect(after[playoffs].every((e) => !e.player || e.player.weeks <= 3)).toBe(true);
+    expect(after[regular]).toEqual(before[regular]);
+    expect(after[regular].filter((e) => e.player?.position === 'QB').length).toBeLessThanOrEqual(2);
+  });
 });
