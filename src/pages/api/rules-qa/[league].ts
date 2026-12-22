@@ -39,7 +39,7 @@ function handlersFor(slug: string | undefined): Handlers | null {
     flagKeyPrefix: keys.flags,
     idPrefix: `${league.slug}_qa`,
     leagueId: league.id,
-    seedData: book.seeds,
+    rulebook: `${book.constitution}\n\n${book.mflSettings}`,
     systemPrompt: buildRulesQaPrompt(league, book),
     dateBlockSuffix: 'Do not claim an event is "today" unless its calendar date matches the ISO date above.',
     resolveTeamName: async (franchiseId) => teams.find((t) => t.franchiseId === franchiseId)?.name ?? null,

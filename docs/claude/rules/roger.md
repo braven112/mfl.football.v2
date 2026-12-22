@@ -123,8 +123,7 @@ event dates in the past. Fixing one does not fix the other.
      Day − 9) and `sunday-before-labor-day-weekend` (NL, Labor Day − 8) —
      never fixed calendar dates. The bad Aug 20 came from an "Annual draft
      window: August 20 – August 25" line that three rulebook surfaces
-     carried (`src/data/afl-constitution.ts` ×2, `docs/claude/afl-rules.md`,
-     `src/pages/afl-fantasy/docs/rules.html`) describing a window the league
+     carried describing a window the league
      has never drafted in. All now state the Labor Day rule in words
      (commissioner, 2026-08-13). Not audited: stored answers under the
      `afl-rules-qa:all` Redis key, which needs Upstash creds.
@@ -158,12 +157,26 @@ reach it.
   payouts, deadlines) so Roger refuses those rather than guessing. Scoring codes
   are worded from `src/data/mfl-scoring-codes.json`
   (`scripts/fetch-mfl-rule-codes.mjs`).
-- **TheLeague and the AFL are deliberately unchanged** — their prompts carry
-  full constitutions and changing them needs `pnpm eval:roger` first. Package
-  leagues have no eval fixture yet; the improvement notifier
-  (`ALL_RULES_QA_LEAGUES`) does not read their keys (`rules-qa:<slug>:*`,
-  `rulesQaKeysFor`).
+- **TheLeague and the AFL read the same files through their own prompts**
+  (next section). Package leagues have no eval fixture yet; the improvement
+  notifier (`ALL_RULES_QA_LEAGUES`) does not read their keys
+  (`rules-qa:<slug>:*`, `rulesQaKeysFor`).
 - Guard: `tests/league-rulebook.test.ts`.
+
+## One rulebook per league
+
+`data/<slug>/constitution.md` is the only copy of a league's written rules. The
+rules page renders it (`RulesPage.astro`, `PackageRulesPage.astro`) and Roger
+answers from it (`rogerRulebookFor`), with two sections added from their own
+sources: scoring from the MFL digest and division members from the league config.
+
+- To change a rule, edit that file. There is nothing else to update.
+- To mention a rule in code or docs, link the section
+  (`https://www.theleague.us/rules#trades`). Never copy its text.
+- A section link is the `##` title in lowercase with dashes. Write
+  `<h2 id="…">` when an existing link must survive a different title.
+- Scripts and tests read it with `scripts/lib/rulebook.mjs`.
+- Guard: `tests/one-rulebook.test.ts`.
 
 ## Roger's instructions live in the private pack — compiled in at build
 
@@ -184,7 +197,7 @@ they are filled into `{{CONSTITUTION}}` / `{{SOURCES}}` in one pass.
   `roger-prompts.ts`, however many imports deep, would ship the text to every
   browser. `tests/roger-prompts.test.ts` walks every client entry's imports.
 - **Not loadable under tsx.** `import.meta.glob` is a Vite transform, so a node
-  script that needs Roger's anchors imports `src/data/rulebook-anchors.ts`,
+  script reads the rulebook with `scripts/lib/rulebook.mjs`,
   never `rules-qa-system-prompt.ts`.
 - **The clapback reads the pack at run time** (`readPackText`, in the
   schefter-scan job, which checks the pack out) and stays SILENT without it.
@@ -205,8 +218,8 @@ constitution, or the answering model, and compare per-category pass rates.
   `src/data/rules-qa-system-prompt.ts` (imported by the endpoint AND the
   eval) so the eval always tests the real prompt — don't re-inline it into
   the endpoint. Its TEXT lives in the private pack (next section), so the eval
-  needs `.private/beat-reporter` checked out. The `RULEBOOK_ANCHORS` whitelist
-  (`src/data/rulebook-anchors.ts`) must match the prompt's section list;
+  needs `.private/beat-reporter` checked out. The rulebook's
+  sections must match the prompt's section list;
   `tests/roger-prompts.test.ts` enforces the sync when the pack is present and
   `tests/roger-eval-cases.test.ts` (normal CI, no API) validates the fixture.
 - The LLM call is `generateRulesAnswer` in `src/utils/rules-qa-handlers.ts`
@@ -214,18 +227,11 @@ constitution, or the answering model, and compare per-category pass rates.
 - New Roger bug report → add a fixture case reproducing it, then fix.
   Details + methodology write-up: `docs/evals-explained.md`.
 
-**Fixing the constitution does NOT fix answers already on the page.**
-Roger generates each answer once and the POST handler persists it to Redis
-(`rules-qa:all`); nothing ever regenerates a stored answer. So a wrong
-ruling keeps getting served to every owner who scrolls past it long after
-the rulebook is corrected, and the UI's only lever is deletion — which
-discards the owner's question along with the bad answer. Repairing one
-means rewriting the `answer` field of that entry in place, preserving
-`id`/`askedBy`/`createdAt` so the card keeps its position and attribution.
-The Upstash creds are repo secrets, so this runs from CI or from a checkout
-with `vercel env pull`, not from a bare clone. (A scripted repair path is
-in flight — check for `scripts/fix-rules-qa-answer.mjs` before hand-rolling
-one.)
+**A stored answer knows which rules it came from.** Roger's answers are saved in
+Redis (`rules-qa:all`) with a version of the rulebook. When the rulebook, scoring
+or divisions change, older answers show "The rules may have changed", and asking
+the question again replaces the old answer. `scripts/fix-rules-qa-answer.mjs`
+still repairs one answer by hand.
 Owners can now say so themselves: every card carries a "This answer looks
 wrong" button (`PATCH` on the rules-qa endpoint, storage in
 `src/utils/rules-qa-flags.ts`). It is the non-destructive counterpart to
@@ -233,8 +239,7 @@ delete — the Q&A keeps its id, position and attribution. Load-bearing bits:
 flags live in their OWN keys (`<prefix>:<qaId>` hash keyed by franchiseId,
 plus a `<prefix>:index` set) so the Q&A array the improvement loop and repair
 scripts read is untouched, one owner can't inflate a count, and two owners
-flagging at once can't clobber each other. Flags work on **pre-seeded cards
-too** — the 5th-year option bug was in a seed. Flagger names and reasons are
+flagging at once can't clobber each other. Flagger names and reasons are
 admin-only; everyone else sees the count.
 
 Reports feed the SAME weekly delivery as the judge's findings
@@ -242,17 +247,9 @@ Reports feed the SAME weekly delivery as the judge's findings
 workflow step needs the Upstash secrets). A reported answer opens its own
 GitHub issue and joins the league post. **Clearing the flags — the admin
 "Mark reports handled" button — is what stops the nag; closing the issue does
-not**, because the notifier reads Redis, not GitHub. Redis key prefixes and
-seed filenames for both leagues live in `src/config/rules-qa-keys.mjs` so the
-TS endpoints and the plain-node notifier can't drift apart; note `seedFile`
-is a bare basename joined with `SEED_DIR`, because the full AFL path contains
-`data/afl` and the league-literal guard forbids it.
-
-Three surfaces can each hold the same wrong rule independently — the
-constitution, the seeded cards in `rules-qa-seeds.json`, and stored Redis
-answers — so check all three. The August 2026 taxi-squad ruling needed
-edits in all three; a fourth (`.claude/agents/fantasy-expert.md`) carried
-its own copy of the rule.
+not**, because the notifier reads Redis, not GitHub. Redis key prefixes for
+both leagues live in `src/config/rules-qa-keys.mjs` so the
+TS endpoints and the plain-node notifier can't drift apart.
 
 **A gap in the constitution reads as a wrong answer.** The prompt tells
 Roger to answer ONLY from the constitution and to say "I don't see that in

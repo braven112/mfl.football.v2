@@ -5,7 +5,7 @@
  *
  * MFL's leagueStandings export rows arrive in the league's OFFICIAL final
  * order: overall W-L-T% first, ties broken by the constitution's chain, which
- * MFL applies itself. TheLeague's chain (src/data/league-constitution.ts,
+ * MFL applies itself. TheLeague's chain (data/theleague/constitution.md,
  * "STANDINGS TIEBREAKERS") is:
  *
  *   1) Head-to-head  2) Division Record  3) All Play Record  4) Total points

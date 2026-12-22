@@ -1,7 +1,7 @@
 /**
  * TheLeague's Veteran Extension rule, written once from the Constitution.
  *
- * Source: src/data/league-constitution.ts § VETERAN EXTENSIONS. Every surface
+ * Source: https://www.theleague.us/rules#veteran-extensions. Every surface
  * that offers, prices or accepts a veteran extension reads THIS module — the
  * Front Office planner, the Rosters page's contract modal, the eligibility
  * engine and the declare endpoint — so the page and the server cannot

@@ -12,7 +12,7 @@
  * re-couple them.
  *
  * Both rulebooks have always worded the step "Most Points Allowed"
- * (src/data/league-constitution.ts, docs/claude/afl-rules.md). The code used to
+ * (data/<league>/constitution.md). The code used to
  * read it as "fewest points allowed wins", which punished a team that had
  * already been unlucky — in the AFL's draft path it happened to be right for
  * the wrong reason, and everywhere else it was backwards.

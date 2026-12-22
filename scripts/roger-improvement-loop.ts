@@ -37,9 +37,8 @@ import { fileURLToPath } from 'node:url';
 import { loadEnv } from 'vite';
 import { getRedis } from '../src/utils/redis-client';
 import { OPUS_MODEL } from '../src/utils/claude-models.mjs';
-import { LEAGUE_CONSTITUTION } from '../src/data/league-constitution';
-import { RULEBOOK_ANCHORS } from '../src/data/rulebook-anchors';
 import type { RulesQA } from '../src/types/rules-qa';
+import { readRulebook } from './lib/rulebook.mjs';
 import { runFormatChecks, parseJudgeJson, type CheckResult } from './lib/roger-graders';
 import {
   selectAuditTargets,
@@ -126,6 +125,8 @@ interface FixtureFile {
 // ---------------------------------------------------------------------------
 // Rubric judge
 
+const { rogerText, anchors } = readRulebook('theleague');
+
 const JUDGE_SYSTEM = `You audit answers produced by "Roger", a rules Q&A chatbot for a fantasy football dynasty league. You will be given the league constitution, an owner's question, the answer Roger gave, and the date the answer was generated.
 
 Grade the answer against this rubric — fail a dimension only for a real violation:
@@ -148,7 +149,7 @@ Respond with ONLY a JSON object, no code fences:
 For passing answers use empty/placeholder values for the last three fields.
 
 THE LEAGUE CONSTITUTION (current version — audits grade against today's rules):
-${LEAGUE_CONSTITUTION}`;
+${rogerText}`;
 
 async function judgeQa(qa: RulesQA): Promise<JudgeFinding> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
@@ -224,7 +225,7 @@ async function runAudit(limit: number, dryRun: boolean): Promise<void> {
 
   const rows: AuditRow[] = [];
   for (const qa of targets) {
-    const formatChecks = runFormatChecks(qa.answer, RULEBOOK_ANCHORS);
+    const formatChecks = runFormatChecks(qa.answer, anchors);
 
     // Isolate per-target: a transient 429, a truncated response, or one
     // unparseable verdict must not abort the run. Aborting would discard every
@@ -378,7 +379,7 @@ function runPromote(ids: string[]): void {
     proposalsFile.proposals,
     ids,
     fixture.cases,
-    RULEBOOK_ANCHORS
+    anchors
   );
 
   for (const e of errors) console.error(`SKIPPED ${e}`);

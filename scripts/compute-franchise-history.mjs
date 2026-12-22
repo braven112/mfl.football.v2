@@ -896,7 +896,7 @@ for (const year of years) {
   // Division titles: MFL's leagueStandings rows arrive in the league's OFFICIAL
   // final order — overall W-L-T% first, ties broken by the league's own
   // configured tiebreakers (the constitution's chain: h2h -> div record ->
-  // all-play -> PF -> PWR -> VP -> most PA; see src/data/league-constitution.ts).
+  // all-play -> PF -> PWR -> VP -> most PA; see https://www.theleague.us/rules#standings-tiebreakers).
   // The FIRST ROW of each division IS that division's winner.
   //
   // DO NOT SORT. The old `divisionWins -> wins -> pointsFor` sort made raw

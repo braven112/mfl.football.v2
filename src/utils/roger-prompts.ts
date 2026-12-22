@@ -20,8 +20,8 @@
  * tests/roger-prompts.test.ts walks every client entry's imports to enforce it.
  *
  * Not loadable outside Vite (tsx scripts): `import.meta.glob` is a Vite
- * compile-time transform. Node scripts that only need Roger's anchors import
- * src/data/rulebook-anchors.ts, which has no glob.
+ * compile-time transform. Node scripts read a rulebook through
+ * scripts/lib/rulebook.mjs.
  */
 
 const PACK = import.meta.glob<string>('../../.private/beat-reporter/prompts/roger/*.md', {

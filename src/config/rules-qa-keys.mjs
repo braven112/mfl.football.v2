@@ -17,7 +17,6 @@
  *   rateLimit: string,
  *   flags: string,
  *   label: string,
- *   seedFile: string,
  * }} RulesQAKeys
  */
 
@@ -32,25 +31,14 @@ export const RULES_QA_KEYS = {
     rateLimit: 'rules-qa:rate',
     flags: 'rules-qa:flags',
     label: 'TheLeague',
-    seedFile: 'rules-qa-seeds.json',
   },
   'afl-fantasy': {
     answers: 'afl-rules-qa:all',
     rateLimit: 'afl-rules-qa:rate',
     flags: 'afl-rules-qa:flags',
     label: 'AFL',
-    seedFile: 'afl-rules-qa-seeds.json',
   },
 };
-
-/**
- * Where the seed cards live, relative to SEED_DIR. Stored as a bare basename,
- * not a full path: `src/data/afl-rules-qa-seeds.json` contains the substring
- * `data/afl`, which tests/league-literal-guard.test.ts forbids outside the
- * registry. Joining at the call site keeps the guard strict rather than
- * buying an allowlist exemption for what is really just a filename.
- */
-export const SEED_DIR = 'src/data';
 
 /** Every league that has an Ask Roger surface, as [slug, keys] pairs. */
 export const ALL_RULES_QA_LEAGUES = Object.entries(RULES_QA_KEYS);
@@ -71,7 +59,6 @@ export function rulesQaKeysFor(slug) {
       rateLimit: `rules-qa:${slug}:rate`,
       flags: `rules-qa:${slug}:flags`,
       label: slug,
-      seedFile: '',
     }
   );
 }

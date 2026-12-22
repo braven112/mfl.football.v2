@@ -32,9 +32,8 @@ import { HAIKU_MODEL, OPUS_MODEL } from '../../src/utils/claude-models.mjs';
 import {
   THELEAGUE_RULES_QA_SYSTEM_PROMPT,
   THELEAGUE_RULES_QA_DATE_SUFFIX,
-  RULEBOOK_ANCHORS,
 } from '../../src/data/rules-qa-system-prompt';
-import { LEAGUE_CONSTITUTION } from '../../src/data/league-constitution';
+import { readRulebook } from '../../scripts/lib/rulebook.mjs';
 import {
   runFormatChecks,
   runRegexChecks,
@@ -75,7 +74,7 @@ function ptNoon(isoDate: string): Date {
 
 function runDeterministicChecks(c: EvalCase, answer: string): CheckResult[] {
   return [
-    ...runFormatChecks(answer, RULEBOOK_ANCHORS, c.expectedAnchor),
+    ...runFormatChecks(answer, readRulebook('theleague').anchors, c.expectedAnchor),
     ...runRegexChecks(answer, c.mustMatch, c.mustNotMatch),
   ];
 }
@@ -88,7 +87,7 @@ Respond with ONLY a JSON object, no code fences, in this exact shape:
 {"pass": true/false, "reason": "<one or two sentences>"}
 
 THE LEAGUE CONSTITUTION:
-${LEAGUE_CONSTITUTION}`;
+${readRulebook('theleague').rogerText}`;
 
 async function judgeAnswer(c: EvalCase, answer: string): Promise<CheckResult> {
   const apiKey = process.env.ANTHROPIC_API_KEY;

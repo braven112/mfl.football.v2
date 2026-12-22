@@ -159,7 +159,7 @@ function resolveComputedDate(rule: string, year: number): Date {
 
     case 'after-week-16':
       // TheLeague's in-season FA closes "After the conclusion of Week 16"
-      // (league-constitution.ts, IMPORTANT DATES — REGULAR SEASON), which is
+      // (https://www.theleague.us/rules#important-dates), which is
       // the moment championship week opens. The rule id records the
       // constitution's wording; the week itself is derived, so an NFL season
       // that grows carries the FA deadline with the bracket.

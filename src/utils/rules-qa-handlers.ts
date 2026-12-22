@@ -24,6 +24,7 @@ import type {
 } from '../types/rules-qa';
 import { getRedis, type RedisClient } from './redis-client';
 import { checkRateLimit } from './rate-limit';
+import { rulebookVersion } from './rulebook-text.mjs';
 import {
   readAllFlags,
   setFlag,
@@ -55,8 +56,8 @@ export interface RulesQAConfig {
   idPrefix: string;
   /** League id from the registry — used for cross-league auth gate */
   leagueId: string;
-  /** Pre-seeded Q&As loaded at module init */
-  seedData: RulesQA[];
+  /** The rules embedded in the prompt. When they change, stored answers are outdated. */
+  rulebook: string;
   /** Fully-rendered system prompt (constitution embedded) */
   systemPrompt: string;
   /** Suffix appended to the date block (e.g. extra "today" guidance) */
@@ -135,14 +136,13 @@ export async function generateRulesAnswer(
   return text;
 }
 
-async function getAllQAs(redis: RedisClient | null, redisKey: string, seeds: RulesQA[]): Promise<RulesQA[]> {
-  if (!redis) return seeds;
+async function getAllQAs(redis: RedisClient | null, redisKey: string): Promise<RulesQA[]> {
+  if (!redis) return [];
   try {
-    const dynamic = await redis.get<RulesQA[]>(redisKey);
-    if (!dynamic || !Array.isArray(dynamic)) return seeds;
-    return [...dynamic, ...seeds];
+    const stored = await redis.get<RulesQA[]>(redisKey);
+    return Array.isArray(stored) ? stored : [];
   } catch {
-    return seeds;
+    return [];
   }
 }
 
@@ -169,13 +169,17 @@ export function createRulesQAHandlers(config: RulesQAConfig): {
   PATCH: APIRoute;
   DELETE: APIRoute;
 } {
+  const rulebook = rulebookVersion(config.rulebook);
+
   const GET: APIRoute = async ({ request }) => {
     const auth = requireLeagueAuth(request, config.leagueId);
     if (auth instanceof Response) return auth;
     const user = auth;
 
     const redis = await getRedis();
-    const stored = await getAllQAs(redis, config.redisKey, config.seedData);
+    const stored: RulesQAWithFlags[] = (await getAllQAs(redis, config.redisKey)).map((qa) =>
+      qa.rulebook === rulebook ? qa : { ...qa, outdated: true },
+    );
     stored.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
     let items: RulesQAWithFlags[] = stored;
@@ -247,13 +251,14 @@ export function createRulesQAHandlers(config: RulesQAConfig): {
       }
     }
 
-    const allQAs = await getAllQAs(redis, config.redisKey, config.seedData);
+    const allQAs = await getAllQAs(redis, config.redisKey);
     const match = findBestMatch(question, allQAs);
-    if (match) return jsonResponse({ qa: match, wasDuplicate: true });
+    if (match?.rulebook === rulebook) return jsonResponse({ qa: match, wasDuplicate: true });
+    const asked = match?.question ?? question;
 
     let answer: string;
     try {
-      answer = await generateRulesAnswer(question, {
+      answer = await generateRulesAnswer(asked, {
         systemPrompt: config.systemPrompt,
         dateBlockSuffix: config.dateBlockSuffix,
       });
@@ -270,24 +275,26 @@ export function createRulesQAHandlers(config: RulesQAConfig): {
 
     const newQA: RulesQA = {
       id: generateId(config.idPrefix),
-      question,
+      question: asked,
       answer,
-      askedBy: { franchiseId: user.franchiseId, teamName },
+      askedBy: match?.askedBy ?? { franchiseId: user.franchiseId, teamName },
       createdAt: new Date().toISOString(),
       isPreSeeded: false,
+      rulebook,
     };
 
     if (redis) {
       try {
         const existing = await redis.get<RulesQA[]>(config.redisKey);
-        const updated = Array.isArray(existing) ? [newQA, ...existing] : [newQA];
-        await redis.set(config.redisKey, updated);
+        const kept = Array.isArray(existing) ? existing.filter((qa) => qa.id !== match?.id) : [];
+        await redis.set(config.redisKey, [newQA, ...kept]);
+        if (match) await clearAllFlags(redis, { prefix: config.flagKeyPrefix, qaId: match.id });
       } catch (e) {
         console.error(`[${config.logTag}] Failed to save to Redis:`, e);
       }
     }
 
-    return jsonResponse({ qa: newQA, wasDuplicate: false });
+    return jsonResponse({ qa: newQA, wasDuplicate: false, replacedId: match?.id });
   };
 
   /**
@@ -332,7 +339,7 @@ export function createRulesQAHandlers(config: RulesQAConfig): {
     // The id must name a real Q&A. Without this, any string becomes a Redis
     // key — an unbounded write primitive for any authenticated owner, and a
     // pile of orphan keys the index would happily serve back.
-    const allQAs = await getAllQAs(redis, config.redisKey, config.seedData);
+    const allQAs = await getAllQAs(redis, config.redisKey);
     if (!allQAs.some((qa) => qa.id === id)) {
       return jsonResponse({ error: 'Q&A not found' }, 404);
     }

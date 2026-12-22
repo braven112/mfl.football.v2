@@ -8,9 +8,7 @@
 
 import { describe, it, expect } from 'vitest';
 import fixture from './fixtures/roger-eval-cases.json';
-import {
-  RULEBOOK_ANCHORS,
-} from '../src/data/rules-qa-system-prompt';
+import { readRulebook } from '../scripts/lib/rulebook.mjs';
 
 const CATEGORIES = [
   'fact-lookup',
@@ -66,7 +64,7 @@ describe('roger eval fixture', () => {
     }
 
     if (c.expectedAnchor) {
-      expect(RULEBOOK_ANCHORS).toContain(c.expectedAnchor);
+      expect(readRulebook('theleague').anchors).toContain(c.expectedAnchor);
     }
 
     if (c.judge) {

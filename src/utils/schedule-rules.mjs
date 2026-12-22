@@ -5,7 +5,7 @@
  *   tests/schedule-optimization.test.ts    checks the live one against these
  *
  * Both leagues state the same three scheduling goals (see
- * src/data/league-constitution.ts and src/data/afl-constitution.ts):
+ * data/<league>/constitution.md, Schedule):
  *
  *   1. Doubleheaders must not land on an NFL bye week.
  *   2. Doubleheaders are split as evenly as possible between the start and

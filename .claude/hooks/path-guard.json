@@ -841,9 +841,13 @@
         "src/utils/league-rulebook.ts",
         "src/utils/mfl-settings-digest.mjs",
         "scripts/compute-mfl-settings-digest.mjs",
-        "src/pages/api/rules-qa/[[]league[]].ts"
+        "src/pages/api/rules-qa/[[]league[]].ts",
+        "src/utils/rulebook-text.mjs",
+        "data/theleague/constitution.md",
+        "data/afl-fantasy/constitution.md"
       ],
       "tests": [
+        "tests/one-rulebook.test.ts",
         "tests/reminder-digest.test.ts",
         "tests/reminder-fallback.test.ts",
         "tests/reminder-push-first.test.ts",

@@ -26,7 +26,6 @@ const teamIcons = getLeagueTeams(league.slug).map((t: { franchiseId: string; ico
 <TheLeagueLayout title="Ask Roger">
   <RulesChatPage
     league={league}
-    seedData={book.seeds}
     isAuthenticated={!!authUser}
     isAdmin={authUser ? isCommissionerOrAdmin(authUser) : false}
     teamIcons={teamIcons}
