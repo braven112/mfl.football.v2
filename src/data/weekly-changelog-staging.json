@@ -349,6 +349,14 @@
       "area": "rules",
       "impact": "user",
       "summary": "The rules page and Ask Roger now read one rulebook, with tables that fit a phone. Roger can also answer scoring questions, and flags answers from before a rule change."
+    },
+    {
+      "date": "2026-12-22",
+      "league": "both",
+      "type": "bug-fix",
+      "area": "lineups",
+      "impact": "user",
+      "summary": "When MFL stops responding, Set Lineup now says it's MFL, and lets you submit anyway. If MFL can't take it yet, we hold your lineup and keep trying."
     }
   ]
 }

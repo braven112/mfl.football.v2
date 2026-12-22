@@ -55,6 +55,25 @@ week switch is a full page reload. Three things that bit us (owner report,
   on an empty projection map the sort is a no-op and the fill is roster
   order. Same reasoning as the rosters fallback: absent evidence is not
   evidence of absence.
+- **…but a failed read must never leave a dead button.** On AFL Week 16
+  (2026-12-22) one MFL stall greyed Submit for the whole visit and the owner
+  could not set a lineup. Two things now stand between a stall and a
+  stranded owner: the page re-asks for the week-scoped `weeklyResults` once
+  when no live source carried a week, and `read-failed` on an open week sets
+  `canSubmitBlind`, which arms a "Submit anyway" button behind a `confirm()`
+  that says all nine slots will be replaced. `canSubmitEdits` stays false
+  there, so a draft built on the guessed base still never persists. Pinned in
+  `tests/lineup-sources.test.ts`.
+- **A submit MFL could not take is held, not lost** (Brandon, 2026-12-22).
+  A transient failure (timeout, unreachable, unexpected reply; never a 422
+  refusal or a staging block) is queued by `lineup-retry-queue.ts` with the
+  owner's cookie sealed, answered 202 `{ queued }`, and re-sent by the
+  every-minute `/api/cron/lineup-retry` until MFL answers; a push says set or
+  refused. The page must say the lineup has NOT gone through and keep Submit
+  live, and any later successful submit cancels the held one so an older
+  lineup never follows a newer one. A lineup the owner set on MFL ITSELF since
+  also wins (`changedOnMflSince`), but only on evidence: an unreadable or empty
+  answer still sends, because a missed lineup is the worse miss. Pinned in `tests/lineup-retry-queue.test.ts`.
 
 
 ## The bench is a DERIVED VIEW of the slots, not a list

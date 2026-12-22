@@ -33,10 +33,15 @@ export interface SubmitButtonInput {
   canSubmitUnsaved: boolean;
   /** Was the lineup rebuilt from the daily feed rather than read from MFL? */
   fromCache?: boolean;
+  /**
+   * The read failed but the week is open: offer a confirmed "Submit anyway"
+   * rather than a dead button. The page must confirm before sending.
+   */
+  canSubmitBlind?: boolean;
 }
 
 export function resolveSubmitButtonState(input: SubmitButtonInput): SubmitButtonState {
-  const { changes, allFilled, lineupOnFile, canSubmitEdits, canSubmitUnsaved, fromCache } = input;
+  const { changes, allFilled, lineupOnFile, canSubmitEdits, canSubmitUnsaved, fromCache, canSubmitBlind } = input;
   const hasChanges = changes > 0;
 
   // A deliberate edit is submittable only where submitting is safe at all.
@@ -45,6 +50,13 @@ export function resolveSubmitButtonState(input: SubmitButtonInput): SubmitButton
   // never chose.
   if (hasChanges && allFilled && canSubmitEdits) {
     return { className: 'lineup-submit lineup-submit--ready', disabled: false, text: 'Submit Lineup', showChanges: true };
+  }
+
+  // We could not read what MFL holds. The button says so in its own words
+  // ("Submit anyway", never a plain "Submit Lineup") and the page confirms
+  // before sending — a dead button here stranded an owner before kickoff.
+  if (canSubmitBlind && allFilled) {
+    return { className: 'lineup-submit lineup-submit--ready', disabled: false, text: 'Submit anyway', showChanges: hasChanges };
   }
 
   // Nothing on file and nothing touched: the slots are this page's own fill,

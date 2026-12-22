@@ -451,6 +451,49 @@ describe('editing does not defeat the gates', () => {
   });
 });
 
+describe('a failed read never strands the owner (AFL Week 16, 2026-12-22)', () => {
+  const base = { hasStarters: false, lineupReadOk: false, weekIsPast: false, hasProjections: true, slotsFilled: true };
+
+  it('offers a confirmed blind submit on an open week', () => {
+    const s = resolveLineupFillState(base);
+    expect(s.mode).toBe('read-failed');
+    expect(s.canSubmitBlind).toBe(true);
+    // The ordinary paths stay shut, so drafts never persist on this base.
+    expect(s.canSubmitEdits).toBe(false);
+    expect(s.canSubmitUnsaved).toBe(false);
+  });
+
+  it('never on a played week, and never outside a failed read', () => {
+    expect(resolveLineupFillState({ ...base, weekIsPast: true }).canSubmitBlind).toBe(false);
+    expect(resolveLineupFillState({ ...base, lineupReadOk: true }).canSubmitBlind).toBe(false);
+    expect(resolveLineupFillState({ ...base, hasStarters: true }).canSubmitBlind).toBe(false);
+    expect(resolveLineupFillState({ ...base, franchiseListed: false }).canSubmitBlind).toBe(false);
+    expect(resolveLineupFillState({ ...base, weekScheduled: false }).canSubmitBlind).toBe(false);
+  });
+
+  it('arms the button as "Submit anyway", never a plain "Submit Lineup"', () => {
+    for (const changes of [0, 3]) {
+      const s = resolveSubmitButtonState({
+        changes, allFilled: true, lineupOnFile: false, canSubmitEdits: false, canSubmitUnsaved: false, canSubmitBlind: true,
+      });
+      expect(s.disabled, `changes=${changes}`).toBe(false);
+      expect(s.text).toBe('Submit anyway');
+    }
+  });
+
+  it('still refuses a partial lineup', () => {
+    const s = resolveSubmitButtonState({
+      changes: 3, allFilled: false, lineupOnFile: false, canSubmitEdits: false, canSubmitUnsaved: false, canSubmitBlind: true,
+    });
+    expect(s.disabled).toBe(true);
+  });
+
+  it('the page confirms before a blind submit', () => {
+    const src = readFileSync('src/components/shared/lineup/LineupPage.astro', 'utf8');
+    expect(src.includes('if (data.canSubmitBlind && !data.queuedLineup && !confirm(')).toBe(true);
+  });
+});
+
 describe('a saved lineup whose players have since been dropped', () => {
   it('is flagged rather than shown as a clean save with empty slots', () => {
     const s = resolveLineupFillState({

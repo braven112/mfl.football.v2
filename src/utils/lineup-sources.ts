@@ -406,6 +406,15 @@ export interface LineupFillState {
   canSubmitUnsaved: boolean;
   /** May the owner submit at all, even after deliberately editing slots? */
   canSubmitEdits: boolean;
+  /**
+   * May the owner submit WITHOUT knowing what MFL holds — only after a failed
+   * read, only for a week still open, and only through an explicit "Submit
+   * anyway" confirmation that says all nine slots will be replaced. Without
+   * it a stalled MFL export left the owner with a dead button and no way to
+   * set a lineup before kickoff (Brandon, AFL Week 16, 2026-12-22). Drafts
+   * still never persist on this base (`canSubmitEdits` stays false).
+   */
+  canSubmitBlind: boolean;
   /** Is the fill ordered by projection, or just roster order? */
   fillIsProjected: boolean;
 }
@@ -453,22 +462,26 @@ export function resolveLineupFillState(input: {
     // goes to its import endpoint, which is independent), so the untouched
     // fill is never auto-offered but a deliberate edit may still be sent.
     const canSubmitEdits = !weekIsPast && weekScheduled;
-    return { mode, canSubmitUnsaved: false, canSubmitEdits, fillIsProjected };
+    return { mode, canSubmitUnsaved: false, canSubmitEdits, canSubmitBlind: false, fillIsProjected };
   }
   if (!weekScheduled) {
-    return { mode: 'week-unscheduled', canSubmitUnsaved: false, canSubmitEdits: false, fillIsProjected };
+    return { mode: 'week-unscheduled', canSubmitUnsaved: false, canSubmitEdits: false, canSubmitBlind: false, fillIsProjected };
   }
   // MFL answered and simply has no row for this franchise that week (a
   // playoff bye). Saying "MFL didn't answer" would be false, and we still
   // have no record to write over, so nothing is submittable.
   if (input.franchiseListed === false) {
-    return { mode: 'franchise-unlisted', canSubmitUnsaved: false, canSubmitEdits: false, fillIsProjected };
+    return { mode: 'franchise-unlisted', canSubmitUnsaved: false, canSubmitEdits: false, canSubmitBlind: false, fillIsProjected };
   }
-  // A failed read blocks EDITED submits too, not just the untouched fill:
-  // the owner would be editing a projection they believe is their lineup, so
-  // one swap plus submit replaces the eight slots they never chose.
-  if (!lineupReadOk) return { mode: 'read-failed', canSubmitUnsaved: false, canSubmitEdits: false, fillIsProjected };
-  if (weekIsPast) return { mode: 'past-unset', canSubmitUnsaved: false, canSubmitEdits: false, fillIsProjected };
+  // A failed read blocks the ORDINARY submit, edited or not: the owner would
+  // be editing a projection they believe is their lineup, so one swap plus
+  // submit replaces the eight slots they never chose. It does not strand
+  // them, though — `canSubmitBlind` arms a confirmed "Submit anyway" for a
+  // week still open, since MFL's import works while its export stalls.
+  if (!lineupReadOk) {
+    return { mode: 'read-failed', canSubmitUnsaved: false, canSubmitEdits: false, canSubmitBlind: !weekIsPast, fillIsProjected };
+  }
+  if (weekIsPast) return { mode: 'past-unset', canSubmitUnsaved: false, canSubmitEdits: false, canSubmitBlind: false, fillIsProjected };
   // Still an offer even when the fill is short a slot (a thin roster, a
   // league mid-draft) — the banner should say so. It just isn't submittable
   // until the owner completes it, and the server-rendered button has to
@@ -480,6 +493,7 @@ export function resolveLineupFillState(input: {
     mode: 'unsaved-offer',
     canSubmitUnsaved: slotsFilled && hasProjections,
     canSubmitEdits: true,
+    canSubmitBlind: false,
     fillIsProjected,
   };
 }
