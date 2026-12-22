@@ -127,6 +127,15 @@
       "description": "Weekly power rankings, every Tuesday"
     },
     {
+      "id": "__LEAGUE_SLUG__-top-players",
+      "label": "Top Players",
+      "icon": "jersey-star",
+      "path": "/top-players",
+      "external": false,
+      "leagueOnly": "__LEAGUE_SLUG__",
+      "description": "Weekly scores, totals and position ranks for every player"
+    },
+    {
       "id": "__LEAGUE_SLUG__-free-agents",
       "label": "Free Agents",
       "icon": "binoculars",

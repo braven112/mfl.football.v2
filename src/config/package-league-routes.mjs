@@ -71,6 +71,9 @@ export const PACKAGE_ROUTES = {
   // Every package league; linked only where the registry has a playoffOdds
   // format (DATA_GATES below), since the page has nothing to show without one.
   'playoff-odds.astro': null,
+  // The season's scoring leaders, and where the homepage Top Players card
+  // links (Brandon, 2026-12-22: Archie's gets the card the other leagues have).
+  'top-players.astro': null,
 };
 
 /**

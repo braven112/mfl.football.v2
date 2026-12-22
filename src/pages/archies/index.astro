@@ -12,6 +12,7 @@ import { getLeagueBySlug } from '../../config/leagues';
 import { getSchefterFeedIfAny } from '../../utils/schefter-league-data';
 import { listLeagueData, loadLeagueData } from '../../utils/league-data';
 import type { LazyFeedGlob } from '../../utils/mfl-feed-glob';
+import type { TopPlayersFile } from '../../types/top-players';
 import { resolveLeaguePath } from '../../utils/nav-utils';
 
 export const prerender = false;
@@ -40,6 +41,8 @@ const playoffFeeds = lazy(`${feedDir}/*/playoff-brackets.json`);
 // The Primetime front page's extra reads (registry `siteTheme`); unused by the Editorial homepage.
 const historyFeeds = lazy(`${league.dataPath}/derived/league-history.json`);
 const ytdScoreFeeds = lazy(`${feedDir}/*/playerScores-ytd.json`);
+// The homepage Top Players card; the same file the Top Players page reads.
+const topPlayers = (await loadLeagueData(`${league.dataPath}/derived/top-players.json`)) as unknown as TopPlayersFile | null;
 const peckingOrderIssues = lazy(`${league.dataPath}/pecking-order/*.json`);
 
 const posts = (await getSchefterFeedIfAny(league))?.posts ?? [];
@@ -59,4 +62,5 @@ const posts = (await getSchefterFeedIfAny(league))?.posts ?? [];
   posts={posts}
   historyFeeds={historyFeeds}
   ytdScoreFeeds={ytdScoreFeeds}
+  topPlayers={topPlayers}
 />

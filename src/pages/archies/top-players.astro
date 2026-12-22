@@ -1,0 +1,32 @@
+---
+/**
+ * Top Players (Archie's Fantasy Football League) — thin route wrapper.
+ *
+ * Shared implementation lives in components/shared/top-players/TopPlayersPage.
+ *
+ * The derived file is read HERE, through the league-data loader
+ * (src/utils/league-data.ts), so the shared component never names a league's
+ * data path and the leaderboard is not bundled into the server function.
+ */
+import TopPlayersPage from '../../components/shared/top-players/TopPlayersPage.astro';
+import { getLeagueBySlug } from '../../config/leagues';
+import { loadLeagueData } from '../../utils/league-data';
+import { resolveTopPlayersView } from '../../utils/top-players-view';
+import { resolveLeaguePath } from '../../utils/nav-utils';
+import type { TopPlayersFile } from '../../types/top-players';
+
+export const prerender = false;
+
+const league = getLeagueBySlug('archies')!;
+const data = (await loadLeagueData(`${league.dataPath}/derived/top-players.json`)) as unknown as TopPlayersFile | null;
+// Production serves derived files from the live data pointer, so a new league's
+// file is missing until its first sync.
+if (!data) return Astro.rewrite('/_not-found');
+const basePath = resolveLeaguePath(
+  '/archies/top-players',
+  Astro.locals.hideLeaguePrefix ?? false
+);
+const view = resolveTopPlayersView(Astro.url, data);
+---
+
+<TopPlayersPage leagueSlug="archies" data={data} view={view} basePath={basePath} />

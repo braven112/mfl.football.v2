@@ -55,6 +55,7 @@ import { getPersonaLabels } from '../../../utils/persona-server';
 import { loginUrlForRequest } from '../../../utils/login-redirect';
 import { readInstallState } from '../../../utils/app-install-state';
 import { showTestDriveHero } from '../../../utils/live-scoring-test-drive';
+import type { TopPlayersFile } from '../../../types/top-players';
 import type { SchefterPost } from '../../../types/schefter';
 import { liveRostersFeed } from '../../../utils/rosters/live-rosters-feed';
 import { isPlatformAdmin, resolveViewAsUser, VIEW_AS_PARAM } from '../../../utils/league-admin';
@@ -94,6 +95,8 @@ interface Props {
    */
   historyFeeds?: LazyFeedGlob;
   ytdScoreFeeds?: LazyFeedGlob;
+  /** The season's scoring leaders (derived/top-players.json), for the Top Players card. */
+  topPlayers?: TopPlayersFile | null;
 }
 
 const {
@@ -112,12 +115,17 @@ const {
   quickLinks,
   historyFeeds,
   ytdScoreFeeds,
+  topPlayers,
 } = Astro.props;
 const league = getLeagueBySlug(leagueSlug)!;
 // A page the league's nav allowlist hides (registry `navLinks`: the pages a
 // client league has paid for) is not promoted on its homepage either.
-const hasPage = (p: string) =>
-  (hasPageProp ?? ((q: string) => packageLeagueHasPath(league, q)))(p) && leagueNavAllows(league, p);
+const pageExists = hasPageProp ?? ((p: string) => packageLeagueHasPath(league, p));
+const hasPage = (p: string) => pageExists(p) && leagueNavAllows(league, p);
+// The Top Players card asks only that the page exists, not the nav allowlist:
+// on Archie's this card is the page's one way in, kept out of the menu, footer
+// and site search (Brandon, 2026-12-22).
+const showTopPlayers = pageExists('/top-players');
 const hide = Astro.locals.hideLeaguePrefix ?? false;
 const r = (p: string) => resolveLeaguePath(p, hide);
 const base = `/${league.slug}`;
@@ -408,6 +416,7 @@ const kickoffText = playoff
 ) : (
 <LeagueHomePage
   leagueSlug={league.slug}
+  topPlayers={showTopPlayers ? topPlayers : null}
   title={league.name}
   installBanner={showInstallBanner ? { leagueName: league.shortName ?? league.name } : null}
   effectiveDate={now}

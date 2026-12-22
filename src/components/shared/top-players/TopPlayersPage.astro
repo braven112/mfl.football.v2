@@ -76,6 +76,14 @@ const isPlayoffWeek = (w: number) =>
 const scoringWeeks = data.completedWeeks;
 const hasAnyScores = data.players.length > 0 && scoringWeeks.length > 0;
 
+/**
+ * Where every division is its own player pool (Archie's), one player sits on
+ * up to nine rosters. That many crests stack a phone row nine high, so past
+ * this many a phone shows a count and the row's detail names the teams.
+ * The player sheet names ONE owner, so past it the sheet names none.
+ */
+const MAX_NAMED_OWNERS = 2;
+
 const playerCell = (p: TopPlayerRow) =>
   buildPlayerCellHTML({
     name: p.name,
@@ -94,7 +102,7 @@ const playerCell = (p: TopPlayerRow) =>
       nflTeam: p.team ?? undefined,
       espnId: p.espnId ?? undefined,
       points: p.total,
-      franchiseId: p.owners[0]?.id ?? null,
+      franchiseId: p.owners.length > MAX_NAMED_OWNERS ? null : p.owners[0]?.id ?? null,
     },
   });
 
@@ -228,7 +236,10 @@ const COLUMNS: { key: SortKey; label: string; title: string }[] = isWeek
                       <tr class="tp-row">
                         <td class="tp-col-rank">{i + 1}</td>
                         <td class="tp-col-player"><Fragment set:html={playerCell(p)} /></td>
-                        <td class="tp-col-owner">
+                        <td class:list={['tp-col-owner', { 'tp-col-owner--many': p.owners.length > MAX_NAMED_OWNERS }]}>
+                          {p.owners.length > MAX_NAMED_OWNERS && (
+                            <span class="tp-owner-count">{p.owners.length} teams</span>
+                          )}
                           {p.owners.length === 0
                             ? <span class="tp-fa">FA</span>
                             : p.owners.map((o) => (
@@ -256,6 +267,9 @@ const COLUMNS: { key: SortKey; label: string; title: string }[] = isWeek
                       </tr>
                       <tr class="tp-detail" hidden>
                         <td colspan={4 + COLUMNS.length}>
+                          {p.owners.length > MAX_NAMED_OWNERS && (
+                            <p class="tp-rostered">Rostered by {p.owners.map((o) => o.name).join(', ')}</p>
+                          )}
                           <ol class="tp-weeks" aria-label={`${p.name} by week`}>
                             {Array.from(
                               { length: data.endWeek - data.startWeek + 1 },
@@ -492,6 +506,16 @@ const COLUMNS: { key: SortKey; label: string; title: string }[] = isWeek
   .tp-owner + .tp-owner {
     margin-left: 4px;
   }
+  .tp-owner-count {
+    display: none;
+    white-space: nowrap;
+    color: var(--content-text-muted);
+  }
+  .tp-rostered {
+    margin: 0 0 8px;
+    font-size: var(--font-size-xs);
+    color: var(--content-text-muted);
+  }
   .tp-fa {
     color: var(--content-text-muted);
     font-style: italic;
@@ -576,6 +600,12 @@ const COLUMNS: { key: SortKey; label: string; title: string }[] = isWeek
   @media (max-width: 640px) {
     .tp-controls__label {
       min-width: 0;
+    }
+    .tp-col-owner--many .tp-owner {
+      display: none;
+    }
+    .tp-col-owner--many .tp-owner-count {
+      display: inline;
     }
   }
 </style>

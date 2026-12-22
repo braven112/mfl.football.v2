@@ -17,7 +17,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ALL_LEAGUES, LEAGUES } from '../src/config/leagues-data.mjs';
-import { PACKAGE_ROUTES, isPackageLeague } from '../src/config/package-league-routes.mjs';
+import { PACKAGE_ROUTES, isPackageLeague, packageLeagueHasPath } from '../src/config/package-league-routes.mjs';
 import { KIT_DIR, syncDirectory, syncNav, syncPlan } from '../scripts/lib/package-kit.mjs';
 import { getVisibleLinks, getVisibleSections, leagueNavAllows } from '../src/utils/nav-utils';
 
@@ -125,12 +125,21 @@ describe('the nav hides a package league link its features do not entitle', () =
     expect(visible()).toContain('/schedule-strength');
   });
 
+  it("keeps Archie's Top Players page off the menu, footer and search, but built, for the homepage card", async () => {
+    // Brandon, 2026-12-22: "make the card the only way".
+    expect(packageLeagueHasPath(LEAGUES.archies, '/top-players')).toBe(true);
+    expect(visible()).not.toContain('/top-players');
+    const directory = JSON.parse(readFileSync('src/data/page-directory.json', 'utf8')) as { path: string; tags: string[] }[];
+    expect(directory.find((e) => e.path === '/archies/top-players')?.tags).toContain('hidden');
+  });
+
   it("and an allowlist (Archie's paid-for pages) narrows the nav without unlinking entitlement", () => {
     // Brandon, 2026-12-16: Archie's nav carries only the pages the league paid
     // for, plus Live Scoring, free this season (Playoff Standings bought 2026-12-17),
     // and League News, the reporter's playoff articles, free this season (2026-12-18),
     // and the Guides how-tos (2026-12-18), and League History, free for the
     // rest of the season (2026-12-20), and the Pecking Order (2026-12-22).
+    // Top Players is NOT here: the homepage card is its only way in (2026-12-22).
     expect(visible()).toEqual(['/standings', '/playoff-standings', '/live-scoring', '/news', '/history', '/pecking-order', '/guides']);
     LEAGUES.archies.features.liveScoring = false;
     expect(visible()).not.toContain('/live-scoring');
