@@ -62,15 +62,15 @@ const readJson = (p: string) => JSON.parse(readFileSync(resolve(ROOT, p), 'utf-8
 
 // Every league that SHIPS the page gets the payload. Best Ball is draft-only
 // with no live MFL syncing, so it has no scoring data behind a leaderboard
-// (docs/claude/rules/best-ball.md); a package league (archies) launches
-// without the page and gets the payload when it turns the page on.
+// (docs/claude/rules/best-ball.md); a History-only league does
+// not get the page.
 const SCORING_LEAGUES = Object.values(LEAGUES as Record<string, { slug: string; dataPath: string; bestBall?: boolean }>)
   .filter((l) => !l.bestBall && existsSync(resolve(ROOT, 'src/pages', l.slug, 'top-players.astro')))
   .map((l) => ({ slug: l.slug, dataPath: l.dataPath }));
 
 describe('top-players derived payload', () => {
   it('covers every full-management league, and only those', () => {
-    expect(SCORING_LEAGUES.map((l) => l.slug).sort()).toEqual(['afl-fantasy', 'theleague']);
+    expect(SCORING_LEAGUES.map((l) => l.slug).sort()).toEqual(['afl-fantasy', 'archies', 'sandbox', 'theleague']);
   });
 
   for (const { slug, dataPath } of SCORING_LEAGUES) {

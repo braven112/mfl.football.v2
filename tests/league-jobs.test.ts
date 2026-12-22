@@ -37,7 +37,7 @@ describe('today’s leagues per job', () => {
     'franchise-history': ['theleague', 'afl-fantasy', 'archies', 'sandbox', 'gumbas'],
     // Only where the division-strength page exists.
     'division-strength': ['theleague', 'afl-fantasy'],
-    'top-players': ['theleague', 'afl-fantasy'],
+    'top-players': ['theleague', 'afl-fantasy', 'archies', 'sandbox'],
     // Every league with a franchise history: it is also the site's one head-to-head.
     'league-history': ['theleague', 'afl-fantasy', 'archies', 'sandbox', 'gumbas'],
     'schedule-draw': ['theleague', 'afl-fantasy'],

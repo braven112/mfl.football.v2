@@ -565,7 +565,8 @@ export function buildPackageHeroProfile(
       draftBoardPath: '/rosters',
       draftOrderPath: '/rosters',
       sundayTicket: false,
-      // No Top Players page yet: the standings are where a week's results land.
+      // The standings are where a week's results land; not every league on this
+      // profile has a Top Players page.
       recapPage: { path: '/standings', label: 'See the standings' },
     },
     copy: {

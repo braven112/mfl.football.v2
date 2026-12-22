@@ -1,0 +1,29 @@
+---
+/**
+ * Top Players (__LEAGUE_NAME__) — thin route wrapper.
+ *
+ * Shared implementation lives in components/shared/top-players/TopPlayersPage.
+ *
+ * The derived file is read HERE, through the league-data loader
+ * (src/utils/league-data.ts), so the shared component never names a league's
+ * data path and the leaderboard is not bundled into the server function.
+ */
+import TopPlayersPage from '../../components/shared/top-players/TopPlayersPage.astro';
+import { getLeagueBySlug } from '../../config/leagues';
+import { loadLeagueData } from '../../utils/league-data';
+import { resolveTopPlayersView } from '../../utils/top-players-view';
+import { resolveLeaguePath } from '../../utils/nav-utils';
+import type { TopPlayersFile } from '../../types/top-players';
+
+export const prerender = false;
+
+const league = getLeagueBySlug('__LEAGUE_SLUG__')!;
+const data = (await loadLeagueData(`${league.dataPath}/derived/top-players.json`)) as unknown as TopPlayersFile;
+const basePath = resolveLeaguePath(
+  '/__LEAGUE_SLUG__/top-players',
+  Astro.locals.hideLeaguePrefix ?? false
+);
+const view = resolveTopPlayersView(Astro.url, data);
+---
+
+<TopPlayersPage leagueSlug="__LEAGUE_SLUG__" data={data} view={view} basePath={basePath} />

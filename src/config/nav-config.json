@@ -293,6 +293,15 @@
           "description": "Weekly power rankings, every Tuesday"
         },
         {
+          "id": "archies-top-players",
+          "label": "Top Players",
+          "icon": "jersey-star",
+          "path": "/top-players",
+          "external": false,
+          "leagueOnly": "archies",
+          "description": "Weekly scores, totals and position ranks for every player"
+        },
+        {
           "id": "archies-free-agents",
           "label": "Free Agents",
           "icon": "binoculars",
@@ -442,6 +451,15 @@
           "external": false,
           "leagueOnly": "sandbox",
           "description": "Weekly power rankings, every Tuesday"
+        },
+        {
+          "id": "sandbox-top-players",
+          "label": "Top Players",
+          "icon": "jersey-star",
+          "path": "/top-players",
+          "external": false,
+          "leagueOnly": "sandbox",
+          "description": "Weekly scores, totals and position ranks for every player"
         },
         {
           "id": "sandbox-free-agents",
