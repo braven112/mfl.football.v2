@@ -7,12 +7,11 @@
  * come from the league theme's tokens, so a league needs no CSS of its own.
  */
 import RulesChatIsland from './RulesChat';
-import type { RulesQA } from '../../../types/rules-qa';
+import { RULES_QA_STARTERS } from '../../../config/rules-qa-starters';
 import '../../../styles/loading.css';
 
 interface Props {
   league: { slug: string };
-  seedData: RulesQA[];
   isAuthenticated: boolean;
   isAdmin: boolean;
   teamIcons: Array<{ franchiseId: string; icon: string }>;
@@ -30,7 +29,6 @@ interface Props {
 
 const {
   league,
-  seedData,
   isAuthenticated,
   isAdmin,
   teamIcons,
@@ -62,7 +60,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
       <div class="rqa-body">
         <RulesChatIsland
           client:load
-          preSeeded={seedData}
+          starters={RULES_QA_STARTERS[league.slug] ?? []}
           isAuthenticated={isAuthenticated}
           isAdmin={isAdmin}
           teamIcons={teamIcons}
@@ -405,6 +403,41 @@ const spriteUrl = spriteUrlFor(Astro.url);
     margin-bottom: 1.5rem;
     padding-bottom: 1.5rem;
     border-bottom: 1px solid var(--color-gray-100, #f3f4f6);
+  }
+  .rqa-starters {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .rqa-starters__label {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-gray-700, #374151);
+  }
+  .rqa-starters__question {
+    min-height: var(--touch-target-min);
+    padding: 0.625rem 0.875rem;
+    background: var(--color-gray-50, #f9fafb);
+    border: 1px solid var(--content-border, #e2e8f0);
+    border-radius: var(--radius-sm, 0.25rem);
+    color: var(--page-text, #1f2937);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    text-align: left;
+    cursor: pointer;
+  }
+  .rqa-starters__question:hover:not(:disabled) { border-color: var(--rqa-accent); }
+  .rqa-starters__question:disabled { opacity: 0.6; cursor: default; }
+  .rqa-card__outdated {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    font-size: var(--font-size-xs);
+    color: var(--color-gray-500, #6b7280);
   }
   .rqa-input__field-wrap {
     position: relative;

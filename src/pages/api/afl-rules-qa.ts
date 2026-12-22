@@ -5,19 +5,17 @@
  */
 
 import { createRulesQAHandlers } from '../../utils/rules-qa-handlers';
-import seedData from '../../data/afl-rules-qa-seeds.json';
-import { AFL_CONSTITUTION } from '../../data/afl-constitution';
+import { rogerRulebookFor } from '../../utils/league-rulebook';
 import { rogerPrompt } from '../../utils/roger-prompts';
 import { LEAGUES } from '../../config/leagues-data.mjs';
 import { RULES_QA_KEYS } from '../../config/rules-qa-keys.mjs';
 import aflConfig from '../../../data/afl-fantasy/afl.config.json';
-import type { RulesQA } from '../../types/rules-qa';
 
 // Roger's instructions live in the private beat-reporter pack
 // (prompts/roger/afl.md); the constitution stays public.
-const SYSTEM_PROMPT = rogerPrompt('afl', { CONSTITUTION: AFL_CONSTITUTION });
-
 const aflLeague = LEAGUES['afl-fantasy'];
+const RULEBOOK = rogerRulebookFor(aflLeague);
+const SYSTEM_PROMPT = rogerPrompt('afl', { CONSTITUTION: RULEBOOK });
 const aflTeams: Array<{ franchiseId: string; name: string }> = aflConfig.teams ?? [];
 
 async function resolveTeamName(franchiseId: string): Promise<string | null> {
@@ -31,7 +29,7 @@ export const { GET, POST, PATCH, DELETE } = createRulesQAHandlers({
   flagKeyPrefix: RULES_QA_KEYS['afl-fantasy'].flags,
   idPrefix: 'afl_qa',
   leagueId: aflLeague.id,
-  seedData: seedData as RulesQA[],
+  rulebook: RULEBOOK,
   systemPrompt: SYSTEM_PROMPT,
   dateBlockSuffix: 'Do not claim an event is "today" unless its calendar date matches the ISO date above.',
   resolveTeamName,

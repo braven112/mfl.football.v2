@@ -8,6 +8,8 @@ export interface RulesQA {
   } | null;
   createdAt: string;
   isPreSeeded: boolean;
+  /** Version of the rules this was answered from; absent on answers from before versions. */
+  rulebook?: string;
 }
 
 export interface AskQuestionRequest {
@@ -17,6 +19,8 @@ export interface AskQuestionRequest {
 export interface AskQuestionResponse {
   qa: RulesQA;
   wasDuplicate: boolean;
+  /** The outdated answer this one took the place of. */
+  replacedId?: string;
 }
 
 /**
@@ -39,6 +43,8 @@ export interface RulesQAFlags {
 /** A Q&A as the list endpoint returns it: the stored record plus view state. */
 export interface RulesQAWithFlags extends RulesQA {
   flags?: RulesQAFlags;
+  /** The rules have changed since this was answered. */
+  outdated?: boolean;
 }
 
 export interface RulesQAListResponse {

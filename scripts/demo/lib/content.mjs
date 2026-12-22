@@ -20,9 +20,8 @@ const REWRITE_IN_PLACE = [
   'src/data/theleague/throwback-config.ts',
   'src/data/theleague/throwback-weeks.mjs',
   'src/data/theleague/league-events.ts',
-  'src/data/league-constitution.ts',
+  `data/${LEAGUE}/constitution.md`,
   'src/data/rules-qa-system-prompt.ts',
-  'src/data/rules-qa-seeds.json',
   'src/pages/theleague/rules.astro',
 ];
 

@@ -6,14 +6,13 @@
  */
 
 import { createRulesQAHandlers } from '../../utils/rules-qa-handlers';
-import seedData from '../../data/rules-qa-seeds.json';
 import {
+  THELEAGUE_RULEBOOK,
   THELEAGUE_RULES_QA_SYSTEM_PROMPT,
   THELEAGUE_RULES_QA_DATE_SUFFIX,
 } from '../../data/rules-qa-system-prompt';
 import { LEAGUES } from '../../config/leagues-data.mjs';
 import { RULES_QA_KEYS } from '../../config/rules-qa-keys.mjs';
-import type { RulesQA } from '../../types/rules-qa';
 
 // System prompt lives in src/data/rules-qa-system-prompt.ts so the eval
 // harness (tests/eval/roger.eval.ts) tests the exact production prompt.
@@ -39,7 +38,7 @@ export const { GET, POST, PATCH, DELETE } = createRulesQAHandlers({
   flagKeyPrefix: RULES_QA_KEYS.theleague.flags,
   idPrefix: 'qa',
   leagueId: LEAGUES.theleague.id,
-  seedData: seedData as RulesQA[],
+  rulebook: THELEAGUE_RULEBOOK,
   systemPrompt: SYSTEM_PROMPT,
   dateBlockSuffix: THELEAGUE_RULES_QA_DATE_SUFFIX,
   resolveTeamName,

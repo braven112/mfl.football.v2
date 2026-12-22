@@ -45,7 +45,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { postToGroupMe } from './lib/groupme.mjs';
 import { getRedisConfig, redisCommand } from './lib/redis.mjs';
-import { ALL_RULES_QA_LEAGUES, SEED_DIR } from '../src/config/rules-qa-keys.mjs';
+import { ALL_RULES_QA_LEAGUES } from '../src/config/rules-qa-keys.mjs';
 import {
   pendingProposals,
   recentJudgeErrors,
@@ -211,15 +211,9 @@ async function readOwnerReports() {
   return reports;
 }
 
-/** qaId -> question text, from the league's stored answers plus its seed cards. */
+/** qaId -> question text, from the league's stored answers. */
 async function loadQuestionIndex(config, keys) {
   const index = new Map();
-  try {
-    const seeds = JSON.parse(readFileSync(join(repoRoot, SEED_DIR, keys.seedFile), 'utf8'));
-    for (const qa of seeds) if (qa?.id) index.set(qa.id, qa.question ?? '');
-  } catch (err) {
-    console.warn(`${TAG} could not read ${keys.seedFile}: ${err.message}`);
-  }
   try {
     const stored = await redisCommand(config, ['GET', keys.answers]);
     const parsed = typeof stored === 'string' ? JSON.parse(stored) : stored;

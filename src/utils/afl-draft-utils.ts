@@ -556,7 +556,7 @@ function buildAFLDraftPrediction(
  * Whether the draft order is FINAL (official) rather than a projection.
  *
  * The order stops being a prediction the moment the NIT playoffs wrap: at
- * that point the Week 13 standings are long locked, both conference
+ * that point the regular-season standings are long locked, both conference
  * champions are decided, and all five NIT bonus positions are settled.
  * Consumers use this to switch framing — "Draft Predictor / projected"
  * during the season, "Draft Order / official" in the offseason.

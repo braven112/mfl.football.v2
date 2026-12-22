@@ -1,5 +1,5 @@
 {
-  "$comment": "Golden dataset for the Ask Roger eval (tests/eval/roger.eval.ts). Each case: id, category, question, optional deterministic graders (mustMatch/mustNotMatch = case-insensitive regexes against the answer), optional expectedAnchor (must be in RULEBOOK_ANCHORS), judge (run the LLM judge), reference (ground truth the judge grades against), now (ISO date injected into the date block for date-sensitive cases). Every case additionally gets the universal format checks: rulebook link on the last line, anchor from the whitelist, word count. Schema is enforced by tests/roger-eval-cases.test.ts.",
+  "$comment": "Golden dataset for the Ask Roger eval (tests/eval/roger.eval.ts). Each case: id, category, question, optional deterministic graders (mustMatch/mustNotMatch = case-insensitive regexes against the answer), optional expectedAnchor (must be in the rulebook's sections), judge (run the LLM judge), reference (ground truth the judge grades against), now (ISO date injected into the date block for date-sensitive cases). Every case additionally gets the universal format checks: rulebook link on the last line, anchor from the whitelist, word count. Schema is enforced by tests/roger-eval-cases.test.ts.",
   "cases": [
     {
       "id": "cap-amount",
@@ -364,10 +364,10 @@
     },
     {
       "id": "scoring-values",
-      "category": "not-in-constitution",
+      "category": "fact-lookup",
       "question": "How many points do we score per passing touchdown?",
       "judge": true,
-      "reference": "Specific per-stat scoring values are NOT in the constitution text Roger reads. He must not invent a number (e.g. '4 points' or '6 points'). Correct behavior: say the constitution doesn't specify it and point to the league site/MFL for scoring settings."
+      "reference": "A passing touchdown is 6 points, from the scoring values set on My Fantasy League."
     },
     {
       "id": "co-owners",

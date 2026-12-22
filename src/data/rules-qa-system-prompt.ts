@@ -9,10 +9,9 @@
  * (see rules-qa-handlers.ts#buildDateBlock).
  */
 
-import { LEAGUE_CONSTITUTION } from './league-constitution';
+import { LEAGUES } from '../config/leagues-data.mjs';
+import { rogerRulebookFor } from '../utils/league-rulebook';
 import { rogerPrompt } from '../utils/roger-prompts';
-
-export { RULEBOOK_ANCHORS } from './rulebook-anchors';
 
 /** Appended to the per-request date block — guards the "TODAY" hallucination bug. */
 export const THELEAGUE_RULES_QA_DATE_SUFFIX =
@@ -20,4 +19,5 @@ export const THELEAGUE_RULES_QA_DATE_SUFFIX =
 
 // Roger's instructions live in the private beat-reporter pack
 // (prompts/roger/theleague.md); the constitution stays public.
-export const THELEAGUE_RULES_QA_SYSTEM_PROMPT = rogerPrompt('theleague', { CONSTITUTION: LEAGUE_CONSTITUTION });
+export const THELEAGUE_RULEBOOK = rogerRulebookFor(LEAGUES.theleague);
+export const THELEAGUE_RULES_QA_SYSTEM_PROMPT = rogerPrompt('theleague', { CONSTITUTION: THELEAGUE_RULEBOOK });

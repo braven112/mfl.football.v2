@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import type { RulesQA, RulesQAWithFlags } from '../../../types/rules-qa';
+import type { AskQuestionResponse, RulesQAWithFlags } from '../../../types/rules-qa';
 import { filterByRelevance, wordOverlapScore } from '../../../utils/rules-qa-matching';
 import { useLoadingState } from '../../../hooks/useLoadingState';
 import { ThinkingDots, BrandedMoment } from '../loading/loading-react';
@@ -20,15 +20,16 @@ interface TeamIcon {
 }
 
 interface Props {
-  preSeeded: RulesQA[];
+  /** Suggested questions, asked live with one tap. */
+  starters: string[];
   isAuthenticated: boolean;
   isAdmin?: boolean;
   teamIcons?: TeamIcon[];
   apiEndpoint?: string;
 }
 
-export default function RulesChat({ preSeeded, isAuthenticated, isAdmin, teamIcons, apiEndpoint = '/api/rules-qa' }: Props) {
-  const [allQAs, setAllQAs] = useState<RulesQAWithFlags[]>(preSeeded);
+export default function RulesChat({ starters, isAuthenticated, isAdmin, teamIcons, apiEndpoint = '/api/rules-qa' }: Props) {
+  const [allQAs, setAllQAs] = useState<RulesQAWithFlags[]>([]);
   const [searchText, setSearchText] = useState('');
   const { isLoading, tier, start: startLoading, stop: stopLoading } = useLoadingState('content');
   const [error, setError] = useState<string | null>(null);
@@ -50,33 +51,24 @@ export default function RulesChat({ preSeeded, isAuthenticated, isAdmin, teamIco
       .then(r => r.json())
       .then(data => {
         if (data.items && Array.isArray(data.items)) {
-          const items = data.items as RulesQAWithFlags[];
-          // Merge: dynamic items that aren't in the seed set
-          const seedIds = new Set(preSeeded.map(q => q.id));
-          const dynamic = items.filter(q => !seedIds.has(q.id));
-          // Flags live server-side and can land on a SEEDED card too (the
-          // August 2026 top-5/top-10 bug was in a seed), so carry them across
-          // rather than only taking the dynamic rows.
-          const flagsById = new Map(items.filter(q => q.flags).map(q => [q.id, q.flags!]));
-          setAllQAs(prev => {
-            const merged = [...dynamic, ...prev.map(q => (flagsById.has(q.id) ? { ...q, flags: flagsById.get(q.id) } : q))];
-            merged.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-            return merged;
-          });
+          setAllQAs(data.items);
           setDynamicLoaded(true);
         }
       })
       .catch(() => setDynamicLoaded(true));
-  }, [isAuthenticated, preSeeded, apiEndpoint]);
+  }, [isAuthenticated, apiEndpoint]);
 
   // Filter displayed Q&As based on search
   const displayedQAs = searchText.trim().length >= 3
     ? filterByRelevance(searchText, allQAs, 0.25)
     : allQAs;
 
+  const unasked = starters.filter(question =>
+    !allQAs.some(qa => !qa.outdated && wordOverlapScore(question, qa.question) >= 0.6));
+
   // Check if current search text closely matches an existing question
   const hasCloseMatch = searchText.trim().length >= 10 &&
-    allQAs.some(qa => wordOverlapScore(searchText, qa.question) >= 0.6);
+    allQAs.some(qa => !qa.outdated && wordOverlapScore(searchText, qa.question) >= 0.6);
 
   const handleSubmit = useCallback(async (question: string) => {
     if (!isAuthenticated) {
@@ -108,7 +100,8 @@ export default function RulesChat({ preSeeded, isAuthenticated, isAdmin, teamIco
         setNewId(data.qa.id);
         setTimeout(() => setNewId(null), 3000);
       } else {
-        setAllQAs(prev => [data.qa, ...prev]);
+        const { qa, replacedId } = data as AskQuestionResponse;
+        setAllQAs(prev => [qa, ...prev.filter(old => old.id !== replacedId)]);
         setSearchText('');
         setNewId(data.qa.id);
         setTimeout(() => setNewId(null), 3000);
@@ -219,6 +212,23 @@ export default function RulesChat({ preSeeded, isAuthenticated, isAdmin, teamIco
         </div>
       )}
 
+      {isAuthenticated && dynamicLoaded && unasked.length > 0 && searchText.trim().length < 3 && (
+        <div className="rqa-starters">
+          <p className="rqa-starters__label">Common questions</p>
+          {unasked.map(question => (
+            <button
+              key={question}
+              type="button"
+              className="rqa-starters__question"
+              disabled={isLoading}
+              onClick={() => handleSubmit(question)}
+            >
+              {question}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="rqa-list">
         {isLoading && tier !== 'none' && (
           <div className="rqa-empty">
@@ -244,7 +254,8 @@ export default function RulesChat({ preSeeded, isAuthenticated, isAdmin, teamIco
               isNew={qa.id === newId}
               isAdmin={isAdmin}
               teamIcon={qa.askedBy ? iconMap[qa.askedBy.franchiseId] : undefined}
-              onDelete={isAdmin && !qa.isPreSeeded ? handleDelete : undefined}
+              onDelete={isAdmin ? handleDelete : undefined}
+              onAskAgain={isAuthenticated && !isLoading ? handleSubmit : undefined}
               onFlag={isAuthenticated ? handleFlag : undefined}
               onResolveFlags={isAdmin ? handleResolveFlags : undefined}
             />

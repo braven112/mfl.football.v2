@@ -12,7 +12,7 @@ import {
   leagueYearOfTimestamp,
   VETERAN_EXTENSION_LAST_LEAGUE_YEAR,
 } from '../src/utils/veteran-extension-rules';
-import { LEAGUE_CONSTITUTION } from '../src/data/league-constitution';
+import { readRulebook } from '../scripts/lib/rulebook.mjs';
 
 const averages = { positions: { WR: { top5Average: 8_500_000 }, Def: { top5Average: 1_000_000 } } };
 const vet = (over: Partial<{ contractYears: number; contractInfo: string; salary: number; position: string }> = {}) => ({
@@ -47,7 +47,7 @@ describe('eligibility', () => {
     expect(veteranExtensionEligibility(vet(), 2027).eligible).toBe(true);
     expect(veteranExtensionEligibility(vet(), 2028).reason).toBe('rule-expired');
     // If the league votes the rule longer, this test and the constant move together.
-    expect(LEAGUE_CONSTITUTION).toContain('until February 15, 2028');
+    expect(readRulebook('theleague').constitution).toContain('until **February 15, 2028**');
   });
 });
 

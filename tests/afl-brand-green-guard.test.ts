@@ -183,8 +183,8 @@ function walk(dir: string, out: string[] = []): string[] {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(full, out);
-    // .html / .md included: src/pages/afl-fantasy/docs/rules.html is a real AFL
-    // page and can carry an inline style="color:#2e8743" the same as any .astro.
+    // .html / .md included: a page or doc under src/pages/afl-fantasy
+    // can carry an inline style="color:#2e8743" the same as any .astro.
     else if (/\.(astro|css|tsx?|jsx?|html|md)$/.test(entry.name)) out.push(full);
   }
   return out;

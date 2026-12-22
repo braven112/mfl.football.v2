@@ -24,7 +24,9 @@ import {
   type FixtureCase,
 } from '../scripts/lib/roger-improvement';
 import { runFormatChecks, runRegexChecks, parseJudgeJson } from '../scripts/lib/roger-graders';
-import { RULEBOOK_ANCHORS } from '../src/data/rulebook-anchors';
+import { readRulebook } from '../scripts/lib/rulebook.mjs';
+
+const RULEBOOK_ANCHORS = readRulebook('theleague').anchors;
 
 function qa(id: string, overrides: Partial<RulesQA> = {}): RulesQA {
   return {

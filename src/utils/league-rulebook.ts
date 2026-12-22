@@ -1,5 +1,5 @@
 /**
- * A package league's rulebook for Ask Roger and its Rules page, from two
+ * A league's rulebook for Ask Roger and its Rules page, from two
  * sources (the owner's rule, Oct 2026):
  *
  *   1. The commissioner's written rulebook — `data/<slug>/constitution.md`,
@@ -10,15 +10,15 @@
  *      these, so they are the fallback wherever the rulebook is silent, and the
  *      whole answer for a league that has no written rulebook yet.
  *
- * TheLeague and the AFL keep their own endpoints and prompts
- * (src/pages/api/rules-qa.ts, afl-rules-qa.ts): a change to those prompts
- * needs `pnpm eval:roger` first (docs/claude/rules/roger.md).
+ * TheLeague and the AFL read the same files but keep their own endpoints and
+ * prompts (src/pages/api/rules-qa.ts, afl-rules-qa.ts).
  *
  * Both sources are globbed eagerly as small text files, never the raw feeds —
  * a glob over data/*\/mfl-feeds would drag every season into the server bundle.
  */
-import type { RulesQA } from '../types/rules-qa';
+import { getLeagueTeams } from './league-config';
 import { rogerPrompt } from './roger-prompts';
+import { cleanRulebook, rogerRulebook } from './rulebook-text.mjs';
 
 const CONSTITUTIONS = import.meta.glob<string>('../../data/*/constitution.md', {
   query: '?raw',
@@ -30,33 +30,27 @@ const MFL_SETTINGS = import.meta.glob<string>('../../data/*/derived/rules-from-m
   import: 'default',
   eager: true,
 });
-const SEEDS = import.meta.glob<RulesQA[]>('../../data/*/rules-qa-seeds.json', {
-  import: 'default',
-  eager: true,
-});
 
 const forLeague = <T>(map: Record<string, T>, dataPath: string, file: string): T | undefined =>
   map[`../../${dataPath}/${file}`];
-
-/** Strip the generator's leading HTML comment; it is for editors, not readers. */
-const clean = (s: string | undefined) => (s ?? '').replace(/^<!--[\s\S]*?-->\s*/, '').trim();
 
 export interface LeagueRulebook {
   /** The commissioner's written rulebook, or '' when the league has none yet. */
   constitution: string;
   /** The league's settings as configured on MFL, or '' before the first sync. */
   mflSettings: string;
-  /** Pre-answered Ask Roger cards, or []. */
-  seeds: RulesQA[];
 }
 
 export function loadLeagueRulebook(league: { dataPath: string }): LeagueRulebook {
   return {
-    constitution: clean(forLeague(CONSTITUTIONS, league.dataPath, 'constitution.md')),
-    mflSettings: clean(forLeague(MFL_SETTINGS, league.dataPath, 'derived/rules-from-mfl.md')),
-    seeds: forLeague(SEEDS, league.dataPath, 'rules-qa-seeds.json') ?? [],
+    constitution: cleanRulebook(forLeague(CONSTITUTIONS, league.dataPath, 'constitution.md')),
+    mflSettings: cleanRulebook(forLeague(MFL_SETTINGS, league.dataPath, 'derived/rules-from-mfl.md')),
   };
 }
+
+/** The rules Ask Roger answers from, for a league with its own Roger prompt. */
+export const rogerRulebookFor = (league: { slug: string; dataPath: string }): string =>
+  rogerRulebook({ ...loadLeagueRulebook(league), teams: getLeagueTeams(league.slug) });
 
 /** Anchors on the package Rules page, so Roger can link the section he used. */
 export const RULES_PAGE_ANCHORS = { rulebook: 'rulebook', mflSettings: 'mfl-settings' } as const;

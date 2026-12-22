@@ -8,6 +8,7 @@ interface Props {
   isAdmin?: boolean;
   teamIcon?: string;
   onDelete?: (id: string) => void;
+  onAskAgain?: (question: string) => void;
   /** Present when the viewer is signed in and may report this answer. */
   onFlag?: (id: string, flagged: boolean, reason?: string) => Promise<void> | void;
   /** Admin-only: clear every report on this answer once it's been dealt with. */
@@ -86,7 +87,7 @@ function renderAnswer(text: string): React.ReactNode[] {
   });
 }
 
-export default function QACard({ qa, isNew, isAdmin, teamIcon, onDelete, onFlag, onResolveFlags }: Props) {
+export default function QACard({ qa, isNew, isAdmin, teamIcon, onDelete, onAskAgain, onFlag, onResolveFlags }: Props) {
   const askerName = qa.askedBy?.teamName ?? 'League Office';
   const isLeagueOffice = !qa.askedBy;
 
@@ -164,6 +165,16 @@ export default function QACard({ qa, isNew, isAdmin, teamIcon, onDelete, onFlag,
       </div>
       <div className="rqa-card__question">{qa.question}</div>
       <div className="rqa-card__answer">{renderAnswer(qa.answer)}</div>
+      {qa.outdated && (
+        <div className="rqa-card__outdated">
+          <span>The rules may have changed since this was answered.</span>
+          {onAskAgain && (
+            <button type="button" className="rqa-card__report-cancel" onClick={() => onAskAgain(qa.question)}>
+              Ask again
+            </button>
+          )}
+        </div>
+      )}
 
       {flagCount > 0 && (
         <div className="rqa-card__flag-banner" role="status">

@@ -1,6 +1,6 @@
 /**
  * The franchise tag calendar, per TheLeague Constitution
- * (src/data/league-constitution.ts § PLAYER TAGS):
+ * (https://www.theleague.us/rules#player-tags):
  *
  *   Tagging period: February 1 – February 14 at 8:45pm PT.
  *

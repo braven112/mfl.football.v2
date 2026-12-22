@@ -21,8 +21,7 @@ import { execSync } from 'node:child_process';
 import { rogerPrompt, rogerPackPresent } from '../src/utils/roger-prompts';
 import { buildRulesQaPrompt } from '../src/utils/league-rulebook';
 import { THELEAGUE_RULES_QA_SYSTEM_PROMPT } from '../src/data/rules-qa-system-prompt';
-import { RULEBOOK_ANCHORS } from '../src/data/rulebook-anchors';
-import { LEAGUE_CONSTITUTION } from '../src/data/league-constitution';
+import { readRulebook } from '../scripts/lib/rulebook.mjs';
 import { fetchBeatReporter, PACK_MARKER } from '../scripts/fetch-beat-reporter.mjs';
 import { generateClapback } from '../scripts/lib/roger-clapback.mjs';
 import { privateLoreRoot } from '../scripts/lib/schefter-lore.mjs';
@@ -40,7 +39,7 @@ describe('rogerPrompt', () => {
   });
 
   it("TheLeague's prompt carries the whole constitution", () => {
-    expect(THELEAGUE_RULES_QA_SYSTEM_PROMPT.endsWith(LEAGUE_CONSTITUTION)).toBe(true);
+    expect(THELEAGUE_RULES_QA_SYSTEM_PROMPT.endsWith(readRulebook('theleague').rogerText)).toBe(true);
     expect(THELEAGUE_RULES_QA_SYSTEM_PROMPT).toContain('Roger');
   });
 
@@ -208,10 +207,10 @@ describe('the private prompt (when the pack is checked out)', () => {
   const present = rogerPackPresent();
 
   it.skipIf(!present)("TheLeague's anchor whitelist matches the RULEBOOK SECTIONS Roger is shown", () => {
-    for (const anchor of RULEBOOK_ANCHORS) expect(THELEAGUE_RULES_QA_SYSTEM_PROMPT).toContain(`${anchor} —`);
+    for (const anchor of readRulebook('theleague').anchors) expect(THELEAGUE_RULES_QA_SYSTEM_PROMPT).toContain(`${anchor} —`);
     const offered = [...THELEAGUE_RULES_QA_SYSTEM_PROMPT.matchAll(/^ {2}(#[a-z0-9-]+) —/gm)].map((m) => m[1]);
     expect(offered.length).toBeGreaterThan(0);
-    for (const anchor of offered) expect(RULEBOOK_ANCHORS).toContain(anchor);
+    for (const anchor of offered) expect(readRulebook('theleague').anchors).toContain(anchor);
   });
 
   it.skipIf(!present)('the bundled files are the ones the node jobs read', () => {
