@@ -38,7 +38,9 @@ describe('combined-playoff Wednesday wrap-up (Archie\'s)', () => {
   });
 
   it('refuses to write before the week\'s final scores are in', async () => {
-    expect(await build(results, 15)).toBeNull();
+    // The feed is cron-synced, so blank Week 15 rather than rely on when this runs.
+    const unplayed = { weeks: results.weeks.map((w: any) => (Number(w.week) === 15 ? { ...w, scores: {} } : w)) };
+    expect(await build(unplayed, 15)).toBeNull();
   });
 
   it('reports the finished week as final, with the Skins result and next week\'s bar', async () => {
