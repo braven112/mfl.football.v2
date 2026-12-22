@@ -6,6 +6,18 @@ TheLeague August 2026; ported to the AFL 2026-08-15.
 
 ---
 
+## 2026-12-22 - In the Playoffs, the Title Race Ranks First and the Formula Ranks Inside It
+
+**Context:** The AFL's Week 15 column ranked an eliminated-from-contention team third, above two of the four teams still playing for the title, and TheLeague's told a team knocked out that week it was "in the playoff hunt". Brandon: from the issue before the playoffs, playoff teams go first, the group shrinks as they lose, the champion ends #1, and a first-round bye starts #1.
+
+**Insight:** (1) "Alive" is the league's format, so `src/utils/pecking-order-playoffs.mjs` reads MFL's entry brackets plus any final their winners feed (never the NIT, Toilet Bowl or placement games), and a `combinedPlayoff` league (Archie's) ranks its whole field by combined playoff points because nobody is eliminated. TheLeague's field is 7, not 8. (2) Every playoff issue stores its `playoffs` block, and the page only prints the labels in it. (3) The writer needs the status per row: without it, it narrates an elimination as bad numbers. A blurb that keeps an eliminated team in the hunt falls back to the template. (4) An odd-sized league's filler pairings add a `BYE` side scored 0 to `weekly-results.json`, which made `getCompletedWeek` say Archie's Week 15 never finished; every weekly column that asks it would have silently skipped the league.
+
+**Recommendation:** A new playoff format is a new branch in `peckingOrderPlayoffs`, never a team count. Anything per-game (records, streaks, margins) must stop at `realGamesThroughWeek`.
+
+**Evidence:** `tests/pecking-order-playoffs.test.ts` (both bracket leagues' full 2025 postseason).
+
+---
+
 ## 2026-12-08 - A Rank Claim Is a Fact, and a Same-Every-Week Link Unfurls Last Week
 
 **Context:** AFL 2026 Week 13 called both Smokane FC (73.6%) and The Mariachi Ninjas (78.3%) "the league's best" in all-play, and Badd Boys' 22nd-place scoring "dead last". The same morning the GroupMe post said "Drunk Indians climbs to #1" while its link preview showed Week 12's headline.

@@ -77,6 +77,8 @@ export function buildFactSheet({
   // ─ Rankings table ─
   lines.push(topN ? `=== RANKINGS (top ${rows.length} of ${size}) ===` : `=== RANKINGS (1-${size}) ===`);
   lines.push('Ranking formula: 50% all-play record + 50% last-3-weeks scoring. Season PPG is context only.');
+  const playoffs = issue.playoffs ?? null;
+  if (playoffs) lines.push(...playoffLines(playoffs, size));
   // The blurb key is on every row because the response is keyed by franchiseId
   // and nothing else in the sheet carries one. Without it the model invents
   // keys (or keys by team name), every blurb misses its row in applyAIVoice,
@@ -134,7 +136,7 @@ export function buildFactSheet({
     const apRankStr = apRank ? `${ordinal(apRank)} of ${size} in all-play` : '—';
     const mRank = marginRank.get(r.franchiseId);
     const mRankStr = mRank ? `${ordinal(mRank)} of ${size} in season scoring margin` : '—';
-    lines.push(`#${r.rank} | ${name} | ${trend} | ${allPlay} | ${apRankStr} | ${recStr} | ${ppg} PPG over the last three weeks | ${sRankStr} | ${streakStr} | ${seasonPpg} season PPG | ${seasonRankStr} | ${margin} | ${mRankStr} | blurb key: ${r.franchiseId}`);
+    lines.push(`#${r.rank} | ${name} | ${trend} | ${allPlay} | ${apRankStr} | ${recStr} | ${ppg} PPG over the last three weeks | ${sRankStr} | ${streakStr} | ${seasonPpg} season PPG | ${seasonRankStr} | ${margin} | ${mRankStr}${playoffs ? ` | ${playoffStatus(playoffs, r.franchiseId)}` : ''} | blurb key: ${r.franchiseId}`);
   }
   lines.push('');
 
@@ -202,6 +204,49 @@ export function buildFactSheet({
   lines.push('');
 
   return lines.join('\n');
+}
+
+/** What the playoffs did to the order, for the writer. Only in a playoff issue. */
+function playoffLines(playoffs, size) {
+  const n = playoffs.teams.length;
+  const order = playoffs.champion
+    ? playoffs.ordered
+      ? `The playoffs are over. #1 is the CHAMPION; #1-#${n} are the playoff teams in their final order by combined playoff points.`
+      : 'The playoffs are over. #1 is the CHAMPION.'
+    : playoffs.ordered
+      ? `#1-#${n} are the playoff teams, in order of combined playoff points so far. Nobody is eliminated until the last playoff week.`
+      : playoffs.stage === 'field'
+        ? `The playoffs start next week. #1-#${n} are the teams that made the playoffs, #${n + 1}-#${size} the teams that missed.${playoffs.byes.length ? ' A team with a first-round bye goes first.' : ''}`
+        : `The playoffs are on. #1-#${n} are the only teams still alive for the championship.`;
+  return [
+    `PLAYOFF ORDER: ${order} Every other team ranks below them, whatever its numbers; the formula sets the order inside each group${playoffs.ordered ? ' below the playoff teams' : ''}.`,
+    'Each row ends with its playoff status. It is a fact: never say or hint that a team whose status is not a title one can still win the title or make the playoffs, and never say a team in the hunt is out of it. When a team drops because it was knocked out, say so instead of blaming its numbers. The lede is about the title race.',
+  ];
+}
+
+function playoffStatus(playoffs, fid) {
+  const points = playoffs.points?.[fid];
+  return points == null ? statusOf(playoffs, fid) : `${statusOf(playoffs, fid)}, ${points.toFixed(2)} combined playoff points`;
+}
+
+function statusOf(playoffs, fid) {
+  if (fid === playoffs.champion) return 'playoff status: CHAMPION';
+  if (!playoffs.teams.includes(fid)) {
+    return playoffs.stage === 'field' || playoffs.ordered ? 'playoff status: missed the playoffs' : 'playoff status: out of the title hunt';
+  }
+  if (playoffs.byes.includes(fid)) return 'playoff status: in the title hunt, first-round bye';
+  return playoffs.champion ? 'playoff status: playoff team, did not win the title' : 'playoff status: in the title hunt';
+}
+
+/**
+ * A blurb that keeps a dead team in the race is wrong, not a matter of voice:
+ * TheLeague's 2026 Week 15 column had a team knocked out that week "in the
+ * playoff hunt". Such a blurb falls back to the template.
+ */
+const STILL_IN_IT = /(?<!\b(?:not|no longer|out of|longer) )\b(?:still alive|in the (?:title|playoff|championship) (?:hunt|race|mix|picture))\b/i;
+export function claimsLiveTitleHunt(text, playoffs, fid) {
+  if (!playoffs || (playoffs.teams.includes(fid) && !playoffs.champion)) return false;
+  return STILL_IN_IT.test(text);
 }
 
 /**
@@ -384,6 +429,7 @@ export function applyAIVoice(issue, aiOutput, teams, { rankRows = issue.rankings
     aiBlurb = claims.text;
     for (const c of claims.corrected) report.blurbs.corrected.push({ franchiseId: r.franchiseId, change: c });
     const errs = [...validateBlurb(aiBlurb, { franchise: teams.get(r.franchiseId), maxLength: BLURB_MAX }), ...claims.errors];
+    if (claimsLiveTitleHunt(aiBlurb, issue.playoffs, r.franchiseId)) errs.push('puts an eliminated team in the title hunt');
     if (errs.length === 0) {
       report.blurbs.applied++;
       return { ...r, blurb: aiBlurb.trim() };

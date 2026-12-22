@@ -54,7 +54,9 @@ export function getCompletedWeek(weeklyResults, minScores = 16) {
   if (!weeklyResults?.weeks) return 0;
   for (let i = weeklyResults.weeks.length - 1; i >= 0; i--) {
     const week = weeklyResults.weeks[i];
-    const scores = Object.values(week.scores || {});
+    // An odd-sized league's filler pairings carry a "BYE" side scored 0
+    // (Archie's, 99 teams, from Week 15): it is not a team still to play.
+    const scores = Object.entries(week.scores || {}).filter(([id]) => id !== 'BYE').map(([, s]) => s);
     if (scores.length >= minScores && scores.every(s => s > 0)) {
       return week.week;
     }

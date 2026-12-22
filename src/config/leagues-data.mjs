@@ -804,6 +804,8 @@ export const LEAGUES = {
       'archies-live-scoring',
       // The reporter's playoff articles, free this season (Brandon, 2026-12-18).
       'archies-news',
+      // Tuesday power rankings (Brandon, 2026-12-22: "turn it on for his league").
+      'archies-pecking-order',
       // History pages (League History, Record Book, Rivalries, owners), free
       // for the rest of the 2026 season (Brandon, 2026-12-20).
       'archies-history',
@@ -923,12 +925,12 @@ export const LEAGUES = {
     /**
      * The Pecking Order at 99 teams: every team is ranked, but the column
      * writes up only the top 25; the rest show in their division lists
-     * (scripts/generate-pecking-order.mjs, PeckingOrderIssue.astro).
-     * `paused`: no new issues are written (Brandon, 2026-12-18: turned off for
-     * Archie's; its playoff weeks are filler head-to-head games and the page
-     * is not in its menu). Remove `paused` to bring it back.
+     * (scripts/generate-pecking-order.mjs, PeckingOrderIssue.astro). During
+     * the playoffs the whole 30-team field is on top and written up, by
+     * combined playoff points (src/utils/pecking-order-playoffs.mjs). Off
+     * 2026-12-18, back on 2026-12-22 (Brandon); `paused: true` stops it.
      */
-    peckingOrder: { topN: 25, paused: true },
+    peckingOrder: { topN: 25 },
     /**
      * MAD POWER 99 — the league's playoff seeding (bylaws: 9 division
      * champions + 21 wild cards, 30 in). The 21 are each division's

@@ -977,7 +977,9 @@
         "scripts/schefter-announce-pending.mjs",
         "scripts/lib/announce-queue.mjs",
         "scripts/lib/await-published.mjs",
-        "scripts/generate-pecking-order.mjs"
+        "scripts/generate-pecking-order.mjs",
+        "scripts/lib/pecking-order-*.mjs",
+        "src/utils/pecking-order-playoffs.mjs"
       ],
       "tests": [
         "tests/schefter-announce-pending.test.ts",
@@ -987,7 +989,8 @@
         "tests/article-type-league-option.test.ts",
         "tests/article-links.test.ts",
         "tests/schefter-once-per-season-dedupe.test.ts",
-        "tests/article-transaction-parse-guard.test.ts"
+        "tests/article-transaction-parse-guard.test.ts",
+        "tests/pecking-order-playoffs.test.ts"
       ]
     },
     {
