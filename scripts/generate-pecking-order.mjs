@@ -270,6 +270,19 @@ async function loadPreviousRankings(league, year, week) {
   return null;
 }
 
+/**
+ * Has an earlier issue already crowned this season's champion? MFL keeps
+ * scoring a week past the AFL's and Archie's finals, and that week must not
+ * publish a second champion column.
+ */
+export async function championAlreadyNamed(league, year, week, load = tryLoadJSON) {
+  for (let w = week - 1; w >= 1; w--) {
+    const prior = await load(issueFilePath(league, year, w));
+    if (prior) return Boolean(prior.playoffs?.champion);
+  }
+  return false;
+}
+
 // ─── Awards (deterministic; templated blurbs as fallback) ───────────
 
 function findStatOfWeek({ teams, weeklyResults, week }) {
@@ -887,6 +900,11 @@ async function main() {
       console.log(`  ${path.relative(projectRoot, outPath)} already exists. Pass --regenerate to overwrite.`);
       return;
     }
+  }
+
+  if (opts.week == null && !opts.regenerate && (await championAlreadyNamed(league, year, week))) {
+    console.log(`  [skip] ${league.name}'s final issue already named the ${year} champion. Exiting cleanly.`);
+    return;
   }
 
   // Resolve voice mode: explicit flag wins, otherwise auto on API key.

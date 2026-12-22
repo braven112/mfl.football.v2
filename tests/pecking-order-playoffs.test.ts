@@ -1,9 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { bracketTitlePicture, peckingOrderPlayoffs, rankPlayoffTeamsFirst } from '../src/utils/pecking-order-playoffs.mjs';
-import { generatePeckingOrder, buildGroupMeAnnouncement } from '../scripts/generate-pecking-order.mjs';
+import { generatePeckingOrder, buildGroupMeAnnouncement, championAlreadyNamed } from '../scripts/generate-pecking-order.mjs';
 import { buildFactSheet, claimsLiveTitleHunt } from '../scripts/lib/pecking-order-ai.mjs';
 import { getCompletedWeek } from '../scripts/article-utils/week-resolver.mjs';
+import { correctRankClaims } from '../src/utils/pecking-order-claims.mjs';
 import { LEAGUES } from '../src/config/leagues-data.mjs';
 import { leagueNavAllows } from '../src/utils/nav-utils';
 import { leaguesFor } from '../scripts/lib/league-jobs.mjs';
@@ -147,6 +148,21 @@ describe('the writer', () => {
     expect(claimsLiveTitleHunt('They are no longer in the title hunt.', playoffs, '0002')).toBe(false);
     expect(claimsLiveTitleHunt('They are out of the title hunt.', playoffs, '0002')).toBe(false);
     expect(claimsLiveTitleHunt('They are still alive.', playoffs, '0001')).toBe(false);
+  });
+
+  it('leaves a claim about playoff points alone: it is not a three-week average', () => {
+    const issue = read('data/archies/pecking-order/2026-15.json');
+    const top = issue.rankings[0].franchiseId;
+    const line = `They lead the league with ${issue.playoffs.points[top].toFixed(2)} combined playoff points.`;
+    expect(correctRankClaims(line, top, issue.rankings)).toBe(line);
+  });
+
+  it('names the champion once: a scored week after the final writes no second issue', async () => {
+    const files = (named: number) => async (p: string) =>
+      p.endsWith('2025-17.json') ? { playoffs: { champion: named === 17 ? '0015' : null } } : null;
+    expect(await championAlreadyNamed(L['afl-fantasy'], 2025, 18, files(17))).toBe(true);
+    expect(await championAlreadyNamed(L['afl-fantasy'], 2025, 17, files(17))).toBe(false);
+    expect(await championAlreadyNamed(L['afl-fantasy'], 2025, 18, files(0))).toBe(false);
   });
 
   it('announces the champion', async () => {
