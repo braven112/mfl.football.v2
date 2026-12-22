@@ -2,7 +2,7 @@
  * The offseason auction window — one definition, two consumers.
  *
  * TheLeague replaces free agency with a live auction from the third Thursday
- * of March to the third Sunday of August. While it is open, waiver claims are
+ * of March to the August cutdown. While it is open, waiver claims are
  * not the mechanism: the free-agent page deep-links to MFL's own Place Bid
  * page instead of offering its in-place claim form.
  *
@@ -18,6 +18,7 @@
  * a league without an auction has no window and is never blocked.
  */
 
+import { getAugustCutdownDate } from './august-cutdown-date.mjs';
 import { getNthDayOfMonth } from './league-event-resolver';
 import { getCurrentLeagueYear } from './league-year';
 import { leagueHasFeature } from '../config/leagues';
@@ -47,10 +48,9 @@ export function resolveAuctionWindow(slug: string, now: Date = new Date()): Auct
   if (!leagueHasFeature(slug, 'offseasonAuction')) {
     return { applies: false, open: false, start: null, end: null, year };
   }
-  // 3rd Thursday of March (month 2) → 3rd Sunday of August (month 7), 8:45 PM PT.
+  // https://www.theleague.us/rules#free-agent-bidding
   const start = getNthDayOfMonth(year, 2, 4, 3);
-  const end = getNthDayOfMonth(year, 7, 0, 3);
-  end.setHours(20, 45, 0, 0);
+  const end = getAugustCutdownDate(year);
   return {
     applies: true,
     open: now.getTime() >= start.getTime() && now.getTime() < end.getTime(),

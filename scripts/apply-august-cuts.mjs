@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Apply August Cuts — deadline execution job for TheLeague's roster cutdown
- * (rosters must be at 22 active players by the 3rd Sunday of August, 8:45 PM
+ * (rosters must be at 22 active players by the August cutdown, 8:45 PM
  * PT). See docs/features/august-roster-cuts-automation-plan.md.
  *
  * At/after the deadline, cuts every over-limit roster down to 22 by replaying

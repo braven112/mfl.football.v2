@@ -16,6 +16,7 @@ import type {
 import { THE_LEAGUE_EVENTS } from '../data/theleague/league-events';
 import { LEAGUE_YEAR_OVERRIDES } from '../data/theleague/league-year-config';
 import { getCurrentLeagueYear, getLaborDayForYear, getLeagueYearForSlug } from './league-year';
+import { augustCutdownDay } from './august-cutdown-date.mjs';
 import { nflWeekEndIsoDate, nflWeekStart } from './nfl-week-starts.mjs';
 import {
   CHAMPIONSHIP_WEEK,
@@ -83,8 +84,8 @@ function resolveComputedDate(rule: string, year: number): Date {
     case 'third-thursday-march':
       return getNthDayOfMonth(year, 2, 4, 3); // March, Thursday, 3rd
 
-    case 'third-sunday-august':
-      return getNthDayOfMonth(year, 7, 0, 3); // August, Sunday, 3rd
+    case 'august-cutdown':
+      return augustCutdownDay(year);
 
     case 'saturday-before-labor-day-weekend': {
       // AL Live Draft — Saturday a full week before Labor Day, i.e. the

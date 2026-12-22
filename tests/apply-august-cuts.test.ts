@@ -32,7 +32,7 @@ import {
 } from '../src/utils/august-cuts-logic.mjs';
 import { getAugustCutdownDate, calendarDaysUntilCutdown } from '../scripts/lib/august-cutdown.mjs';
 
-// 2026 deadline: Sunday Aug 16, 8:45 PM PT.
+// 2026 deadline: Sunday Aug 23, 8:45 PM PT.
 const YEAR = 2026;
 const cutdownDate = getAugustCutdownDate(YEAR);
 
@@ -50,60 +50,60 @@ const ALL_TOUCHES = AUTO_TOUCHES.map(touchKey);
 
 describe('selectAutoMode — never-early live gate', () => {
   it('does NOT go live one minute before the deadline instant', () => {
-    expect(autoModeAt('2026-08-16T20:44:00-07:00', ALL_TOUCHES)).toEqual({ mode: 'noop' });
+    expect(autoModeAt('2026-08-23T20:44:00-07:00', ALL_TOUCHES)).toEqual({ mode: 'noop' });
   });
 
   it('goes live exactly at the deadline instant', () => {
-    expect(autoModeAt('2026-08-16T20:45:00-07:00')).toEqual({ mode: 'live' });
+    expect(autoModeAt('2026-08-23T20:45:00-07:00')).toEqual({ mode: 'live' });
   });
 
   it('goes live on late/catch-up ticks after the deadline', () => {
-    expect(autoModeAt('2026-08-16T23:59:00-07:00')).toEqual({ mode: 'live' });
-    expect(autoModeAt('2026-08-18T09:00:00-07:00')).toEqual({ mode: 'live' });
+    expect(autoModeAt('2026-08-23T23:59:00-07:00')).toEqual({ mode: 'live' });
+    expect(autoModeAt('2026-08-25T09:00:00-07:00')).toEqual({ mode: 'live' });
   });
 });
 
 describe('selectAutoMode — touch windows (target day or one day late, never early)', () => {
   it('T-7 fires validate-only', () => {
-    expect(autoModeAt('2026-08-09T09:00:00-07:00')).toEqual({ mode: 'validate-only', touch: 'validate-only:7' });
+    expect(autoModeAt('2026-08-16T09:00:00-07:00')).toEqual({ mode: 'validate-only', touch: 'validate-only:7' });
   });
 
   it('T-8 is too early for the T-7 touch', () => {
-    expect(autoModeAt('2026-08-08T09:00:00-07:00')).toEqual({ mode: 'noop' });
+    expect(autoModeAt('2026-08-15T09:00:00-07:00')).toEqual({ mode: 'noop' });
   });
 
   it('T-6 is the one-day-late catch-up for a missed T-7 touch', () => {
-    expect(autoModeAt('2026-08-10T09:00:00-07:00')).toEqual({ mode: 'validate-only', touch: 'validate-only:7' });
+    expect(autoModeAt('2026-08-17T09:00:00-07:00')).toEqual({ mode: 'validate-only', touch: 'validate-only:7' });
   });
 
   it('T-6 is a noop when the T-7 touch already fired (dedupe)', () => {
-    expect(autoModeAt('2026-08-10T09:00:00-07:00', ['validate-only:7'])).toEqual({ mode: 'noop' });
+    expect(autoModeAt('2026-08-17T09:00:00-07:00', ['validate-only:7'])).toEqual({ mode: 'noop' });
   });
 
   it('mid-window days (T-5..T-3) are noops', () => {
-    expect(autoModeAt('2026-08-11T09:00:00-07:00', ['validate-only:7'])).toEqual({ mode: 'noop' });
-    expect(autoModeAt('2026-08-13T09:00:00-07:00', ['validate-only:7'])).toEqual({ mode: 'noop' });
+    expect(autoModeAt('2026-08-18T09:00:00-07:00', ['validate-only:7'])).toEqual({ mode: 'noop' });
+    expect(autoModeAt('2026-08-20T09:00:00-07:00', ['validate-only:7'])).toEqual({ mode: 'noop' });
   });
 
   it('T-2 fires the second validate-only touch', () => {
-    expect(autoModeAt('2026-08-14T09:00:00-07:00', ['validate-only:7'])).toEqual({ mode: 'validate-only', touch: 'validate-only:2' });
+    expect(autoModeAt('2026-08-21T09:00:00-07:00', ['validate-only:7'])).toEqual({ mode: 'validate-only', touch: 'validate-only:2' });
   });
 
   it('T-1 fires the rehearsal (rehearse outranks a missed T-2 catch-up)', () => {
-    expect(autoModeAt('2026-08-15T09:00:00-07:00', ['validate-only:7'])).toEqual({ mode: 'rehearse', touch: 'rehearse:1' });
+    expect(autoModeAt('2026-08-22T09:00:00-07:00', ['validate-only:7'])).toEqual({ mode: 'rehearse', touch: 'rehearse:1' });
   });
 
   it('T-1 falls back to the missed T-2 validate catch-up once the rehearsal fired', () => {
-    expect(autoModeAt('2026-08-15T12:00:00-07:00', ['validate-only:7', 'rehearse:1'])).toEqual({ mode: 'validate-only', touch: 'validate-only:2' });
+    expect(autoModeAt('2026-08-22T12:00:00-07:00', ['validate-only:7', 'rehearse:1'])).toEqual({ mode: 'validate-only', touch: 'validate-only:2' });
   });
 
   it('deadline-day morning is the rehearsal catch-up if T-1 was missed, else a noop until 8:45pm', () => {
-    expect(autoModeAt('2026-08-16T09:00:00-07:00', ['validate-only:7', 'validate-only:2'])).toEqual({ mode: 'rehearse', touch: 'rehearse:1' });
-    expect(autoModeAt('2026-08-16T09:00:00-07:00', ALL_TOUCHES)).toEqual({ mode: 'noop' });
+    expect(autoModeAt('2026-08-23T09:00:00-07:00', ['validate-only:7', 'validate-only:2'])).toEqual({ mode: 'rehearse', touch: 'rehearse:1' });
+    expect(autoModeAt('2026-08-23T09:00:00-07:00', ALL_TOUCHES)).toEqual({ mode: 'noop' });
   });
 
   it('every touch fired + pre-deadline = noop (a normal August 15-min tick)', () => {
-    expect(autoModeAt('2026-08-15T18:00:00-07:00', ALL_TOUCHES)).toEqual({ mode: 'noop' });
+    expect(autoModeAt('2026-08-22T18:00:00-07:00', ALL_TOUCHES)).toEqual({ mode: 'noop' });
   });
 });
 

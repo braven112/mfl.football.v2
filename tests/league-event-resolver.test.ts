@@ -69,8 +69,8 @@ describe('resolveDateForYear', () => {
     expect(date.getDay()).toBe(4); // Thursday
   });
 
-  it('should resolve computed third-sunday-august', () => {
-    const date = resolveDateForYear({ type: 'computed', rule: 'third-sunday-august' }, 2026);
+  it('should resolve computed august-cutdown', () => {
+    const date = resolveDateForYear({ type: 'computed', rule: 'august-cutdown' }, 2026);
     expect(date.getMonth()).toBe(7); // August
     expect(date.getDay()).toBe(0); // Sunday
   });

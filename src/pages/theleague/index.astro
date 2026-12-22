@@ -333,7 +333,7 @@ const heroFeatureId =
 
 // Auctions card: replaces the legacy compact `AuctionStrip` on the homepage.
 // Same visibility rules as the strip — show after the full auction hero ends,
-// through the 3rd Sunday of August (FA close).
+// through the August cutdown (FA close).
 const now = effectiveDate ?? new Date();
 const isAuctionHeroActive = heroState.phase === 'auction-preview' || heroState.phase === 'auction-live';
 const showAuctionsCard = !isAuctionHeroActive && isAuctionStripPeriod(now);

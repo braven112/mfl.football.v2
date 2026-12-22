@@ -105,7 +105,7 @@ describe('isAuctionHeroPeriod', () => {
 });
 
 describe('isAuctionStripPeriod', () => {
-  // Strip: day 31 (April 16) → 3rd Sunday of August (Aug 16, 2026)
+  // Strip: day 31 (April 16) → August cutdown (Aug 23, 2026)
 
   it('should return false during the full hero window', () => {
     expect(isAuctionStripPeriod(new Date(2026, 2, 22))).toBe(false);
@@ -119,12 +119,12 @@ describe('isAuctionStripPeriod', () => {
     expect(isAuctionStripPeriod(new Date(2026, 6, 4))).toBe(true);
   });
 
-  it('should return true on 3rd Sunday of August (FA close)', () => {
-    expect(isAuctionStripPeriod(new Date(2026, 7, 16))).toBe(true);
+  it('should return true on the August cutdown day (FA close)', () => {
+    expect(isAuctionStripPeriod(new Date(2026, 7, 23))).toBe(true);
   });
 
-  it('should return false after 3rd Sunday of August', () => {
-    expect(isAuctionStripPeriod(new Date(2026, 7, 17))).toBe(false);
+  it('should return false after the August cutdown day', () => {
+    expect(isAuctionStripPeriod(new Date(2026, 7, 24))).toBe(false);
   });
 
   it('should return false in January', () => {
@@ -1148,8 +1148,8 @@ describe('resolveHeroState', () => {
     });
 
     it('should return cut-watch at P1 (urgent) in late July — final 30 days', () => {
-      // 2027 FA close = 3rd Sun of Aug = Aug 15; urgent window starts Jul 16.
-      const state = resolveHeroState(new Date(2027, 6, 20), true);
+      // 2027 FA close = Aug 22; urgent window starts Jul 23.
+      const state = resolveHeroState(new Date(2027, 6, 25), true);
       expect(state.phase).toBe('cut-watch');
       expect(state.priority).toBe('P1');
       expect(state.metadata.resolvedBy).toBe('isCutWatchUrgent');
@@ -1214,7 +1214,7 @@ describe('resolveHeroState', () => {
     });
 
     it('should keep URGENT cut-watch above a fresh feature (P1 beats P2)', () => {
-      const ref = new Date(2027, 6, 20); // urgent window
+      const ref = new Date(2027, 6, 25); // urgent window
       const fresh = ref.toISOString().slice(0, 10);
       const entries: WhatsNewEntry[] = [
         makeEntry({ id: 'fresh', title: 'Fresh Feature', date: fresh, leagues: ['theleague'] }),
@@ -1282,8 +1282,8 @@ describe('resolveHeroState', () => {
   });
 
   describe('Extended-rotation entries (heroRotationDays)', () => {
-    // 2027: FA close = 3rd Sun of Aug = Aug 15; urgent Cut Watch = Jul 16+.
-    const urgentRef = new Date(2027, 6, 20, 12, 0, 0); // Jul 20, urgent tier
+    // 2027: FA close = Aug 22; urgent Cut Watch = Jul 23+.
+    const urgentRef = new Date(2027, 6, 25, 12, 0, 0); // Jul 25, urgent tier
 
     const promoEntries = (date: string): WhatsNewEntry[] => [
       makeEntry({

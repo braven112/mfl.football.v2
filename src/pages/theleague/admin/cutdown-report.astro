@@ -29,7 +29,8 @@ import { getCachedRecentTransactions, mergeTransactionRows } from '../../../util
 import { liveRostersFeed } from '../../../utils/rosters/live-rosters-feed';
 import { getCutList, type AutocutList } from '../../../utils/autocut-storage';
 import { getCurrentLeagueYear } from '../../../utils/league-year';
-import { getAugustCutdownDate, parseTransactions } from '../../../utils/contract-eligibility';
+import { getAugustCutdownDate } from '../../../utils/august-cutdown-date.mjs';
+import { parseTransactions } from '../../../utils/contract-eligibility';
 import { TARGET_ACTIVE_COUNT } from '../../../utils/salary-calculations';
 import { selectAutoMoves } from '../../../utils/august-cut-selection';
 import { getPlayerMap } from '../../../utils/player-map';

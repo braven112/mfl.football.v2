@@ -20,6 +20,7 @@ import {
   DEFAULT_THROWBACK_WEEKS,
 } from './lib/throwback-reminder.mjs';
 import { laborDay } from '../src/utils/labor-day.mjs';
+import { augustCutdownDay } from '../src/utils/august-cutdown-date.mjs';
 import { nflWeekEndIsoDate } from '../src/utils/nfl-week-starts.mjs';
 import { CHAMPIONSHIP_WEEK, PLAYOFFS_START_WEEK } from '../src/utils/fantasy-bracket.mjs';
 import { THROWBACK_WEEKS } from '../src/data/theleague/throwback-weeks.mjs';
@@ -56,7 +57,7 @@ function weekStart(year, week, offsetDays = 0) {
 function resolveDate(rule, year) {
   switch (rule) {
     case 'third-thursday-march': return getNthDayOfMonth(year, 2, 4, 3);
-    case 'third-sunday-august': return getNthDayOfMonth(year, 7, 0, 3);
+    case 'august-cutdown': return augustCutdownDay(year);
     case 'nfl-kickoff':
       return weekStart(year, 1);
     case 'friday-before-week-11':
@@ -126,8 +127,8 @@ const EVENTS = [
   { id: 'offseason-fa-opens', name: 'Offseason Free Agency Opens', startRule: { type: 'computed', rule: 'third-thursday-march' }, tier: 'major' },
   { id: 'nfl-draft', name: 'NFL Draft', startRule: { type: 'fixed', month: 4, day: 23 }, tier: 'standard' },
   { id: 'rookie-draft', name: 'Rookie Draft', startRule: { type: 'computed', rule: 'rookie-draft' }, tier: 'major' },
-  { id: 'declare-rookie-contracts', name: 'Declare Contracts / Cut to 22', startRule: { type: 'computed', rule: 'third-sunday-august' }, tier: 'standard' },
-  { id: 'offseason-fa-closes', name: 'Offseason FA Closes', startRule: { type: 'computed', rule: 'third-sunday-august' }, tier: 'standard' },
+  { id: 'declare-rookie-contracts', name: 'Declare Contracts / Cut to 22', startRule: { type: 'computed', rule: 'august-cutdown' }, tier: 'standard' },
+  { id: 'offseason-fa-closes', name: 'Offseason FA Closes', startRule: { type: 'computed', rule: 'august-cutdown' }, tier: 'standard' },
   // Kickoff still resolves — it anchors every in-season rule below and shows
   // on /calendar — but it no longer generates a Roger touch. It is not a
   // deadline: nothing is owed, nobody can miss it, and the league finds out

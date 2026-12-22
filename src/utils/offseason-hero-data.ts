@@ -9,7 +9,8 @@
 import type { HeroState } from '../types/hero-state';
 import { TARGET_ACTIVE_COUNT } from './salary-calculations';
 import { getCurrentSeasonYear } from './league-year';
-import { getNthDayOfMonth, getNflDraftDate } from './league-event-resolver';
+import { augustCutdownDay } from './august-cutdown-date.mjs';
+import { getNflDraftDate } from './league-event-resolver';
 import { nflKickoff, nflWeekFor } from './nfl-week-starts.mjs';
 import { isCutWatchUrgent } from './hero-resolver';
 import { normalizeTeamCode, getNFLTeamName } from './nfl-logo';
@@ -1455,8 +1456,7 @@ function enrichCutWatch(state: HeroState): HeroState {
   const playerMap = getPlayerMap(leagueYear);
   const franchises = getFranchiseMap();
 
-  // Deadline: 3rd Sunday of August
-  const deadline = getNthDayOfMonth(leagueYear, 7, 0, 3); // 3rd Sunday of August
+  const deadline = augustCutdownDay(leagueYear);
   const refMidnightCw = new Date(refDate); refMidnightCw.setHours(0, 0, 0, 0);
   const deadlineMidnight = new Date(deadline); deadlineMidnight.setHours(0, 0, 0, 0);
   const daysUntil = Math.max(0, Math.round((deadlineMidnight.getTime() - refMidnightCw.getTime()) / (1000 * 60 * 60 * 24)));

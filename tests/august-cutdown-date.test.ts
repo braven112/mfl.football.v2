@@ -2,11 +2,7 @@
  * Cross-checks between the app (.ts) and script (.mjs) halves of the August
  * cuts automation, so the two sides can never drift:
  *
- *  1. getAugustCutdownDate — src/utils/contract-eligibility.ts vs
- *     scripts/lib/august-cutdown.mjs must agree on the exact instant for
- *     2024–2032. (The suite is pinned to America/Los_Angeles by
- *     tests/global-setup-timezone.ts, so the .ts local-time Date and the
- *     .mjs PT-instant Date are directly comparable.)
+ *  1. The cutdown date follows the constitution and every surface shares it.
  *  2. The selection core's mirror constants must equal their canonical .ts
  *     homes (TARGET_ACTIVE_COUNT, ACQUISITION_TYPES).
  *  3. parseAcquisitionEvents (core .mjs) must agree with parseTransactions
@@ -19,13 +15,16 @@
  */
 import { describe, it, expect } from 'vitest';
 import { createCipheriv, randomBytes, scryptSync } from 'node:crypto';
-import { getAugustCutdownDate as appCutdownDate, ACQUISITION_TYPES, parseTransactions } from '../src/utils/contract-eligibility';
+import { ACQUISITION_TYPES, parseTransactions } from '../src/utils/contract-eligibility';
+import { augustCutdownIsoDate, getAugustCutdownDate } from '../src/utils/august-cutdown-date.mjs';
+import { resolveAuctionWindow } from '../src/utils/auction-window';
+import { getContractWindow } from '../src/utils/contract-validation';
+import { resolveDateForYear } from '../src/utils/league-event-resolver';
 import { TARGET_ACTIVE_COUNT } from '../src/utils/salary-calculations';
 import { selectAutoCuts as selectAutoCutsTs } from '../src/utils/august-cut-selection';
 import { isCredentialFresh as isCredentialFreshTs } from '../src/utils/autocut-storage';
 import {
-  getAugustCutdownDate as scriptCutdownDate,
-  getAugustCutdownWallClock,
+  getAugustCutdownDay,
   calendarDaysUntilCutdown,
   deriveCredentialKey,
   decryptCredentialRecord,
@@ -38,49 +37,52 @@ import {
   AUGUST_CUT_ACQUISITION_TYPES,
 } from '../src/utils/august-cut-selection-core.mjs';
 
-const YEARS = [2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032];
-
-describe('getAugustCutdownDate — app (.ts) vs script (.mjs) cross-check', () => {
-  it.each(YEARS)('%i: both implementations return the same instant', (year) => {
-    expect(scriptCutdownDate(year).getTime()).toBe(appCutdownDate(year).getTime());
+// https://www.theleague.us/rules#important-dates
+describe('August cutdown date', () => {
+  it.each([
+    [2024, '2024-08-18'],
+    [2025, '2025-08-17'],
+    [2028, '2028-08-20'],
+    [2031, '2031-08-17'],
+  ])('%i: the 3rd Sunday in August, when that is not before the 3-week mark', (year, date) => {
+    expect(augustCutdownIsoDate(year)).toBe(date);
   });
 
-  it.each(YEARS)('%i: the deadline is a Sunday between Aug 15 and Aug 21 at 8:45 PM', (year) => {
-    const wc = getAugustCutdownWallClock(year);
-    expect(wc.month).toBe(8);
-    expect(wc.day).toBeGreaterThanOrEqual(15);
-    expect(wc.day).toBeLessThanOrEqual(21);
-    expect(wc.hour).toBe(20);
-    expect(wc.minute).toBe(45);
-    // Calendar-pure Sunday check (UTC weekday of the pure calendar date).
-    expect(new Date(Date.UTC(year, 7, wc.day)).getUTCDay()).toBe(0);
+  it.each([
+    [2026, '2026-08-23'],
+    [2027, '2027-08-22'],
+    [2032, '2032-08-22'],
+  ])('%i: 3 weeks before the first Sunday game, when that is later', (year, date) => {
+    expect(augustCutdownIsoDate(year)).toBe(date);
   });
 
-  it('2026 deadline is Sunday Aug 16', () => {
-    expect(getAugustCutdownWallClock(2026).day).toBe(16);
+  it('is 8:45 PM Pacific as an absolute instant', () => {
+    expect(getAugustCutdownDate(2026).toISOString()).toBe('2026-08-24T03:45:00.000Z');
   });
 
-  it('2027 deadline is Sunday Aug 15 (regression: the old `|| 7` guard pushed Aug-1-is-Sunday years to the 4th Sunday)', () => {
-    expect(getAugustCutdownWallClock(2027).day).toBe(15);
-    expect(appCutdownDate(2027).getDate()).toBe(15);
-    // 2032 is the next Aug-1-on-Sunday year.
-    expect(getAugustCutdownWallClock(2032).day).toBe(15);
+  it('is the same day for the scripts, the calendar, Roger and the auction window', () => {
+    const calendarDay = resolveDateForYear({ type: 'computed', rule: 'august-cutdown' }, 2027);
+    expect(getAugustCutdownDay(2027)).toBe(22);
+    expect(calendarDay.getDate()).toBe(22);
+    expect(resolveAuctionWindow('theleague', new Date(2027, 5, 1)).end).toEqual(getAugustCutdownDate(2027));
   });
 
-  it('script instant is 8:45 PM PDT expressed in UTC (03:45 next day)', () => {
-    const d = scriptCutdownDate(2026);
-    expect(d.toISOString()).toBe('2026-08-17T03:45:00.000Z'); // Aug 16 20:45 PDT
+  it('keeps the rookie and offseason contract window open until that moment', () => {
+    const lastMinute = new Date(getAugustCutdownDate(2027).getTime() - 60_000);
+    const afterDeadline = new Date(getAugustCutdownDate(2027).getTime() + 60_000);
+    expect(getContractWindow(lastMinute).windowType).toBe('offseason');
+    expect(getContractWindow(afterDeadline).inWindow).toBe(false);
   });
 
   it('calendarDaysUntilCutdown is a PT midnight-to-midnight diff (never rounds "tomorrow evening" to 0)', () => {
-    // 2026 deadline day is Aug 16. 11 PM PT on Aug 15 is still 1 day out.
-    expect(calendarDaysUntilCutdown(2026, new Date('2026-08-15T23:00:00-07:00'))).toBe(1);
+    // 2026 deadline day is Aug 23. 11 PM PT on Aug 22 is still 1 day out.
+    expect(calendarDaysUntilCutdown(2026, new Date('2026-08-22T23:00:00-07:00'))).toBe(1);
     // Deadline-day morning is 0 (the live gate still blocks until 8:45 PM).
-    expect(calendarDaysUntilCutdown(2026, new Date('2026-08-16T06:00:00-07:00'))).toBe(0);
+    expect(calendarDaysUntilCutdown(2026, new Date('2026-08-23T06:00:00-07:00'))).toBe(0);
     // The day after is negative.
-    expect(calendarDaysUntilCutdown(2026, new Date('2026-08-17T06:00:00-07:00'))).toBe(-1);
+    expect(calendarDaysUntilCutdown(2026, new Date('2026-08-24T06:00:00-07:00'))).toBe(-1);
     // A week out.
-    expect(calendarDaysUntilCutdown(2026, new Date('2026-08-09T20:00:00-07:00'))).toBe(7);
+    expect(calendarDaysUntilCutdown(2026, new Date('2026-08-16T20:00:00-07:00'))).toBe(7);
   });
 });
 

@@ -56,8 +56,8 @@ export const IN_SEASON_MAX_RUMOR_POSTS_PER_DAY = 1;
  *
  * This window is LEAGUE-AGNOSTIC, and the anchor is the AFL's calendar.
  * TheLeague's own roster crunch is earlier — Declare Contracts / Cut to 22 and
- * Offseason FA Closes are both `third-sunday-august` (2026-08-16), a fortnight
- * before this opens — so its quiet period starts later than its own deadlines
+ * Offseason FA Closes are both `august-cutdown` (2026-08-23), a week
+ * before this opens in 2026 — so its quiet period starts later than its own deadlines
  * would suggest. That is a known gap, not a claim that the two leagues line
  * up; a per-league window is the fix if it ever matters.
  *

@@ -21,6 +21,7 @@ import { WHATS_NEW_CATEGORY_LABELS, entryAppliesToLeague } from '../types/whats-
 import type { WhatsNextTimeline, ResolvedLeagueEvent } from '../types/league-events';
 import type { SeasonPhase, DailySlot, GameWindow } from '../types/hero-state';
 import { formatEventDate, formatEventDateRange, getStatusText } from './event-date-formatter';
+import { augustCutdownDay } from './august-cutdown-date.mjs';
 import { getNthDayOfMonth, getNflDraftDate, getRookieDraftDate } from './league-event-resolver';
 import { nflKickoff, nflWeekStart, nflWeekEndIsoDate } from './nfl-week-starts.mjs';
 import {
@@ -187,7 +188,7 @@ function getAuctionHeroStart(year: number): Date {
  * - "Auction Opens Soon" until Thursday 7am PT
  * - "Auction Under Way" from Thursday 7am PT onward
  * - Ends: 30 days after Monday start
- * - Then: compact auction strip until 3rd Sunday of August (FA close)
+ * - Then: compact auction strip until the August cutdown (FA close)
  * - Then: normal hero
  */
 export function isAuctionHeroPeriod(referenceDate: Date): boolean {
@@ -204,8 +205,8 @@ export function isAuctionHeroPeriod(referenceDate: Date): boolean {
 /**
  * Check whether the compact auction strip should show.
  *
- * Shows after the 30-day full hero window ends, until the 3rd Sunday
- * of August (offseason FA close date).
+ * Shows after the 30-day full hero window ends, until the August cutdown
+ * (offseason FA close date).
  */
 export function isAuctionStripPeriod(referenceDate: Date): boolean {
   const year = referenceDate.getFullYear();
@@ -215,7 +216,7 @@ export function isAuctionStripPeriod(referenceDate: Date): boolean {
   heroEnd.setDate(heroEnd.getDate() + AUCTION_HERO_TOTAL_DAYS);
   heroEnd.setHours(23, 59, 59, 999);
 
-  const faCloses = getNthDayOfMonth(year, 7, 0, 3); // 3rd Sunday of August
+  const faCloses = augustCutdownDay(year);
   faCloses.setHours(23, 59, 59, 999);
 
   return referenceDate > heroEnd && referenceDate <= faCloses;
@@ -721,7 +722,7 @@ export function isPostDraftPeriod(referenceDate: Date): boolean {
   draftHeroEnd.setDate(draftHeroEnd.getDate() + DRAFT_HERO_TOTAL_DAYS);
   draftHeroEnd.setHours(23, 59, 59, 999);
 
-  const faCloses = getNthDayOfMonth(year, 7, 0, 3); // 3rd Sunday of August
+  const faCloses = augustCutdownDay(year);
   faCloses.setHours(23, 59, 59, 999);
 
   return referenceDate > draftHeroEnd && referenceDate <= faCloses;
@@ -730,15 +731,15 @@ export function isPostDraftPeriod(referenceDate: Date): boolean {
 /** How many days before FA close the Cut Watch hero escalates to its urgent tier. */
 const CUT_WATCH_URGENT_DAYS = 30;
 
-/** Free-agency close = 3rd Sunday of August (end of day). The roster deadline. */
+/** End of the August cutdown day, which is also when free agency closes. */
 function getFaCloseDate(year: number): Date {
-  const faCloses = getNthDayOfMonth(year, 7, 0, 3); // 3rd Sunday of August
+  const faCloses = augustCutdownDay(year);
   faCloses.setHours(23, 59, 59, 999);
   return faCloses;
 }
 
 /**
- * Check if in the cut watch period (~Jun 1 → 3rd Sun of Aug).
+ * Check if in the cut watch period (~Jun 1 → August cutdown).
  *
  * Cut Watch runs in two tiers:
  * - Early/ambient (Jun 1 → faClose −30d): roster planning, sits below a fresh
@@ -777,7 +778,7 @@ export function isCutWatchEarly(referenceDate: Date): boolean {
 /**
  * Check if in the preseason countdown window (after FA close → NFL kickoff).
  *
- * Fills the late-summer gap between Cut Watch ending (3rd Sun of Aug) and the
+ * Fills the late-summer gap between Cut Watch ending (the August cutdown) and the
  * regular season kicking off (Thursday after Labor Day) — otherwise the highest-
  * traffic hype window of the year would fall through to a generic What's New card.
  */

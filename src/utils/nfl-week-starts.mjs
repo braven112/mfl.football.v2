@@ -96,7 +96,7 @@ export function shiftIsoDate(iso, days) {
 }
 
 /** The Pacific instant for a naive date + wall-clock time. */
-function ptInstant(iso, { hour, minute }) {
+export function pacificInstant(iso, { hour, minute }) {
   const [y, m, d] = iso.split('-').map(Number);
   // Two-pass: guess at PST, then correct by the offset actually in force. One
   // correction always suffices — the guess is at most an hour off, and no US
@@ -163,7 +163,7 @@ export function nflWeekStart(year, week) {
 export function nflWeekStartInstant(year, week) {
   const official = officialWeekStart(year, week);
   if (official) return new Date(official);
-  return ptInstant(derivedWeekStartIsoDate(year, week), DERIVED_KICKOFF_PT);
+  return pacificInstant(derivedWeekStartIsoDate(year, week), DERIVED_KICKOFF_PT);
 }
 
 /** NFL playoff rounds after the regular season: WC, DIV, CONF, SB. */
@@ -196,7 +196,7 @@ function weekBecomesCurrentAt(year, week) {
   const ownKickoff =
     week <= REGULAR_SEASON_WEEKS
       ? nflWeekStartInstant(year, week)
-      : ptInstant(weekStartIsoAnyWeek(year, week), DERIVED_KICKOFF_PT);
+      : pacificInstant(weekStartIsoAnyWeek(year, week), DERIVED_KICKOFF_PT);
   if (week <= 1) return ownKickoff;
 
   // The Tuesday strictly after the previous week opened, at PT midnight — the
@@ -206,7 +206,7 @@ function weekBecomesCurrentAt(year, week) {
   const prevIso = weekStartIsoAnyWeek(year, week - 1);
   const prevDow = new Date(`${prevIso}T12:00:00Z`).getUTCDay();
   const tuesdayIso = shiftIsoDate(prevIso, (9 - prevDow) % 7 || 7);
-  const rollover = ptInstant(tuesdayIso, { hour: 0, minute: 0 });
+  const rollover = pacificInstant(tuesdayIso, { hour: 0, minute: 0 });
 
   return rollover < ownKickoff ? rollover : ownKickoff;
 }

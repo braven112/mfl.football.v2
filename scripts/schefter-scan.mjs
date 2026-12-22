@@ -2701,7 +2701,7 @@ async function scanEventReminders(league) {
 
     // SORT INTO LANES FIRST, THEN SEND ONCE PER LANE. Posting inside the loop
     // meant two deadlines that share a date — TheLeague's "Declare Contracts /
-    // Cut to 22" and "Offseason FA Closes" are both the third Sunday in August
+    // Cut to 22" and "Offseason FA Closes" are both the August cutdown day
     // — produced two back-to-back Roger monologues. The events stay separate
     // everywhere else (calendar row, feed entry, push); only the chat message
     // merges, because adjacency is a chat problem and nothing else's.

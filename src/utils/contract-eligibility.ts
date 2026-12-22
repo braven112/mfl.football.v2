@@ -1,7 +1,8 @@
 import { veteranExtensionEligibility, priceVeteranExtension } from './veteran-extension-rules';
+import { getAugustCutdownDate } from './august-cutdown-date.mjs';
 import { getContractWindow } from './contract-validation';
 import { isFranchiseTagOpen } from './franchise-tag-window.mjs';
-import { ANNUAL_ESCALATION, calculateFranchiseTag } from './salary-calculations';
+import { calculateFranchiseTag, calculateVeteranExtension } from './salary-calculations';
 import type {
   EligibilityResult,
   TransactionRecord,
@@ -129,13 +130,6 @@ export function isMFLRookie(player: MFLPlayerInfo | undefined, currentYear: numb
   return player.status === 'R' || player.draft_year === String(currentYear);
 }
 
-// https://www.theleague.us/rules#important-dates
-export function getAugustCutdownDate(year: number): Date {
-  const daysToFirstSunday = (7 - new Date(year, 7, 1).getDay()) % 7;
-  const thirdSunday = 1 + daysToFirstSunday + 14;
-  return new Date(year, 7, thirdSunday, 20, 45);
-}
-
 export interface SalaryAverages {
   franchiseSalaries?: Record<string, number>;
   extensionSalaries?: Record<string, number>;
@@ -156,8 +150,20 @@ function isRookieDeal({ base }: PlayerContract): boolean {
   return base.isRookieContract || hasFirstRoundTeamOption(base.contractInfo);
 }
 
-function compoundedSalary(salary: number, years: number): number {
-  return Math.round(salary * Math.pow(ANNUAL_ESCALATION, years));
+// https://www.theleague.us/rules#rookie-extensions
+function rookieExtensionTerms({ base, position, salaryAverages }: PlayerContract) {
+  const top5Average = salaryAverages?.extensionSalaries?.[position] ?? 0;
+  if (top5Average <= 0) {
+    return { extensionYears: base.currentYears + ROOKIE_EXTENSION_ADDED_YEARS };
+  }
+  const { newSalary, newYears } = calculateVeteranExtension(
+    base.currentYears,
+    position,
+    ROOKIE_EXTENSION_ADDED_YEARS,
+    base.currentSalary,
+    { positions: { [position]: { top5Average } } },
+  );
+  return { extensionSalary: newSalary, extensionYears: newYears };
 }
 
 function newAcquisition({ base, transactions, now }: PlayerContract): EligibilityResult | null {
@@ -196,7 +202,8 @@ function rookieOverride(contract: PlayerContract): EligibilityResult | null {
 }
 
 // https://www.theleague.us/rules#first-round-team-option
-function teamOption({ base, position, salaryAverages }: PlayerContract): EligibilityResult | null {
+function teamOption(contract: PlayerContract): EligibilityResult | null {
+  const { base, position, salaryAverages } = contract;
   const isBeforeYearFour = base.currentYears >= MIN_YEARS_LEFT_BEFORE_YEAR_FOUR;
   if (!hasFirstRoundTeamOption(base.contractInfo) || !isBeforeYearFour) return null;
 
@@ -205,8 +212,7 @@ function teamOption({ base, position, salaryAverages }: PlayerContract): Eligibi
     eligible: true,
     declarationType: 'team-option',
     teamOptionSalary: salaryAverages?.teamOptionSalaries?.[position] ?? 0,
-    extensionSalary: compoundedSalary(base.currentSalary, base.currentYears),
-    extensionYears: base.currentYears + ROOKIE_EXTENSION_ADDED_YEARS,
+    ...rookieExtensionTerms(contract),
   };
 }
 
@@ -262,7 +268,8 @@ function veteranExtension(contract: PlayerContract): EligibilityResult | null {
 }
 
 // https://www.theleague.us/rules#rookie-extensions
-function rookieExtension({ base, now }: PlayerContract): EligibilityResult | null {
+function rookieExtension(contract: PlayerContract): EligibilityResult | null {
+  const { base, now } = contract;
   const hasYearsLeft = base.currentYears >= MIN_YEARS_LEFT_BEFORE_YEAR_FOUR;
   if (!base.isRookieContract || !hasYearsLeft) return null;
   if (getContractWindow(now).windowType !== 'offseason') return null;
@@ -271,8 +278,7 @@ function rookieExtension({ base, now }: PlayerContract): EligibilityResult | nul
     ...base,
     eligible: true,
     declarationType: 'rookie-extension',
-    extensionSalary: compoundedSalary(base.currentSalary, base.currentYears),
-    extensionYears: base.currentYears + ROOKIE_EXTENSION_ADDED_YEARS,
+    ...rookieExtensionTerms(contract),
   };
 }
 
