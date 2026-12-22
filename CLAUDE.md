@@ -67,8 +67,9 @@ cross-cutting, add a line here. Keep this file short.
 ## How much to check, and when to stop
 
 - Run the tests for what you changed, once. The pre-push hook
-  (`.claude/hooks/pre-push-check.sh`) runs the full suite, so don't also run
-  it yourself.
+  (`.claude/hooks/pre-push-check.sh`) and CI run the full suite, so don't also
+  run it yourself. The hook only loads when the session starts in this repo; if
+  a push prints no test run, CI is the check, so wait for it.
 - Don't benchmark, compare old and new, or re-run passing tests unless asked,
   or unless a rules doc or skill for the work calls for it.
 - Do what was asked. If you notice other work worth doing, list it at the end
@@ -557,8 +558,8 @@ stop and ask — fix it, run the relevant tests, push, and report what you did.
    `--theirs`.
 
 Before pushing: `node --check` every `.mjs` you touched, then
-`git push --force-with-lease` — never plain `--force`. The pre-push hook runs
-the full unit suite: new failures block; pre-existing are OK. `git rerere` is
+`git push --force-with-lease` — never plain `--force`. The pre-push hook
+and CI run the full unit suite: new failures block; pre-existing are OK. `git rerere` is
 enabled (see `.git/config`); identical conflicts on re-rebase replay
 automatically. Do not turn it off.
 

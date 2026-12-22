@@ -62,7 +62,7 @@ picks the correct side for you; if you resolve by hand, take MAIN with
    ```
 
 6. **Push.** `git push --force-with-lease` — never plain `--force`. The
-   pre-push hook runs the full unit suite, so don't run it separately first.
+   pre-push hook and CI run the full unit suite, so don't run it separately.
    Expect the same failures as pre-rebase, or fewer; a new one blocks.
 
 7. **Report**: how many commits replayed, which files conflicted in which
