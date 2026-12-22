@@ -71,7 +71,9 @@ week switch is a full page reload. Three things that bit us (owner report,
   every-minute `/api/cron/lineup-retry` until MFL answers; a push says set or
   refused. The page must say the lineup has NOT gone through and keep Submit
   live, and any later successful submit cancels the held one so an older
-  lineup never follows a newer one. Pinned in `tests/lineup-retry-queue.test.ts`.
+  lineup never follows a newer one. A lineup the owner set on MFL ITSELF since
+  also wins (`changedOnMflSince`), but only on evidence: an unreadable or empty
+  answer still sends, because a missed lineup is the worse miss. Pinned in `tests/lineup-retry-queue.test.ts`.
 
 
 ## The bench is a DERIVED VIEW of the slots, not a list

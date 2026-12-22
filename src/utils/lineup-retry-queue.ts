@@ -27,6 +27,8 @@ import { encryptionKey, seal, unseal } from './push-credentials';
 import { submitLineupToMfl, type SubmitLineupInput, type SubmitLineupResult } from './lineup-write';
 import { sendPushToFranchise, type PushPayload } from './push-sender';
 import { leaguePushBadge, leaguePushIcon } from './push-notify-trade';
+import { extractLineupStarters, findWeekResultsEntry } from './lineup-sources';
+import { buildMflExportUrl } from './mfl-url';
 import { getLeagueById } from '../config/leagues';
 
 /** A day: past that, MFL's lineup may well have been set some other way. */
@@ -49,6 +51,12 @@ export interface QueuedLineup {
   queuedAt: string;
   lastTriedAt: string;
   attempts: number;
+  /**
+   * What MFL held when the owner submitted, when known: the page's own read,
+   * else the first one the retry manages. A different lineup on MFL later
+   * means the owner set it there since, and theirs wins.
+   */
+  baseStarters?: string[];
   /** The owner's MFL cookie, sealed. Never leaves the server. */
   cookie: { v: 1; iv: string; tag: string; ct: string };
 }
@@ -73,7 +81,7 @@ export function isTransientSubmitFailure(result: SubmitLineupResult): boolean {
 }
 
 /** Hold a lineup to be re-sent. Returns false when nothing could be stored. */
-export async function queueLineup(input: SubmitLineupInput & { franchiseId: string }, now: Date = new Date()): Promise<boolean> {
+export async function queueLineup(input: SubmitLineupInput & { franchiseId: string; baseStarters?: string[] }, now: Date = new Date()): Promise<boolean> {
   try {
     const key = encryptionKey();
     if (!key) return false;
@@ -91,6 +99,7 @@ export async function queueLineup(input: SubmitLineupInput & { franchiseId: stri
       queuedAt: now.toISOString(),
       lastTriedAt: now.toISOString(),
       attempts: 1,
+      baseStarters: input.baseStarters,
       cookie: seal(input.ownerCookie, key),
     };
     await redis.set(queueKey(input.leagueId, input.franchiseId), entry, { ex: QUEUE_TTL_SECONDS });
@@ -127,8 +136,40 @@ export async function readQueuedLineup(leagueId: string, franchiseId: string): P
   }
 }
 
-/** What the cron decides for one entry. Pure, so it is testable. */
-export type RetryOutcome = 'sent' | 'refused' | 'still-down';
+/** The starters MFL holds now: [] for none, null when we could not find out. */
+async function readMflStarters(entry: QueuedLineup): Promise<string[] | null> {
+  try {
+    const url = buildMflExportUrl({ type: 'weeklyResults', leagueId: entry.leagueId, year: entry.year, params: { W: entry.week } });
+    const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    if (!res.ok) return null;
+    const week = findWeekResultsEntry(await res.json(), entry.week, { allowUnlabeled: true });
+    if (!week) return null;
+    return extractLineupStarters(week, entry.franchiseId).map((p) => p.id);
+  } catch {
+    return null;
+  }
+}
+
+const sameStarters = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && [...a].sort().join() === [...b].sort().join();
+
+/**
+ * Did the owner save a different lineup on MFL after hitting Submit here?
+ * Only on evidence: a known base, a readable current lineup, and a real
+ * change. MFL holding the held lineup already is not a conflict, and an empty
+ * or unreadable answer never blocks a send — a missed lineup is the worse miss.
+ */
+export function changedOnMflSince(
+  base: readonly string[] | undefined,
+  current: readonly string[] | null,
+  held: readonly string[],
+): boolean {
+  if (!base || !current || current.length === 0) return false;
+  return !sameStarters(current, base) && !sameStarters(current, held);
+}
+
+/** How an entry ends or continues. */
+export type RetryOutcome = 'sent' | 'refused' | 'still-down' | 'superseded';
 
 export function retryOutcome(result: SubmitLineupResult): RetryOutcome {
   if (result.ok) return 'sent';
@@ -148,6 +189,13 @@ export function retryPushPayload(
     icon: leaguePushIcon(navSlug),
     badge: leaguePushBadge(navSlug),
   };
+  if (outcome === 'superseded') {
+    return {
+      title: `We kept your newer Week ${entry.week} lineup`,
+      body: 'You changed your lineup on MFL after submitting here, so we did not send the older one. Tap to double-check it.',
+      ...base,
+    };
+  }
   return outcome === 'sent'
     ? {
         title: `Your Week ${entry.week} lineup is set`,
@@ -162,8 +210,8 @@ export function retryPushPayload(
 }
 
 /** One pass over every held lineup. Called by the cron every minute. */
-export async function processQueuedLineups(now: Date = new Date()): Promise<{ sent: number; refused: number; waiting: number; dropped: number }> {
-  const tally = { sent: 0, refused: 0, waiting: 0, dropped: 0 };
+export async function processQueuedLineups(now: Date = new Date()): Promise<{ sent: number; refused: number; superseded: number; waiting: number; dropped: number }> {
+  const tally = { sent: 0, refused: 0, superseded: 0, waiting: 0, dropped: 0 };
   const redis = await getRedis();
   if (!redis) return tally;
   const key = encryptionKey();
@@ -182,7 +230,9 @@ export async function processQueuedLineups(now: Date = new Date()): Promise<{ se
       tally.waiting++;
       continue;
     }
-    const result = await submitLineupToMfl({
+    const onMfl = await readMflStarters(entry);
+    const superseded = changedOnMflSince(entry.baseStarters, onMfl, entry.starters);
+    const result: SubmitLineupResult = superseded ? { ok: true } : await submitLineupToMfl({
       week: entry.week,
       starters: entry.starters,
       leagueId: entry.leagueId,
@@ -191,7 +241,7 @@ export async function processQueuedLineups(now: Date = new Date()): Promise<{ se
       mflHost: entry.mflHost,
       irEligibleStatuses: entry.irEligibleStatuses,
     });
-    const outcome = retryOutcome(result);
+    const outcome: RetryOutcome = superseded ? 'superseded' : retryOutcome(result);
     // The send can take 15 s, and the owner may have submitted again meanwhile.
     // If the entry was cancelled or replaced, it is no longer ours to touch:
     // writing ours back would send the OLDER lineup over the newer one, and
@@ -202,7 +252,7 @@ export async function processQueuedLineups(now: Date = new Date()): Promise<{ se
       continue;
     }
     if (outcome === 'still-down') {
-      const next: QueuedLineup = { ...entry, lastTriedAt: now.toISOString(), attempts: entry.attempts + 1 };
+      const next: QueuedLineup = { ...entry, lastTriedAt: now.toISOString(), attempts: entry.attempts + 1, baseStarters: entry.baseStarters ?? onMfl ?? undefined };
       // Keep the original deadline: a day from when the owner hit Submit.
       const left = QUEUE_TTL_SECONDS - Math.floor((now.getTime() - Date.parse(entry.queuedAt)) / 1000);
       await redis.set(queueKey(leagueId, franchiseId), next, { ex: Math.max(60, left) });
@@ -212,8 +262,7 @@ export async function processQueuedLineups(now: Date = new Date()): Promise<{ se
     await cancelQueuedLineup(leagueId, franchiseId);
     const error = result.ok ? undefined : result.error;
     await sendPushToFranchise(leagueId, franchiseId, retryPushPayload(outcome, entry, error), 'lineup-deadline').catch(() => undefined);
-    if (outcome === 'sent') tally.sent++;
-    else tally.refused++;
+    tally[outcome]++;
   }
   return tally;
 }

@@ -41,6 +41,12 @@ import { saveLineupOrder } from './lineup-slot-order';
 import { payloadCarriesAnyWeek } from './lineup-sources';
 import { cancelQueuedLineup, isTransientSubmitFailure, queueLineup, readQueuedLineup } from './lineup-retry-queue';
 
+/** The lineup the page loaded from MFL, or undefined when it did not know. */
+function parseBaseStarters(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > 9) return undefined;
+  return raw.every((id) => typeof id === 'string' && /^\d+$/.test(id)) ? raw : undefined;
+}
+
 export function createLineupRoute(slug: CanonicalLeagueSlug): { GET: APIRoute; POST: APIRoute } {
   const league = getLeagueBySlug(slug);
   if (!league) throw new Error(`createLineupRoute: unknown league slug '${slug}'`);
@@ -51,7 +57,8 @@ export function createLineupRoute(slug: CanonicalLeagueSlug): { GET: APIRoute; P
       if (!user?.id) return json({ error: 'Authentication required. Please sign in.' }, 401);
       if (!user.franchiseId) return json({ error: 'No franchise associated with your account.' }, 403);
 
-      const parsed = parseLineupSubmission(await request.json(), 9);
+      const body = await request.json();
+      const parsed = parseLineupSubmission(body, 9);
       if (!parsed.ok) return json({ error: parsed.error }, 400);
 
       const year = getLeagueYearForSlug(league.slug);
@@ -68,7 +75,13 @@ export function createLineupRoute(slug: CanonicalLeagueSlug): { GET: APIRoute; P
       // it until MFL answers (lineup-retry-queue.ts). The owner is told it has
       // NOT gone through yet, and may still try again themselves.
       if (isTransientSubmitFailure(result)) {
-        const queued = await queueLineup({ ...submission, franchiseId: user.franchiseId });
+        const queued = await queueLineup({
+          ...submission,
+          franchiseId: user.franchiseId,
+          // What the page read off MFL, so a retry can tell whether the owner
+          // has set a newer lineup there since. Ignored unless well-formed.
+          baseStarters: parseBaseStarters(body?.baseStarters),
+        });
         if (queued) {
           return json({
             queued: true,
@@ -77,8 +90,8 @@ export function createLineupRoute(slug: CanonicalLeagueSlug): { GET: APIRoute; P
         }
       }
       if (!result.ok) {
-        const { ok: _ok, status, ...body } = result;
-        return json(body, status);
+        const { ok: _ok, status, ...failure } = result;
+        return json(failure, status);
       }
 
       // A lineup this owner had left broken or unsubmitted was one of the

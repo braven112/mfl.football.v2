@@ -20,6 +20,7 @@ vi.mock('../src/utils/push-sender', () => ({ sendPushToFranchise: (...a: unknown
 
 import {
   cancelQueuedLineup,
+  changedOnMflSince,
   isTransientSubmitFailure,
   processQueuedLineups,
   queueLineup,
@@ -33,7 +34,18 @@ const input = {
   ownerCookie: 'secret-cookie', mflHost: 'www44.myfantasyleague.com', franchiseId: '0001',
 };
 
+/** What MFL's weeklyResults export says franchise 0001 is starting; null = unreachable. */
+let onMfl: string[] | null = null;
+vi.stubGlobal('fetch', async () => {
+  if (!onMfl) throw new Error('timeout');
+  return Response.json({ weeklyResults: { week: '16', matchup: [{ franchise: [
+    { id: '0001', starters: `${onMfl.join(',')},`, player: onMfl.map((id) => ({ id, status: 'starter' })) },
+    { id: '0002', starters: '' },
+  ] }] } });
+});
+
 beforeEach(() => {
+  onMfl = null;
   store.clear(); sets.clear(); submit.mockReset(); push.mockClear();
   process.env.JWT_SECRET = 'test-secret';
 });
@@ -123,6 +135,39 @@ describe('the held lineup', () => {
     await cancelQueuedLineup('19621', '0001');
     await processQueuedLineups(new Date(Date.now() + RETRY_SPACING_MS * 2));
     expect(submit).not.toHaveBeenCalled();
+  });
+});
+
+describe('a newer lineup saved on MFL itself', () => {
+  const t0 = new Date('2026-12-22T09:00:00Z');
+  const base = ['1', '2', '3', '4', '5', '6', '7', '8', '10'];
+  const newer = ['1', '2', '3', '4', '5', '6', '7', '8', '11'];
+
+  it('wins over the held one, and the owner is told', async () => {
+    await queueLineup({ ...input, baseStarters: base }, t0);
+    onMfl = newer;
+    expect((await processQueuedLineups(new Date(t0.getTime() + RETRY_SPACING_MS))).superseded).toBe(1);
+    expect(submit).not.toHaveBeenCalled();
+    expect(await readQueuedLineup('19621', '0001')).toBeNull();
+    expect((push.mock.calls[0]![2] as { title: string }).title).toContain('kept your newer');
+  });
+
+  it('is spotted from the first readable retry when the page never saw a base', async () => {
+    await queueLineup(input, t0);
+    onMfl = base;
+    submit.mockResolvedValue({ ok: false, status: 500, error: 'timeout' });
+    await processQueuedLineups(new Date(t0.getTime() + RETRY_SPACING_MS));
+    onMfl = newer;
+    expect((await processQueuedLineups(new Date(t0.getTime() + 2 * RETRY_SPACING_MS))).superseded).toBe(1);
+    expect(submit).toHaveBeenCalledTimes(1);
+  });
+
+  it('never blocks a send without evidence', () => {
+    expect(changedOnMflSince(base, null, input.starters)).toBe(false);
+    expect(changedOnMflSince(base, [], input.starters)).toBe(false);
+    expect(changedOnMflSince(undefined, newer, input.starters)).toBe(false);
+    expect(changedOnMflSince(base, [...base].reverse(), input.starters)).toBe(false);
+    expect(changedOnMflSince(base, [...input.starters].reverse(), input.starters)).toBe(false);
   });
 });
 

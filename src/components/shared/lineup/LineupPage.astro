@@ -2150,7 +2150,13 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
           const res = await fetch(lineupApi, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ week: data.week, starters: starterIds }),
+            body: JSON.stringify({
+              week: data.week,
+              starters: starterIds,
+              // Only a lineup read live from MFL: the server compares it later
+              // to spot one the owner has since set there.
+              baseStarters: data.fillMode === 'saved' ? originalSlots.map((s) => s.playerId).filter(Boolean) : undefined,
+            }),
           });
 
           const result = await res.json();
