@@ -212,7 +212,7 @@ export function gapIssue({ leagueSlug, question, missing, steps }) {
     '**Lookups Buck ran:**',
     ...(steps?.length ? steps.slice(0, 10).map((s) => `- ${s}`) : ['- (none)']),
     '',
-    '**Task:** add the data and/or Ask the History ability so Buck can answer this kind of question for every league that has the data (`scripts/lib/derived-versions.mjs` versions each dataset; bump it when a shape changes). Read `docs/claude/insights/features/` for Ask the History first. Open a PR to `staging`; never merge.',
+    '**Task:** add the data and/or Ask the History ability so Buck can answer this kind of question for every league that has the data (`scripts/lib/derived-versions.mjs` versions each dataset; bump it when a shape changes). Read `docs/claude/insights/features/` for Ask the History first. Open a PR to `main`; never merge.',
     '',
     '_Filed automatically by the Buck group-chat lane (scripts/buck-chat-listen.ts)._',
   ].join('\n');

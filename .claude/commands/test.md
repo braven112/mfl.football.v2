@@ -73,9 +73,17 @@ Push the current worktree branch to GitHub for a Vercel preview deployment, then
    → [https://{hostname}/theleague?myteam=0001](https://{hostname}/theleague?myteam=0001)
    ```
 
+7. **Put the PR on the staging addresses** — so Brandon stays signed in.
+   Point every staging host at this preview with Vercel `assign_alias`
+   (`docs/claude/staging-sites.md` § Which deployment they show), then link the
+   page on each league's staging host (`staging.theleague.us/<page>`,
+   `staging.afl-fantasy.com/<page>`, `staging.mfl.football/<slug>/<page>` for
+   other leagues) and say which PR is on them. One PR at a time; a later push
+   needs the alias moved again.
+
 ## Notes
 
-- Stay on the worktree branch for continued development — do NOT merge to main.
+- Stay on the worktree branch for continued development — do NOT merge to main. Merging is a production release, and only `/live` (or `/hotfix`) does that.
 - This triggers a Vercel preview deployment without touching main.
 - Preview deployments may be behind Vercel's preview protection (login required).
 - The hostname pattern is typically: `mflfootballv2-git-{branch-slug}-brandons-projects-90cd4041.vercel.app`

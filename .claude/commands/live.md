@@ -1,4 +1,6 @@
-Push the current branch to **`staging`**, create a PR, gather advisory reviews (Claude correctness + cross-cutting + quality in-session, Codex in-session, CodeQL + Copilot on the PR, Gemini on request), adjudicate the findings yourself, auto-approve if nothing confirmed-critical remains, enable auto-merge, then monitor until the PR is merged.
+**`/live` is the release to production.** `main` is production (the staging branch was retired 2026-12-22), so this command IS the promotion. Push the current branch, open its PR into `main`, gather advisory reviews (Claude correctness + cross-cutting + quality in-session, Codex in-session, CodeQL + Copilot on the PR, Gemini on request), adjudicate the findings yourself, auto-approve if nothing confirmed-critical remains, check the game-day blackout, record the release steps on the PR, merge, then verify production.
+
+**Run these steps on EVERY production release, whether or not anyone typed `/live`.** "Ship it", "release it", "merge it", "push to prod" all mean `/live`. The only other way into `main` is `/hotfix`, for production broken right now. `main` will not take a PR that skipped them: the required **Release steps** check (`scripts/release-steps-check.mjs`) looks for the marker step 8b writes, and nobody but the bots' deploy key can bypass it.
 
 **Reviewer lineup and what each costs.** No reviewer here bills money; every one is either a subscription you already hold or free tier. Never add one that needs a funded API key.
 
@@ -36,28 +38,18 @@ Both are non-blocking — if nothing needs updating they say so and move on.
 
 ### 2. Verify there's something to push
 
-**First, resolve the target branch.** Since the release train landed
-(`docs/plans/staging-release-process.md`), `/live` ships to **`staging`**, not
-`main`. `staging` is held to production standards — full CI, full review, full
-quality pass — because it serves real owners at `staging.theleague.us` and it is
-what `main` fast-forwards to on Tuesday.
+**The target is always `main`.** It is production; there is no staging branch
+to stage on. Rebase onto `origin/main` first if the branch was cut elsewhere.
 
 ```bash
-BASE=staging   # default
+BASE=main
 ```
-
-Use `main` instead only for the bypass classes: a bug fix, anything
-time-sensitive to the league calendar, or a cron/data-pipeline fix. Those are
-`/hotfix`'s territory when production is broken now, and a `--to main` `/live`
-otherwise. **A new feature never targets `main` directly.**
-
-If `staging` does not exist yet, fall back to `main` and say so in one line.
 
 Run `git status` and `git log $BASE..HEAD --oneline`. If there are no commits ahead of the base, tell the user there's nothing to ship and stop.
 
 If there are uncommitted changes, stage and commit them first using the repo's commit style (conventional commits, short imperative subject, Co-Authored-By trailer).
 
-Skip these data sync files when staging — they're noise:
+Skip these data sync files when shipping — they're noise:
 - `data/theleague/live-*`
 - `data/theleague/mfl-feeds/`
 - `src/data/salary-history/`
@@ -84,7 +76,7 @@ gh pr create --base "$BASE" --title "<imperative subject from latest commit>" --
 
 ## Test plan
 - [ ] CI passes
-- [ ] Manual smoke test on Vercel preview
+- [ ] Manual smoke test on the preview (staging addresses)
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 EOF
@@ -401,24 +393,56 @@ If no **confirmed** Critical issues:
 gh pr review <PR_NUMBER> --approve --body "Reviewed by Claude Code (correctness + cross-cutting), with advisory review from Copilot/CodeQL — no confirmed critical issues. CI must pass before merge."
 ```
 
-### 9. Enable auto-merge
+### 8a. Game-day blackout
+
+Merging is releasing, so ask the release calendar first:
+
+```bash
+node scripts/release-blackout.mjs
+```
+
+Exit 1 (an NFL game day, a league rollover day…) means **ask Brandon before
+merging** — on a decision card that names the PR — and wait. He overrides it
+often, and that is his call to make, not yours. Exit 0: carry on.
+
+### 8b. Record the release steps on the PR
+
+Only once steps 1–8a are done, append the marker to the PR body. It is what
+the required **Release steps** check reads; without it the merge is refused.
+
+```bash
+BODY="$(gh api repos/{owner}/{repo}/pulls/<PR_NUMBER> --jq .body)"
+gh api -X PATCH repos/{owner}/{repo}/pulls/<PR_NUMBER> \
+  -f body="$BODY
+
+<!-- release-steps: live -->"
+```
+
+Editing the body re-runs the check (the workflow listens for `edited`).
+Never write the marker to get a PR past the check without having run the
+steps; that defeats the one guard that makes this command mandatory.
+
+### 9. Merge
 
 ```bash
 gh pr merge <PR_NUMBER> --auto --squash
 ```
 
-GitHub will merge automatically once the `Tests` CI check passes.
+GitHub merges once the required checks (`Tests`, `Release steps`) pass.
 
-**Self-authored PR fallback.** GitHub blocks self-approval, so for a PR you opened, auto-merge can sit in `mergeable_state: "blocked"` even when all required checks pass. After every Copilot finding is resolved and every required check is green (`Tests` SUCCESS, `Vercel` SUCCESS, etc.), force the squash-merge with admin rights:
+**Self-authored PR fallback.** GitHub blocks self-approval, so for a PR you opened, auto-merge can sit in `mergeable_state: "blocked"` even when all required checks pass. After every Copilot finding is resolved and every required check is green, squash-merge with admin rights:
 
 ```bash
 gh pr merge <PR_NUMBER> --squash --admin
 ```
 
+Admin rights skip the review requirement only. They do NOT skip `Release
+steps`: that rule has no admin bypass.
+
 Only do this when:
 - All findings you CONFIRMED (from any reviewer) are resolved — rejected findings, with their reasons recorded, do not block
 - Every required status check is SUCCESS
-- The user has authorized the admin merge (either explicitly this session or via standing instruction)
+- The user has asked for the release (any "ship it" counts) — that is the approval
 
 Never `--admin` merge with failing checks or unresolved Critical findings — that's the whole point of branch protection.
 
@@ -454,20 +478,31 @@ while true; do
 done
 ```
 
+### 10a. Verify production
+
+The merge starts a production build (~3 minutes). Before reporting:
+
+1. Note the **rollback target**: the production deployment that was live
+   before this merge (Vercel `list_deployments`, target production, state READY).
+2. Wait for the new production deployment to reach READY. A build that fails
+   leaves the old one serving; say so and stop.
+3. Smoke-test every page the PR touched, in every league that has it, on the
+   new deployment's URL (Vercel `web_fetch_vercel_url` when plain fetches hit
+   the security checkpoint), plus each league's homepage. Check
+   `get_runtime_errors` since the deploy.
+4. Broken? Roll back in Vercel to the target from (1) right away, then tell
+   Brandon what broke. Rollback first, diagnosis second.
+
 ### 11. Report
 
 When the PR is merged, print:
 - The PR URL (clickable)
 - The squash commit SHA
-- `Deployed to $BASE ✓` — the branch from step 2, which is `staging` for a
-  feature. Do not hardcode "main"; a feature does not go there until Tuesday's
-  `/promote`.
+- `Released to production ✓`, the new production deployment and its rollback target.
 - **The live page link, for every page route the PR added or changed.** Brandon
   asks for this every time, so produce it rather than waiting to be asked. One
-  clickable URL per league, on the deployed host:
-  - `staging` → the league's `stagingDomains[0]`
-    (`staging.theleague.us`, `staging.afl-fantasy.com`)
-  - `main` → its `canonicalDomain` (`www.theleague.us`, `www.afl-fantasy.com`)
+  clickable URL per league, on its `canonicalDomain` (`www.theleague.us`,
+  `www.afl-fantasy.com`).
 
   Both are in the registry (`src/config/leagues-data.mjs`) — read them, never
   type a host. **Drop the league prefix**: these are apex domains, where

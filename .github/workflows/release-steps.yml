@@ -1,0 +1,41 @@
+name: Release steps
+
+# `main` is production, so every PR into it is a release, and every release
+# runs /live's steps (or /hotfix's when production is broken right now). Each
+# command writes a marker into the PR body when its steps are done; this check
+# fails a PR without one. `main`'s ruleset requires it, with only the bots'
+# deploy key allowed past. See scripts/release-steps-check.mjs and
+# docs/claude/staging-sites.md § Release steps.
+#
+# No install: the script is dependency-free, and `edited` re-runs it the moment
+# /live writes the marker.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-steps-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  release-steps:
+    name: Release steps
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          sparse-checkout: scripts/release-steps-check.mjs
+          sparse-checkout-cone-mode: false
+
+      - name: Were the release steps run?
+        env:
+          # Through env, never interpolated into the script: the body is
+          # untrusted text.
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/release-steps-check.mjs

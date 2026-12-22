@@ -15,7 +15,7 @@
  * When Buck comes up short because the record does not hold what was asked,
  * the lane files a GitHub issue describing the gap and starts the Buck data
  * gap workflow, where a Claude session builds the missing data or ability and
- * opens a PR to staging for Brandon to review. At most MAX_GAPS_PER_DAY a day
+ * opens a PR to main for Brandon to review. At most MAX_GAPS_PER_DAY a day
  * across every league, and each distinct gap once.
  *
  * Runs under vite-node (not tsx) because Buck's engine reads league data

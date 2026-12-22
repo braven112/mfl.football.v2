@@ -6,7 +6,7 @@
  * dispatch .github/workflows/update-league.yml, which sets them in the
  * registry and adds or removes the league's pages, search entries and nav
  * links to match — on a fresh `features/<slug>-<stamp>` branch cut from
- * staging. Nothing merges by itself: the response carries the PR link.
+ * main. Nothing merges by itself: the response carries the PR link.
  *
  * Who: a platform admin only. Where: production only — dispatchWorkflow
  * refuses on staging and previews, which share production's credentials.
@@ -39,7 +39,7 @@ export const POST: APIRoute = async ({ request }) => {
   const branch = updateBranch(spec.slug);
 
   const res = await dispatchWorkflow('update-league.yml', {
-    ref: 'staging',
+    ref: 'main',
     inputs: { spec: JSON.stringify(spec), branch, requested_by: user.name ?? 'admin' },
   });
   if (!res.ok) {

@@ -7,8 +7,9 @@
  * `GITHUB_TOKEN`. That is deliberate loop-prevention on their side, and it is
  * silent: the push succeeds, the branch moves, and nothing runs.
  *
- * `staging-merge-down.yml` checked out without `ssh-key`, so every commit it
- * put on `staging` arrived under that token. `ci.yml` declares
+ * `staging-merge-down.yml` (retired 2026-12-22 with the staging branch) checked
+ * out without `ssh-key`, so every commit it put on `staging` arrived under that
+ * token. `ci.yml` declares
  * `push: branches: [staging]` and still never fired. Measured on 2026-09-16:
  * zero workflow runs on staging's tip, and zero on the three merge-down commits
  * before it.
@@ -29,6 +30,11 @@
  * `ssh-key: ${{ secrets.DEPLOY_KEY }}`. Not about permission — the default
  * token can push fine — but about whether anything downstream notices.
  * Recorded in docs/claude/rules/storage-and-build.md.
+ *
+ * Since the staging branch was retired it matters a second way: the deploy key
+ * is the ONLY actor allowed past `main`'s "Release steps" rule
+ * (docs/claude/staging-sites.md § Release steps), so a bot that pushes to
+ * `main` with any other credential is refused outright.
  *
  * WHY THIS PARSES YAML PER JOB RATHER THAN GREPPING THE FILE
  * ---------------------------------------------------------
@@ -85,9 +91,6 @@ const EXTS = ['.yml'];
 // is why the first run of this suite flagged all 24 pushers as missing a key
 // they plainly had.
 const DEPLOY_KEY_VALUE = /\$\{\{\s*secrets\.DEPLOY_KEY\s*\}\}/;
-// The same expression as it appears in raw workflow TEXT, for the file-level
-// assertions further down.
-const DEPLOY_KEY_TEXT = /ssh-key:\s*\$\{\{\s*secrets\.DEPLOY_KEY\s*\}\}/;
 type PushingJob = { file: string; job: string; hasKey: boolean };
 
 function stepIsCheckoutWithKey(step: Step): boolean {
@@ -134,7 +137,7 @@ describe('a job that pushes must check out with the deploy key', () => {
     // Pinned because the helper was the one this guard originally missed, and
     // a refactor that quietly drops a mechanism would otherwise look green.
     const files = new Set(jobs.map((j) => j.file));
-    expect(files).toContain('.github/workflows/staging-merge-down.yml'); // git push
+    expect(files).toContain('.github/workflows/schedule-release.yml'); // git push
     expect(files).toContain('.github/workflows/weekly-changelog-rollup.yml'); // commit-push action
     expect(files).toContain('.github/workflows/schefter-announce.yml'); // commit-feed-and-push.mjs
   });
@@ -174,30 +177,5 @@ describe('the detector itself', () => {
     const jobs = pushingJobs().filter((j) => j.file.endsWith('visual-tests.yml'));
     expect(jobs.length).toBeGreaterThan(0);
     for (const j of jobs) expect(j.hasKey).toBe(true);
-  });
-});
-
-describe('staging-merge-down specifically', () => {
-  // Called out on its own because this is the one whose breakage reached
-  // owners: it moves the branch the staging hosts serve, and /promote step 4
-  // reads that branch's tip.
-  const body = readFileSync(path.join(WORKFLOWS, 'staging-merge-down.yml'), 'utf-8');
-
-  it('pushes with the deploy key so ci.yml actually fires on staging', () => {
-    expect(DEPLOY_KEY_TEXT.test(body)).toBe(true);
-  });
-
-  it('still fetches full history, which the merge base needs', () => {
-    // The key goes next to fetch-depth; dropping the latter while adding the
-    // former trades a silent no-CI bug for a silent no-merge-base one.
-    expect(body).toMatch(/fetch-depth:\s*0/);
-  });
-
-  it('ci.yml really does want to run on staging pushes', () => {
-    // If this stopped being true, the key would be pointless here and this
-    // guard would enforce a rule with no consequence — re-read it rather than
-    // keep it.
-    const ci = readFileSync(path.join(WORKFLOWS, 'ci.yml'), 'utf-8');
-    expect(ci).toMatch(/push:\s*\n\s*branches:\s*\[staging\]/);
   });
 });

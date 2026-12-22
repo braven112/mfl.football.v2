@@ -41,26 +41,10 @@ export const BUILD = 1;
 export const SKIP = 0;
 
 /**
- * The branch the per-league staging sites are aliased to in Vercel
- * (staging.theleague.us, staging.afl-fantasy.com, staging.mfl.football).
- *
- * It is exempt from the no-PR gate on purpose, and it is the ONE exemption:
- * those domains are pinned to this branch's latest deployment, so a skipped
- * build leaves all three staging sites serving stale code with no signal that
- * anything was skipped (a skip shows as CANCELED, and only the build log says
- * why). That is a deliberate trade of a handful of builds for staging sites that
- * are actually current — every other branch still needs its PR.
- *
- * A code constant rather than a Vercel env var, per CLAUDE.md "Feature flags —
- * code, not GitHub Actions variables": editing a dashboard value is never
- * easier than editing this line, and it would split the source of truth.
- */
-export const STAGING_BRANCH = 'staging';
-
-/**
- * The branch the custom-site demo (`*.demo.mfl.football`) is aliased to — the
- * same situation as STAGING_BRANCH, a pinned site that must not go stale, and
- * the only other exemption. Must equal `DEMO_BRANCH` in
+ * The branch the custom-site demo (`*.demo.mfl.football`) is aliased to — a
+ * pinned site that must not go stale, and the one exemption from the no-PR
+ * gate. A code constant rather than a Vercel env var, per CLAUDE.md "Feature
+ * flags — code, not GitHub Actions variables". Must equal `DEMO_BRANCH` in
  * src/utils/deploy-environment.ts (pinned by tests/demo-isolation.test.ts).
  * See docs/plans/custom-site-demo.md.
  */
@@ -77,7 +61,7 @@ const GITHUB_API = 'https://api.github.com';
  * Every running deploy picks the data up within a minute, so building it again
  * buys nothing — and those commits were about half of all builds.
  *
- * A code constant, for the same reason as STAGING_BRANCH. Off = every such
+ * A code constant, for the same reason as DEMO_BRANCH. Off = every such
  * commit builds again, exactly as before phase 2.
  */
 export const SKIP_LIVE_DATA_COMMITS = true;
@@ -92,8 +76,7 @@ const realGit = (args) => execFileSync('git', args, { encoding: 'utf8', stdio: [
  * (`VERCEL_GIT_PREVIOUS_SHA`), not just the tip: Vercel builds only the newest
  * commit of a push, so a code commit landing in the same push as a sync commit
  * must still force the build. Every commit in the range must carry the marker
- * (merge commits aside — the staging merge-down is one, and the diff below
- * still sees whatever it changed), and every changed file must be one the
+ * (merge commits aside — the diff below still sees whatever they changed), and every changed file must be one the
  * pointer carries: a code, config or Markdown change anywhere builds. Any git
  * error, such as a shallow clone missing the previous deploy, is null: build.
  */
@@ -129,10 +112,8 @@ export async function decide(env = process.env, fetchImpl = globalThis.fetch, gi
   const build = (reason) => ({ code: BUILD, reason });
   const skip = (reason) => ({ code: SKIP, reason });
 
-  // Data a sync already made live — production or the staging merge-down that
-  // carries it. The only reason production ever skips.
-  const isAliasBranch = env.VERCEL_ENV === 'production' || env.VERCEL_GIT_COMMIT_REF === STAGING_BRANCH;
-  if (SKIP_LIVE_DATA_COMMITS && isAliasBranch && env.FORCE_PREVIEW_BUILD !== '1') {
+  // Data a sync already made live. The only reason production ever skips.
+  if (SKIP_LIVE_DATA_COMMITS && env.VERCEL_ENV === 'production' && env.FORCE_PREVIEW_BUILD !== '1') {
     const why = await liveDataOnly(env, git);
     if (why) return skip(why);
   }
@@ -154,11 +135,10 @@ export async function decide(env = process.env, fetchImpl = globalThis.fetch, gi
   // Belt and braces: main reaching here would mean VERCEL_ENV lied.
   if (ref === 'main') return build('branch is main');
 
-  // The staging sites' branch — see STAGING_BRANCH. Checked before the network
-  // call so a GitHub outage can never stop a test-site deploy.
-  if (ref === STAGING_BRANCH) {
-    return build(`branch is ${STAGING_BRANCH} (test-site alias target)`);
-  }
+  // The demo site's branch. Checked before the network call so a GitHub outage
+  // can never stop a demo-site deploy. (The staging sites follow whichever PR
+  // preview is being tested, so they need no branch of their own:
+  // docs/claude/staging-sites.md.)
   if (ref === DEMO_BRANCH) {
     return build(`branch is ${DEMO_BRANCH} (demo-site alias target)`);
   }

@@ -4,8 +4,8 @@
  * Step 3 of the League Launcher: validate the checked boxes as a launch spec
  * (src/config/launch-spec.mjs — the same checks the generator runs) and
  * dispatch .github/workflows/launch-league.yml, which generates the league on
- * a `launch/<slug>` branch cut from staging. Nothing merges by itself: the
- * response carries the "Open PR to staging" link.
+ * a `launch/<slug>` branch cut from main. Nothing merges by itself: the
+ * response carries the "Open PR" link.
  *
  * Who: a platform admin only. Where: production only — dispatchWorkflow
  * refuses on staging and previews, which share production's credentials.
@@ -37,7 +37,7 @@ export const POST: APIRoute = async ({ request }) => {
   const spec = cleanSpec(body.spec);
 
   const res = await dispatchWorkflow('launch-league.yml', {
-    ref: 'staging',
+    ref: 'main',
     inputs: { spec: JSON.stringify(spec), requested_by: user.name ?? 'admin' },
   });
   if (!res.ok) {

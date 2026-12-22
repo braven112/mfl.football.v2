@@ -3,7 +3,7 @@
  * League Launcher — paste an MFL league id, review the pre-ticked feature
  * checkboxes (MFL settings → Claude's review → the league-type preset), change
  * anything, then Launch: the site dispatches a workflow that generates the
- * league on a `launch/<slug>` branch, and this page links the PR to staging.
+ * league on a `launch/<slug>` branch, and this page links the PR to main.
  *
  * Catalog and presets are handed to the script as data, so re-picking the
  * league type re-presets the boxes in the browser exactly as the server would.
@@ -195,7 +195,7 @@ const routes = PACKAGE_ROUTES;
       out.textContent = `${body.message} `;
       const a = document.createElement('a');
       a.href = body.prUrl;
-      a.textContent = 'Open PR to staging';
+      a.textContent = 'Open PR';
       a.className = 'cta-link';
       a.target = '_blank';
       a.rel = 'noopener';

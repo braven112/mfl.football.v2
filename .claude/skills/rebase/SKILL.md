@@ -1,6 +1,6 @@
 ---
 name: rebase
-description: Rebase the current branch onto the branch its PR targets (origin/staging for features, origin/main for hotfixes) and resolve conflicts by class, autonomously, the way CLAUDE.md "Merge conflicts — always rebase, resolve autonomously" prescribes — with the ours/theirs flip under rebase handled correctly, the lock regenerated, and both ratchet baselines re-measured. Use when a PR shows a merge conflict, when the base has moved under a branch, or before /live on a long-lived branch. Trigger on /rebase, "rebase onto staging", "rebase onto main", "resolve the conflicts", "branch is behind".
+description: Rebase the current branch onto origin/main (every PR targets main since staging was retired) and resolve conflicts by class, autonomously, the way CLAUDE.md "Merge conflicts — always rebase, resolve autonomously" prescribes — with the ours/theirs flip under rebase handled correctly, the lock regenerated, and both ratchet baselines re-measured. Use when a PR shows a merge conflict, when the base has moved under a branch, or before /live on a long-lived branch. Trigger on /rebase, "rebase onto main", "resolve the conflicts", "branch is behind".
 ---
 
 # /rebase — onto the PR's base branch, resolved by class
@@ -10,9 +10,9 @@ The classes and their rules are CLAUDE.md's; this skill is the order of
 operations plus the two mechanical helpers that remove the judgment from the
 mechanical classes.
 
-**The base, first:** rebase onto the branch the PR targets: `staging` for
-feature work, `main` for a hotfix (`gh pr view --json baseRefName`; with no PR
-yet, the branch it will target). Below, "main" means that base.
+**The base, first:** `origin/main`. Every PR targets it since the staging
+branch was retired (2026-12-22). An old PR still based on `staging`: retarget
+it to `main` first, then rebase.
 
 **The side trap:** under a rebase, `--ours` is the BASE and `--theirs` is
 your branch commit (the reverse of a merge). `scripts/resolve-rebase-conflicts.mjs`
@@ -24,7 +24,7 @@ picks the correct side for you; if you resolve by hand, take MAIN with
 1. **Prepare.**
    ```bash
    git config rerere.enabled true        # a fresh clone does not carry it
-   BASE=$(gh pr view --json baseRefName -q .baseRefName 2>/dev/null || echo staging)
+   BASE=$(gh pr view --json baseRefName -q .baseRefName 2>/dev/null || echo main)
    git fetch origin "$BASE"
    git status --short                    # must be clean; stash or commit first
    node scripts/ratchet.mjs --skip-types # note the pre-rebase fork state
@@ -72,7 +72,6 @@ picks the correct side for you; if you resolve by hand, take MAIN with
 ## Don'ts
 
 - Don't merge the base into the branch. Rebase only.
-- Don't rebase a staging-based feature branch onto `main`.
 - Don't hand-edit `pnpm-lock.yaml` or any generated feed file, ever.
 - Don't keep either side's ratchet baseline number — re-measure.
 - Don't turn `rerere` off.

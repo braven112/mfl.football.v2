@@ -1,6 +1,15 @@
 # The staging release train
 
-**Status:** mostly built — see *Build order* at the end for what is done and
+> **RETIRED 2026-12-22 (Brandon).** Measured Dec 15–22: features reached
+> production a median of 8 minutes after staging (13 releases in five days),
+> so the train gave no soak time, while staging ran 84 of 257 Vercel builds
+> (45 of them the same commit production also built). PRs now merge straight
+> into `main`; `/live` is the release and its steps are enforced by a required
+> **Release steps** check; the staging addresses show whichever PR preview is
+> being tested. See CLAUDE.md "Releasing to production" and
+> `docs/claude/staging-sites.md`. Everything below is history.
+
+**Status (before retirement):** mostly built — see *Build order* at the end for what is done and
 what remains. Decisions marked **[DECIDED]** came from Brandon; **[OPEN]** ones
 still need a call.
 
