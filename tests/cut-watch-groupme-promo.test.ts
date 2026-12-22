@@ -128,7 +128,7 @@ describe('buildGroupMePromo (cut-watch)', () => {
   });
 
   it('skips the promo entirely when the deadline has already passed', () => {
-    const afterDeadline = new Date('2026-08-20T15:05:00Z'); // cutdown was Aug 16
+    const afterDeadline = new Date('2026-08-27T15:05:00Z'); // cutdown was Aug 23
     const text = buildGroupMePromo(post, {
       overLimit: [{ name: 'Midwestside Connection', count: 25, over: 3 }],
     }, { league: 'theleague', now: afterDeadline });
