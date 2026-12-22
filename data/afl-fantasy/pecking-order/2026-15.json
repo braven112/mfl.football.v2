@@ -43,22 +43,6 @@
     },
     {
       "rank": 3,
-      "franchiseId": "0010",
-      "previousRank": 3,
-      "trend": "flat",
-      "metrics": {
-        "composite": 76.63,
-        "allPlayPct": 0.594,
-        "rolling3Ppg": 143.96,
-        "seasonPpg": 130.3,
-        "avgMargin": 1.43,
-        "allPlayScore": 65.99,
-        "formScore": 87.26
-      },
-      "blurb": "Fullybaked hold steady at No. 3, sitting third in scoring over the last three weeks at 144.0 PPG even if the season margin is only 1.4 a game."
-    },
-    {
-      "rank": 4,
       "franchiseId": "0015",
       "previousRank": 1,
       "trend": "down",
@@ -71,29 +55,13 @@
         "allPlayScore": 100,
         "formScore": 48.96
       },
-      "blurb": "Mariachi Ninjas fall from No. 1 to No. 4 despite leading the league in all-play at 76.2 percent and season PPG at 147.4. Their 2-game losing streak is a wake-up call."
+      "blurb": "Mariachi Ninjas slip from No. 1 to No. 3 but are still alive for the title, leading the league in all-play at 76.2 percent and season PPG at 147.4. Their 2-game losing streak is a wake-up call."
     },
     {
-      "rank": 5,
-      "franchiseId": "0024",
-      "previousRank": 6,
-      "trend": "up",
-      "metrics": {
-        "composite": 70.76,
-        "allPlayPct": 0.542,
-        "rolling3Ppg": 143.11,
-        "seasonPpg": 124.45,
-        "avgMargin": 0.92,
-        "allPlayScore": 55.47,
-        "formScore": 86.05
-      },
-      "blurb": "No Soup For You rise to No. 5 with a 2-game winning streak and a 4th-place scoring rank over the last three weeks at 143.1 PPG."
-    },
-    {
-      "rank": 6,
+      "rank": 4,
       "franchiseId": "0022",
       "previousRank": 4,
-      "trend": "down",
+      "trend": "flat",
       "metrics": {
         "composite": 69.05,
         "allPlayPct": 0.655,
@@ -103,7 +71,39 @@
         "allPlayScore": 78.34,
         "formScore": 59.76
       },
-      "blurb": "Balls Deep slide to No. 6 even with a 5-game winning streak, but their 23.4-point season margin still ranks second in the league."
+      "blurb": "Balls Deep hold at No. 4 with a 5-game winning streak and a title shot still in hand, and their 23.4-point season margin ranks second in the league."
+    },
+    {
+      "rank": 5,
+      "franchiseId": "0010",
+      "previousRank": 3,
+      "trend": "down",
+      "metrics": {
+        "composite": 76.63,
+        "allPlayPct": 0.594,
+        "rolling3Ppg": 143.96,
+        "seasonPpg": 130.3,
+        "avgMargin": 1.43,
+        "allPlayScore": 65.99,
+        "formScore": 87.26
+      },
+      "blurb": "Fullybaked lead everyone outside the title hunt at No. 5, sitting third in scoring over the last three weeks at 144.0 PPG even if the season margin is only 1.4 a game."
+    },
+    {
+      "rank": 6,
+      "franchiseId": "0024",
+      "previousRank": 6,
+      "trend": "flat",
+      "metrics": {
+        "composite": 70.76,
+        "allPlayPct": 0.542,
+        "rolling3Ppg": 143.11,
+        "seasonPpg": 124.45,
+        "avgMargin": 0.92,
+        "allPlayScore": 55.47,
+        "formScore": 86.05
+      },
+      "blurb": "No Soup For You hold at No. 6 with a 2-game winning streak and a 4th-place scoring rank over the last three weeks at 143.1 PPG."
     },
     {
       "rank": 7,
@@ -1071,5 +1071,20 @@
         "pf": 1515.2
       }
     ]
+  },
+  "playoffs": {
+    "teams": [
+      "0002",
+      "0012",
+      "0022",
+      "0015"
+    ],
+    "byes": [],
+    "ordered": false,
+    "champion": null,
+    "note": "Teams still in the title hunt rank first; this score sets the order within each group",
+    "stage": "alive",
+    "label": "Still in the title hunt",
+    "restLabel": "Out of the title hunt"
   }
 }

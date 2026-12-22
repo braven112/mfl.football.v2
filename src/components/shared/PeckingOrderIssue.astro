@@ -100,6 +100,11 @@ export interface PeckingOrderData {
    * its division list.
    */
   topN?: number;
+  /**
+   * Set from the issue before the playoffs on (src/utils/pecking-order-playoffs.mjs):
+   * `teams` rank first, and the page heads the two groups with the labels.
+   */
+  playoffs?: { teams: string[]; champion: string | null; label: string; restLabel: string; note: string; points?: Record<string, number> };
 }
 
 export interface Props {
@@ -198,6 +203,18 @@ const lede = spellOutShorthand(capSentences(issue.lede, LEDE_MAX_SENTENCES));
 // Rows ranked 1..N carry a blurb and render as cards; the rest of the order
 // follows as compact rows so every team is still placed.
 const featured = issue.topN ? issue.rankings.filter((r) => r.rank <= issue.topN!) : issue.rankings;
+/** The cards, split under a heading each in the playoffs; one unheaded list otherwise. */
+const onTop = new Set(issue.playoffs?.teams ?? []);
+const topIsChampionOnly = !!issue.playoffs?.champion && onTop.size === 1;
+const groups = (
+  issue.playoffs
+    ? [
+        { title: topIsChampionOnly ? issue.playoffs.label : `${issue.playoffs.label} (${onTop.size})`, rows: featured.filter((r) => onTop.has(r.franchiseId)) },
+        { title: issue.playoffs.restLabel, rows: featured.filter((r) => !onTop.has(r.franchiseId)) },
+      ]
+    : [{ title: null, rows: featured }]
+).filter((g) => g.rows.length > 0);
+const orderLabel = issue.topN ? `The Pecking Order, top ${featured.length} of ${issue.rankings.length}` : 'The Pecking Order';
 const remainder = issue.topN ? issue.rankings.filter((r) => r.rank > issue.topN!) : [];
 const recordOf = new Map(
   (issue.standings?.divisions ?? []).flatMap((d) => d.teams.map((t) => [t.franchiseId, t] as const)),
@@ -229,8 +246,10 @@ const moved = (row: RankingRow) => (row.previousRank == null ? null : row.previo
     franchiseHref={franchiseHref}
   />
 
-  <ol class="pr-rankings" aria-label={issue.topN ? `The Pecking Order, top ${featured.length} of ${issue.rankings.length}` : 'The Pecking Order'}>
-    {featured.map((row) => {
+  {groups.map((group) => (<>
+  {group.title && <h2 class="pr-group__title">{group.title}</h2>}
+  <ol class="pr-rankings" aria-label={group.title ? `${orderLabel}: ${group.title}` : orderLabel}>
+    {group.rows.map((row) => {
       const team = teams.get(row.franchiseId);
       const delta = moved(row);
       const wl = record(row.franchiseId);
@@ -253,6 +272,7 @@ const moved = (row: RankingRow) => (row.previousRank == null ? null : row.previo
           <p class="pr-card__blurb">{correctRankClaims(spellOutShorthand(row.blurb), row.franchiseId, issue.rankings)}</p>
           {(row.metrics.allPlayPct != null || row.metrics.rolling3Ppg != null) && (
             <p class="pr-card__stats">
+              {issue.playoffs?.points?.[row.franchiseId] != null && <span><strong>{issue.playoffs.points[row.franchiseId].toFixed(2)}</strong> playoff points</span>}
               {row.metrics.allPlayPct != null && <span><strong>{(row.metrics.allPlayPct * 100).toFixed(1)}%</strong> all-play</span>}
               {row.metrics.rolling3Ppg != null && <span><strong>{row.metrics.rolling3Ppg.toFixed(1)}</strong> PPG, last three weeks</span>}
             </p>
@@ -261,10 +281,11 @@ const moved = (row: RankingRow) => (row.previousRank == null ? null : row.previo
       );
     })}
   </ol>
+  </>))}
 
   {remainder.length > 0 && (
     <section class="pr-rest" aria-labelledby="pr-rest-title">
-      <h2 class="pr-rest__title" id="pr-rest-title">The rest of the order</h2>
+      <h2 class="pr-rest__title" id="pr-rest-title">{issue.playoffs ? issue.playoffs.restLabel : 'The rest of the order'}</h2>
       <ol class="pr-rest__list">
         {remainder.map((row) => {
           const team = teams.get(row.franchiseId);
@@ -288,7 +309,7 @@ const moved = (row: RankingRow) => (row.previousRank == null ? null : row.previo
     <details class="pr-footnote__how">
       <summary>How the order is calculated</summary>
       <p>
-        Composite score: {methodology}. Rankings are computed from the week's
+        Composite score: {methodology}. {issue.playoffs ? `${issue.playoffs.note}. ` : ''}Rankings are computed from the week's
         final MFL feeds; commentary is {labels.name}'s.
       </p>
     </details>
@@ -423,6 +444,14 @@ const moved = (row: RankingRow) => (row.previousRank == null ? null : row.previo
 :global(html.dark) .pr-move--up { color: var(--color-success-dark, #6ee7b7); }
 :global(html.dark) .pr-move--down { color: var(--color-error-dark, #fca5a5); }
 .pr-move--flat { color: var(--content-text-muted, #6b7280); }
+
+/* Playoffs: who is still playing for the title, then everyone else. */
+.pr-group__title {
+  font-size: var(--font-size-lg);
+  margin: 0 0 var(--spacing-sm);
+  color: var(--page-text, #111827);
+}
+.pr-rankings + .pr-group__title { margin-top: var(--spacing-xl); }
 
 /* A top-N league's tail: every remaining team, one compact row each. */
 .pr-rest { margin-top: var(--spacing-xl); }

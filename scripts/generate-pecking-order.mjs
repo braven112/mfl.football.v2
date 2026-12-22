@@ -56,6 +56,8 @@ import {
   enrichStandingsFromResults,
   buildPairings,
 } from './lib/pecking-order-math.mjs';
+import { peckingOrderPlayoffs, rankPlayoffTeamsFirst } from '../src/utils/pecking-order-playoffs.mjs';
+import { buildOddsInput, finalOddsReport } from '../src/utils/playoff-odds.mjs';
 import { loadLeaguePersona } from './lib/persona-store.mjs';
 import { isDefaultPersona } from '../src/utils/persona.mjs';
 import { lanesForNews, pickBeatExamples } from './lib/beat-reporter-examples.mjs';
@@ -268,6 +270,19 @@ async function loadPreviousRankings(league, year, week) {
   return null;
 }
 
+/**
+ * Has an earlier issue already crowned this season's champion? MFL keeps
+ * scoring a week past the AFL's and Archie's finals, and that week must not
+ * publish a second champion column.
+ */
+export async function championAlreadyNamed(league, year, week, load = tryLoadJSON) {
+  for (let w = week - 1; w >= 1; w--) {
+    const prior = await load(issueFilePath(league, year, w));
+    if (prior) return Boolean(prior.playoffs?.champion);
+  }
+  return false;
+}
+
 // ─── Awards (deterministic; templated blurbs as fallback) ───────────
 
 function findStatOfWeek({ teams, weeklyResults, week }) {
@@ -374,7 +389,7 @@ function findMatchupOfWeek({ teams, pairings, rankings, week }) {
 
 // ─── Templated blurbs (deterministic fallback voice) ────────────────
 
-function rankingBlurb(row, standingsByFid, scoringRank = new Map()) {
+function rankingBlurb(row, standingsByFid, scoringRank = new Map(), playoffs = null) {
   const standing = standingsByFid.get(row.franchiseId);
   const rec = row.factsForBlurb.last3Record;
   const ppg = row.metrics.rolling3Ppg ?? row.metrics.seasonPpg;
@@ -386,7 +401,7 @@ function rankingBlurb(row, standingsByFid, scoringRank = new Map()) {
   // ranks in the league.
   const covered = streakCoversRecord(streak, rec);
   const sRank = scoringRank.get(row.franchiseId);
-  const recStr = covered
+  const recStr = covered || !rec
     ? null
     : rec.gamesCounted > 0 ? `${rec.wins}-${rec.losses}${rec.ties ? `-${rec.ties}` : ''} over their last ${rec.gamesCounted}` : null;
   const trendStr = (() => {
@@ -401,6 +416,8 @@ function rankingBlurb(row, standingsByFid, scoringRank = new Map()) {
     : null;
 
   const parts = [];
+  const playoffPoints = playoffs?.points?.[row.franchiseId];
+  if (playoffPoints != null) parts.push(`${playoffPoints.toFixed(2)} combined playoff points.`);
   if (recStr && ppgStr) parts.push(`${recStr} at ${ppgStr}.`);
   else if (covered && ppgStr && sRank) parts.push(`Averaging ${ppgStr} over recent weeks, ${ordinal(sRank)} in the league.`);
   else if (ppgStr) parts.push(`Averaging ${ppgStr} over recent weeks.`);
@@ -457,9 +474,14 @@ function buildStandingsSnapshot({ teams, divisions, conferenceOfDivision, standi
 
 // ─── Headline + lede (deterministic fallback voice) ─────────────────
 
-function buildHeadlineAndLede({ teams, rankings, awards, week }) {
+function buildHeadlineAndLede({ teams, rankings, awards, week, playoffs = null }) {
   const top = rankings[0];
   const topTeam = teams.get(top.franchiseId);
+  if (playoffs?.champion) {
+    const lede = [`${topTeam?.name ?? top.franchiseId} won the championship and finish the season on top of the pecking order.`];
+    if (awards.statOfWeek) lede.push(awards.statOfWeek.blurb);
+    return { headline: `${topTeam?.nameShort ?? top.franchiseId} are the champions`, lede: capSentences(lede.join(' '), LEDE_MAX_SENTENCES) };
+  }
   const moverUp = rankings
     .filter(r => r.previousRank != null)
     .sort((a, b) => (b.previousRank - b.rank) - (a.previousRank - a.rank))[0];
@@ -489,20 +511,63 @@ function buildHeadlineAndLede({ teams, rankings, awards, week }) {
   return { headline, lede: capSentences(ledeParts.join(' '), LEDE_MAX_SENTENCES) };
 }
 
+// ─── Playoffs ───────────────────────────────────────────────────────
+
+/**
+ * Which teams the playoffs put on top this week (src/utils/pecking-order-playoffs.mjs),
+ * or null in the regular season. Reads what that rule needs: MFL's brackets,
+ * a combined-score league's frozen field, and — for the issue right after the
+ * last regular-season week, when MFL may not have filled its bracket yet —
+ * the field the final standings seed (the Playoff Odds page's own seeding).
+ */
+async function loadPlayoffs({ league, year, week, dir, weeklyResults, standings, schedule }) {
+  const [feed, leagueJson, frozenField] = await Promise.all([
+    tryLoadJSON(path.join(dir, 'playoff-brackets.json')),
+    tryLoadJSON(path.join(dir, 'league.json')),
+    league.combinedPlayoff ? tryLoadJSON(path.join(projectRoot, 'src', 'data', 'playoff-fields', `${league.slug}-${year}.json`)) : null,
+  ]);
+  let seeded = null;
+  const lastRegularWeek = int(leagueJson?.league?.lastRegularSeasonWeek);
+  if (!league.combinedPlayoff && league.playoffOdds && schedule && lastRegularWeek && week === lastRegularWeek) {
+    const report = finalOddsReport(buildOddsInput({ league: leagueJson, standings, schedule, format: league.playoffOdds }));
+    const ids = (key) => (report?.teams ?? []).filter((t) => t[key] === 1).map((t) => t.franchiseId);
+    seeded = { field: ids('playoff'), byes: ids('bye') };
+  }
+  const playoffs = peckingOrderPlayoffs({ league, feed, weeklyResults, week, seeded, frozenField });
+  if (!playoffs && lastRegularWeek && week >= (league.combinedPlayoff?.qualifiersAfterWeek ?? lastRegularWeek)) {
+    console.warn(`  [warn] ${league.name} Week ${week} is in the playoffs but no playoff field could be read. Using the regular order.`);
+  }
+  return playoffs;
+}
+
 // ─── Main ──────────────────────────────────────────────────────────
 
 export async function generatePeckingOrder({ league, year, week, useAI = false }) {
   const dir = feedDir(league, year);
   const teamsConfig = await loadTeamsConfig(league);
 
-  const [weeklyResults, rawWeekly, standings, schedule] = await Promise.all([
+  const [allResults, rawWeekly, standings, schedule] = await Promise.all([
     loadJSON(path.join(dir, 'weekly-results.json')),
     tryLoadJSON(path.join(dir, 'weekly-results-raw.json')),
     loadJSON(path.join(dir, 'standings.json')),
     tryLoadJSON(path.join(dir, 'schedule.json')),
   ]);
 
-  const pairings = buildPairings(schedule, rawWeekly);
+  // Only the league's own teams: filler pairings add a "BYE" that scores 0.
+  const weeklyResults = {
+    ...allResults,
+    weeks: asArray(allResults?.weeks).map((w) => ({
+      ...w,
+      scores: Object.fromEntries(Object.entries(w.scores ?? {}).filter(([id]) => teamsConfig.teams.has(id))),
+    })),
+  };
+
+  // Head-to-head games past the league's last real week are filler (registry
+  // `realGamesThroughWeek`, Archie's playoffs): no record, streak, margin or
+  // Matchup of the Week may come from them.
+  const realThrough = league.realGamesThroughWeek ?? Infinity;
+  const pastRealGames = week > realThrough;
+  const pairings = new Map([...buildPairings(schedule, rawWeekly)].filter(([wk]) => wk <= realThrough));
 
   let standingsByFid = new Map();
   for (const f of asArray(standings?.leagueStandings?.franchise)) {
@@ -512,17 +577,31 @@ export async function generatePeckingOrder({ league, year, week, useAI = false }
   // a no-op for a league whose MFL standings already carry them.
   standingsByFid = enrichStandingsFromResults(standingsByFid, weeklyResults, pairings, week, { deriveMargin: true });
 
+  if (pastRealGames) {
+    standingsByFid = new Map([...standingsByFid].map(([fid, row]) => {
+      const rec = rollingRecord(pairings, weeklyResults, fid, realThrough, realThrough);
+      return [fid, { ...row, strk: '', h2hw: rec.wins, h2hl: rec.losses, h2ht: rec.ties }];
+    }));
+  }
+
+  const playoffs = await loadPlayoffs({ league, year, week, dir, weeklyResults, standings, schedule });
+
   // A big league writes up only its top N (registry `peckingOrder.topN`); the
-  // rest are still ranked, and shown in their division lists.
-  const topN = league.peckingOrder?.topN ?? null;
+  // rest are still ranked, and shown in their division lists. Its whole
+  // playoff field is written up, even when that is more than N.
+  const topN = league.peckingOrder?.topN ? Math.max(league.peckingOrder.topN, playoffs?.teams.length ?? 0) : null;
 
   // Composite rankings (pure math — lib/pecking-order-math.mjs)
-  const rawRankings = computePeckingOrder({
+  const composite = computePeckingOrder({
     franchiseIds: [...teamsConfig.teams.keys()],
     standingsByFid,
     weeklyResults,
     week,
   });
+
+  // From the issue before the playoffs, teams still playing for the title
+  // come first (Brandon, 2026-12-22).
+  const rawRankings = rankPlayoffTeamsFirst(composite, playoffs);
 
   // Trend vs previous published issue
   const previous = await loadPreviousRankings(league, year, week);
@@ -560,10 +639,10 @@ export async function generatePeckingOrder({ league, year, week, useAI = false }
   // along so the AI fact sheet can reference them; stripped before write.
   const scoringRank = rankBy(namedRankings, (r) => r.metrics.rolling3Ppg);
   const rankings = namedRankings.map(r => {
-    const last3Record = rollingRecord(pairings, weeklyResults, r.franchiseId, week, 3);
+    const last3Record = pastRealGames ? null : rollingRecord(pairings, weeklyResults, r.franchiseId, week, 3);
     const factsForBlurb = { last3Record, streak: parseStreak(standingsByFid.get(r.franchiseId)?.strk) };
     const withFacts = { ...r, factsForBlurb };
-    return { ...withFacts, blurb: rankingBlurb(withFacts, standingsByFid, scoringRank) };
+    return { ...withFacts, blurb: rankingBlurb(withFacts, standingsByFid, scoringRank, playoffs) };
   });
 
   const awards = {
@@ -588,6 +667,7 @@ export async function generatePeckingOrder({ league, year, week, useAI = false }
     rankings,
     awards,
     week,
+    playoffs,
   });
 
   const generatedAt = new Date().toISOString();
@@ -606,6 +686,7 @@ export async function generatePeckingOrder({ league, year, week, useAI = false }
     awards,
     standings: standingsSnapshot,
     ...(topN ? { topN } : {}),
+    ...(playoffs ? { playoffs } : {}),
   };
 
   if (useAI) {
@@ -691,7 +772,9 @@ function round2(x) {
 export function buildGroupMeAnnouncement(issue, teams, league) {
   const top = issue.rankings[0];
   const name = teams.get(top.franchiseId)?.nameMedium ?? top.franchiseId;
-  const hook = top.previousRank == null || top.previousRank === top.rank
+  const hook = issue.playoffs?.champion
+    ? `${name} won it all and finishes #1`
+    : top.previousRank == null || top.previousRank === top.rank
     ? `${name} holds #1`
     : `${name} climbs to #1`;
   // leagueUrl is total in both directions: it strips the prefix on a league's
@@ -817,6 +900,11 @@ async function main() {
       console.log(`  ${path.relative(projectRoot, outPath)} already exists. Pass --regenerate to overwrite.`);
       return;
     }
+  }
+
+  if (opts.week == null && !opts.regenerate && (await championAlreadyNamed(league, year, week))) {
+    console.log(`  [skip] ${league.name}'s final issue already named the ${year} champion. Exiting cleanly.`);
+    return;
   }
 
   // Resolve voice mode: explicit flag wins, otherwise auto on API key.

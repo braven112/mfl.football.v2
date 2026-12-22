@@ -34,6 +34,15 @@ const STATS = [
     value: () => undefined,
     shown: () => [],
   },
+  // Combined playoff points (Archie's) belong to the playoff field only and are
+  // already the card order: masked too, or "leads the league with 199.92
+  // combined playoff points" is checked against three-week PPG and rewritten.
+  {
+    key: 'playoffPoints',
+    words: /\b(?:combined\s+)?(?:playoff|postseason)\s+(?:points?|total|score|scoring)\b|\bcombined\s+(?:points?|total|score)\b/gi,
+    value: () => undefined,
+    shown: () => [],
+  },
   // Most specific first: a match masks its span from the stats after it, so
   // "season scoring margin" is the margin, never season scoring.
   {
