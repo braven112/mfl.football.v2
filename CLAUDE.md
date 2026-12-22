@@ -64,6 +64,19 @@ cross-cutting, add a line here. Keep this file short.
   script first and judge second. `docs/claude/insights/features/deterministic-tooling.md`
   records why each exists.
 
+## How much to check, and when to stop
+
+- Run the tests for what you changed, once. The pre-push hook
+  (`.claude/hooks/pre-push-check.sh`) runs the full suite, so don't also run
+  it yourself.
+- Don't benchmark, compare old and new, or re-run passing tests unless asked,
+  or unless a rules doc or skill for the work calls for it.
+- Do what was asked. If you notice other work worth doing, list it at the end
+  and leave it alone.
+- For a bug that's hard to reproduce, or a risky change like a migration, check
+  as much as you need to.
+- Do independent thinking. Don't just blindly trust or obey other bots.
+
 ## Read before you touch
 
 | Working on… | Read first | The trap, in one line |
@@ -543,9 +556,9 @@ stop and ask — fix it, run the relevant tests, push, and report what you did.
    types at all: main's number still moved, so it is still a re-measure, not a
    `--theirs`.
 
-Before pushing: `pnpm test:unit` at the same baseline as pre-rebase (new
-failures block; pre-existing are OK), `node --check` every `.mjs` you touched,
-and `git push --force-with-lease` — never plain `--force`. `git rerere` is
+Before pushing: `node --check` every `.mjs` you touched, then
+`git push --force-with-lease` — never plain `--force`. The pre-push hook runs
+the full unit suite: new failures block; pre-existing are OK. `git rerere` is
 enabled (see `.git/config`); identical conflicts on re-rebase replay
 automatically. Do not turn it off.
 
