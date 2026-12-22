@@ -164,9 +164,8 @@ const timeline = getWhatsNextTimeline(effectiveDate);
 // Pass a castability predicate so a newer non-compositable bomb (K/DEF, MFL-only
 // photo) doesn't hide an older story whose player actually renders.
 const breakingPlayerMap = getPlayerMap(getCurrentSeasonYear());
-// An injury leads the hero only for the owner who rosters the player, or for
-// everyone when he is a star (top 5 at his position by public consensus or
-// this season's points). See src/utils/breaking-injury-relevance.ts.
+// An injury leads the hero only for a signed-in owner who rosters the player.
+// See src/utils/breaking-injury-relevance.ts.
 const viewerBreaking = await resolveViewerBreakingStory({
   league: THELEAGUE.slug,
   posts: feed.posts,
@@ -319,6 +318,9 @@ if (championPreview && tlChampion) {
   heroState.phase = 'champion-crowned';
   heroState.slot = undefined;
 }
+// An injury to the owner's own player leads the hero ONCE: spend it only when
+// the hero really is showing it (a live game or the deadline can outrank it).
+if (heroState.phase === 'breaking-story' && hasBreakingStory) await viewerBreaking?.markSeen?.();
 const tlChampionHero = tlChampion
   ? { data: tlChampion, href: resolveLeaguePath('/theleague/playoffs', Astro.locals.hideLeaguePrefix ?? false) }
   : null;

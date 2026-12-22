@@ -138,6 +138,9 @@ const slot = 'slot' in state ? state.slot : undefined;
  * whose instruction stops mid-sentence.
  */
 const clampsSummary = state.kind === 'feature' || slot === 'article' || slot === 'column';
+// An injury to the owner's own player leads the hero ONCE. This is where the
+// story really renders, so it is spent here and not when it was found.
+if (state.kind === 'breaking-story' && breaking) await breaking.markSeen?.();
 
 ---
 
