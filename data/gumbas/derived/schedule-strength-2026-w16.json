@@ -2,13 +2,94 @@
   "league": "gumbas",
   "year": 2026,
   "week": 16,
-  "generatedAt": "2026-12-22T05:05:37.538Z",
+  "generatedAt": "2026-12-22T09:09:18.162Z",
   "columnName": "The Gauntlet",
   "weeks": [
     16,
     17
   ],
-  "runIn": [],
+  "runIn": [
+    {
+      "rank": 1,
+      "franchiseId": "0010",
+      "name": "Cobra Kyler",
+      "remainingOppPpg": 150.1,
+      "difficulty": 88,
+      "step": 5,
+      "prevRank": null,
+      "trendDeltaRanks": null
+    },
+    {
+      "rank": 2,
+      "franchiseId": "0011",
+      "name": "SpeedKillz",
+      "remainingOppPpg": 145.9,
+      "difficulty": 74,
+      "step": 4,
+      "prevRank": null,
+      "trendDeltaRanks": null
+    },
+    {
+      "rank": 3,
+      "franchiseId": "0004",
+      "name": "Elementary",
+      "remainingOppPpg": 141.6,
+      "difficulty": 67,
+      "step": 4,
+      "prevRank": 4,
+      "trendDeltaRanks": 1
+    },
+    {
+      "rank": 4,
+      "franchiseId": "0001",
+      "name": "Hail Mary",
+      "remainingOppPpg": 135,
+      "difficulty": 60,
+      "step": 4,
+      "prevRank": 2,
+      "trendDeltaRanks": -2
+    },
+    {
+      "rank": 5,
+      "franchiseId": "0005",
+      "name": "You're in Sample",
+      "remainingOppPpg": 132.3,
+      "difficulty": 60,
+      "step": 4,
+      "prevRank": 5,
+      "trendDeltaRanks": 0
+    },
+    {
+      "rank": 6,
+      "franchiseId": "0003",
+      "name": "Sgt. Hulka's Army",
+      "remainingOppPpg": 129.1,
+      "difficulty": 49,
+      "step": 3,
+      "prevRank": 8,
+      "trendDeltaRanks": 2
+    },
+    {
+      "rank": 7,
+      "franchiseId": "0012",
+      "name": "Bless'm",
+      "remainingOppPpg": 116.9,
+      "difficulty": 36,
+      "step": 2,
+      "prevRank": null,
+      "trendDeltaRanks": null
+    },
+    {
+      "rank": 8,
+      "franchiseId": "0002",
+      "name": "QB Graveyard",
+      "remainingOppPpg": 110.8,
+      "difficulty": 26,
+      "step": 2,
+      "prevRank": null,
+      "trendDeltaRanks": null
+    }
+  ],
   "played": [
     {
       "rank": 1,
@@ -157,10 +238,16 @@
         "cells": [
           {
             "week": 16,
-            "bye": true,
-            "opps": [],
-            "difficulty": null,
-            "step": 0
+            "bye": false,
+            "opps": [
+              {
+                "oppId": "0011",
+                "oppAbbrev": "SK",
+                "difficulty": 60
+              }
+            ],
+            "difficulty": 60,
+            "step": 4
           },
           {
             "week": 17,
@@ -177,10 +264,16 @@
         "cells": [
           {
             "week": 16,
-            "bye": true,
-            "opps": [],
-            "difficulty": null,
-            "step": 0
+            "bye": false,
+            "opps": [
+              {
+                "oppId": "0003",
+                "oppAbbrev": "HULKA",
+                "difficulty": 26
+              }
+            ],
+            "difficulty": 26,
+            "step": 2
           },
           {
             "week": 17,
@@ -197,10 +290,16 @@
         "cells": [
           {
             "week": 16,
-            "bye": true,
-            "opps": [],
-            "difficulty": null,
-            "step": 0
+            "bye": false,
+            "opps": [
+              {
+                "oppId": "0002",
+                "oppAbbrev": "OTB",
+                "difficulty": 49
+              }
+            ],
+            "difficulty": 49,
+            "step": 3
           },
           {
             "week": 17,
@@ -217,10 +316,16 @@
         "cells": [
           {
             "week": 16,
-            "bye": true,
-            "opps": [],
-            "difficulty": null,
-            "step": 0
+            "bye": false,
+            "opps": [
+              {
+                "oppId": "0010",
+                "oppAbbrev": "KYLER",
+                "difficulty": 67
+              }
+            ],
+            "difficulty": 67,
+            "step": 4
           },
           {
             "week": 17,
@@ -237,10 +342,16 @@
         "cells": [
           {
             "week": 16,
-            "bye": true,
-            "opps": [],
-            "difficulty": null,
-            "step": 0
+            "bye": false,
+            "opps": [
+              {
+                "oppId": "0012",
+                "oppAbbrev": "BLESS",
+                "difficulty": 60
+              }
+            ],
+            "difficulty": 60,
+            "step": 4
           },
           {
             "week": 17,
@@ -337,10 +448,16 @@
         "cells": [
           {
             "week": 16,
-            "bye": true,
-            "opps": [],
-            "difficulty": null,
-            "step": 0
+            "bye": false,
+            "opps": [
+              {
+                "oppId": "0004",
+                "oppAbbrev": "ELMT",
+                "difficulty": 88
+              }
+            ],
+            "difficulty": 88,
+            "step": 5
           },
           {
             "week": 17,
@@ -357,10 +474,16 @@
         "cells": [
           {
             "week": 16,
-            "bye": true,
-            "opps": [],
-            "difficulty": null,
-            "step": 0
+            "bye": false,
+            "opps": [
+              {
+                "oppId": "0001",
+                "oppAbbrev": "MARY",
+                "difficulty": 74
+              }
+            ],
+            "difficulty": 74,
+            "step": 4
           },
           {
             "week": 17,
@@ -377,10 +500,16 @@
         "cells": [
           {
             "week": 16,
-            "bye": true,
-            "opps": [],
-            "difficulty": null,
-            "step": 0
+            "bye": false,
+            "opps": [
+              {
+                "oppId": "0005",
+                "oppAbbrev": "YIS",
+                "difficulty": 36
+              }
+            ],
+            "difficulty": 36,
+            "step": 2
           },
           {
             "week": 17,
@@ -396,8 +525,8 @@
   "trapWeeks": [
     {
       "week": 16,
-      "avgDifficulty": null,
-      "step": 0
+      "avgDifficulty": 58,
+      "step": 3
     },
     {
       "week": 17,
