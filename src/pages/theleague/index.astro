@@ -318,6 +318,9 @@ if (championPreview && tlChampion) {
   heroState.phase = 'champion-crowned';
   heroState.slot = undefined;
 }
+// An injury to the owner's own player leads the hero ONCE: spend it only when
+// the hero really is showing it (a live game or the deadline can outrank it).
+if (heroState.phase === 'breaking-story' && hasBreakingStory) await viewerBreaking?.markSeen?.();
 const tlChampionHero = tlChampion
   ? { data: tlChampion, href: resolveLeaguePath('/theleague/playoffs', Astro.locals.hideLeaguePrefix ?? false) }
   : null;
