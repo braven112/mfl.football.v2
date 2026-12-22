@@ -179,8 +179,9 @@ describe('the committed data', () => {
 describe("Archie's combined-score playoff", () => {
   const league = getLeagueBySlug('archies')!;
   const field = JSON.parse(readFileSync('src/data/playoff-fields/archies-2026.json', 'utf8'));
+  const past = JSON.parse(readFileSync('src/data/playoff-fields/archies-past.json', 'utf8'));
   const keys = (franchiseId: string, years: number[], fields: Record<number, any> = { 2026: field }) =>
-    [...combinedPlayoffWeekKeys({ rules: league.combinedPlayoff, seeding: league.standingsSeeding, fields, franchiseId, years })];
+    [...combinedPlayoffWeekKeys({ rules: league.combinedPlayoff, seeding: league.standingsSeeding, fields, past, franchiseId, years })];
 
   it('counts Weeks 15-17 for exactly the 30 qualifiers from 2026 on', () => {
     const inField = field.rows.filter((r: any) => keys(r.id, [2026]).length);
@@ -188,14 +189,40 @@ describe("Archie's combined-score playoff", () => {
     expect(keys(inField[0].id, [2026])).toEqual(['2026|15', '2026|16', '2026|17']);
   });
 
-  it('counts them for every team before 2026, when all were in a playoff tier', () => {
-    const out = field.rows.find((r: any) => !keys(r.id, [2026]).length);
-    expect(keys(out.id, [2025, 2026])).toEqual(['2025|15', '2025|16', '2025|17']);
+  it("before 2026 counts only the championship tier, not the lower tiers", () => {
+    // Tier A in 2025: the top 3 of each of 8 divisions (0044 won its division; 0043 was 9th in its own).
+    expect(keys('0044', [2025])).toEqual(['2025|15', '2025|16', '2025|17']);
+    expect(keys('0043', [2025])).toEqual([]);
+    // 2021 was a bracket: a division winner sat out Week 15.
+    expect(keys('0017', [2021])).toEqual(['2021|16', '2021|17']);
+  });
+
+  it("past fields match the league's own listed finishers and the 2025 bylaws", () => {
+    const read = (y: number, f: string) => JSON.parse(readFileSync(`data/archies/mfl-feeds/${y}/${f}.json`, 'utf8'));
+    const sizes = Object.fromEntries(Object.entries<any>(past.seasons).map(([y, s]) => [y, new Set(Object.values<string[]>(s.weeks).flat()).size]));
+    expect(sizes).toEqual({ 2021: 16, 2022: 12, 2023: 20, 2024: 20, 2025: 24 });
+    // The finishers MFL's league page lists, best combined Weeks 15-17 total first.
+    const finishers: Record<number, string[]> = {
+      2022: ['Mavericks', 'Rhinos', 'Regulators', 'Mafia', 'Eagles'],
+      2023: ['Mavericks', 'Waves', 'Pitbulls', 'Tigers', 'Pandas'],
+      2024: ['Stingers', 'Kraken', 'Snake Eyes', 'Fox'],
+    };
+    for (const [y, names] of Object.entries(finishers)) {
+      const nameOf = new Map(read(+y, 'league').league.franchises.franchise.map((f: any) => [f.id, f.name.trim()]));
+      const weeks = read(+y, 'weekly-results').weeks.filter((w: any) => [15, 16, 17].includes(Number(w.week)));
+      const total = (id: string) => weeks.reduce((s: number, w: any) => s + Number(w.scores[id] ?? 0), 0);
+      const order = [...past.seasons[y].weeks[15]].sort((a, b) => total(b) - total(a)).map((id) => nameOf.get(id));
+      expect(order.slice(0, names.length)).toEqual(names);
+    }
+    // 2025: no Week 15 pairing crosses the top tier.
+    const tier = new Set(past.seasons[2025].weeks[15]);
+    const wk15 = read(2025, 'schedule').schedule.weeklySchedule.find((w: any) => Number(w.week) === 15).matchup;
+    expect(wk15.every((m: any) => tier.has(m.franchise[0].id) === tier.has(m.franchise[1].id))).toBe(true);
   });
 
   it('counts nothing for a season whose field was never frozen, or a league without the format', () => {
     expect(keys(field.rows[0].id, [2027])).toEqual([]);
-    expect(combinedPlayoffWeekKeys({ rules: undefined, seeding: undefined, fields: {}, franchiseId: '0001', years: [2025] }).size).toBe(0);
+    expect(combinedPlayoffWeekKeys({ rules: undefined, seeding: undefined, fields: {}, past: null, franchiseId: '0001', years: [2025] }).size).toBe(0);
   });
 
   it('fills a playoffs only lineup from those weeks, leaves the regular season alone, and starts at most two QBs', () => {
@@ -206,12 +233,12 @@ describe("Archie's combined-score playoff", () => {
     const input = {
       ix: recordBook(history).ix,
       players,
-      franchiseId: '0014',
+      franchiseId: '0044',
       years: [2025],
       slots: lineupSlots((settings.league ?? settings).starters)!,
     };
     const before = allTimeTeam(input);
-    const after = allTimeTeam({ ...input, playoffWeeks: new Set(keys('0014', [2025])) });
+    const after = allTimeTeam({ ...input, playoffWeeks: new Set(keys('0044', [2025])) });
     const regular = variantKey('career', 'starts', 'regular');
     const playoffs = variantKey('career', 'starts', 'playoffs');
     expect(before[playoffs].every((e) => !e.player)).toBe(true);

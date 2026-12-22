@@ -167,6 +167,9 @@ const playoffFields = Object.fromEntries(
       ]),
   ),
 );
+const pastPlayoffField = playoffRules
+  ? await loadLeagueData<any>(`src/data/playoff-fields/${league.slug}-past.json`).catch(() => null)
+  : null;
 const slots = lineupSlots((leagueSettings?.league ?? leagueSettings)?.starters);
 // Today's feed first (an active player's ESPN headshot), then every season
 // the league has played (a retired player's MFL photo and real position).
@@ -194,6 +197,7 @@ const allTime =
           rules: playoffRules,
           seeding: league.standingsSeeding,
           fields: playoffFields,
+          past: pastPlayoffField,
           franchiseId,
           years: h.seasons.map((s) => s.y),
         }),

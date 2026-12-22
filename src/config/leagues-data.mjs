@@ -948,7 +948,7 @@ export const LEAGUES = {
       weeks: [15, 16, 17],
       qualifiersAfterWeek: 14,
       prizes: [2000, 1500, 1000, 500],
-      // Through 2025 every team was in a playoff tier (2025 bylaws, Tiers A-D).
+      // Earlier championship fields: src/data/playoff-fields/archies-past.json.
       qualifiersSince: 2026,
     },
     /**
