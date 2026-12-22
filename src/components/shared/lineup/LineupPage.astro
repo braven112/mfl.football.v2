@@ -853,7 +853,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
       </span>
     </button>
 
-    {fillState.mode !== 'saved' && (
+    {fillState.mode !== 'saved' && !(queuedLineup && fillState.mode === 'read-failed') && (
       <p class:list={['lineup-unsaved-note',
         (fillState.mode === 'read-failed' || fillState.mode === 'saved-from-cache') && 'lineup-unsaved-note--warn']}>
         <svg class="lineup-unsaved-note__icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
@@ -2582,6 +2582,8 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
 
       /** The "NOT submitted yet, we're still trying" note, created or reused. */
       function showQueuedNote(message: string) {
+        // It already says MFL is down; two warnings saying so is one too many.
+        if (data.fillMode === 'read-failed') unsavedNote?.remove();
         let note = pageRoot!.querySelector<HTMLElement>('.lineup-queued-note');
         if (!note) {
           note = document.createElement('p');
