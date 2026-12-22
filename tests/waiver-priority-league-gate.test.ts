@@ -220,11 +220,15 @@ describe('/api/waiver-order refuses a league with no priority order', () => {
 
   it('does not refuse the AFL, which really does run priority', async () => {
     mockUser = { id: 'u1', franchiseId: '0001', leagueId: '19621' };
-    const res = await call();
-    // It may still fail upstream in a test environment with no MFL — what it
-    // must NOT do is answer the "this league has no order" refusal.
-    if (res.status === 404) {
-      expect((await res.json()).usesPriority).not.toBe(false);
+    vi.stubGlobal('fetch', async () =>
+      Response.json({ league: { franchises: { franchise: [{ id: '0001', waiverSortOrder: '1' }] } } }),
+    );
+    try {
+      const res = await call();
+      expect(res.status).toBe(200);
+      expect((await res.json()).order).toHaveLength(1);
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 });
