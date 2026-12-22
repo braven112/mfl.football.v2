@@ -38,7 +38,7 @@ const WORKFLOW = readFileSync(
 );
 
 describe('the rollup workflow is wired to the release, not only to the clock', () => {
-  it('fires on the release tag /promote pushes', () => {
+  it('fires on a release tag', () => {
     expect(WORKFLOW).toMatch(/push:\s*\n\s*tags:\s*\n\s*- 'v\*'/);
   });
 

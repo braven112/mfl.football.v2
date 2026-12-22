@@ -83,7 +83,7 @@ players ×27`, a pnpm package, `data/<league>/mfl-feeds/*/<file>`). It runs
 report-only in `postbuild` on every build, and with `--enforce` in CI's
 `Function size` job, which fails above `BUDGET_MB` (240). The 10 MB of headroom
 is for data growth: feeds grow weekly in season and bot sync commits to `main`
-open no PR, so the staging push run is the first to see it.
+open no PR, so the next PR's run is the first to see it.
 
 When it goes red, do not just trim the nearest file. About three quarters of the
 function (231 MB measured 2026-10-29) is league data — compiled feed globs in
@@ -253,9 +253,16 @@ itself:
   promotion, for a reason that reads like a broken check rather than a real
   finding, which is the fastest way to teach someone to wave a gate through.
 
+(Both workflows and the `staging` branch were retired 2026-12-22; the lesson
+stands.)
+
 So: **if a job pushes commits or tags, that job's checkout carries
 `ssh-key: ${{ secrets.DEPLOY_KEY }}`.** This is not about permission — the
 default token can push fine — it is about whether anything downstream notices.
+Since 2026-12-22 it is ALSO about permission for any push to `main`: the deploy
+key is the only actor allowed past `main`'s required **Release steps** check
+(`docs/claude/staging-sites.md` § Release steps), so a bot pushing to `main`
+with the default token is refused outright.
 
 Pushing is **three** mechanisms, not one, and a guard that knows only the first
 passes the rest by never looking at them: `git push` in a `run:` step, the

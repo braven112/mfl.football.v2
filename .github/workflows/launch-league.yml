@@ -1,8 +1,8 @@
 name: Launch League
 
 # Builds a new league from a League Launcher spec and pushes it to its own
-# branch, `launch/<slug>`, cut from `staging`. Nothing merges by itself: the
-# Launcher page links "Open PR to staging", and the PR's preview build is the
+# branch, `launch/<slug>`, cut from `main`. Nothing merges by itself: the
+# Launcher page links "Open PR", and the PR's preview build is the
 # review. Dispatched by /api/admin/league-launcher/launch; can also be run by
 # hand with a spec, which is why scripts/new-league.mjs re-validates it.
 on:
@@ -31,12 +31,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Checkout staging
+      - name: Checkout main
         uses: actions/checkout@v6
         with:
           # Deploy key, so the branch push starts CI (tests/workflow-push-triggers-ci.test.ts).
           ssh-key: ${{ secrets.DEPLOY_KEY }}
-          ref: staging
+          ref: main
           fetch-depth: 1
 
       - name: Setup pnpm + Node + install
@@ -74,4 +74,4 @@ jobs:
       - name: Link the PR
         run: |
           echo "### Open the PR" >> "$GITHUB_STEP_SUMMARY"
-          echo "https://github.com/${{ github.repository }}/compare/staging...launch/${{ steps.slug.outputs.slug }}?expand=1" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/${{ github.repository }}/compare/main...launch/${{ steps.slug.outputs.slug }}?expand=1" >> "$GITHUB_STEP_SUMMARY"

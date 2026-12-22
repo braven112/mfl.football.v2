@@ -1,10 +1,19 @@
-Stabilize `main` for the week's promotion: review everything queued on `staging`
-at once for the things a per-PR review cannot see, rehearse the production
-build, and return a **GO or NO-GO**. This is the gate — the promotion does not
-run without a GO.
+Review the last week of production at once for the things a per-PR review
+cannot see, and turn what it finds into fixes and follow-ups. **Not a gate.**
+Since the staging branch was retired (2026-12-22), every `/live` merge IS a
+release, so there is no promotion left to hold back; this is the weekly
+cross-feature pass the release train was partly built for, run after the fact.
 
-Run it Monday, so there is a day to act before Tuesday's promotion.
-`/release-review`, or `/release-review --base main --head staging`.
+Run it Monday. `/release-review`, or `/release-review --since 2026-12-15`.
+
+**Reading the rest of this file now:** "the range" is the week's commits on
+`main`; "blocks promotion" means **fix now**, in a PR shipped through `/live`
+the same day (a stored-shape incompatibility or a regression is already live);
+"fix before promotion" means fix in this week's cleanup PR; the GO / NO-GO
+verdict becomes a list of what was fixed and what was filed. Staging no longer
+runs ahead of production, so step 1b's question is narrower: a changed stored
+shape must still be readable by the deployment it replaces, for as long as a
+rollback to it is possible.
 
 ## What this is, and what it is not
 
@@ -41,15 +50,13 @@ Six things qualify:
 ## Step 0: Resolve the range
 
 ```bash
-git fetch origin main staging 2>/dev/null
+git fetch origin main
+BASE=$(git rev-list -1 --before="7 days ago" origin/main)   # or --since's date
+HEAD=origin/main
 ```
 
-Default range is `origin/main...origin/staging` — everything on the train and
-not yet in production. Honor `--base` / `--head` if given.
-
-**If `staging` does not exist yet** (the release train isn't built — see
-`docs/plans/staging-release-process.md`), fall back to `origin/main...HEAD` and
-say so in one line. The skill is useful against any accumulated branch.
+The range is everything that reached production in the last week. Leave out the
+bot data commits (`chore: …` from the sync bots); they are not features.
 
 Establish the shape before reading anything:
 

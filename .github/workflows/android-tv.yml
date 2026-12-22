@@ -17,7 +17,7 @@ on:
       - 'android-tv/**'
       - '.github/workflows/android-tv.yml'
   push:
-    branches: [main, staging]
+    branches: [main]
     paths:
       - 'android-tv/**'
       - '.github/workflows/android-tv.yml'

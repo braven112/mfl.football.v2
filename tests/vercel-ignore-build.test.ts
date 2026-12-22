@@ -15,7 +15,7 @@ import { execFileSync } from 'child_process';
 import { mkdtempSync, copyFileSync, rmSync, realpathSync, symlinkSync, readFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { decide, liveDataOnly, BUILD, SKIP, STAGING_BRANCH, DEMO_BRANCH } from '../scripts/vercel-ignore-build.mjs';
+import { decide, liveDataOnly, BUILD, SKIP, DEMO_BRANCH } from '../scripts/vercel-ignore-build.mjs';
 
 /** Minimal preview env with everything the PR lookup needs. */
 const previewEnv = (overrides: Record<string, string> = {}) => ({
@@ -94,49 +94,17 @@ describe('the actual policy', () => {
     expect(code).toBe(SKIP);
   });
 
-  it('builds the staging branch with no PR — the staging sites alias it', async () => {
-    // staging.theleague.us / staging.afl-fantasy.com are pinned to this branch's
-    // latest deployment. Skipping its build silently serves stale code on all
-    // three staging sites, and a skip only ever shows as CANCELED.
-    const { code, reason } = await decide(
-      previewEnv({ VERCEL_GIT_COMMIT_REF: STAGING_BRANCH }),
-      stubFetch([]),
-      noGit,
-    );
-    expect(code).toBe(BUILD);
-    expect(reason).toContain(STAGING_BRANCH);
-  });
-
-  it('decides staging without asking GitHub at all', async () => {
-    // A GitHub outage or a 403 must never be able to stall a test-site
-    // deploy, so the branch check sits ahead of the network call.
-    let called = false;
-    const spy: typeof fetch = async (input) => {
-      called = true;
-      return stubFetch([])();
-    };
-    const { code } = await decide(
-      previewEnv({ VERCEL_GIT_COMMIT_REF: STAGING_BRANCH }),
-      spy,
-      noGit,
-    );
-    expect(code).toBe(BUILD);
-    expect(called).toBe(false);
-  });
-
-  it('exempts ONLY staging — a lookalike branch still needs its PR', async () => {
-    for (const ref of [`${STAGING_BRANCH}-2`, `claude/${STAGING_BRANCH}`, 'stage']) {
-      const { code } = await decide(
-        previewEnv({ VERCEL_GIT_COMMIT_REF: ref }),
-        stubFetch([]),
-      );
-      expect(code, `${ref} must not inherit the staging exemption`).toBe(SKIP);
-    }
+  it('gates the retired staging branch like any other — the staging sites follow PR previews now', async () => {
+    // Staging was retired 2026-12-22; staging.theleague.us and its siblings are
+    // aliased to whichever PR preview is being tested (docs/claude/staging-sites.md),
+    // so a push to a `staging` branch with no PR must not cost a build.
+    const { code } = await decide(previewEnv({ VERCEL_GIT_COMMIT_REF: 'staging' }), stubFetch([]));
+    expect(code).toBe(SKIP);
   });
 
   it('builds the demo branch with no PR, without asking GitHub — the demo sites alias it', async () => {
-    // *.demo.mfl.football is pinned to this branch the way the staging sites
-    // are pinned to staging (docs/plans/custom-site-demo.md).
+    // *.demo.mfl.football is pinned to this branch's latest deployment
+    // (docs/plans/custom-site-demo.md).
     let called = false;
     const spy: typeof fetch = async () => {
       called = true;
@@ -256,7 +224,7 @@ describe('the CLI guard must not fail closed', () => {
 /**
  * Phase 2 of "Data syncs without a Vercel build": a commit that only carries
  * data the roster sync already made live through the league-data pointer
- * skips its build — on production and on the staging merge-down — and
+ * skips its build on production, and
  * anything else in range builds.
  */
 describe('commits whose data is already live', () => {
@@ -303,13 +271,10 @@ describe('commits whose data is already live', () => {
     }
   });
 
-  it('skips the staging merge-down that carries only marked commits', async () => {
-    const res = await decide(
-      previewEnv({ VERCEL_GIT_COMMIT_REF: STAGING_BRANCH }),
-      stubFetch([]),
-      fakeGit([MARKED, MARKED], [ADP]),
-    );
+  it('applies to production only — a preview carrying only marked commits still asks its PR', async () => {
+    const res = await decide(previewEnv(), stubFetch([]), fakeGit([MARKED, MARKED], [ADP]));
     expect(res.code).toBe(SKIP);
+    expect(res.reason).toMatch(/no open PR/);
   });
 
   it('fails open: any git error, an empty range or FORCE_PREVIEW_BUILD builds', async () => {
@@ -317,7 +282,7 @@ describe('commits whose data is already live', () => {
     expect((await decide({ VERCEL_ENV: 'production' }, stubFetch([]), fakeGit([], []))).code).toBe(BUILD);
     expect((await decide({ VERCEL_ENV: 'production' }, stubFetch([]), fakeGit([MARKED], []))).code).toBe(BUILD);
     expect(
-      (await decide(previewEnv({ VERCEL_GIT_COMMIT_REF: STAGING_BRANCH, FORCE_PREVIEW_BUILD: '1' }), stubFetch([]), fakeGit([MARKED], [ADP]))).code,
+      (await decide({ VERCEL_ENV: 'production', FORCE_PREVIEW_BUILD: '1' }, stubFetch([]), fakeGit([MARKED], [ADP]))).code,
     ).toBe(BUILD);
   });
 

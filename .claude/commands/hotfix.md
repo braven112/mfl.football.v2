@@ -272,6 +272,23 @@ Recover the preview hostname from the `Vercel Preview Comments` check run on the
 head SHA, then read it with `mcp__Vercel__web_fetch_vercel_url` — preview
 deployments are auth-protected and plain `curl` gets a 401.
 
+**Record the release steps, then merge.** `main` is production and its
+required **Release steps** check (`scripts/release-steps-check.mjs`) refuses
+any PR without a marker, with no admin bypass. A hotfix writes its own, once
+steps 0–5 are done and the preview confirms the fix:
+
+```bash
+BODY="$(gh api repos/{owner}/{repo}/pulls/<PR> --jq .body)"
+gh api -X PATCH repos/{owner}/{repo}/pulls/<PR> -f body="$BODY
+
+<!-- release-steps: hotfix -->"
+```
+
+There is no pushing a hotfix commit straight to `main` any more: the rule
+refuses it. The PR is the fast path, and it costs one CI run. The game-day
+blackout does not apply to a hotfix; production broken during games is exactly
+when it ships.
+
 Approve and enable auto-merge:
 
 ```bash
@@ -336,10 +353,11 @@ reason this command exists rather than ending at `/live`.
 immediately rather than forward-fixing a second time under pressure:
 
 ```bash
-git revert <squash-sha> && git push origin main   # or: gh pr create for the revert
+git revert <squash-sha>   # on a branch, as a PR marked <!-- release-steps: hotfix -->
 ```
 
-Then say plainly that the hotfix did not work and what you're doing next. A
+Faster still: Vercel instant rollback to the production deployment from
+before the merge, then the revert PR at leisure. Then say plainly that the hotfix did not work and what you're doing next. A
 second hurried fix on top of a failed one is how a 10-minute outage becomes an
 hour.
 
@@ -404,7 +422,7 @@ push landed rather than assuming it:
 ```bash
 git add docs/claude/followups/<file>.md
 git commit -m "docs: follow-up brief for hotfix <slug>"
-git push origin main          # or a tiny follow-on PR if main is protected
+git push origin HEAD:docs/followup-<slug>   # then a PR marked <!-- release-steps: hotfix -->
 git fetch origin main && git cat-file -e origin/main:docs/claude/followups/<file>.md \
   && echo "brief is on origin/main"
 ```

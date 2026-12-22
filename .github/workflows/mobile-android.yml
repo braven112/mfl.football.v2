@@ -5,18 +5,18 @@ name: MFL Live mobile (Android)
 # The build runs HERE, on the GitHub runner (`eas build --local`), not on
 # Expo's servers. Expo's free plan allows a fixed number of cloud Android
 # builds a month and this repo used them all up in a day (2026-10-27): every
-# app push to staging started one, and most were overtaken by the next push
+# app push started one, and most were overtaken by the next push
 # before anyone installed them. A local build is not counted against that
 # quota. It still signs with the keystore EAS holds (fetched with EXPO_TOKEN),
 # so an APK built here installs over one built on expo.dev.
 #
 #   pull request  -> type-check only
-#   push          -> (staging only) type-check only; a build is a deliberate act
+#   push          -> (main only) type-check only; a build is a deliberate act
 #   Run workflow  -> type-check, then build `preview` (installable APK) or
 #                    `production` (signed AAB for Play), here or (runner:
 #                    expo) on EAS as before
 #
-# A preview APK built from staging is published to the rolling `mobile-preview` prerelease, so
+# A preview APK built from main is published to the rolling `mobile-preview` prerelease, so
 # the newest test build always downloads from one fixed link:
 #   https://github.com/<repo>/releases/download/mobile-preview/mfl-football.apk
 # A production AAB is attached to the run as an artifact.
@@ -34,9 +34,8 @@ on:
       - 'packages/shared-utils/src/nfl-team-colors.ts'
       - '.github/workflows/mobile-android.yml'
   push:
-    # Staging only: a release fast-forwards main to a commit staging already
-    # built, so a main trigger would spend a second build on the same APK.
-    branches: [staging]
+    # `main` is production; every app change reaches it through a PR.
+    branches: [main]
     paths:
       - 'apps/mobile/**'
       - 'packages/shared-types/**'
@@ -152,7 +151,7 @@ jobs:
           echo "OUT=$OUT" >> "$GITHUB_ENV"
 
       - name: Publish the test APK
-        if: env.HAS_EXPO_TOKEN == 'true' && inputs.runner == 'github' && inputs.profile == 'preview' && github.ref == 'refs/heads/staging'
+        if: env.HAS_EXPO_TOKEN == 'true' && inputs.runner == 'github' && inputs.profile == 'preview' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

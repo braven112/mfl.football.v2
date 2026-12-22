@@ -311,6 +311,19 @@ the user preview links to the surfaces that show it, in light and dark.
 ### 9. Merge
 
 No approval step and no adjudication — there are no findings to adjudicate.
+Merging to `main` is a production release, so record that this command's gate
+(step 2), tests and visual look are done. The required **Release steps** check
+refuses the PR without it, and admins cannot bypass that. Never write it on a
+diff step 2 did not pass; that PR goes through `/live`.
+
+```bash
+BODY="$(gh api repos/{owner}/{repo}/pulls/<PR_NUMBER> --jq .body)"
+gh api -X PATCH repos/{owner}/{repo}/pulls/<PR_NUMBER> \
+  -f body="$BODY
+
+<!-- release-steps: publish-assets -->"
+```
+
 Wait for checks, then merge:
 
 ```bash

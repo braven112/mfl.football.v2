@@ -6,12 +6,12 @@ name: Visual tests
 # snapshots). Advisory, not required: a visual change is often the point of a
 # PR, so a red run means "look at the report", not "this is broken".
 #
-#   - PR into staging/main: compare. A diff fails the job and uploads the
+#   - PR into main: compare. A diff fails the job and uploads the
 #     Playwright report (expected / actual / diff side by side) as an artifact.
 #     A story with no baseline yet passes and attaches its first screenshot.
-#   - Push to staging: whatever merged was reviewed on its PR, so its renders
+#   - Push to main: whatever merged was reviewed on its PR, so its renders
 #     become the new baselines (written to `visual-baselines`, never to
-#     staging's own history — ~460 PNGs would bloat every clone).
+#     main's own history — ~460 PNGs would bloat every clone).
 #   - Run workflow (workflow_dispatch) with `update` ticked: rebuild the
 #     baselines from that ref, e.g. after a Playwright/Chromium bump.
 #
@@ -19,7 +19,7 @@ name: Visual tests
 # browser build, which is why they are written HERE and never from a laptop.
 on:
   pull_request:
-    branches: [staging, main]
+    branches: [main]
     types: [opened, ready_for_review, synchronize, reopened]
     # Everything a story can render (the import closure of stories/ plus the
     # asset trees), minus the bot-written feeds that churn daily and render
@@ -57,7 +57,7 @@ on:
       - 'scripts/visual/**'
       - '.github/workflows/visual-tests.yml'
   push:
-    branches: [staging]
+    branches: [main]
     paths:
       - 'stories/**'
       - '.storybook/**'
@@ -133,8 +133,8 @@ jobs:
         run: pnpm build:storybook
 
       # The baselines branch is checked out INTO the screenshot directory. It
-      # is an orphan branch (no shared history with staging), so a clone of
-      # staging never pulls a screenshot. It does not exist until the first
+      # is an orphan branch (no shared history with main), so a clone of
+      # main never pulls a screenshot. It does not exist until the first
       # update run creates it; until then every story compares as "new".
       - name: Check out baselines
         continue-on-error: true
@@ -158,7 +158,7 @@ jobs:
       # deploy key. The baselines checkout is shallow, and git refuses to fetch
       # from a shallow repo without --update-shallow ("shallow roots are not
       # allowed to be updated"), which left FETCH_HEAD empty and the push
-      # failing on every staging run, so the baselines never advanced.
+      # failing on every baseline run, so the baselines never advanced.
       - name: Push baselines
         if: env.UPDATE == 'true'
         run: |
@@ -196,5 +196,5 @@ jobs:
           {
             echo "### Visual changes found"
             echo "Download **visual-report** from this run's Artifacts and open index.html to see expected / actual / diff."
-            echo "If the changes are intended, merge — the baselines update when this lands on staging."
+            echo "If the changes are intended, merge — the baselines update when this lands on main."
           } >> "$GITHUB_STEP_SUMMARY"

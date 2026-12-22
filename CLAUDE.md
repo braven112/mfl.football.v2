@@ -216,6 +216,21 @@ extension, which MFL accepts only from a commissioner login: it writes through
 `src/utils/rate-limit.ts`, and run any server-side fetch of a user-supplied
 URL through `src/utils/url-guard.ts#validatePublicUrl`.
 
+## Releasing to production — `/live`, every time
+
+`main` IS production: the staging branch was retired 2026-12-22, PRs merge
+straight into `main`, and a merge is a release. **Every release runs `/live`'s
+steps, whether or not anyone typed `/live`** (Brandon, 2026-12-22): "ship it",
+"release", "merge it", "push to prod" all mean `/live`. The only other way in is
+`/hotfix`, for production broken right now (and `/publish-assets`, for a diff
+its gate proves is artwork only). This is enforced by GitHub, not by
+memory: each command writes a marker into the PR body when its steps are done,
+and `main` requires the **Release steps** check that reads it, with only the
+bots' deploy key allowed past — not admins, so not a Claude session acting as
+Brandon either. Never write the marker without running the steps. Before you
+send Brandon a preview link, point the staging addresses at that PR so he stays
+signed in (`docs/claude/staging-sites.md` § Which deployment they show).
+
 ## Preview builds require an open PR
 
 `vercel.json`'s `ignoreCommand` runs `scripts/vercel-ignore-build.mjs`, which
@@ -225,8 +240,9 @@ and preview builds from work-in-progress pushes were the bulk of the count — o
 branch built four times in 19 minutes. Production is gated in exactly one
 case: a roster-sync commit marked `[league-data: <overlay>]` whose every
 changed file the live league-data pointer carries is already serving, so it
-skips (as does the staging merge-down carrying only such commits;
-`liveDataOnly`, phase 2 of the data-sync plan). Anything else in range builds.
+skips (`liveDataOnly`, phase 2 of the data-sync plan). Anything else in range
+builds. No branch other than `demo` is exempt: the staging addresses show PR
+previews by alias and cost no build (`docs/claude/staging-sites.md`).
 
 - A skipped build shows as **`CANCELED`**, not as its own status. The build log
   is the only place it says why (`[ignore-build] SKIP — no open PR for …`).
@@ -524,12 +540,9 @@ read. Depth now lives behind a link, not in a longer announcement.
 
 ## Merge conflicts — always rebase, resolve autonomously
 
-Only Brandon and Claude commit here. **Rebase onto the branch the PR targets
-(never merge)**: `origin/staging` for feature work, `origin/main` for a
-hotfix. With no PR yet, use the branch it will target (`/live` defaults to
-`staging`). Rebasing a staging-based branch onto `main` drags staging's
-unreleased commits into the PR. Below, "main" means that base branch. Do not
-stop and ask — fix it, run the relevant tests, push, and report what you did.
+Only Brandon and Claude commit here. **Rebase onto `origin/main` (never
+merge)** — every PR targets `main`. Do not stop and ask — fix it, run the
+relevant tests, push, and report what you did.
 
 1. **`package.json`** — union both sides. `.gitattributes` declares
    `merge=union`; if union duplicates a key, keep the newer version spec.

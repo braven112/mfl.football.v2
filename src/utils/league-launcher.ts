@@ -269,11 +269,11 @@ export async function reviewWithClaude(
   }
 }
 
-/** The repo's compare page for a branch — one click to open the PR to staging. */
+/** The repo's compare page for a branch — one click to open the PR to main. */
 export function branchPrUrl(branch: string): string {
   const owner = process.env.GH_REPO_OWNER ?? 'braven112';
   const repo = process.env.GH_REPO_NAME ?? 'mfl.football.v2';
-  return `https://github.com/${owner}/${repo}/compare/staging...${branch.split('/').map(encodeURIComponent).join('/')}?expand=1`;
+  return `https://github.com/${owner}/${repo}/compare/main...${branch.split('/').map(encodeURIComponent).join('/')}?expand=1`;
 }
 
 /** The compare page for a launch branch (`launch/<slug>`). */

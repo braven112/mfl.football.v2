@@ -93,7 +93,7 @@ describe('data gaps', () => {
     const issue = gapIssue({ leagueSlug: 'theleague', question: 'Q?', missing: 'M.', steps: ['step one'] });
     expect(issue.labels).toEqual(['buck-data-gap']);
     expect(issue.body).toContain('Q?');
-    expect(issue.body).toContain('staging');
+    expect(issue.body).toContain('Open a PR to `main`');
     // The signature takes no chat text and no author: nothing private can leak into a public repo.
     expect(gapIssue.length).toBe(1);
   });

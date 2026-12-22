@@ -3,6 +3,11 @@
 Stable staging hostnames for TheLeague and the AFL, so a browser session
 survives a deploy.
 
+**Since 2026-12-22 there is no staging branch.** PRs merge straight into
+`main`, which is production, and the staging hosts are the **test slot**: they
+show whichever PR preview Brandon is testing, so he stays signed in from one
+PR to the next (Brandon, 2026-12-22). See *Which deployment they show* below.
+
 ## Why they exist
 
 `createSessionCookie` (`src/utils/session.ts`) sets `session_token` with
@@ -49,30 +54,74 @@ like `mfl.football` itself. Mapping a shared host to a slug would rewrite every
   invariants a staging host cannot meet: a `www.` twin
   (`tests/leagues-registry.test.ts`) and prefix-strip redirects in `vercel.json`
   (`tests/league-url-prefix.test.ts`).
-- **`STAGING_BRANCH`** in `scripts/vercel-ignore-build.mjs`. The `staging`
-  branch is exempt from the no-PR build gate, and is the only exemption: the
-  three domains are pinned to its latest deployment, so a skipped build serves
-  stale code on all three staging sites with no signal (a skip shows as
-  `CANCELED`; only the build log says why). The check runs *before* the GitHub
-  call so an API outage can never stall a test-site deploy.
+Guard: `tests/league-staging-domains.test.ts` (host map, rewrite, and the
+separation from `domains`/`canonicalDomain`/`vercel.json`, in both directions).
 
-Guards: `tests/league-staging-domains.test.ts` (host map, rewrite, and the
-separation from `domains`/`canonicalDomain`/`vercel.json`, in both directions)
-and `tests/vercel-ignore-build.test.ts`.
+## Which deployment they show
+
+The hosts follow no branch. Each one is a Vercel alias, pointed by hand at the
+PR preview being tested, so the session cookie (set on the HOST) survives from
+one PR to the next.
+
+**Before sending Brandon a preview link, point every staging host at that PR's
+newest READY preview deployment:**
+
+1. Find the deployment: Vercel `list_deployments` for project
+   `prj_Ab677jUnJXlKpHmVLaAYeJIbdG9E`, `branch` = the PR's branch, newest with
+   state `READY`. (No `VERCEL_TOKEN` exists in the repo's secrets, so this is a
+   Claude step through the Vercel MCP, not a workflow.)
+2. For EACH host `stagingHosts()` returns (`src/config/leagues-data.mjs` —
+   never a typed list), call Vercel `assign_alias` with that deployment id and
+   `{"alias": "<host>"}`. The alias moves off whatever it pointed at before.
+3. Link the exact page on each league's staging host (`stagingDomains[0]`,
+   with the league prefix dropped; `staging.mfl.football/<slug>/…` for a league
+   without its own), and say which PR is on the slot.
+
+Rules that come with a single slot:
+
+- **One PR at a time.** Each preview message names the PR on the slot;
+  "put #1234 on staging" moves it. A second slot (`staging2.*`) is a
+  registry + DNS + Vercel change, only if Brandon asks for one.
+- **A push to the PR makes a NEW deployment, and the alias does not follow.**
+  Re-point the slot after each push you want him to see.
+- **It costs no build.** The alias reuses the preview the PR already built;
+  `scripts/vercel-ignore-build.mjs` no longer exempts any staging branch.
+
+## Release steps
+
+Every PR into `main` is a production release, and every release runs `/live`'s
+steps (or `/hotfix`'s when production is broken right now), whether or not
+anyone typed the command (Brandon, 2026-12-22).
+
+- `/live` step 8b and `/hotfix` write `<!-- release-steps: live -->` /
+  `<!-- release-steps: hotfix -->` into the PR body once their steps are done.
+  `/publish-assets` writes its own, only for a diff its gate proves is artwork.
+- `.github/workflows/release-steps.yml` runs `scripts/release-steps-check.mjs`
+  on every PR into `main` and fails without a marker. Guard:
+  `tests/release-steps-check.test.ts`.
+- A GitHub ruleset on `main` ("Require release steps") requires that check,
+  with the **deploy key as the only bypass**. Not admins: Claude sessions act
+  as Brandon's account, and the older "Protect main" ruleset lets admins bypass
+  everything, which is how hotfixes used to be pushed straight to `main`.
+- Why GitHub and not a Claude Code hook: `.claude/settings.json` hooks load
+  only when a session STARTS inside the repo folder, and most project threads
+  start outside it, so a hook would be skipped exactly when it mattered.
+- Every workflow that pushes to `main` checks out with the deploy key
+  (`tests/workflow-push-triggers-ci.test.ts`), which is what keeps data syncs
+  flowing past the rule. A new bot that pushes with any other credential is
+  refused.
 
 ## One-time manual setup
 
 Not doable from code — Vercel's MCP surface has no domain or env-var tool.
 
-1. **Branch:** `git fetch origin main && git checkout -B staging origin/main &&
-   git push -u origin staging`.
-2. **DNS:** at each registrar, `CNAME staging → cname.vercel-dns.com` for
+1. **DNS:** at each registrar, `CNAME staging → cname.vercel-dns.com` for
    `theleague.us`, `afl-fantasy.com`, `mfl.football`.
-3. **Vercel → project `mfl.football.v2` → Settings → Domains:** add all three
-   `staging.*` hosts, and on each set **Git Branch = `staging`** (REST equivalent:
-   `PATCH /v9/projects/{id}/domains/{domain}` with `{"gitBranch":"staging"}`).
-   That pins the domain to the newest `staging` deployment.
-4. **Preview env vars:** confirm the **Preview** scope carries `JWT_SECRET` and
+2. **Vercel → project `mfl.football.v2` → Settings → Domains:** add all three
+   `staging.*` hosts with **no Git Branch**. A git branch on the domain would
+   re-pin it to that branch's newest deployment on every push and undo the
+   alias (*Which deployment they show*).
+3. **Preview env vars:** confirm the **Preview** scope carries `JWT_SECRET` and
    the Upstash credentials (Production and Preview are separate scopes; a new
    environment inherits nothing). `JWT_SECRET` is the one that must be set —
    and the symptom is **login failing**, not sessions quietly expiring.
@@ -208,6 +257,7 @@ guard from `postAsBot`, someone adds a second sender a year from now.
 - **Not a closed world.** The nav league switcher goes through `leagueOrigin`,
   which is `canonicalDomain` by design, so switching leagues from
   `staging.theleague.us` lands on production `www.afl-fantasy.com`.
+- **Not production's code.** They show a PR that has not merged yet.
 - **Not fresh data.** `VERCEL_ENV=preview` runs the slim prebuild — 19 of 21
   steps skipped, committed artifacts read instead. Set `PREBUILD_FULL=1` if a
   test needs live feeds.

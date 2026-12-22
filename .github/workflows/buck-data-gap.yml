@@ -4,7 +4,7 @@ name: Buck data gap
 # chat because the record does not hold what was asked, the Buck chat lane
 # (scripts/buck-chat-listen.ts) files an issue labeled `buck-data-gap` and
 # dispatches this workflow with its number. A Claude Code session then builds
-# the missing data or Ask the History ability and opens a PR to `staging` for
+# the missing data or Ask the History ability and opens a PR to `main` for
 # Brandon to review (Brandon, 2026-12-12). It never merges.
 #
 # Budget lives in the lane, not here: at most one gap a day across every
@@ -54,10 +54,10 @@ jobs:
           fi
           echo "branch=claude/buck-data-gap-${ISSUE}" >> "$GITHUB_OUTPUT"
 
-      - name: Checkout staging
+      - name: Checkout main
         uses: actions/checkout@v6
         with:
-          ref: staging
+          ref: main
           fetch-depth: 0
 
       - name: Setup pnpm + Node + install
@@ -81,7 +81,7 @@ jobs:
             It describes a league-history question Buck Archives (Ask the History) could not answer
             because data or an ability is missing.
 
-            You are on branch ${{ steps.issue.outputs.branch }}, cut from `staging`. Follow CLAUDE.md
+            You are on branch ${{ steps.issue.outputs.branch }}, cut from `main`. Follow CLAUDE.md
             and the rules docs it routes to. Build the smallest complete change that lets Buck answer
             this kind of question, for every league that has the data. Add or update tests, and run
             `pnpm vitest run` on the files you touched.
@@ -90,7 +90,7 @@ jobs:
             secrets, workflows, auth, or anything unrelated to Ask the History and its datasets.
 
             When done: commit, `git push -u origin ${{ steps.issue.outputs.branch }}`, and open a PR
-            with `gh pr create --base staging` whose body starts with "Closes #${{ inputs.issue }}"
+            with `gh pr create --base main` whose body starts with "Closes #${{ inputs.issue }}"
             and says what was missing, what you built, and how you tested it. Never merge.
             If the gap cannot be closed from data we have (MFL never recorded it), do not open a PR:
             comment on the issue explaining why instead.

@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 /**
- * Is today a day we must NOT promote staging to production?
+ * Is today a day we should NOT release to production?
  *
- * The release train ships Tuesdays (docs/plans/staging-release-process.md), and
- * on a normal Tuesday every rule here passes. This exists for the other cases:
- * an ad-hoc promotion, a Tuesday that happens to be Thanksgiving week, a
- * release the day the MFL league year rolls over.
+ * `/live` runs this before it merges (a merge into `main` is a release since
+ * the staging branch was retired 2026-12-22). A blackout is a question for
+ * Brandon, not a refusal: he overrides it when a release is worth it.
  *
  * A script rather than a paragraph in the skill, for the reason CLAUDE.md gives
  * under *Prefer the mechanical path*: a date rule that lives in prose is a rule
@@ -215,7 +214,7 @@ export function resolveBlackout(now = new Date()) {
   //
   // TheLeague's draft is NOT covered here: its date lives in the league-events
   // registry rather than an .mjs this script can import. That gap is stated in
-  // the /promote skill as a human check rather than silently omitted.
+  // the /live skill as a human check rather than silently omitted.
   try {
     const aflDraft = isoOf(aflNationalLeagueDraft(today.year));
     const draftGap = daysBetween(today.iso, aflDraft);

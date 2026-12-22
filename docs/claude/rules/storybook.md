@@ -597,12 +597,12 @@ its modes with Playwright and compares against baselines.
 - **Baselines live on the orphan `visual-baselines` branch**, never in
   staging or main history (~460 PNGs, ~47 MB, rewritten on every accepted
   change). CI checks it out into `tests/visual/__screenshots__/` (gitignored).
-- **PR into staging/main (non-draft):** compare. A diff fails the job and
+- **PR into main (non-draft):** compare. A diff fails the job and
   uploads the `visual-report` artifact — open its `index.html` for expected /
   actual / diff. A story with no baseline yet passes and attaches its first
   screenshot. The check is advisory, not required: a visual change is often
   the point of the PR.
-- **Push to staging:** the merged renders become the new baselines
+- **Push to main:** the merged renders become the new baselines
   (`--update-snapshots=changed`, then `scripts/visual/prune-baselines.mjs`
   drops files for removed stories). Merging IS accepting, so look at the
   report before you merge.
