@@ -316,8 +316,8 @@ const showTradeDeadlineConflict =
   !!authUser && isCommissionerOrAdminForLeague(authUser, AFL.id)
   && isTradeDeadlineCheckWindow(aflTradeCheck, effectiveDate ?? new Date());
 
-// A fresh breaking story — a trade, or an injury the viewer should care about
-// (their own player, or a top-5 star) — leads the hero, as on TheLeague's.
+// A fresh breaking story — a trade, or an injury to a player on the signed-in
+// owner's own roster — leads the hero, as on TheLeague's.
 // Asked BEFORE the hero resolves so the resolver only takes a boolean.
 const breakingSeasonYear = getCurrentSeasonYear(effectiveDate);
 await preloadPlayerIdentity([breakingSeasonYear]).catch(() => undefined);

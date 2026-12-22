@@ -7,15 +7,13 @@
  * and its cast player then ride to `BreakingStoryHero`.
  *
  * Injury posts are filtered per viewer first (breaking-injury-relevance.ts):
- * a non-star's injury leads only the hero of an owner who rosters him.
+ * an injury leads only the hero of a signed-in owner who rosters the player.
  */
 import type { CanonicalLeagueSlug } from '../config/leagues';
-import { getLeagueBySlug } from '../config/leagues';
-import { leagueFeedPath, loadLeagueData } from './league-data';
 import { getOwnersByPlayer, preloadOffseasonHeroData, OWNERSHIP_FEEDS, selectBreakingStory, type BreakingStory } from './offseason-hero-data';
 import { castStoryModel, type HeroModel } from './hero-casting';
 import type { PlayerIdentity } from './player-map';
-import { computeStarPlayerIds, isBreakingPostForViewer } from './breaking-injury-relevance';
+import { isBreakingPostForViewer } from './breaking-injury-relevance';
 
 export interface ViewerBreakingStory {
   story: BreakingStory;
@@ -41,28 +39,21 @@ export async function resolveViewerBreakingStory(input: ViewerBreakingStoryInput
   const posts = Array.isArray(input.posts) ? input.posts : [];
   if (posts.length === 0) return null;
 
-  const [rankingFile, ytdFile] = await Promise.all([
-    loadLeagueData<any>(`data/ranking-sources/${leagueYear}.json`).catch(() => null),
-    loadLeagueData<any>(leagueFeedPath(getLeagueBySlug(league)!.dataPath, leagueYear, 'playerScores-ytd.json')).catch(() => null),
-    // Current ownership, as a LIST: an AFL player is routinely rostered in
-    // both conferences, so the post's own franchiseIds can name only one.
-    preloadOffseasonHeroData(league, [leagueYear], OWNERSHIP_FEEDS).catch(() => undefined),
-  ]);
-  const starIds = computeStarPlayerIds({
-    positionOf: (id) => players.get(id)?.position,
-    rankingSources: rankingFile?.sources,
-    ytdScores: [ytdFile?.playerScores?.playerScore ?? []].flat(),
-  });
-  // Every roster status counts: the injured player is often on the owner's
-  // IR or taxi squad by the time the post is read, and is still his.
-  const owners = viewerFranchiseId ? getOwnersByPlayer(leagueYear, league, { activeOnly: false }) : new Map<string, string[]>();
+  // Current ownership, as a LIST: an AFL player is routinely rostered in both
+  // conferences, so the post's own franchiseIds can name only one. Only a
+  // signed-in owner can see an injury here, so nobody else pays for the read.
+  // Every roster status counts: the injured player is often on the owner's IR
+  // or taxi squad by the time the post is read, and is still his.
+  let ownersOf: ((playerId: string) => readonly string[]) | undefined;
+  if (viewerFranchiseId) {
+    await preloadOffseasonHeroData(league, [leagueYear], OWNERSHIP_FEEDS).catch(() => undefined);
+    const owners = getOwnersByPlayer(leagueYear, league, { activeOnly: false });
+    // No ownership data at all → fall back to the post's own franchiseIds.
+    if (owners.size > 0) ownersOf = (playerId) => owners.get(playerId) ?? [];
+  }
 
   const relevant = posts.filter((post) =>
-    isBreakingPostForViewer(post, {
-      franchiseId: viewerFranchiseId,
-      starIds,
-      ownersOf: (playerId) => owners.get(playerId) ?? [],
-    }),
+    isBreakingPostForViewer(post, { franchiseId: viewerFranchiseId, ownersOf }),
   );
   const story = selectBreakingStory(relevant, now, windowHours, (ids) => !!castStoryModel(ids, players));
   const model = story ? castStoryModel(story.playerIds, players) : null;
