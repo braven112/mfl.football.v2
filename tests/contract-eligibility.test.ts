@@ -654,6 +654,41 @@ describe('getPlayerEligibility', () => {
 
 // --- getTeamEligibility ---
 
+describe('constitution prices and priority', () => {
+  const february = new Date('2027-02-05T20:00:00Z');
+  const tagFor = (salary: string, top3Average: number) =>
+    getPlayerEligibility(
+      '14867', '0001', makeRosterPlayer({ salary }), [], makePlayerInfo(), 2026, february,
+      { franchiseSalaries: { WR: top3Average } },
+    );
+
+  it('prices a franchise tag at the top-3 average when that beats a 20% raise', () => {
+    expect(tagFor('1000000', 9_000_000)).toMatchObject({ tagSalary: 9_000_000, tagBasis: 'top 3 average' });
+  });
+
+  it('prices a franchise tag at a 20% raise when that beats the top-3 average', () => {
+    expect(tagFor('10000000', 9_000_000)).toMatchObject({ tagSalary: 12_000_000, tagBasis: '20% increase' });
+  });
+
+  it('offers a just-acquired player a new contract before a franchise tag', () => {
+    const acquired = [{
+      type: 'BBID_WAIVER',
+      franchise: '0001',
+      timestamp: february.getTime() / 1000 - 60,
+      addedPlayerIds: ['14867'],
+      droppedPlayerIds: [],
+    }];
+    const result = getPlayerEligibility(
+      '14867', '0001', makeRosterPlayer(), acquired, makePlayerInfo(), 2026, february,
+    );
+    expect(result.declarationType).toBe('new-acquisition');
+  });
+
+  it('never offers a trade acquisition a new contract', () => {
+    expect(ACQUISITION_TYPES).not.toContain('TRADE');
+  });
+});
+
 describe('getTeamEligibility', () => {
   it('returns batch results for a team roster', () => {
     const now = offseasonDate();
