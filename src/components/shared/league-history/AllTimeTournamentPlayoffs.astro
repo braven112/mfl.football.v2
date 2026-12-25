@@ -70,7 +70,6 @@ const roundHref = (key: string) => `${linkTo({ view: 'season', round: key })}#re
 // The bracket, seeded as if the season ended today until it does. A round
 // nobody has reached yet names the round that feeds it.
 const seasonDone = seasonResults.length === seasonRounds;
-const ROUND_NAMES = ['Round of 16', 'Quarterfinals', 'Semifinals'];
 const bracketRounds = rounds.slice(seasonRounds);
 const side = (f: string | undefined, feeder: string): MatchupView['home'] => {
   const row = f ? rowOf.get(f) : undefined;
@@ -91,7 +90,7 @@ const roundsView: MatchupView[][] = bracketRounds.map((round, i) => {
   return Array.from({ length: BRACKET_SIZE / 2 ** (i + 1) }, (_, k) => {
     const game = drawn?.games[k];
     const [a, b] = pairs?.[k] ?? [];
-    const feeder = i === 0 ? 'Seeds set in March' : `${ROUND_NAMES[i - 1]} winner`;
+    const feeder = i === 0 ? 'Seeds set in March' : `${bracketRounds[i - 1].label} winner`;
     return {
       id: String(k + 1),
       week: at + 1,
@@ -293,8 +292,6 @@ const pts = (n: number) => n.toFixed(2).replace(/0$/, '');
     display: grid;
     gap: 0.25rem;
     padding: 0.625rem 0.75rem;
-  }
-  .tn-game summary {
     list-style: none;
     cursor: pointer;
   }
