@@ -26,7 +26,7 @@ const meter = capMeter(starters);
   <div class="att-panel__bar"><span id="att-fill" style={`width: ${meter.fill}`}></span></div>
   <label class="att-panel__second">
     <span>Second chance</span>
-    <select id="att-second" set:html={secondOptionsHTML(starters, second)} />
+    <select class="att-field" id="att-second" set:html={secondOptionsHTML(starters, second)} />
   </label>
   <p class="att-panel__hint">
     He gets two games drawn and keeps the better one. The number is what that adds on average. <a class="cta-link" href={rulesHref}>How it works</a>
@@ -37,7 +37,8 @@ const meter = capMeter(starters);
   .att-panel {
     margin: 0 0 1rem;
     padding: 0.75rem;
-    border: 1px solid var(--content-border);
+    border: var(--style-card-border, 1px solid var(--content-border));
+    box-shadow: var(--style-card-shadow, none);
     border-radius: var(--radius-md);
     background: var(--card-bg);
     font-size: var(--font-size-sm);
@@ -84,8 +85,7 @@ const meter = capMeter(starters);
     margin-top: 0.75rem;
     font-weight: var(--font-weight-semibold);
   }
-  .att-panel__second select,
-  .att-search {
+  .att-field {
     width: 100%;
     min-height: var(--touch-target-min);
     padding: 0 0.625rem;
@@ -103,11 +103,7 @@ const meter = capMeter(starters);
   .att-second-badge {
     display: none;
     padding: 0 0.3rem;
-    border-radius: var(--radius-full);
-    background: var(--badge-warning-bg);
-    color: var(--badge-warning-text);
     font-size: var(--font-size-3xs);
-    font-weight: var(--font-weight-bold);
     white-space: nowrap;
   }
   .lineup-slot[data-second] .att-second-badge {

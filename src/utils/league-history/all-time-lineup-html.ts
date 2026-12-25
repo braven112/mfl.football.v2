@@ -26,7 +26,7 @@ export function gameDotsHTML(p: LineupPlayer, top: number): string {
 export function seasonGameHTML(p: LineupPlayer): string {
   const s = p.season!;
   return (
-    `<div class="lineup-slot__opp"><span class="att-second-badge">2nd chance</span><span class="lineup-slot__opp-prefix">${s.year}${s.week ? `, Week ${s.week}` : ''}</span></div>` +
+    `<div class="lineup-slot__opp"><span class="ui-badge ui-badge--warning att-second-badge">2nd chance</span><span class="lineup-slot__opp-prefix">${s.year}${s.week ? `, Week ${s.week}` : ''}</span></div>` +
     `<div class="lineup-slot__meta">${s.week ? '' : `<span class="lineup-slot__time">±${fmt1(s.spread)}</span>`}<span class="lineup-slot__proj">${fmt1(p.projection ?? 0)}</span></div>`
   );
 }
