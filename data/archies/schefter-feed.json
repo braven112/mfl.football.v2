@@ -2,46 +2,124 @@
   "$comment": "Archie's Fantasy Football League news feed. Starts empty; the weekly Gauntlet column is the first thing written here.",
   "posts": [
     {
-      "id": "wire_50874204",
-      "timestamp": "2026-12-24T17:06:33Z",
-      "type": "external",
+      "id": "inj_4819231_1798218250268",
+      "timestamp": "2026-12-25T17:04:10.268Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "Kaleb Johnson (GB) → Out",
+      "body": "This is a big one. Kaleb Johnson has been moved to Out with coach's decision. Fantasy managers, adjust accordingly.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0009"
+      ],
+      "playerIds": [
+        "17048"
+      ],
+      "league": "archies"
+    },
+    {
+      "id": "sf_notebook_archies_20261225",
+      "timestamp": "2026-12-25T12:39:31.000Z",
+      "type": "transaction",
+      "transactionSubType": "NOTEBOOK",
+      "format": "notebook",
+      "tier": "minor",
+      "headline": "Around the league: Dec 25 notebook",
+      "body": "Notes from around the league today:\n- Beasts grab TE, Tommy Tremble",
+      "franchiseIds": [
+        "0082"
+      ],
+      "playerIds": [
+        "15332"
+      ],
+      "sourceTimestamp": "1798202371",
+      "items": [
+        {
+          "sourceTimestamp": "1798202371",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Beasts grab TE, Tommy Tremble",
+          "franchiseIds": [
+            "0082"
+          ],
+          "playerIds": [
+            "15332"
+          ]
+        }
+      ],
+      "league": "archies"
+    },
+    {
+      "id": "inj_4429059_1798167882248",
+      "timestamp": "2026-12-25T03:04:42.248Z",
+      "type": "injury",
       "tier": "standard",
-      "headline": "A year after wild OT playoff finish, Broncos' Bo Nix and Bills' Josh Allen hit their stride again",
-      "body": "— Heading into the Christmas Day showdown with Josh Allen and the Buffalo Bills, Denver Broncos quarterback Bo Nix finally looks like he's all the...",
-      "link": "http://www.espn.com/nfl/preview?gameId=401873142",
-      "linkLabel": "Read on ESPN →",
-      "authorId": "nfl-wire",
-      "franchiseIds": [],
-      "league": "archies",
-      "namedPlayerIds": [
-        "16582",
-        "13589"
-      ]
+      "headline": "Woody Marks (HOU) → Questionable",
+      "body": "Injury update: Woody Marks (HOU) is now Questionable during his game (ankle). More to come on how serious it is.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0008"
+      ],
+      "playerIds": [
+        "17053"
+      ],
+      "league": "archies"
+    },
+    {
+      "id": "inj_4366031_1798157115259",
+      "timestamp": "2026-12-25T00:05:15.259Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "Tank Dell (HOU) → Out",
+      "body": "This is a big one. Tank Dell has been moved to Out with abdomen. Fantasy managers, adjust accordingly.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0015"
+      ],
+      "playerIds": [
+        "16204"
+      ],
+      "league": "archies"
     },
     {
       "id": "sf_notebook_archies_20261224",
-      "timestamp": "2026-12-24T16:31:15.000Z",
+      "timestamp": "2026-12-24T23:51:43.000Z",
       "type": "transaction",
       "transactionSubType": "NOTEBOOK",
       "format": "notebook",
       "tier": "minor",
       "headline": "Around the league: Dec 24 notebook",
-      "body": "Notes from around the league today:\n- Devils pick up QB, Malik Willis\n- Lumberjacks claim the Cincinnati Bengals defense\n- XMen release RB, Saquon Barkley\n- Chickens add the Cincinnati Bengals defense\n- Chargers sign RB, J.K. Dobbins\n- Stonecutters grab the New Orleans Saints defense",
+      "body": "Notes from around the league today:\n- Devils pick up QB, Malik Willis\n- Lumberjacks claim the Cincinnati Bengals defense\n- XMen release RB, Saquon Barkley\n- Chickens add the Cincinnati Bengals defense\n- Chargers sign RB, J.K. Dobbins\n- Stonecutters grab the New Orleans Saints defense\n- Bears pick up QB, Malik Willis\n- Bears add the Cincinnati Bengals defense\n- Barracudas claim the Los Angeles Chargers defense\n- Barracudas claim QB, Will Howard\n- Chickens add RB, Brian Robinson\n- Nomads sign QB, Daniel Jones\n- Beasts claim the Los Angeles Chargers defense\n- Hawks place Joe Milton on IR\n- Kraken claim the Los Angeles Chargers defense\n- Kraken claim RB, Braelon Allen\n- Kraken sign WR, Harrison Wallace\n- Rafters claim WR, Elic Ayomanor",
       "franchiseIds": [
         "0031",
         "0068",
         "0062",
         "0006",
         "0035",
-        "0023"
+        "0023",
+        "0032",
+        "0075",
+        "0073",
+        "0082",
+        "0050",
+        "0083",
+        "0098"
       ],
       "playerIds": [
         "15694",
         "0506",
         "14800",
-        "0529"
+        "0529",
+        "0514",
+        "17036",
+        "15716",
+        "14059",
+        "16585",
+        "17472",
+        "16596",
+        "17538",
+        "17073"
       ],
-      "sourceTimestamp": "1798129875",
+      "sourceTimestamp": "1798156303",
       "items": [
         {
           "sourceTimestamp": "1798112838",
@@ -106,11 +184,400 @@
           "playerIds": [
             "0529"
           ]
+        },
+        {
+          "sourceTimestamp": "1798138601",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Bears pick up QB, Malik Willis",
+          "franchiseIds": [
+            "0032"
+          ],
+          "playerIds": [
+            "15694"
+          ]
+        },
+        {
+          "sourceTimestamp": "1798138724",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Bears add the Cincinnati Bengals defense",
+          "franchiseIds": [
+            "0032"
+          ],
+          "playerIds": [
+            "0506"
+          ]
+        },
+        {
+          "sourceTimestamp": "1798138888",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Barracudas claim the Los Angeles Chargers defense",
+          "franchiseIds": [
+            "0075"
+          ],
+          "playerIds": [
+            "0514"
+          ]
+        },
+        {
+          "sourceTimestamp": "1798138921",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Barracudas claim QB, Will Howard",
+          "franchiseIds": [
+            "0075"
+          ],
+          "playerIds": [
+            "17036"
+          ]
+        },
+        {
+          "sourceTimestamp": "1798141592",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Chickens add RB, Brian Robinson",
+          "franchiseIds": [
+            "0006"
+          ],
+          "playerIds": [
+            "15716"
+          ]
+        },
+        {
+          "sourceTimestamp": "1798144308",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Nomads sign QB, Daniel Jones",
+          "franchiseIds": [
+            "0073"
+          ],
+          "playerIds": [
+            "14059"
+          ]
+        },
+        {
+          "sourceTimestamp": "1798152565",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Beasts claim the Los Angeles Chargers defense",
+          "franchiseIds": [
+            "0082"
+          ],
+          "playerIds": [
+            "0514"
+          ]
+        },
+        {
+          "sourceTimestamp": "1798154421",
+          "transactionSubType": "IR",
+          "line": "Hawks place Joe Milton on IR",
+          "franchiseIds": [
+            "0050"
+          ],
+          "playerIds": [
+            "16585",
+            "17472"
+          ]
+        },
+        {
+          "sourceTimestamp": "1798155249",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Kraken claim the Los Angeles Chargers defense",
+          "franchiseIds": [
+            "0083"
+          ],
+          "playerIds": [
+            "0514"
+          ]
+        },
+        {
+          "sourceTimestamp": "1798155538",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Kraken claim RB, Braelon Allen",
+          "franchiseIds": [
+            "0083"
+          ],
+          "playerIds": [
+            "16596"
+          ]
+        },
+        {
+          "sourceTimestamp": "1798155588",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Kraken sign WR, Harrison Wallace",
+          "franchiseIds": [
+            "0083"
+          ],
+          "playerIds": [
+            "17538"
+          ]
+        },
+        {
+          "sourceTimestamp": "1798156303",
+          "transactionSubType": "FREE_AGENT",
+          "line": "Rafters claim WR, Elic Ayomanor",
+          "franchiseIds": [
+            "0098"
+          ],
+          "playerIds": [
+            "17073"
+          ]
         }
       ],
       "league": "archies",
       "namedPlayerIds": [
         "13604"
+      ]
+    },
+    {
+      "id": "wire_50875446",
+      "timestamp": "2026-12-24T23:05:33Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Titans' Cam Ward faces Raiders' Fernando Mendoza in a rare matchup of No. 1 pick QBs",
+      "body": "— If their college history is any indication, Sunday's meeting involving quarterbacks Cam Ward of Tennessee and Fernando Mendoza of Las Vegas should make for quite an offensive show.",
+      "link": "http://www.espn.com/nfl/preview?gameId=401873152",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "archies",
+      "namedPlayerIds": [
+        "17030",
+        "17462"
+      ]
+    },
+    {
+      "id": "wire_50875333",
+      "timestamp": "2026-12-24T23:02:17Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Cardinals' Jeremiyah Love activated from IR, might return Sunday vs. Saints",
+      "body": "Cardinals running back Jeremiyah Love was a limited participant at Thursday's practice and could return from a six-game absence Sunday against the Saints.",
+      "link": "https://www.espn.com/nfl/story/_/id/50875333/cardinals-jeremiyah-love-activated-ir-return-vs-saints",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "archies",
+      "namedPlayerIds": [
+        "17472"
+      ]
+    },
+    {
+      "id": "wire_50875230",
+      "timestamp": "2026-12-24T22:41:50Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Lions' Amon-Ra St. Brown hopes to play through broken rib against Giants",
+      "body": "Lions receiver Amon-Ra St. Brown said he suffered a broken rib last week against the Vikings but will \"do everything I can to be out there\" Monday night against the Giants.",
+      "link": "https://www.espn.com/nfl/story/_/id/50875230/lions-amon-ra-st-brown-hopes-play-broken-rib-vs-giants",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "archies",
+      "namedPlayerIds": [
+        "15287"
+      ]
+    },
+    {
+      "id": "wire_50875185",
+      "timestamp": "2026-12-24T22:06:33Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Dolphins, Chargers set to play Sunday in a game with big draft implications",
+      "body": "— The Miami Dolphins have the NFL's worst record at 1-13. The Los Angeles Chargers have the NFL's second-worst record at 2-12.",
+      "link": "http://www.espn.com/nfl/preview?gameId=401873150",
+      "linkLabel": "Read draft analysis →",
+      "authorId": "nfl-draft",
+      "franchiseIds": [],
+      "league": "archies"
+    },
+    {
+      "id": "wire_50875178",
+      "timestamp": "2026-12-24T22:02:33Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Trevor Lawrence is set to return as Jaguars play rare Sunday night road game at Cowboys",
+      "body": "— Trevor Lawrence is expected to return for the Jacksonville Jaguars after spending more than a week in concussion protocol, which...",
+      "link": "http://www.espn.com/nfl/preview?gameId=401873154",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "archies",
+      "namedPlayerIds": [
+        "15237"
+      ]
+    },
+    {
+      "id": "wire_50875136",
+      "timestamp": "2026-12-24T21:48:32Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Tommy DeVito and Patriots will try to keep playoff push going when they face Geno Smith and Jets",
+      "body": "— Geno Smith is not at all surprised by how Tommy DeVito has stepped in for the New England Patriots at quarterback and kept them in the thick of the AFC...",
+      "link": "http://www.espn.com/nfl/preview?gameId=401873151",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "archies",
+      "namedPlayerIds": [
+        "16441",
+        "11150"
+      ]
+    },
+    {
+      "id": "wire_50875118",
+      "timestamp": "2026-12-24T21:48:06Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Bears TE Colston Loveland set to return Christmas Day against Packers",
+      "body": "Bears tight end Colston Loveland, who has been out since injuring his knee on Nov. 26, will make his return on Christmas Day against the Packers.",
+      "link": "https://www.espn.com/nfl/story/_/id/50875118/bears-colston-loveland-set-return-christmas-day-vs-packers",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "archies",
+      "namedPlayerIds": [
+        "17104"
+      ]
+    },
+    {
+      "id": "espn_6599be00f761c",
+      "timestamp": "2026-12-24T21:37:38.159Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Lions WR Amon-Ra St. Brown told reporters that he broke a rib and whether he can play Monday night vs. the Giants will be a pain tolerance issue.",
+      "body": "Lions WR Amon-Ra St. Brown told reporters that he broke a rib and whether he can play Monday night vs. the Giants will be a pain tolerance issue.",
+      "link": "https://www.espn.com/contributor/adam-schefter/6599be00f761c",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "archies",
+      "namedPlayerIds": [
+        "15287"
+      ]
+    },
+    {
+      "id": "inj_4870808_1798146356627",
+      "timestamp": "2026-12-24T21:05:56.627Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Jeremiyah Love (ARI) → Questionable",
+      "body": "Status change for Jeremiyah Love (ARI): now Questionable. Ankle. Watch the injury report closely.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0007"
+      ],
+      "playerIds": [
+        "17472"
+      ],
+      "league": "archies"
+    },
+    {
+      "id": "inj_4426385_1798146356627",
+      "timestamp": "2026-12-24T21:05:56.627Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "Zach Charbonnet (SEA) → Out",
+      "body": "Major update: Zach Charbonnet (SEA) is now listed as Out. Dealing with concussion. If he's on your roster, it's time for Plan B.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0011"
+      ],
+      "playerIds": [
+        "16169"
+      ],
+      "league": "archies"
+    },
+    {
+      "id": "wire_50874917",
+      "timestamp": "2026-12-24T21:04:25Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Bengals' Chase Brown (ankle) questionable but trending toward playing vs. Colts",
+      "body": "Bengals running back Chase Brown (ankle) is questionable but trending toward playing Sunday vs. the Colts after being a full participant at practice on Wednesday.",
+      "link": "https://www.espn.com/nfl/story/_/id/50874917/bengals-rb-chase-brown-ankle-questionable-vs-colts",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "archies",
+      "namedPlayerIds": [
+        "16181"
+      ]
+    },
+    {
+      "id": "wire_50874761",
+      "timestamp": "2026-12-24T20:54:02Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Jaguars' Trevor Lawrence clears concussion protocol, to start",
+      "body": "Jaguars quarterback Trevor Lawrence is out of the NFL's concussion protocol and will return to the field against the Cowboys on Sunday.",
+      "link": "https://www.espn.com/nfl/story/_/id/50874761/jaguars-trevor-lawrence-clears-concussion-protocol-start",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "archies",
+      "namedPlayerIds": [
+        "15237"
+      ]
+    },
+    {
+      "id": "inj_4695883_1798142744168",
+      "timestamp": "2026-12-24T20:05:44.168Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Jalen Coker (CAR) → Questionable",
+      "body": "Status change for Jalen Coker (CAR): now Questionable. Quadriceps. Watch the injury report closely.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0010"
+      ],
+      "playerIds": [
+        "16809"
+      ],
+      "league": "archies"
+    },
+    {
+      "id": "wire_50874692",
+      "timestamp": "2026-12-24T19:50:33Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Steelers turn to rookie QB Will Howard as the surging Panthers visit Pittsburgh",
+      "body": "— The hangover effect in the NFL is real. The Pittsburgh Steelers know they can't afford one when they host newly minted NFC South champion...",
+      "link": "http://www.espn.com/nfl/preview?gameId=401873144",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "archies",
+      "namedPlayerIds": [
+        "17036"
+      ]
+    },
+    {
+      "id": "wire_50873723",
+      "timestamp": "2026-12-24T18:26:58Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Cowboys' CeeDee Lamb upset he has been fined 'well over' $200K",
+      "body": "Cowboys wide receiver CeeDee Lamb voiced his frustration about continually being fined by the NFL this season, saying, \"If you don't want me here just say dat.\"",
+      "link": "https://www.espn.com/nfl/story/_/id/50873723/cowboys-ceedee-lamb-upset-fined-well-200k",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "archies",
+      "namedPlayerIds": [
+        "14832"
+      ]
+    },
+    {
+      "id": "wire_50874204",
+      "timestamp": "2026-12-24T17:06:33Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "A year after wild OT playoff finish, Broncos' Bo Nix and Bills' Josh Allen hit their stride again",
+      "body": "— Heading into the Christmas Day showdown with Josh Allen and the Buffalo Bills, Denver Broncos quarterback Bo Nix finally looks like he's all the...",
+      "link": "http://www.espn.com/nfl/preview?gameId=401873142",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "archies",
+      "namedPlayerIds": [
+        "16582",
+        "13589"
       ]
     },
     {
@@ -38237,60 +38704,51 @@
       }
     }
   ],
-  "lastScanTimestamp": "2026-12-24T17:05:43.172Z",
-  "lastProcessedMflTimestamp": "1798129875",
-  "lastEspnTimestamp": "2026-12-23T22:29:26.356Z",
-  "lastNflWireTimestamp": "2026-12-24T18:03:04.000Z",
+  "lastScanTimestamp": "2026-12-25T13:07:17.131Z",
+  "lastProcessedMflTimestamp": "1798202371",
+  "lastEspnTimestamp": "2026-12-24T21:37:38.159Z",
+  "lastNflWireTimestamp": "2026-12-25T18:17:57.000Z",
   "lastInjurySnapshot": {
-    "11284": "Questionable",
+    "15168": "Out",
     "16737": "Questionable",
     "16771": "Questionable",
-    "16772": "Doubtful",
+    "16772": "Out",
     "16800": "Injured Reserve",
-    "17372": "Questionable",
+    "2531358": "Questionable",
     "2576925": "Questionable",
     "2612151": "Out",
-    "2971027": "Questionable",
-    "2976212": "Questionable",
-    "2978247": "Questionable",
-    "2980080": "Questionable",
+    "2971027": "Out",
+    "2972342": "Questionable",
     "3040471": "Questionable",
-    "3042519": "Questionable",
+    "3043107": "Questionable",
     "3045172": "Questionable",
+    "3045474": "Out",
     "3051746": "Injured Reserve",
     "3052743": "Injured Reserve",
     "3052885": "Questionable",
+    "3054840": "Questionable",
     "3057524": "Questionable",
     "3110565": "Questionable",
     "3115485": "Questionable",
-    "3116389": "Questionable",
     "3116407": "Out",
     "3116449": "Injured Reserve",
-    "3117255": "Questionable",
     "3120464": "Questionable",
     "3122132": "Questionable",
-    "3123076": "Questionable",
-    "3124890": "Questionable",
     "3126356": "Questionable",
     "3126486": "Questionable",
     "3127273": "Questionable",
-    "3127294": "Questionable",
-    "3129308": "Questionable",
+    "3127294": "Injured Reserve",
     "3131498": "Questionable",
     "3134362": "Injured Reserve",
-    "3672833": "Questionable",
+    "3858276": "Questionable",
     "3886633": "Injured Reserve",
-    "3894915": "Questionable",
     "3915398": "Injured Reserve",
-    "3915511": "Questionable",
     "3915777": "Questionable",
     "3916655": "Questionable",
     "3917142": "Injured Reserve",
-    "3917914": "Questionable",
     "3918331": "Injured Reserve",
     "3921690": "Injured Reserve",
     "3925350": "Questionable",
-    "3929630": "Injured Reserve",
     "3929636": "Questionable",
     "3929865": "Out",
     "3929936": "Questionable",
@@ -38298,71 +38756,71 @@
     "3932886": "Questionable",
     "4034790": "Questionable",
     "4034948": "Injured Reserve",
-    "4035270": "Out",
+    "4035270": "Questionable",
     "4035791": "Injured Reserve",
     "4036063": "Questionable",
     "4036507": "Injured Reserve",
     "4039064": "Questionable",
     "4039505": "Doubtful",
     "4040432": "Questionable",
-    "4040608": "Questionable",
+    "4040608": "Out",
     "4040655": "Questionable",
     "4043169": "Questionable",
-    "4047365": "Questionable",
     "4058825": "Injured Reserve",
-    "4239694": "Questionable",
+    "4239094": "Injured Reserve",
     "4240391": "Questionable",
     "4240589": "Injured Reserve",
-    "4240754": "Questionable",
-    "4240900": "Questionable",
+    "4240596": "Questionable",
+    "4240900": "Out",
+    "4241374": "Out",
     "4241385": "Questionable",
     "4241597": "Questionable",
     "4241802": "Doubtful",
     "4241993": "Questionable",
-    "4242205": "Questionable",
     "4242227": "Out",
     "4242355": "Injured Reserve",
-    "4242402": "Doubtful",
+    "4242402": "Injured Reserve",
     "4242433": "Injured Reserve",
     "4242488": "Questionable",
     "4242547": "Questionable",
     "4243256": "Doubtful",
+    "4243315": "Out",
     "4243375": "Questionable",
     "4244300": "Injured Reserve",
     "4245185": "Out",
-    "4248528": "Questionable",
     "4248911": "Injured Reserve",
     "4257364": "Injured Reserve",
+    "4257580": "Questionable",
     "4259252": "Questionable",
-    "4262199": "Questionable",
     "4360078": "Injured Reserve",
     "4360086": "Injured Reserve",
     "4360248": "Questionable",
-    "4360310": "Questionable",
     "4360378": "Out",
     "4360488": "Questionable",
     "4360689": "Out",
-    "4360698": "Injured Reserve",
+    "4360887": "Out",
     "4360939": "Out",
     "4360964": "Questionable",
-    "4361093": "Doubtful",
+    "4361093": "Out",
     "4361366": "Out",
     "4361372": "Questionable",
     "4361411": "Questionable",
+    "4361510": "Questionable",
     "4361529": "Questionable",
     "4361788": "Injured Reserve",
     "4361861": "Questionable",
+    "4361904": "Out",
     "4362238": "Questionable",
     "4362506": "Questionable",
     "4362523": "Injured Reserve",
-    "4362619": "Questionable",
     "4362647": "Questionable",
     "4362847": "Injured Reserve",
-    "4366031": "Questionable",
+    "4362910": "Out",
+    "4366031": "Out",
     "4367210": "Questionable",
     "4367828": "Questionable",
     "4368304": "Injured Reserve",
-    "4372020": "Questionable",
+    "4372020": "Out",
     "4372459": "Questionable",
     "4372561": "Out",
     "4373423": "Injured Reserve",
@@ -38374,31 +38832,26 @@
     "4384549": "Questionable",
     "4401811": "Out",
     "4401823": "Injured Reserve",
+    "4426326": "Questionable",
     "4426350": "Out",
-    "4426385": "Questionable",
-    "4426489": "Injured Reserve",
+    "4426385": "Out",
     "4426502": "Questionable",
     "4426512": "Injured Reserve",
     "4426515": "Injured Reserve",
     "4426694": "Injured Reserve",
-    "4427095": "Questionable",
     "4427132": "Out",
-    "4427356": "Questionable",
+    "4427356": "Out",
     "4428328": "Questionable",
     "4428512": "Questionable",
-    "4428550": "Doubtful",
-    "4428992": "Questionable",
-    "4429014": "Questionable",
+    "4428550": "Out",
     "4429018": "Questionable",
-    "4429067": "Questionable",
+    "4429067": "Out",
     "4429071": "Questionable",
     "4429086": "Questionable",
-    "4429136": "Injured Reserve",
     "4429164": "Questionable",
     "4429168": "Questionable",
     "4429568": "Questionable",
     "4429676": "Injured Reserve",
-    "4429684": "Questionable",
     "4429835": "Injured Reserve",
     "4430034": "Injured Reserve",
     "4430065": "Out",
@@ -38406,25 +38859,20 @@
     "4430876": "Questionable",
     "4430968": "Questionable",
     "4431452": "Out",
-    "4431520": "Questionable",
     "4431545": "Out",
-    "4431590": "Questionable",
     "4431613": "Injured Reserve",
     "4431664": "Questionable",
-    "4432595": "Injured Reserve",
-    "4432665": "Questionable",
     "4432710": "Injured Reserve",
-    "4432715": "Questionable",
+    "4432715": "Out",
+    "4432777": "Questionable",
     "4565200": "Questionable",
-    "4566092": "Questionable",
     "4567111": "Questionable",
-    "4567123": "Injured Reserve",
     "4567156": "Out",
     "4567242": "Questionable",
-    "4568617": "Questionable",
     "4569173": "Questionable",
     "4569323": "Injured Reserve",
     "4569587": "Injured Reserve",
+    "4569661": "Out",
     "4570546": "Out",
     "4570738": "Questionable",
     "4572680": "Injured Reserve",
@@ -38443,23 +38891,21 @@
     "4682909": "Out",
     "4683059": "Injured Reserve",
     "4683188": "Questionable",
-    "4683535": "Questionable",
-    "4683813": "Questionable",
     "4684543": "Injured Reserve",
     "4685120": "Injured Reserve",
     "4685248": "Questionable",
     "4685347": "Injured Reserve",
     "4685415": "Questionable",
     "4685702": "Questionable",
-    "4685759": "Questionable",
     "4686612": "Questionable",
-    "4686906": "Questionable",
-    "4688552": "Questionable",
+    "4688552": "Out",
     "4689114": "Injured Reserve",
     "4692555": "Out",
     "4694334": "Questionable",
     "4695705": "Out",
     "4695783": "Questionable",
+    "4695883": "Questionable",
+    "4696203": "Out",
     "4696882": "Injured Reserve",
     "4698597": "Out",
     "4708049": "Injured Reserve",
@@ -38468,28 +38914,24 @@
     "4711533": "Questionable",
     "4715355": "Out",
     "4808759": "Questionable",
+    "4819231": "Out",
     "4819257": "Questionable",
     "4837186": "Questionable",
     "4870598": "Injured Reserve",
     "4870653": "Questionable",
-    "4870808": "Injured Reserve",
-    "4870914": "Questionable",
+    "4870808": "Questionable",
     "4871023": "Questionable",
-    "4873232": "Questionable",
+    "4875381": "Out",
     "4876132": "Questionable",
     "4876319": "Injured Reserve",
     "4878287": "Questionable",
     "4879212": "Injured Reserve",
-    "4880281": "Questionable",
     "4882093": "Questionable",
     "4889929": "Questionable",
-    "4908867": "Questionable",
     "4911851": "Questionable",
     "4921438": "Injured Reserve",
-    "4954445": "Questionable",
-    "5076652": "Doubtful",
+    "5076652": "Out",
     "5081335": "Injured Reserve",
-    "5081432": "Questionable",
     "5081450": "Out",
     "5084965": "Out",
     "5092508": "Questionable",
