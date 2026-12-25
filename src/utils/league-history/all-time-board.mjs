@@ -21,6 +21,17 @@ import { ALL_TIME_MODES, ALL_TIME_POINTS, ALL_TIME_RATES, ALL_TIME_WEEKS, allTim
 /** Seasons an owner needs for the all-time team to be theirs alone. */
 export const FULL_RUN_SEASONS = 5;
 
+/**
+ * The seasons that count for a team: its owner's run, or every season of the
+ * franchise when the owner has fewer than FULL_RUN_SEASONS.
+ */
+export function countedSeasons(ix, franchiseId) {
+  const run = franchiseHistory(ix, franchiseId, { ownerOnly: true }).seasons.map((s) => s.y);
+  const all = ix.ds.seasons.filter((s) => s.teams[franchiseId]).map((s) => s.y);
+  const wholeFranchise = run.length < FULL_RUN_SEASONS && all.length > run.length;
+  return { years: wholeFranchise ? all : run, wholeFranchise, ownerSeasons: run.length };
+}
+
 /** The four switches: URL parameter, its values, and the one the board opens on. */
 export const BOARD_SWITCHES = [
   { param: 'rate', values: ALL_TIME_RATES, initial: 'avg' },
@@ -78,10 +89,7 @@ export function allTimeBoard({ ix, players, slots, view, positionOf, playoffWeek
   const rows = franchiseList(ix.ds)
     .filter((f) => f.active)
     .map(({ franchiseId, name, icon }) => {
-      const run = franchiseHistory(ix, franchiseId, { ownerOnly: true }).seasons.map((s) => s.y);
-      const all = ix.ds.seasons.filter((s) => s.teams[franchiseId]).map((s) => s.y);
-      const wholeFranchise = run.length < FULL_RUN_SEASONS && all.length > run.length;
-      const years = wholeFranchise ? all : run;
+      const { years, wholeFranchise, ownerSeasons } = countedSeasons(ix, franchiseId);
       const lineup =
         allTimeTeam({
           ix,
@@ -102,7 +110,7 @@ export function allTimeBoard({ ix, players, slots, view, positionOf, playoffWeek
         behind: 0,
         lineup,
         wholeFranchise,
-        ownerSeasons: run.length,
+        ownerSeasons,
         seasons: years.length,
         firstYear: years[0],
         lastYear: years.at(-1),
