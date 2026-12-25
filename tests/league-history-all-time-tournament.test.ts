@@ -91,6 +91,11 @@ describe('the pages it takes over', () => {
     expect(await read('?testDate=2027-03-10', '19621')).toBeNull();
   });
 
+  it('names the club of a player who was cut or retired before the season ended', async () => {
+    const t = (await loadTournament('theleague'))!;
+    expect(['13138|2018', '8687|2020', '8851|2026'].map((k) => t.nflTeamOf(k.split('|')[0], Number(k.split('|')[1])))).toEqual(['KC', 'SEA', 'ATL']);
+  });
+
   it('sets the open round, and shows a played one as the games drawn', async () => {
     const open = (await read('?testDate=2027-03-10'))!;
     expect(open).toMatchObject({ week: 4, past: false, canSubmit: false });

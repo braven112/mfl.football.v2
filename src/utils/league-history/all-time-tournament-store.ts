@@ -74,6 +74,16 @@ export interface TournamentTeam {
   icon: string | null;
 }
 
+/**
+ * MFL lists a player as each season ended, so one cut or retired by then has
+ * no club. These are the clubs they played that season for.
+ */
+const RELEASED_FROM: Record<string, string> = {
+  '13138|2018': 'KC', // Kareem Hunt, released Nov 30, 2018
+  '8687|2020': 'SEA', // Greg Olsen, retired Jan 24, 2021
+  '8851|2026': 'ATL', // Nick Folk, released Nov 10, 2026
+};
+
 export type Tournament = NonNullable<Awaited<ReturnType<typeof loadTournament>>>;
 
 /** The league's teams, lineup spots and each team's pool; null when it has no player data. */
@@ -116,8 +126,9 @@ export async function loadTournament(leagueSlug: CanonicalLeagueSlug) {
     }
     return defaults.get(franchiseId)!;
   };
-  /** His NFL club in that season (null when he ended it a free agent), never today's. */
-  const nflTeamOf: (pid: string, year: number) => string | null = nflTeamLookup(players);
+  /** His NFL club in that season, never today's; null when he ended it a free agent and is not listed above. */
+  const listed: (pid: string, year: number) => string | null = nflTeamLookup(players);
+  const nflTeamOf = (pid: string, year: number) => listed(pid, year) ?? RELEASED_FROM[`${pid}|${year}`] ?? null;
   return { slug: league.slug, teams, slots, poolOf, defaultOf, nflTeamOf, identitiesFor: allTime.identitiesFor };
 }
 
