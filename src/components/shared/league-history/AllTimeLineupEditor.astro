@@ -1,0 +1,451 @@
+---
+/**
+ * The All-Time Tournament lineup editor: nine spots, any player from any
+ * season, each with every real game he could be drawn from. The server paints
+ * the lineup in force; the script swaps players, keeps the cap meter honest
+ * and saves. Rules: all-time-lineup.mjs. Rows: all-time-lineup-html.ts.
+ */
+import '../../../styles/player-cell.css';
+import { LINEUP_CAP } from '../../../utils/league-history/all-time-lineup.mjs';
+import { lineupRowHTML, type EditorPlayer } from '../../../utils/league-history/all-time-lineup-html';
+import type { AllTimeIdentity } from '../../../utils/league-history/all-time-data';
+import type { Lineup, LineupSlot } from '../../../utils/league-history/all-time-tournament-store';
+
+interface Props {
+  leagueSlug: string;
+  slots: LineupSlot[];
+  pool: EditorPlayer[];
+  identities: Record<string, AllTimeIdentity>;
+  lineup: Lineup;
+  best: Lineup;
+  /** The owner saved this lineup, rather than being shown the best one. */
+  saved: boolean;
+  /** Saving is off: a practice view, or storage is down. */
+  readOnly?: string | null;
+}
+const { leagueSlug, slots, pool, identities, lineup, best, saved, readOnly = null } = Astro.props as Props;
+const byKey = new Map(pool.map((p) => [p.key, p]));
+const top = Math.max(...pool.map((p) => p.high));
+const config = JSON.stringify({ league: leagueSlug, slots, pool, identities, lineup, best, saved, top }).replace(/</g, '\\u003c');
+---
+
+<div class="att-editor" data-att-editor>
+  <script type="application/json" data-att-config set:html={config} />
+
+  <div class="att-cap" data-att-cap>
+    <p class="att-cap__text"><b data-att-total></b> of {LINEUP_CAP} <span class="att-muted" data-att-room></span></p>
+    <div class="att-cap__bar"><span data-att-fill></span></div>
+  </div>
+
+  <ol
+    class="att-spots"
+    data-att-spots
+    set:html={slots
+      .map((s, i) => lineupRowHTML(s, i, byKey.get(lineup.picks[i]), lineup.picks[i] === lineup.second, identities, top))
+      .join('')}
+  />
+
+  <label class="att-second">
+    <span class="att-second__label">Second chance</span>
+    <span class="att-muted">He gets two games drawn and keeps the better one.</span>
+    <select data-att-second></select>
+  </label>
+
+  <div class="att-actions">
+    <button type="button" class="cta cta--primary" data-att-save disabled={Boolean(readOnly)}>Save lineup</button>
+    <button type="button" class="cta cta--ghost" data-att-best>Use best lineup</button>
+  </div>
+  <p class="att-status" role="status" data-att-status>
+    {readOnly ?? (saved ? 'Your lineup is saved.' : 'You have not picked yet, so this best lineup plays for you.')}
+  </p>
+
+  <dialog class="ui-modal att-dialog" aria-labelledby="att-dialog-title" data-att-dialog>
+    <header class="att-dialog__head">
+      <div class="att-dialog__title">
+        <h2 id="att-dialog-title" data-att-title></h2>
+        <button type="button" class="att-dialog__close" aria-label="Close" data-att-close>
+          <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true">
+            <path d="M14 4L4 14M4 4l10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+      <input type="search" placeholder="Search name or year" aria-label="Search name or year" data-att-search />
+      <div class="ui-pills att-dialog__pills" role="group" aria-label="Sort by">
+        <button type="button" class="ui-pill" data-att-sort="avg" aria-pressed="true">Average</button>
+        <button type="button" class="ui-pill" data-att-sort="steady" aria-pressed="false">Steadiest</button>
+        <button type="button" class="ui-pill" data-att-sort="boom" aria-pressed="false">Biggest swings</button>
+        <button type="button" class="ui-pill" data-att-sort="fits" aria-pressed="false">Fits the cap</button>
+      </div>
+    </header>
+    <ol class="att-dialog__list" data-att-list></ol>
+    <footer class="att-dialog__foot" data-att-foot></footer>
+  </dialog>
+</div>
+
+<script>
+  import { LINEUP_CAP, LINEUP_PROBLEMS, defaultSecondChance, lineupProblem, secondChanceGain } from '../../../utils/league-history/all-time-lineup.mjs';
+  import { choiceRowHTML, fmt1, lineupRowHTML, type EditorPlayer } from '../../../utils/league-history/all-time-lineup-html';
+  import { escapeHtml } from '../../../utils/player-cell-html';
+
+  const SORTS: Record<string, (a: EditorPlayer, b: EditorPlayer) => number> = {
+    avg: (a, b) => b.avg - a.avg,
+    steady: (a, b) => a.spread - b.spread,
+    boom: (a, b) => b.spread - a.spread,
+    fits: (a, b) => b.avg - a.avg,
+  };
+
+  // Every listener below is on this editor's own nodes, which the
+  // ClientRouter replaces, so nothing stacks across navigations.
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-att-editor]');
+    if (!root) return;
+    const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-att-${name}]`)!;
+    const cfg = JSON.parse($('config').textContent!);
+    const { slots, identities, top } = cfg;
+    const pool: EditorPlayer[] = cfg.pool;
+    const byKey = new Map(pool.map((p) => [p.key, p]));
+    let picks: string[] = [...cfg.lineup.picks];
+    let second: string | null = cfg.lineup.second;
+    let spot = 0;
+    let sort = 'avg';
+    const dialog = $<HTMLDialogElement>('dialog');
+    const save = $<HTMLButtonElement>('save');
+    const search = $<HTMLInputElement>('search');
+    const status = $('status');
+    const readOnly = save.disabled;
+
+    const totalOf = (keys: string[]) => keys.reduce((n, k) => n + Math.round((byKey.get(k)?.avg ?? 0) * 10), 0) / 10;
+    /** The most the open spot's player may average under the cap. */
+    const roomFor = (index: number) => Math.round((LINEUP_CAP - totalOf(picks.filter((_, i) => i !== index))) * 10) / 10;
+
+    const paint = () => {
+      const total = totalOf(picks);
+      const room = Math.round((LINEUP_CAP - total) * 10) / 10;
+      $('total').textContent = fmt1(total);
+      $('room').textContent = room < 0 ? `${fmt1(-room)} over the cap` : `${fmt1(room)} left`;
+      $('fill').style.width = `${Math.min(100, (total / LINEUP_CAP) * 100)}%`;
+      $('cap').classList.toggle('att-cap--over', room < 0);
+      $('spots').innerHTML = slots
+        .map((s: any, i: number) => lineupRowHTML(s, i, byKey.get(picks[i]), picks[i] === second, identities, top))
+        .join('');
+      $('second').innerHTML = picks
+        .map((k) => byKey.get(k))
+        .filter((p): p is EditorPlayer => Boolean(p))
+        .map((p) => `<option value="${escapeHtml(p.key)}"${p.key === second ? ' selected' : ''}>${escapeHtml(p.name)}, +${fmt1(secondChanceGain(p.games))} on average</option>`)
+        .join('');
+      const problem = lineupProblem({ picks, pool, slots });
+      save.disabled = readOnly || Boolean(problem);
+      return problem as keyof typeof LINEUP_PROBLEMS | null;
+    };
+
+    const changed = () => {
+      const problem = paint();
+      status.dataset.tone = problem ? 'error' : '';
+      if (problem) status.textContent = LINEUP_PROBLEMS[problem];
+      else if (!readOnly) status.textContent = 'Changes not saved yet.';
+    };
+
+    const list = () => {
+      const words = search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const room = roomFor(spot);
+      const others = new Set(picks.filter((_, i) => i !== spot).map((k) => byKey.get(k)?.pid));
+      const rows = pool
+        .filter((p) => slots[spot].positions.includes(p.position))
+        .filter((p) => words.every((w) => `${p.name} ${p.year}`.toLowerCase().includes(w)))
+        .filter((p) => sort !== 'fits' || p.avg <= room)
+        .sort(SORTS[sort]);
+      $('list').innerHTML = rows.length
+        ? rows.map((p) => choiceRowHTML(p, { taken: others.has(p.pid), current: p.key === picks[spot] }, identities, top)).join('')
+        : '<li class="att-dialog__none">Nobody matches.</li>';
+      $('list').scrollTop = 0;
+    };
+
+    $('spots').addEventListener('click', (e) => {
+      const button = (e.target as HTMLElement).closest<HTMLElement>('[data-spot]');
+      if (!button) return;
+      spot = Number(button.dataset.spot);
+      search.value = '';
+      $('title').textContent = `Pick your ${slots[spot].label}`;
+      $('foot').textContent = `This spot can average up to ${fmt1(Math.max(0, roomFor(spot)))} under the cap.`;
+      dialog.showModal();
+      list();
+    });
+    $('list').addEventListener('click', (e) => {
+      const button = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-key]');
+      if (!button || button.disabled) return;
+      const was = picks[spot];
+      picks[spot] = button.dataset.key!;
+      if (second === was && was !== picks[spot]) second = defaultSecondChance({ picks, pool });
+      dialog.close();
+      changed();
+      root.querySelector<HTMLElement>(`[data-spot="${spot}"]`)?.focus();
+    });
+    search.addEventListener('input', list);
+    root.querySelectorAll<HTMLElement>('[data-att-sort]').forEach((pill) =>
+      pill.addEventListener('click', () => {
+        sort = pill.dataset.attSort!;
+        root.querySelectorAll('[data-att-sort]').forEach((x) => x.setAttribute('aria-pressed', String(x === pill)));
+        list();
+      }),
+    );
+    $('close').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+    $<HTMLSelectElement>('second').addEventListener('change', (e) => {
+      second = (e.target as HTMLSelectElement).value;
+      changed();
+    });
+    $('best').addEventListener('click', () => {
+      picks = [...cfg.best.picks];
+      second = cfg.best.second;
+      changed();
+    });
+    save.addEventListener('click', async () => {
+      save.disabled = true;
+      status.dataset.tone = '';
+      status.textContent = 'Saving…';
+      let error = 'Your lineup did not save. Check your connection and try again.';
+      try {
+        const res = await fetch('/api/all-time-tournament/lineup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ league: cfg.league, picks, second }),
+        });
+        const body = await res.json();
+        error = res.ok && body.ok ? '' : (body.error ?? error);
+      } catch {
+        // Keeps the connection message.
+      }
+      save.disabled = false;
+      status.dataset.tone = error ? 'error' : '';
+      status.textContent = error || 'Your lineup is saved. It plays every round until you change it.';
+    });
+    paint();
+  });
+</script>
+
+<style is:global>
+  /* Global: the rows are rebuilt from strings (all-time-lineup-html.ts). */
+  .att-muted {
+    color: var(--content-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-normal, 400);
+    font-variant-numeric: tabular-nums;
+  }
+  .att-cap__text {
+    margin: 0 0 0.375rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .att-cap__text b {
+    font-family: var(--font-display);
+    font-size: var(--font-size-2xl);
+    line-height: 1;
+  }
+  .att-cap__bar {
+    height: 8px;
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--content-border);
+  }
+  .att-cap__bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--history-gold);
+  }
+  .att-cap--over .att-cap__bar span {
+    background: var(--color-error);
+  }
+  .att-cap--over .att-muted,
+  .att-status[data-tone='error'] {
+    color: var(--color-error-dark);
+  }
+  .att-spots,
+  .att-dialog__list {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .att-player {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.125rem 0.625rem;
+    align-items: center;
+    width: 100%;
+    min-height: var(--touch-target-min);
+    padding: 0.625rem 0.75rem;
+    border: 0;
+    border-bottom: 1px solid var(--content-border);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .att-player:hover {
+    background: var(--history-gold-wash);
+  }
+  .att-player:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+  .att-player:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .att-choice[aria-current] {
+    background: var(--history-gold-wash);
+  }
+  .att-player__cell {
+    min-width: 0;
+  }
+  .att-player__avg {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-variant-numeric: tabular-nums;
+  }
+  .att-player__spread {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 0.625rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .att-spot__slot {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--history-gold);
+    font-size: var(--font-size-2xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .att-spot__second {
+    padding: 0.0625rem 0.375rem;
+    border-radius: var(--radius-full);
+    background: var(--history-gold-wash);
+  }
+  .att-dots {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 320px;
+    height: 14px;
+  }
+  .att-dots circle {
+    fill: var(--history-gold);
+    fill-opacity: 0.45;
+  }
+  .att-dots__line {
+    stroke: var(--content-border);
+  }
+  .att-dots__avg {
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+  .att-player__spread .att-muted {
+    flex: 0 0 auto;
+  }
+  .att-choice__taken {
+    grid-column: 1 / -1;
+  }
+  .att-second {
+    display: grid;
+    gap: 0.25rem;
+    margin: 1rem 0;
+  }
+  .att-second__label {
+    font-weight: var(--font-weight-semibold);
+  }
+  .att-second select,
+  .att-dialog input {
+    width: 100%;
+    min-height: var(--touch-target-min);
+    padding: 0 0.75rem;
+    border: 1px solid var(--content-border);
+    border-radius: var(--radius-md);
+    background: var(--content-bg);
+    color: inherit;
+    font: inherit;
+    font-size: var(--font-size-base);
+  }
+  .att-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .att-actions .cta {
+    min-height: var(--touch-target-min);
+  }
+  .att-status {
+    margin: 0.5rem 0 0;
+    font-size: var(--font-size-sm);
+  }
+  /* Header and footer stay put; only the list scrolls. */
+  .att-dialog {
+    width: min(560px, 100vw);
+    max-width: none;
+    height: min(85dvh, 760px);
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+  }
+  .att-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .att-dialog__head {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--content-border);
+  }
+  .att-dialog__pills {
+    margin: 0;
+  }
+  .att-dialog__title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .att-dialog__title h2 {
+    margin: 0;
+    font-size: var(--font-size-lg);
+  }
+  .att-dialog__close {
+    display: grid;
+    width: var(--touch-target-min);
+    height: var(--touch-target-min);
+    place-items: center;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .att-dialog__list {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .att-dialog__none {
+    padding: 1rem 0.75rem;
+  }
+  .att-dialog__foot {
+    flex: 0 0 auto;
+    padding: 0.75rem;
+    border-top: 1px solid var(--content-border);
+    font-size: var(--font-size-sm);
+  }
+  @media (max-width: 600px) {
+    .att-dialog {
+      margin-bottom: 0;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+  }
+</style>

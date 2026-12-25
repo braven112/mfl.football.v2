@@ -76,6 +76,8 @@ export interface LeagueFeatures {
   franchisePages: boolean;
   /** The League History pages (Rafters, Record Book, rivalries, owners, Ask the History). */
   leagueHistory: boolean;
+  /** The All-Time Tournament (src/utils/league-history/all-time-tournament.mjs). Needs leagueHistory and at least 16 teams. */
+  allTimeTournament?: boolean;
   liveLineups: boolean;
   /**
    * Auto-sub: an owner picks a backup for each starter, and if the starter is

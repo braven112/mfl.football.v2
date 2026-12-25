@@ -13,7 +13,7 @@ import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
 import PlayerCell from '../PlayerCell.astro';
 import HistoryTabs from './HistoryTabs.astro';
-import { getLeagueBySlug } from '../../../config/leagues';
+import { getLeagueBySlug, leagueHasFeature } from '../../../config/leagues';
 import type { CanonicalLeagueSlug } from '../../../config/leagues';
 import type { LeagueSlug } from '../../../types/nav';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
@@ -115,6 +115,10 @@ const anyWhole = rows.some((t) => t.wholeFranchise);
             </div>
           ))}
         </div>
+
+        {leagueHasFeature(leagueSlug, 'allTimeTournament') && (
+          <p class="ab-cup"><a class="cta-link" href={r('/history/all-time-tournament')}>Play the All-Time Tournament</a></p>
+        )}
 
         <ol class="ab-list">
           {rows.map((t) => (
@@ -257,6 +261,9 @@ const anyWhole = rows.some((t) => t.wholeFranchise);
     gap: 0.375rem;
   }
 
+  .ab-cup {
+    margin: 0 0 0.75rem;
+  }
   .ab-list,
   .ab-lineup {
     display: grid;

@@ -17,6 +17,17 @@ export const LINEUP_CAP = 160;
 /** Starts a season needs before it can be picked, so no one-game wonders. */
 export const MIN_STARTS = 8;
 
+/** What each lineupProblem (and 'second', a missing second chance) tells the owner. */
+export const LINEUP_PROBLEMS = {
+  size: 'Fill every spot in your lineup.',
+  unknown: 'One of those players is not in your team’s history.',
+  position: 'One of those players cannot start in that spot.',
+  duplicate: 'You can start a player from only one season.',
+  limit: 'That is too many players at one position.',
+  cap: `Your lineup is over the ${LINEUP_CAP}-point cap.`,
+  second: 'Pick a second-chance player from your lineup.',
+};
+
 const tenths = (n) => Math.round(n * 10);
 
 /**
@@ -24,9 +35,10 @@ const tenths = (n) => Math.round(n * 10);
  * starts only, as the leaderboard opens on.
  *
  * @param {{ ix: any, players: any, franchiseId: string, years: Iterable<number>, slots: any[], positionOf?: (pid: string) => string | null | undefined }} input
- * @returns {Array<{ key: string, pid: string, year: number, name: string, position: string, games: number[], avg: number, spread: number, low: number, high: number }>}
- *   `key` is `pid|year`; `games` are the scores a draw picks from; `spread` is
- *   their standard deviation, the owner's measure of steady against boom or bust.
+ * @returns {Array<{ key: string, pid: string, year: number, name: string, position: string, games: number[], weeks: number[], avg: number, spread: number, low: number, high: number }>}
+ *   `key` is `pid|year`; `games` are the scores a draw picks from and `weeks` the
+ *   NFL week of each; `spread` is their standard deviation, the owner's measure
+ *   of steady against boom or bust.
  */
 export function lineupPool({ ix, players, franchiseId, years, slots, positionOf = () => null }) {
   const inView = new Set(years);
@@ -38,8 +50,10 @@ export function lineupPool({ ix, players, franchiseId, years, slots, positionOf 
     if (f !== franchiseId || !(flags & 1) || !inView.has(year) || !regular.has(`${year}|${wk}`)) continue;
     const key = `${pid}|${year}`;
     const got = bySeason.get(key);
-    if (got) got.games.push(Number(score) || 0);
-    else bySeason.set(key, { key, pid: String(pid), year, games: [Number(score) || 0] });
+    if (got) {
+      got.games.push(Number(score) || 0);
+      got.weeks.push(wk);
+    } else bySeason.set(key, { key, pid: String(pid), year, games: [Number(score) || 0], weeks: [wk] });
   }
   const pool = [];
   for (const row of bySeason.values()) {
@@ -61,6 +75,24 @@ export function lineupPool({ ix, players, franchiseId, years, slots, positionOf 
     });
   }
   return pool.sort((a, b) => b.avg - a.avg || a.year - b.year || a.name.localeCompare(b.name));
+}
+
+/**
+ * What the second chance is worth to a player: how much the better of two
+ * drawn games beats one, on average.
+ */
+export function secondChanceGain(games) {
+  const sorted = [...games].sort((a, b) => a - b);
+  const n = sorted.length;
+  const one = sorted.reduce((sum, g) => sum + g, 0) / n;
+  const best = sorted.reduce((sum, g, i) => sum + (g * (2 * i + 1)) / (n * n), 0);
+  return best - one;
+}
+
+/** The pick the second chance helps most: the default for an owner who names nobody. */
+export function defaultSecondChance({ picks, pool }) {
+  const byKey = new Map(pool.map((p) => [p.key, p]));
+  return [...picks].sort((a, b) => secondChanceGain(byKey.get(b).games) - secondChanceGain(byKey.get(a).games))[0] ?? null;
 }
 
 /** Fewest and most starters allowed at each position, from the lineup's spots. */

@@ -1,0 +1,22 @@
+---
+/**
+ * All-Time Tournament (The League) — thin route wrapper.
+ *
+ * Shared implementation: components/shared/league-history/HistoryAllTimeTournamentPage.
+ * The gate lives here because `Astro.redirect()` only redirects from a page.
+ */
+import HistoryAllTimeTournamentPage from '../../../components/shared/league-history/HistoryAllTimeTournamentPage.astro';
+import { getAuthUser } from '../../../utils/auth';
+import { mflLoginUrl } from '../../../utils/mfl-login-redirect';
+import { canViewLeagueHistory } from '../../../utils/league-history/access';
+
+export const prerender = false;
+
+const authUser = getAuthUser(Astro.request);
+if (!canViewLeagueHistory(authUser)) {
+  if (!authUser) return Astro.redirect(mflLoginUrl(Astro.url.pathname));
+  return Astro.rewrite('/_not-found');
+}
+---
+
+<HistoryAllTimeTournamentPage leagueSlug="theleague" />
