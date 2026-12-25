@@ -14,6 +14,7 @@ import { franchiseIdForLeague, type AuthUser } from '../auth';
 import { getTestDateFromSearchParams } from '../league-year';
 import { eligibleSlotsFor, type LineupSlotLayout } from '../lineup-slots';
 import type { MatchupCard, MatchupCardBrand } from '../lineup-matchup-cards';
+import { normalizeTeamCode } from '../nfl-logo';
 import { formatForViewer } from '../viewer-clock';
 import { readViewerClock } from '../viewer-preferences-page';
 import { isCompositable } from '../hero-casting';
@@ -75,6 +76,8 @@ export async function loadLineupEvent({ league, user, url, cookies, slotLayout }
   const pool = t.poolOf(me);
   const cast = other ? [...lineupOf(me), ...lineupOf(other)] : [];
   const identities = t.identitiesFor([[...pool, ...cast].map((p) => ({ player: { pid: p.key.split('|')[0] } }))]);
+  /** The club he played for that season, never today's (Brandon, 2026-12-25). */
+  const clubOf = (p: PoolPlayer | DrawnPlayer) => normalizeTeamCode(t.nflTeamOf(p.key.split('|')[0], p.year) ?? '');
   const toPlayer = (p: PoolPlayer | DrawnPlayer): LineupPlayer => {
     const pid = p.key.split('|')[0];
     const id = identities[pid];
@@ -85,7 +88,7 @@ export async function loadLineupEvent({ league, user, url, cookies, slotLayout }
       name: p.name,
       headshot: id?.headshot ?? '',
       position: p.position,
-      nflTeam: id?.nflTeam ?? '',
+      nflTeam: clubOf(p),
       eligibleSlots: eligibleSlotsFor(p.position, slotLayout),
       projection: worth(p),
       last3Avg: null,
@@ -133,7 +136,7 @@ export async function loadLineupEvent({ league, user, url, cookies, slotLayout }
         // To the cent before rounding, so the strip and the bracket agree.
         total: Math.round(players.reduce((n, p) => n + worth(p), 0) * 100) / 100,
         side: star && {
-          model: { mflId: star.p.key, name: star.p.name, position: star.p.position, nflTeam: '', headshot: star.id!.headshot!, descriptor: '' },
+          model: { mflId: star.p.key, name: star.p.name, position: star.p.position, nflTeam: clubOf(star.p), headshot: star.id!.headshot!, descriptor: '' },
           chip: brand.name,
           color: brand.color,
           watermark: brand.watermark,

@@ -97,6 +97,12 @@ describe('the pages it takes over', () => {
     expect(open.slots.map((s) => s.position)).toEqual(DEFAULT_LINEUP_SLOTS.positions);
     expect(open.slots.every((s) => open.roster.some((p) => p.id === s.playerId && p.eligibleSlots.includes(s.position)))).toBe(true);
 
+    // Each season wears the club he played for then, not today's.
+    const club = (name: string, year: number) => open.roster.find((p) => p.name === name && p.season!.year === year)!.nflTeam;
+    expect(club('Tom Brady', 2021)).toBe('TB');
+    expect(club('Saquon Barkley', 2018)).toBe('NYG');
+    expect(club('Saquon Barkley', 2024)).toBe('PHI');
+
     const past = (await read('?testDate=2027-03-10&week=2'))!;
     expect(past).toMatchObject({ week: 2, past: true, canSubmit: false });
     const [card] = past.cards(() => ({ name: 'T' }));

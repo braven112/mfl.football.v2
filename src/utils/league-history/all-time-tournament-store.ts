@@ -27,6 +27,7 @@ import {
   seededRandom,
   seedingTable,
 } from './all-time-tournament.mjs';
+import { nflTeamLookup } from './ask-players.mjs';
 import { franchiseList } from './franchise.mjs';
 import { recordBook } from './records.mjs';
 
@@ -115,7 +116,9 @@ export async function loadTournament(leagueSlug: CanonicalLeagueSlug) {
     }
     return defaults.get(franchiseId)!;
   };
-  return { slug: league.slug, teams, slots, poolOf, defaultOf, identitiesFor: allTime.identitiesFor };
+  /** His NFL club in that season (null when he ended it a free agent), never today's. */
+  const nflTeamOf: (pid: string, year: number) => string | null = nflTeamLookup(players);
+  return { slug: league.slug, teams, slots, poolOf, defaultOf, nflTeamOf, identitiesFor: allTime.identitiesFor };
 }
 
 /** Why a lineup cannot be saved: a lineupProblem code, or 'second'. */
