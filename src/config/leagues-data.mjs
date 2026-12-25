@@ -533,7 +533,6 @@ export const LEAGUES = {
      * score, which can move a team up one spot at most. Never overstate it.
      */
     playoffPreview: { nit: { topFinishers: 5, draftBonusPoints: 1.5 } },
-    allTimeTournament: true,
     features: {
       contracts: false,
       salaryCap: false,

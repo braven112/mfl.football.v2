@@ -32,9 +32,16 @@ export type MatchupView = {
   away: { team?: SeededTeam; label: string; record?: string; seedLabel?: string; icon?: string };
   scores: { home?: number; away?: number };
   winnerId?: string;
+  /** Where the card goes, when it is not MFL's live scoring page. */
+  href?: string;
 };
 
-export type BracketView = NormalizedBracket & { emphasis?: boolean; roundsView: MatchupView[][] };
+export type BracketView = NormalizedBracket & {
+  emphasis?: boolean;
+  roundsView: MatchupView[][];
+  /** When each round plays, for a bracket kept on dates rather than NFL weeks. */
+  roundDates?: string[];
+};
 
 const BRACKET_ORDER = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 

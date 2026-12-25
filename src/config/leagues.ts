@@ -421,8 +421,9 @@ export interface LeagueDefinition {
   playoffContest?: { name: string; shortName: string; leagueIds: Record<number, string | null>; prizes: number[]; note?: string };
   /**
    * The league plays the All-Time Tournament
-   * (src/utils/league-history/all-time-tournament.mjs). Needs leagueHistory
-   * and at least 16 teams. Not a feature flag: new leagues are not offered it.
+   * (src/utils/league-history/all-time-tournament.mjs) on its Set Lineup and
+   * Playoffs pages while it runs. Needs at least 16 teams and player history.
+   * Not a feature flag: new leagues are not offered it.
    */
   allTimeTournament?: true;
   /**

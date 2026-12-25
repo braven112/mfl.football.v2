@@ -76,6 +76,19 @@ week switch is a full page reload. Three things that bit us (owner report,
   answer still sends, because a missed lineup is the worse miss. Pinned in `tests/lineup-retry-queue.test.ts`.
 
 
+## The All-Time Tournament borrows this page
+
+Brandon, 2026-12-25: while the tournament is on (`tournamentIsOn`, TheLeague
+only, league-year rollover to a week past the final) Set Lineup and Playoffs
+SHOW it, so owners use pages they already know. There is no separate page.
+
+- `loadLineupEvent` returns null outside those dates, and null means the NFL
+  page. Every tournament branch in `LineupPage.astro` hangs off that one value.
+- With an event the page makes no MFL calls and posts to
+  `/api/all-time-tournament/lineup`. It must never reach `/api/lineup`: a
+  tournament row's id is `pid|year`, not an MFL player id.
+- `closesAt` has to stay ahead of the NFL preseason or it hides real lineups.
+
 ## The bench is a DERIVED VIEW of the slots, not a list
 
 Both pages rendered the bench once, server-side, from the `usedPlayerIds` set

@@ -19,10 +19,12 @@ import { resolvePreferredTeamIdForYear } from '../../utils/team-names';
 import leagueConfigRaw from '../../data/theleague.config.json';
 import { getAuthUser, franchiseIdForLeague } from '../../utils/auth';
 import { getTheLeaguePreference, setTheLeaguePreference, resolveTeamSelection } from '../../utils/team-preferences';
-import { getCurrentSeasonYear } from '../../utils/league-year';
+import { getCurrentSeasonYear, getTestDateFromSearchParams } from '../../utils/league-year';
 import { getLeagueBySlug } from '../../config/leagues';
 import { buildOutlookSpec, computeOutlook } from '../../utils/playoff-outlook';
 import { listLeagueData, loadLeagueData } from '../../utils/league-data';
+import AllTimeTournamentPlayoffs from '../../components/shared/league-history/AllTimeTournamentPlayoffs.astro';
+import { TOURNAMENT, tournamentIsOn } from '../../utils/league-history/all-time-tournament.mjs';
 
 export const prerender = false;
 
@@ -46,7 +48,12 @@ const defaultYear = availableYears.includes(currentSeasonYear)
   ? currentSeasonYear
   : availableYears[0] || currentSeasonYear;
 const requestedYear = Astro.url.searchParams.get('year');
-const selectedYear = requestedYear ? parseInt(requestedYear, 10) : defaultYear;
+// While the All-Time Tournament runs it is this page; an older year still
+// shows that season's playoffs.
+const tournamentOn = tournamentIsOn(THELEAGUE, getTestDateFromSearchParams(Astro.url.searchParams) ?? new Date());
+const showTournament =
+  tournamentOn && (!requestedYear || requestedYear === String(TOURNAMENT.year));
+const selectedYear = requestedYear && !showTournament ? parseInt(requestedYear, 10) : defaultYear;
 const requestedView = Astro.url.searchParams.get('view');
 const requestedMode = Astro.url.searchParams.get('mode');
 
@@ -127,9 +134,12 @@ const tabs = [
 ];
 ---
 
+{showTournament ? (
+  <AllTimeTournamentPlayoffs leagueSlug={THELEAGUE.slug} availableYears={availableYears} />
+) : (
 <PlayoffsPage
   leagueSlug={THELEAGUE.slug}
-  availableYears={availableYears}
+  availableYears={tournamentOn ? [...new Set([TOURNAMENT.year, ...availableYears])] : availableYears}
   selectedYear={selectedYear}
   brackets={filteredBrackets}
   liveWeeks={weeksNeeded}
@@ -149,3 +159,4 @@ const tabs = [
     />
   )}
 </PlayoffsPage>
+)}

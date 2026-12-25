@@ -76,6 +76,12 @@ interface Props {
    * tab's stakes in one plain line. Omit for the usual all-open layout.
    */
   tabLayout?: { leadBracketId: string; note?: string };
+  /**
+   * A competition of the league's own, not MFL's playoffs (the All-Time
+   * Tournament): the page's title, a line under it, and the round now being
+   * played. No MFL link or live scores, and each game links by its own `href`.
+   */
+  event?: { title: string; note?: string; currentWeek: number | null };
 }
 
 const {
@@ -92,7 +98,20 @@ const {
   myTeamId,
   buck,
   tabLayout,
+  event,
 } = Astro.props;
+const roundWhen = (b: BracketView, i: number) => b.roundDates?.[i] ?? `Week ${b.rounds[i]?.week ?? i + 1}`;
+/** "Starts week 15", or "Starts Thu, Mar 25" for a bracket kept on dates. */
+const startsWhen = (b: BracketView) => `Starts ${b.roundDates?.[0] ?? `week ${b.startWeek || '?'}`}`;
+const matchupLink = (game: MatchupView) => {
+  if (event) return { href: game.href };
+  const homeId = game.home.team?.id || '';
+  return {
+    href: `${envHost}/${selectedYear}/ajax_ls?L=${envLeagueId}&W=${game.week}${homeId ? `&FRANCHISE=${homeId}` : ''}`,
+    target: '_blank',
+    rel: 'noopener noreferrer',
+  };
+};
 const holdsMe = (b: BracketView) =>
   Boolean(myTeamId) && b.roundsView.some((r) => r.some((g) => g.home.team?.id === myTeamId || g.away.team?.id === myTeamId));
 // A round whose every game is final, with a later round after it: on a phone
@@ -108,7 +127,7 @@ const envLeagueId = league.id;
 const hasBrackets = brackets.length > 0;
 
 // ── Live outlook: win chance per game, title odds, "Your game" ──
-const currentWeek = outlook?.spec.currentWeek ?? null;
+const currentWeek = outlook?.spec.currentWeek ?? event?.currentWeek ?? null;
 const gameOutlook = (bracketId: string, game: MatchupView) =>
   currentWeek !== null && game.week === currentWeek && game.status !== 'final'
     ? outlook?.initial.games[`${bracketId}-${game.id}`]
@@ -178,11 +197,12 @@ const isMine = (game: MatchupView) =>
   (game.home.team?.id === myTeamId || game.away.team?.id === myTeamId);
 ---
 
-<TheLeagueLayout title="Playoff Brackets">
+<TheLeagueLayout title={event?.title ?? 'Playoff Brackets'}>
   <section class="playoff-page playoff-accent" data-league={leagueSlug}>
     <header class="playoff-hero">
       <div>
-        <h1 class="hero-title">Playoff Brackets</h1>
+        <h1 class="hero-title">{event?.title ?? 'Playoff Brackets'}</h1>
+        {event?.note && <p class="hero-subtitle">{event.note}</p>}
         {usedReconstructedBracket && (
           <p class="hero-note">
             Rebuilt from the season schedule — MFL never recorded brackets this far back.
@@ -273,7 +293,7 @@ const isMine = (game: MatchupView) =>
                 <p class="bracket-label">{bracket.emphasis ? 'Championship' : 'Bracket'}</p>
                 <h2 class="bracket-title">{bracket.name || `Bracket ${bracket.id}`}</h2>
                 <p class="bracket-meta">
-                  Starts week {bracket.startWeek || '?'} · {bracket.teamsInvolved ?? '?'} teams
+                  {startsWhen(bracket)} · {bracket.teamsInvolved ?? '?'} teams
                 </p>
               </div>
               <div class="ui-badge bracket-pill">
@@ -294,18 +314,12 @@ const isMine = (game: MatchupView) =>
                     <div class:list={['bracket-round', { 'bracket-round--done': roundDone(bracket, roundIdx) }]} data-week={bracket.rounds[roundIdx]?.week ?? roundIdx + 1}>
                       <p class="round-label" data-round-toggle={roundDone(bracket, roundIdx) ? '' : undefined}>
                         <span class="round-label__name">{roundName(bracket, roundIdx)}</span>
-                        <span class="round-label__week">Week {bracket.rounds[roundIdx]?.week ?? roundIdx + 1}</span>
+                        <span class="round-label__week">{roundWhen(bracket, roundIdx)}</span>
                       </p>
                       {round.map(game => {
-                      const homeId = game.home.team?.id || '';
-                      const liveScoreUrl = homeId
-                        ? `${envHost}/${selectedYear}/ajax_ls?L=${envLeagueId}&W=${game.week}&FRANCHISE=${homeId}`
-                        : `${envHost}/${selectedYear}/ajax_ls?L=${envLeagueId}&W=${game.week}`;
                       return (
                       <a
-                        href={liveScoreUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        {...matchupLink(game)}
                         class="matchup-card-link"
                       >
                         <div class="ui-card matchup-card" data-status={game.status} data-game-key={`${bracket.id}-${game.id}`} data-mine={isMine(game) ? '' : undefined}>
@@ -417,7 +431,7 @@ const isMine = (game: MatchupView) =>
                   <button
                     class="scroll-indicator"
                     data-round-index={roundIdx}
-                    aria-label={`Go to week ${bracket.rounds[roundIdx]?.week ?? roundIdx + 1}`}
+                    aria-label={`Go to ${roundWhen(bracket, roundIdx)}`}
                   />
                 ))}
               </div>
@@ -433,19 +447,13 @@ const isMine = (game: MatchupView) =>
                   <h2 class="bracket-title">{bracket.name || `Bracket ${bracket.id}`}</h2>
                   <p class="round-label">
                     <span class="round-label__name">{roundName(bracket, bracket.rounds.length - 1)}</span>
-                    <span class="round-label__week">Week {bracket.rounds[bracket.rounds.length - 1]?.week ?? '?'}</span>
+                    <span class="round-label__week">{roundWhen(bracket, bracket.rounds.length - 1)}</span>
                   </p>
                   <div class="championship-game">
                     {bracket.roundsView[bracket.roundsView.length - 1].map(game => {
-                      const homeId = game.home.team?.id || '';
-                      const liveScoreUrl = homeId
-                        ? `${envHost}/${selectedYear}/ajax_ls?L=${envLeagueId}&W=${game.week}&FRANCHISE=${homeId}`
-                        : `${envHost}/${selectedYear}/ajax_ls?L=${envLeagueId}&W=${game.week}`;
                       return (
                       <a
-                        href={liveScoreUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        {...matchupLink(game)}
                         class="matchup-card-link"
                       >
                         <div class="ui-card matchup-card" data-status={game.status} data-game-key={`${bracket.id}-${game.id}`} data-mine={isMine(game) ? '' : undefined}>
@@ -564,7 +572,7 @@ const isMine = (game: MatchupView) =>
       <PlayoffOutlookLive spec={outlook.spec} leagueId={envLeagueId} year={selectedYear} />
     )}
 
-    <div class="mfl-link-footer">
+    {!event && <div class="mfl-link-footer">
       <p>
         <a href={`${envHost}/${selectedYear}/options?L=${envLeagueId}&O=79`} target="_blank" rel="noopener noreferrer" class="mfl-link">
           View MFL Playoff Bracket →
@@ -575,7 +583,7 @@ const isMine = (game: MatchupView) =>
           Scores updated: <span id="last-updated-time"><span class="loading-skeleton loading-skeleton--text" style="width: 4.5rem; display: inline-block; vertical-align: middle;" role="status" aria-busy="true" aria-live="polite" aria-label="Loading update time"></span></span>
         </p>
       )}
-    </div>
+    </div>}
   </section>
 </TheLeagueLayout>
 
@@ -1681,7 +1689,7 @@ const isMine = (game: MatchupView) =>
   });
 </script>
 
-{hasBrackets && (
+{hasBrackets && !event && (
   <script define:vars={{ liveWeeks, leagueId: envLeagueId, host: envHost, year: selectedYear }}>
     (() => {
       const scoreNodes = Array.from(document.querySelectorAll('[data-live-week][data-live-team]'));

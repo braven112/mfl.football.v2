@@ -14,7 +14,11 @@ import {
   seasonPairings,
   seededRandom,
   seedingTable,
+  tournamentIsOn,
 } from '../src/utils/league-history/all-time-tournament.mjs';
+import { getLeagueBySlug } from '../src/config/leagues';
+import { DEFAULT_LINEUP_SLOTS } from '../src/utils/lineup-slots';
+import { loadLineupEvent } from '../src/utils/league-history/all-time-lineup-event';
 import { defaultSecondChance, secondChanceGain } from '../src/utils/league-history/all-time-lineup.mjs';
 import { lineupFor, loadTournament, readTournament, saveLineup, savedLineupProblem } from '../src/utils/league-history/all-time-tournament-store';
 
@@ -59,6 +63,45 @@ describe('schedule', () => {
     expect(canDraw(TOURNAMENT.rounds[0], new Date(lock))).toBe(false);
     expect(canDraw(TOURNAMENT.rounds[0], new Date(lock + 60_000))).toBe(true);
     expect(openRoundIndex(new Date('2027-05-01'))).toBe(-1);
+  });
+});
+
+describe('the pages it takes over', () => {
+  const on = (slug: string, at: string) => tournamentIsOn(getLeagueBySlug(slug)!, new Date(at));
+
+  it('runs from the league-year rollover to a week past the final, in TheLeague only', () => {
+    expect(on('theleague', '2027-02-14T20:44:00-08:00')).toBe(false);
+    expect(on('theleague', '2027-02-14T20:46:00-08:00')).toBe(true);
+    expect(on('theleague', '2027-04-12T12:00:00-07:00')).toBe(true);
+    expect(on('theleague', '2027-04-14T12:00:00-07:00')).toBe(false);
+    expect(on('afl-fantasy', '2027-03-10T12:00:00-08:00')).toBe(false);
+  });
+
+  const read = (q: string, leagueId = '13522') =>
+    loadLineupEvent({
+      league: getLeagueBySlug('theleague')!,
+      user: { franchiseId: '0001', leagueId } as any,
+      url: new URL(`https://x.test/theleague/lineup${q}`),
+      cookies: { get: () => undefined } as any,
+      slotLayout: DEFAULT_LINEUP_SLOTS,
+    });
+
+  it('leaves the NFL lineup alone outside its dates, and for another league’s owner', async () => {
+    expect(await read('?testDate=2027-09-15')).toBeNull();
+    expect(await read('?testDate=2027-03-10', '19621')).toBeNull();
+  });
+
+  it('sets the open round, and shows a played one as the games drawn', async () => {
+    const open = (await read('?testDate=2027-03-10'))!;
+    expect(open).toMatchObject({ week: 4, past: false, canSubmit: false });
+    expect(open.slots.map((s) => s.position)).toEqual(DEFAULT_LINEUP_SLOTS.positions);
+    expect(open.slots.every((s) => open.roster.some((p) => p.id === s.playerId && p.eligibleSlots.includes(s.position)))).toBe(true);
+
+    const past = (await read('?testDate=2027-03-10&week=2'))!;
+    expect(past).toMatchObject({ week: 2, past: true, canSubmit: false });
+    const [card] = past.cards(() => ({ name: 'T' }));
+    const mine = card.userScoreSide === 'away' ? card.awayProjTotal : card.homeProjTotal;
+    expect(past.roster.reduce((n, p) => n + p.projection!, 0)).toBeCloseTo(mine, 2);
   });
 });
 

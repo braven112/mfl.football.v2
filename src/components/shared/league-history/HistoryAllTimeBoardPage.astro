@@ -24,6 +24,8 @@ import { recordBook } from '../../../utils/league-history/records.mjs';
 import { positionLabel } from '../../../utils/league-history/all-time-team.mjs';
 import { FULL_RUN_SEASONS, allTimeBoard, boardQuery, boardView } from '../../../utils/league-history/all-time-board.mjs';
 import { loadAllTimeData } from '../../../utils/league-history/all-time-data';
+import { getTestDateFromSearchParams } from '../../../utils/league-year';
+import { tournamentIsOn } from '../../../utils/league-history/all-time-tournament.mjs';
 
 interface Props {
   leagueSlug: CanonicalLeagueSlug;
@@ -51,6 +53,7 @@ const rows = allTimeData.slots
     })
   : [];
 const identities = allTimeData.identitiesFor(rows.map((t) => t.lineup));
+const tournamentOn = tournamentIsOn(league, getTestDateFromSearchParams(Astro.url.searchParams) ?? new Date());
 const viewerFranchise = franchiseIdForLeague(getAuthUser(Astro.request), league.id);
 const mine = rows.find((t) => t.franchiseId === viewerFranchise && t.rank);
 
@@ -116,8 +119,8 @@ const anyWhole = rows.some((t) => t.wholeFranchise);
           ))}
         </div>
 
-        {league.allTimeTournament && (
-          <p class="ab-cup"><a class="cta-link" href={r('/history/all-time-tournament')}>Play the All-Time Tournament</a></p>
+        {tournamentOn && (
+          <p class="ab-cup"><a class="cta-link" href={r('/lineup')}>Play the All-Time Tournament</a></p>
         )}
 
         <ol class="ab-list">

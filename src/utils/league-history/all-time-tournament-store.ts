@@ -149,6 +149,16 @@ export function lineupFor(saved: SavedLineups, franchiseId: string, roundIndex: 
 
 const trueRandom = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
 
+/** Who meets whom in a round, given every earlier one; null until they are drawn. */
+export function pairsFor(t: Tournament, results: DrawnRound[], index: number): Array<[string, string]> | null {
+  const ids = t.teams.map((x) => x.franchiseId);
+  const seasonRounds = TOURNAMENT.rounds.filter((r) => r.phase === 'season').length;
+  if (index < seasonRounds) return seasonPairings(ids, base(t.slug), seasonRounds)[index] as Array<[string, string]>;
+  if (results.length < index) return null;
+  const pairs = index === seasonRounds ? firstRoundPairs(seedingTable(ids, results.slice(0, seasonRounds))) : nextRoundPairs(results[index - 1]);
+  return pairs as Array<[string, string]>;
+}
+
 /** One round's result, given every earlier one. */
 function drawNext(
   t: Tournament,
@@ -157,16 +167,8 @@ function drawNext(
   savedOf: (franchiseId: string) => Lineup | null,
   random: () => number,
 ): DrawnRound {
-  const ids = t.teams.map((x) => x.franchiseId);
-  const seasonRounds = TOURNAMENT.rounds.filter((r) => r.phase === 'season').length;
-  const pairs =
-    index < seasonRounds
-      ? seasonPairings(ids, base(t.slug), seasonRounds)[index]
-      : index === seasonRounds
-        ? firstRoundPairs(seedingTable(ids, results))!
-        : nextRoundPairs(results[index - 1]);
   return drawRound({
-    pairs: pairs as Array<[string, string]>,
+    pairs: pairsFor(t, results, index)!,
     random,
     lineupOf: (franchiseId: string) => {
       const saved = savedOf(franchiseId);

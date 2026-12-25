@@ -16,10 +16,16 @@ export const BRACKET_SIZE = 16;
  * from, fixed so a rollover or an ownership change after New Year cannot move
  * the pools mid-tournament. Bracket dates follow the 2027 NCAA schedule:
  * https://www.ncaa.com/news/basketball-men/article/2026-05-07/2027-march-madness-mens-ncaa-tournament-schedule-dates
+ *
+ * From `opensAt` to `closesAt` the league's own Set Lineup and Playoffs pages
+ * show the tournament (Brandon, 2026-12-25). It opens as the league year turns
+ * over, when both pages have nothing left to do, and stays a week past the final.
  */
 export const TOURNAMENT = {
   year: 2027,
   lastSeason: 2026,
+  opensAt: '2027-02-14T20:45:00-08:00',
+  closesAt: '2027-04-12T23:59:00-07:00',
   rounds: [
     { key: 'w1', label: 'Week 1', phase: 'season', locksAt: '2027-02-21T18:00:00-08:00' },
     { key: 'w2', label: 'Week 2', phase: 'season', locksAt: '2027-02-28T18:00:00-08:00' },
@@ -32,6 +38,10 @@ export const TOURNAMENT = {
     { key: 'final', label: 'Final', phase: 'bracket', locksAt: '2027-04-05T18:00:00-07:00' },
   ],
 };
+
+/** Whether a league's Set Lineup and Playoffs pages are the tournament's right now. */
+export const tournamentIsOn = (league, now) =>
+  Boolean(league?.allTimeTournament) && now >= new Date(TOURNAMENT.opensAt) && now <= new Date(TOURNAMENT.closesAt);
 
 /** A save that beat the lock must land before the draw reads it. */
 const DRAW_DELAY_MS = 60_000;
