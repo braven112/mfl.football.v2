@@ -7,7 +7,7 @@
  */
 import '../../../styles/player-cell.css';
 import { LINEUP_CAP } from '../../../utils/league-history/all-time-lineup.mjs';
-import { lineupRowHTML, type EditorPlayer } from '../../../utils/league-history/all-time-lineup-html';
+import { capMeter, lineupRowHTML, secondOptionsHTML, type EditorPlayer } from '../../../utils/league-history/all-time-lineup-html';
 import type { AllTimeIdentity } from '../../../utils/league-history/all-time-data';
 import type { Lineup, LineupSlot } from '../../../utils/league-history/all-time-tournament-store';
 
@@ -25,6 +25,8 @@ interface Props {
 }
 const { leagueSlug, slots, pool, identities, lineup, best, saved, readOnly = null } = Astro.props as Props;
 const byKey = new Map(pool.map((p) => [p.key, p]));
+const starters = lineup.picks.map((k) => byKey.get(k));
+const meter = capMeter(starters);
 const top = Math.max(...pool.map((p) => p.high));
 const config = JSON.stringify({ league: leagueSlug, slots, pool, identities, lineup, best, saved, top }).replace(/</g, '\\u003c');
 ---
@@ -33,22 +35,22 @@ const config = JSON.stringify({ league: leagueSlug, slots, pool, identities, lin
   <script type="application/json" data-att-config set:html={config} />
 
   <div class="att-cap" data-att-cap>
-    <p class="att-cap__text"><b data-att-total></b> of {LINEUP_CAP} <span class="att-muted" data-att-room></span></p>
-    <div class="att-cap__bar"><span data-att-fill></span></div>
+    <p class="att-cap__text"><b data-att-total>{meter.total}</b> of {LINEUP_CAP} <span class="att-muted" data-att-room>{meter.room}</span></p>
+    <div class="att-cap__bar"><span data-att-fill style={`width: ${meter.fill}`}></span></div>
   </div>
 
   <ol
     class="att-spots"
     data-att-spots
     set:html={slots
-      .map((s, i) => lineupRowHTML(s, i, byKey.get(lineup.picks[i]), lineup.picks[i] === lineup.second, identities, top))
+      .map((s, i) => lineupRowHTML(s, i, starters[i], lineup.picks[i] === lineup.second, identities, top))
       .join('')}
   />
 
   <label class="att-second">
     <span class="att-second__label">Second chance</span>
     <span class="att-muted">He gets two games drawn and keeps the better one.</span>
-    <select data-att-second></select>
+    <select data-att-second set:html={secondOptionsHTML(starters, lineup.second)} />
   </label>
 
   <div class="att-actions">
@@ -83,9 +85,8 @@ const config = JSON.stringify({ league: leagueSlug, slots, pool, identities, lin
 </div>
 
 <script>
-  import { LINEUP_CAP, LINEUP_PROBLEMS, defaultSecondChance, lineupProblem, secondChanceGain } from '../../../utils/league-history/all-time-lineup.mjs';
-  import { choiceRowHTML, fmt1, lineupRowHTML, type EditorPlayer } from '../../../utils/league-history/all-time-lineup-html';
-  import { escapeHtml } from '../../../utils/player-cell-html';
+  import { LINEUP_CAP, LINEUP_PROBLEMS, defaultSecondChance, lineupProblem } from '../../../utils/league-history/all-time-lineup.mjs';
+  import { capMeter, choiceRowHTML, fmt1, lineupRowHTML, secondOptionsHTML, type EditorPlayer } from '../../../utils/league-history/all-time-lineup-html';
 
   const SORTS: Record<string, (a: EditorPlayer, b: EditorPlayer) => number> = {
     avg: (a, b) => b.avg - a.avg,
@@ -119,20 +120,16 @@ const config = JSON.stringify({ league: leagueSlug, slots, pool, identities, lin
     const roomFor = (index: number) => Math.round((LINEUP_CAP - totalOf(picks.filter((_, i) => i !== index))) * 10) / 10;
 
     const paint = () => {
-      const total = totalOf(picks);
-      const room = Math.round((LINEUP_CAP - total) * 10) / 10;
-      $('total').textContent = fmt1(total);
-      $('room').textContent = room < 0 ? `${fmt1(-room)} over the cap` : `${fmt1(room)} left`;
-      $('fill').style.width = `${Math.min(100, (total / LINEUP_CAP) * 100)}%`;
-      $('cap').classList.toggle('att-cap--over', room < 0);
+      const starters = picks.map((k) => byKey.get(k));
+      const meter = capMeter(starters);
+      $('total').textContent = meter.total;
+      $('room').textContent = meter.room;
+      $('fill').style.width = meter.fill;
+      $('cap').classList.toggle('att-cap--over', meter.over);
       $('spots').innerHTML = slots
-        .map((s: any, i: number) => lineupRowHTML(s, i, byKey.get(picks[i]), picks[i] === second, identities, top))
+        .map((s: any, i: number) => lineupRowHTML(s, i, starters[i], picks[i] === second, identities, top))
         .join('');
-      $('second').innerHTML = picks
-        .map((k) => byKey.get(k))
-        .filter((p): p is EditorPlayer => Boolean(p))
-        .map((p) => `<option value="${escapeHtml(p.key)}"${p.key === second ? ' selected' : ''}>${escapeHtml(p.name)}, +${fmt1(secondChanceGain(p.games))} on average</option>`)
-        .join('');
+      $('second').innerHTML = secondOptionsHTML(starters, second);
       const problem = lineupProblem({ picks, pool, slots });
       save.disabled = readOnly || Boolean(problem);
       return problem as keyof typeof LINEUP_PROBLEMS | null;

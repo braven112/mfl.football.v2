@@ -4,6 +4,7 @@
  * cannot disagree. Styles: `att-*` in AllTimeLineupEditor.astro.
  */
 import { buildPlayerCellHTML, escapeHtml } from '../player-cell-html';
+import { LINEUP_CAP, secondChanceGain } from './all-time-lineup.mjs';
 import { positionLabel } from './all-time-team.mjs';
 import type { AllTimeIdentity } from './all-time-data';
 import type { LineupSlot, PoolPlayer } from './all-time-tournament-store';
@@ -55,3 +56,25 @@ export function choiceRowHTML(p: EditorPlayer, state: { taken: boolean; current:
     state.taken ? '<span class="att-choice__taken att-muted">Already in your lineup</span>' : ''
   }</button></li>`;
 }
+
+/** The cap meter: the lineup's total, what is left, and how full the bar is. */
+export function capMeter(players: Array<EditorPlayer | undefined>) {
+  const total = players.reduce((n, p) => n + Math.round((p?.avg ?? 0) * 10), 0) / 10;
+  const room = Math.round((LINEUP_CAP - total) * 10) / 10;
+  return {
+    total: fmt1(total),
+    room: room < 0 ? `${fmt1(-room)} over the cap` : `${fmt1(room)} left`,
+    over: room < 0,
+    fill: `${Math.min(100, (total / LINEUP_CAP) * 100)}%`,
+  };
+}
+
+/** The second-chance choices: the lineup, each with what a second draw is worth to him. */
+export const secondOptionsHTML = (players: Array<EditorPlayer | undefined>, second: string | null) =>
+  players
+    .filter((p): p is EditorPlayer => Boolean(p))
+    .map(
+      (p) =>
+        `<option value="${escapeHtml(p.key)}"${p.key === second ? ' selected' : ''}>${escapeHtml(p.name)}, +${fmt1(secondChanceGain(p.games))} on average</option>`,
+    )
+    .join('');

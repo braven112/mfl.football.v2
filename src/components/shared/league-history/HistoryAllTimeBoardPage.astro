@@ -13,7 +13,7 @@ import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
 import PlayerCell from '../PlayerCell.astro';
 import HistoryTabs from './HistoryTabs.astro';
-import { getLeagueBySlug, leagueHasFeature } from '../../../config/leagues';
+import { getLeagueBySlug } from '../../../config/leagues';
 import type { CanonicalLeagueSlug } from '../../../config/leagues';
 import type { LeagueSlug } from '../../../types/nav';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
@@ -116,7 +116,7 @@ const anyWhole = rows.some((t) => t.wholeFranchise);
           ))}
         </div>
 
-        {leagueHasFeature(leagueSlug, 'allTimeTournament') && (
+        {league.allTimeTournament && (
           <p class="ab-cup"><a class="cta-link" href={r('/history/all-time-tournament')}>Play the All-Time Tournament</a></p>
         )}
 

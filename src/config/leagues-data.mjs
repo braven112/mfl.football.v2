@@ -261,6 +261,7 @@ export const LEAGUES = {
      * "free assets for zero dollars"). Absent for a league with no salaries.
      */
     minimumSalary: 425_000,
+    allTimeTournament: true,
     features: {
       contracts: true,
       salaryCap: true,
@@ -270,7 +271,6 @@ export const LEAGUES = {
       playoffs: true,
       franchisePages: true,
       leagueHistory: true,
-      allTimeTournament: true,
       liveLineups: true,
       autoSub: true,
       schefterFeed: true,
@@ -533,6 +533,7 @@ export const LEAGUES = {
      * score, which can move a team up one spot at most. Never overstate it.
      */
     playoffPreview: { nit: { topFinishers: 5, draftBonusPoints: 1.5 } },
+    allTimeTournament: true,
     features: {
       contracts: false,
       salaryCap: false,
@@ -543,7 +544,6 @@ export const LEAGUES = {
       playoffs: true,
       franchisePages: true,
       leagueHistory: true,
-      allTimeTournament: true,
       liveLineups: false,
       autoSub: true,
       schefterFeed: true,

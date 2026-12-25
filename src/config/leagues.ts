@@ -76,8 +76,6 @@ export interface LeagueFeatures {
   franchisePages: boolean;
   /** The League History pages (Rafters, Record Book, rivalries, owners, Ask the History). */
   leagueHistory: boolean;
-  /** The All-Time Tournament (src/utils/league-history/all-time-tournament.mjs). Needs leagueHistory and at least 16 teams. */
-  allTimeTournament?: boolean;
   liveLineups: boolean;
   /**
    * Auto-sub: an owner picks a backup for each starter, and if the starter is
@@ -421,6 +419,12 @@ export interface LeagueDefinition {
    * /<slug>/boss-bowl. Absent: the league has no such contest.
    */
   playoffContest?: { name: string; shortName: string; leagueIds: Record<number, string | null>; prizes: number[]; note?: string };
+  /**
+   * The league plays the All-Time Tournament
+   * (src/utils/league-history/all-time-tournament.mjs). Needs leagueHistory
+   * and at least 16 teams. Not a feature flag: new leagues are not offered it.
+   */
+  allTimeTournament?: true;
   /**
    * How the league seeds, for playoff odds (src/utils/playoff-odds.mjs). See
    * TheLeague's entry in leagues-data.mjs. Absent → no odds on any surface.

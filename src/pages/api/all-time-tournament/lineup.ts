@@ -7,7 +7,7 @@
  */
 import type { APIRoute } from 'astro';
 import { getAuthUser, franchiseIdForLeague } from '../../../utils/auth';
-import { getLeagueBySlug, leagueHasFeature } from '../../../config/leagues';
+import { getLeagueBySlug } from '../../../config/leagues';
 import { json } from '../../../utils/api-response';
 import { LINEUP_PROBLEMS } from '../../../utils/league-history/all-time-lineup.mjs';
 import { TOURNAMENT, openRoundIndex } from '../../../utils/league-history/all-time-tournament.mjs';
@@ -28,7 +28,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   const league = typeof body?.league === 'string' ? getLeagueBySlug(body.league) : undefined;
   const franchiseId = league ? franchiseIdForLeague(user, league.id) : null;
-  if (!league || !franchiseId || !leagueHasFeature(league.slug, 'allTimeTournament')) {
+  if (!league || !franchiseId || !league.allTimeTournament) {
     return json({ error: 'You are signed in to a different league' }, 403);
   }
 

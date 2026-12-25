@@ -19,7 +19,7 @@
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
 import HistoryTabs from './HistoryTabs.astro';
-import { getLeagueBySlug, leagueHasFeature } from '../../../config/leagues';
+import { getLeagueBySlug } from '../../../config/leagues';
 import type { CanonicalLeagueSlug } from '../../../config/leagues';
 import type { LeagueSlug } from '../../../types/nav';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
@@ -239,7 +239,7 @@ const span = facts.firstSeason && facts.lastSeason ? `${facts.firstSeason} to ${
       <span class="hh-next__sub">Every team’s best-ever lineup, ranked against the league.</span>
     </a>
 
-    {leagueHasFeature(leagueSlug, 'allTimeTournament') && (
+    {league.allTimeTournament && (
       <a class="hh-next" href={r('/history/all-time-tournament')}>
         <span class="hh-section__kicker">Pick your lineup</span>
         <span class="hh-next__title">All-Time Tournament</span>
