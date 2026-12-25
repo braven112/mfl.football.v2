@@ -38,7 +38,7 @@ const spot = (key: string) => ({ key, label: key, positions: [key], flex: false 
 const lineup = { picks: pool.map((p) => p.key), second: pool[1].key };
 const args = {
   leagueSlug: 'theleague',
-  slots: ['QB', 'RB', 'TE'].map(spot),
+  spots: ['QB', 'RB', 'TE'].map(spot),
   pool,
   identities: { '12175': { nflEspnId: '15847', nflTeam: 'KC' } },
   lineup,

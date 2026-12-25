@@ -132,7 +132,7 @@ const pts = (n: number) => n.toFixed(2).replace(/0$/, '');
                 <p class="tn-muted">{open.label} locks {when(open.locksAt)}. Tap a spot to change it.</p>
                 <AllTimeLineupEditor
                   leagueSlug={league.slug}
-                  slots={t.slots}
+                  spots={t.slots}
                   pool={pool.map(({ weeks: _weeks, ...p }) => p)}
                   identities={identities}
                   lineup={mine ?? best!}

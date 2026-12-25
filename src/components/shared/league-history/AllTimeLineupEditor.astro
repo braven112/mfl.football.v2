@@ -13,7 +13,8 @@ import type { Lineup, LineupSlot } from '../../../utils/league-history/all-time-
 
 interface Props {
   leagueSlug: string;
-  slots: LineupSlot[];
+  /** Not `slots`: Storybook reads an arg of that name as Astro slots. */
+  spots: LineupSlot[];
   pool: EditorPlayer[];
   identities: Record<string, AllTimeIdentity>;
   lineup: Lineup;
@@ -23,12 +24,12 @@ interface Props {
   /** Saving is off: a practice view, or storage is down. */
   readOnly?: string | null;
 }
-const { leagueSlug, slots, pool, identities, lineup, best, saved, readOnly = null } = Astro.props as Props;
+const { leagueSlug, spots, pool, identities, lineup, best, saved, readOnly = null } = Astro.props as Props;
 const byKey = new Map(pool.map((p) => [p.key, p]));
 const starters = lineup.picks.map((k) => byKey.get(k));
 const meter = capMeter(starters);
 const top = Math.max(...pool.map((p) => p.high));
-const config = JSON.stringify({ league: leagueSlug, slots, pool, identities, lineup, best, saved, top }).replace(/</g, '\\u003c');
+const config = JSON.stringify({ league: leagueSlug, slots: spots, pool, identities, lineup, best, saved, top }).replace(/</g, '\\u003c');
 ---
 
 <div class="att-editor" data-att-editor>
@@ -42,7 +43,7 @@ const config = JSON.stringify({ league: leagueSlug, slots, pool, identities, lin
   <ol
     class="att-spots"
     data-att-spots
-    set:html={slots
+    set:html={spots
       .map((s, i) => lineupRowHTML(s, i, starters[i], lineup.picks[i] === lineup.second, identities, top))
       .join('')}
   />
