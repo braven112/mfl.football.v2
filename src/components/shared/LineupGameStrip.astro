@@ -21,9 +21,13 @@ import type { MatchupCard } from '../../utils/lineup-matchup-cards';
 export interface Props {
   cards: MatchupCard[];
   week: number;
+  /** What this week is called, when it is not "Week N" (the All-Time Tournament's rounds). */
+  roundLabel?: string;
+  /** The word between the two totals. */
+  totalsLabel?: string;
 }
 
-const { cards, week } = Astro.props;
+const { cards, week, roundLabel = `Week ${week}`, totalsLabel = 'Proj' } = Astro.props;
 
 // More than one game means a swipeable strip; a single game renders exactly
 // as it always has.
@@ -36,8 +40,8 @@ const isMultiGame = cards.length > 1;
     data-game-count={cards.length}
     aria-roledescription={isMultiGame ? 'carousel' : undefined}
     aria-label={isMultiGame
-      ? `Week ${week} matchups — ${cards.length} games`
-      : `Week ${week} matchup — ${cards[0].title}`}
+      ? `${roundLabel} matchups — ${cards.length} games`
+      : `${roundLabel} matchup — ${cards[0].title}`}
   >
     {isMultiGame && (
       <button
@@ -82,7 +86,7 @@ const isMultiGame = cards.length > 1;
                     aria-label={`${card.awayChip} projected ${card.awayProjTotal.toFixed(1)} points`}
                   >{card.awayProjTotal.toFixed(1)}</span>
                 </div>
-                <span class="lineup-faceoff__sep" aria-hidden="true">Proj</span>
+                <span class="lineup-faceoff__sep" aria-hidden="true">{totalsLabel}</span>
                 <div class="lineup-faceoff__side lineup-faceoff__side--home">
                   <span
                     class="lineup-faceoff__total"
@@ -96,7 +100,7 @@ const isMultiGame = cards.length > 1;
             ) : (
               <>
                 <span class="lineup-faceoff__eyebrow">
-                  Week {week}{isMultiGame ? ` · Game ${i + 1} of ${cards.length}` : ' · Players of the game'}
+                  {roundLabel}{isMultiGame ? ` · Game ${i + 1} of ${cards.length}` : ' · Players of the game'}
                 </span>
                 <span class="lineup-faceoff__title">{card.title}</span>
               </>

@@ -248,3 +248,21 @@ describe("Archie's combined-score playoff", () => {
     expect(after[regular].filter((e) => e.player?.position === 'QB').length).toBeLessThanOrEqual(2);
   });
 });
+
+describe('a spot nobody has enough games for', () => {
+  it('goes to the player who filled it most, not to a one-start average', () => {
+    const weeks = Array.from({ length: 20 }, (_, i) => i + 1);
+    const ix = { teamGames: weeks.map((wk) => ({ f: '0001', y: 2020, wk, kind: 'regular' })) };
+    const rows = [
+      ...weeks.map((wk) => [2020, wk, '0001', '1', 20, 1]),
+      ...weeks.slice(0, 5).map((wk) => [2020, wk, '0001', '2', 8, 1]),
+      [2020, 6, '0001', '3', 29.5, 1],
+    ];
+    const players = { players: { 1: ['QB One', 'QB'], 2: ['Regular Defense', 'Def'], 3: ['One-Week Defense', 'Def'] }, weeks: rows };
+    const slots = lineupSlots({ count: '2', position: [{ name: 'QB', limit: '1' }, { name: 'Def', limit: '1' }] })!;
+    const teams = allTimeTeam({ ix, players: players as any, franchiseId: '0001', years: [2020], slots });
+    const def = (key: string) => teams[key].find((e: any) => e.slot.key === 'DEF')!.player!.name;
+    expect(def(variantKey('career', 'starts', 'regular', 'avg'))).toBe('Regular Defense');
+    expect(def(variantKey('career', 'starts', 'regular', 'total'))).toBe('Regular Defense');
+  });
+});

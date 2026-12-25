@@ -42,4 +42,10 @@ export interface LineupPlayer {
   customRank: number | null;
   streak: number | null;
   recentScores: { week: number; score: number }[];
+  /**
+   * All-Time Tournament only: `id` is one player SEASON (`pid|year`),
+   * `projection` its average, and this the games a draw picks from. `week` is
+   * set once a round is drawn, when `projection` is the game he drew.
+   */
+  season?: { pid: string; year: number; games: number[]; spread: number; low: number; high: number; week?: number };
 }

@@ -261,6 +261,7 @@ export const LEAGUES = {
      * "free assets for zero dollars"). Absent for a league with no salaries.
      */
     minimumSalary: 425_000,
+    allTimeTournament: true,
     features: {
       contracts: true,
       salaryCap: true,

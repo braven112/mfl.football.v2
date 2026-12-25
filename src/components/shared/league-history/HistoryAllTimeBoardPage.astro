@@ -1,0 +1,422 @@
+---
+/**
+ * League History all-time team leaderboard: every team's best-ever lineup
+ * ranked against the rest of the league (engine: all-time-board.mjs, which
+ * says whose seasons count and why it opens on points per game).
+ *
+ * The same four switches as the franchise page's All-time team, here as links
+ * (`?rate=total&mode=season…`): one view is rendered at a time, because every
+ * view of every team would be thousands of player rows. The one script keeps
+ * the pill row where it was swiped to when a pill loads the next view.
+ */
+import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import PlayerCell from '../PlayerCell.astro';
+import HistoryTabs from './HistoryTabs.astro';
+import { getLeagueBySlug } from '../../../config/leagues';
+import type { CanonicalLeagueSlug } from '../../../config/leagues';
+import type { LeagueSlug } from '../../../types/nav';
+import { resolveLeaguePath } from '../../../utils/nav-utils';
+import { franchiseIdForLeague, getAuthUser } from '../../../utils/auth';
+import { getTeamColorPrimary, getTeamColorSecondary } from '../../../utils/team-colors';
+import { toBroadcastPair } from '../../../utils/draft-broadcast';
+import { recordBook } from '../../../utils/league-history/records.mjs';
+import { positionLabel } from '../../../utils/league-history/all-time-team.mjs';
+import { FULL_RUN_SEASONS, allTimeBoard, boardQuery, boardView } from '../../../utils/league-history/all-time-board.mjs';
+import { loadAllTimeData } from '../../../utils/league-history/all-time-data';
+import { getTestDateFromSearchParams } from '../../../utils/league-year';
+import { tournamentIsOn } from '../../../utils/league-history/all-time-tournament.mjs';
+
+interface Props {
+  leagueSlug: CanonicalLeagueSlug;
+  data: unknown;
+}
+
+const { leagueSlug, data } = Astro.props as Props;
+const league = getLeagueBySlug(leagueSlug)!;
+const hideLeaguePrefix = Astro.locals?.hideLeaguePrefix ?? false;
+const r = (path: string) => resolveLeaguePath(`/${league.slug}${path}`, hideLeaguePrefix);
+const navSlug = league.navSlug as LeagueSlug;
+
+const ix = recordBook(data).ix;
+const years = (ix.ds.seasons as Array<{ y: number }>).map((s) => s.y);
+const allTimeData = await loadAllTimeData(leagueSlug, years);
+const view = boardView(Astro.url.searchParams) as Record<string, string>;
+const rows = allTimeData.slots
+  ? allTimeBoard({
+      ix,
+      players: allTimeData.players,
+      slots: allTimeData.slots,
+      view: view as any,
+      positionOf: allTimeData.positionOf,
+      playoffWeeksOf: allTimeData.playoffWeeksOf,
+    })
+  : [];
+const identities = allTimeData.identitiesFor(rows.map((t) => t.lineup));
+const tournamentOn = tournamentIsOn(league, getTestDateFromSearchParams(Astro.url.searchParams) ?? new Date());
+const viewerFranchise = franchiseIdForLeague(getAuthUser(Astro.request), league.id);
+const mine = rows.find((t) => t.franchiseId === viewerFranchise && t.rank);
+
+const PILLS = [
+  { param: 'rate', label: 'Rank by', options: [['avg', 'Per game'], ['total', 'Total points']] },
+  { param: 'mode', label: 'Count', options: [['career', 'Career'], ['season', 'Best season']] },
+  { param: 'points', label: 'Points', options: [['starts', 'Starts only'], ['all', 'All points']] },
+  { param: 'weeks', label: 'Weeks', options: [['regular', 'Regular season'], ['playoffs', 'Playoffs only']] },
+] as const;
+const pageHref = r('/history/all-time-teams');
+const pillHref = (param: string, value: string) => `${pageHref}${boardQuery({ ...view, [param]: value })}`;
+
+const perGame = view.rate === 'avg';
+const fmt1 = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmt = (n: number) => (perGame ? fmt1(n) : Math.round(n).toLocaleString('en-US'));
+const teamStyle = (f: string) => {
+  const pair = toBroadcastPair(getTeamColorPrimary(f, navSlug), getTeamColorSecondary(f, navSlug));
+  return `--ab-a: ${pair.primary}; --ab-b: ${pair.secondary}`;
+};
+const span = (p: any) => (p.firstYear === p.lastYear ? `${p.firstYear}` : `${p.firstYear}–${p.lastYear}`);
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join('');
+const anyWhole = rows.some((t) => t.wholeFranchise);
+---
+
+<TheLeagueLayout title={`All-Time Teams · History · ${league.name}`}>
+  <div class="ab">
+    <Breadcrumbs
+      items={[
+        { label: league.name, href: `/${league.slug}` },
+        { label: 'History', href: r('/history') },
+        { label: 'All-Time Teams' },
+      ]}
+    />
+
+    <header class="ab-head">
+      <p class="ab-kicker">League history</p>
+      <h1 class="ab-title">All-Time Teams</h1>
+      <p class="ab-intro">
+        Every team’s best-ever lineup, ranked by {perGame ? 'what it scores per game' : 'its total points'}.
+        {mine && <b>Yours is No. {mine.rank} of {rows.length}.</b>}
+      </p>
+    </header>
+
+    <HistoryTabs leagueSlug={league.slug} />
+
+    {rows.length > 0 ? (
+      <>
+        <div class="ui-pills ab-pills" data-all-time-pills>
+          {PILLS.map((g) => (
+            <div class="ab-pills__group" role="group" aria-label={g.label}>
+              {g.options.map(([value, label]) => (
+                <a class="ui-pill" href={pillHref(g.param, value)} aria-current={view[g.param] === value ? 'true' : undefined}>
+                  {label}
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
+
+        {tournamentOn && (
+          <p class="ab-cup"><a class="cta-link" href={r('/lineup')}>Play the All-Time Tournament</a></p>
+        )}
+
+        <ol class="ab-list">
+          {rows.map((t) => (
+            <li>
+              <details
+                class:list={['ui-card', 'ab-team', { 'ab-team--first': t.rank === 1, 'ab-team--mine': t.franchiseId === viewerFranchise }]}
+                style={teamStyle(t.franchiseId)}
+              >
+                <summary class="ab-team__row">
+                  <span class="ab-team__rank">{t.rank ?? '–'}</span>
+                  {t.icon ? (
+                    <img class="ab-team__logo" src={t.icon} alt="" width="40" height="40" loading="lazy" />
+                  ) : (
+                    <span class="ab-team__logo ab-team__logo--blank" aria-hidden="true">{initials(t.name)}</span>
+                  )}
+                  <span class="ab-team__body">
+                    <span class="ab-team__name">{t.name}</span>
+                    <span class="ab-team__sub">
+                      {t.wholeFranchise ? `All owners since ${t.firstYear}*` : `Since ${t.firstYear}`}
+                    </span>
+                  </span>
+                  <span class="ab-team__score">
+                    {t.rank ? fmt(t.score) : '–'}
+                    <span class="ab-team__unit">
+                      {!t.rank ? 'no games yet' : t.behind > 0 ? `${fmt(t.behind)} back` : perGame ? 'per game' : 'points'}
+                    </span>
+                  </span>
+                  <svg class="ab-team__chevron" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </summary>
+                <ol class="ab-lineup">
+                  {t.lineup.map(({ slot, player }) => (
+                    <li class="ab-spot">
+                      <span class="ab-spot__slot">{slot.label}</span>
+                      {player ? (
+                        <>
+                          <PlayerCell
+                            class="ab-spot__player"
+                            size="compact"
+                            name={player.name}
+                            headshot={identities[player.pid]?.headshot}
+                            position={positionLabel(player.position)}
+                            nflTeam={player.nflTeam ?? identities[player.pid]?.nflTeam}
+                            mflId={player.pid}
+                            espnId={identities[player.pid]?.nflEspnId ?? undefined}
+                          />
+                          <span class="ab-spot__points">
+                            {perGame ? fmt1(player.avg) : fmt1(player.points)}
+                            <span class="ab-spot__years">{span(player)}</span>
+                          </span>
+                        </>
+                      ) : (
+                        <span class="ab-spot__none">Nobody yet</span>
+                      )}
+                    </li>
+                  ))}
+                </ol>
+                <a class="ab-team__link" href={r(`/franchises/${t.franchiseId}${t.wholeFranchise ? '?view=all' : ''}`)}>
+                  {t.name} history ›
+                </a>
+              </details>
+            </li>
+          ))}
+        </ol>
+
+        {anyWhole && (
+          <p class="ab-note">
+            * The owner has fewer than {FULL_RUN_SEASONS} seasons here, so earlier owners’ players count too.
+          </p>
+        )}
+      </>
+    ) : (
+      <p class="ab-note">All-time teams appear here once the league has player scores on record.</p>
+    )}
+  </div>
+</TheLeagueLayout>
+
+<script>
+  // The pills are links, so each one loads a page: keep the row swiped to
+  // where it was, or the pill just tapped is off screen on a phone.
+  const KEY = 'all-time-pills-x';
+  document.addEventListener('astro:page-load', () => {
+    const row = document.querySelector<HTMLElement>('[data-all-time-pills]');
+    if (!row) return;
+    try {
+      row.scrollLeft = Number(sessionStorage.getItem(KEY)) || 0;
+      sessionStorage.removeItem(KEY);
+      row.addEventListener('click', () => sessionStorage.setItem(KEY, String(row.scrollLeft)));
+    } catch {
+      // Storage blocked: the row simply starts at the left.
+    }
+  });
+</script>
+
+<style>
+  .ab {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 1rem 2rem;
+    color: var(--page-text);
+  }
+  .ab-head {
+    margin: 0.5rem 0 1rem;
+  }
+  .ab-kicker {
+    margin: 0;
+    color: var(--history-gold);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .ab-title {
+    margin: 0.125rem 0 0.375rem;
+    font-family: var(--font-display);
+    font-size: var(--font-size-3xl);
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+  .ab-intro,
+  .ab-note {
+    margin: 0;
+    color: var(--content-text-muted);
+    font-size: var(--font-size-sm);
+  }
+  .ab-intro b {
+    color: var(--page-text);
+  }
+  .ab-note {
+    margin-top: 0.75rem;
+  }
+  .ab-pills {
+    gap: 0.75rem;
+    margin: 0 0 0.75rem;
+  }
+  .ab-pills__group {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 0.375rem;
+  }
+
+  .ab-cup {
+    margin: 0 0 0.75rem;
+  }
+  .ab-list,
+  .ab-lineup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ab-team {
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--radius-lg, 16px);
+  }
+  .ab-team--mine {
+    background: linear-gradient(var(--history-gold-wash), var(--history-gold-wash)), var(--card-bg);
+  }
+  .ab-team__row {
+    display: grid;
+    grid-template-columns: 1.5rem 40px minmax(0, 1fr) auto 20px;
+    gap: 0.625rem;
+    align-items: center;
+    padding: 0.625rem 0.75rem;
+    list-style: none;
+    cursor: pointer;
+  }
+  .ab-team__row::-webkit-details-marker {
+    display: none;
+  }
+  .ab-team__row:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+    border-radius: inherit;
+  }
+  /* The leader wears its team colors, the History franchise card's look. */
+  .ab-team--first .ab-team__row {
+    padding-block: 1rem;
+    color: var(--color-white);
+    background: linear-gradient(120deg, var(--ab-a) 0%, var(--ab-a) calc(100% - 28px), var(--ab-b) calc(100% - 27px));
+  }
+  .ab-team__rank {
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+    line-height: 1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .ab-team__logo {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+  }
+  .ab-team__logo--blank {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--history-gold-wash);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+  }
+  .ab-team__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+  }
+  .ab-team__name {
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.2;
+  }
+  .ab-team__sub,
+  .ab-team__unit,
+  .ab-spot__years {
+    color: var(--content-text-muted);
+    font-size: var(--font-size-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .ab-team--first .ab-team__sub,
+  .ab-team--first .ab-team__unit {
+    color: inherit;
+  }
+  .ab-team__score,
+  .ab-spot__points {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    font-variant-numeric: tabular-nums;
+  }
+  .ab-team__score {
+    gap: 0.1875rem;
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+    line-height: 1;
+  }
+  .ab-team__unit {
+    font-family: var(--font-family-base, inherit);
+    white-space: nowrap;
+  }
+  .ab-team__chevron {
+    opacity: 0.6;
+    transition: transform var(--transition-fast);
+  }
+  .ab-team[open] .ab-team__chevron {
+    transform: rotate(180deg);
+  }
+
+  .ab-lineup {
+    gap: 0;
+    padding: 0.25rem 0.75rem 0;
+    border-top: 1px solid var(--content-border);
+  }
+  .ab-spot {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+    gap: 0.625rem;
+    align-items: center;
+    min-height: 3rem;
+    border-bottom: 1px solid var(--content-border);
+  }
+  .ab-spot__slot {
+    color: var(--history-gold);
+    font-size: var(--font-size-2xs);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .ab-spot__player {
+    min-width: 0;
+  }
+  .ab-spot__points {
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-sm);
+  }
+  .ab-spot__years {
+    font-weight: var(--font-weight-normal, 400);
+  }
+  .ab-spot__none {
+    color: var(--content-text-muted);
+  }
+  .ab-team__link {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target-min);
+    padding: 0 0.75rem;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ab-team__chevron {
+      transition: none;
+    }
+  }
+</style>

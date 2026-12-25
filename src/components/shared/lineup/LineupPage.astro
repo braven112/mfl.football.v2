@@ -36,7 +36,7 @@ import { isCommissionerOrAdmin } from '../../../utils/auth';
 import AutoSubPanel from './AutoSubPanel.astro';
 import { loginUrlFor } from '../../../utils/login-redirect';
 import { leagueHasFeature } from '../../../config/leagues';
-import { buildMatchupCards } from '../../../utils/lineup-matchup-cards';
+import { buildMatchupCards, type MatchupCardBrand } from '../../../utils/lineup-matchup-cards';
 import { crestStrokeIndex, resolveDarkSurfaceCrest } from '../../../utils/dark-surface-crest';
 import { resolveThrowbackIdentity } from '../../../utils/throwback-identity';
 import { isThrowbackWeekForScope, type ThrowbackScope } from '../../../utils/throwback-scope';
@@ -66,6 +66,9 @@ import { DEFAULT_LINEUP_SLOTS, assignLineupSlots, eligibleSlotsFor, type LineupS
 import { applySavedSlotOrder, loadLineupOrder } from '../../../utils/lineup-slot-order';
 import { findLineupProblems, hasBlockingProblem } from '../../../utils/lineup-problems';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
+import AllTimeLineupPanel from '../league-history/AllTimeLineupPanel.astro';
+import { loadLineupEvent } from '../../../utils/league-history/all-time-lineup-event';
+import { benchSeasons, seasonGameHTML, seasonLabel } from '../../../utils/league-history/all-time-lineup-html';
 
 interface Props {
   league: LeagueDefinition;
@@ -89,12 +92,18 @@ const MFL_LEAGUE_ID = league.id;
 // See the gate in init() for why a shared id is not enough.
 const PAGE_LEAGUE_SLUG = league.slug;
 
+// While the league's All-Time Tournament runs, this page sets its lineup
+// instead of the NFL week's: same slots, sheet and submit bar, its own data
+// (utils/league-history/all-time-lineup-event.ts). MFL is not asked anything.
+const event = await loadLineupEvent({ league, user, url: Astro.url, cookies: Astro.cookies, slotLayout });
+const mflGet = (url: string, init: RequestInit) => (event ? Promise.resolve(null) : fetch(url, init));
+
 // NFL injury designations (Q / D / O / IR), keyed by MFL player id. Separate
 // from `rosterStatus` below, which is MFL's roster BUCKET: the bucket says a
 // player cannot start, the designation says he might not play. Both lineup
 // pages carried `injury: null` since they shipped, so the one screen where an
 // owner decides who to sit never showed either half of that.
-const lineupInjuries = await loadLiveInjuryMap(PAGE_LEAGUE_SLUG);
+const lineupInjuries = event ? {} : await loadLiveInjuryMap(PAGE_LEAGUE_SLUG);
 
 // ---------------------------------------------------------------------------
 // Core data loading
@@ -104,7 +113,7 @@ const lineupInjuries = await loadLiveInjuryMap(PAGE_LEAGUE_SLUG);
 const leagueYear = getLeagueYearForSlug(league.slug);
 const currentWeek = getCurrentWeekForYear(leagueYear);
 const requestedWeek = parseInt(Astro.url.searchParams.get('week') || '', 10) || currentWeek;
-const week = Math.max(1, Math.min(22, requestedWeek));
+const week = event ? event.week : Math.max(1, Math.min(22, requestedWeek));
 
 // Whose channel lineup the opponent line names — CBS at home, DAZN in Canada,
 // Kayo in Australia. READ, never resolved: the resolver writes preference
@@ -130,34 +139,34 @@ const mflBase = `https://api.myfantasyleague.com/${leagueYear}/export`;
 // are sync over preloaded data — weekly-results-raw.json is not shipped inside
 // the function. STARTED here alongside the MFL calls, awaited before either
 // runs. Never fatal: a failed preload just means no committed fallback.
-const lineupFeedsReady = preloadLineupFeeds(league.slug as Parameters<typeof preloadLineupFeeds>[0], leagueYear).catch(
+const lineupFeedsReady = event ? Promise.resolve() : preloadLineupFeeds(league.slug as Parameters<typeof preloadLineupFeeds>[0], leagueYear).catch(
   (err) => console.error('[lineup] committed feed preload failed:', err),
 );
 
 // A lineup this owner submitted while MFL was down, still waiting to be sent
 // (utils/lineup-retry-queue.ts). STARTED here, awaited later; never throws.
-const queuedLineupRead = readQueuedLineup(MFL_LEAGUE_ID, user.franchiseId);
+const queuedLineupRead = event ? null : readQueuedLineup(MFL_LEAGUE_ID, user.franchiseId);
 
 // Parallel data fetches (all 9 run concurrently to avoid waterfall)
 const [rostersRes, projRes, weeklyRes, fpaRes, playersRes, liveOdds, weekResultsRes, nflSchedRes, leagueSchedRes] = await Promise.all([
   // League-wide, not FRANCHISE-scoped: the matchup strip needs the OPPONENT's
   // roster to presume their lineup (and its projected total) on a week MFL
   // hasn't recorded starters for yet.
-  fetch(`${mflBase}?TYPE=rosters&L=${MFL_LEAGUE_ID}&JSON=1`, { signal: AbortSignal.timeout(8000) }).catch(() => null),
-  fetch(`${mflBase}?TYPE=projectedScores&L=${MFL_LEAGUE_ID}&W=${week}&JSON=1`, { signal: AbortSignal.timeout(8000) }).catch(() => null),
-  fetch(`${mflBase}?TYPE=weeklyResults&L=${MFL_LEAGUE_ID}&W=YTD&JSON=1`, { signal: AbortSignal.timeout(8000) }).catch(() => null),
-  fetch(`${mflBase}?TYPE=fantasyPointsAllowed&L=${MFL_LEAGUE_ID}&JSON=1`, { signal: AbortSignal.timeout(8000) }).catch(() => null),
-  fetch(`${mflBase}?TYPE=players&L=${MFL_LEAGUE_ID}&JSON=1`, { signal: AbortSignal.timeout(8000) }).catch(() => null),
-  loadLiveOdds(week),
+  mflGet(`${mflBase}?TYPE=rosters&L=${MFL_LEAGUE_ID}&JSON=1`, { signal: AbortSignal.timeout(8000) }).catch(() => null),
+  mflGet(`${mflBase}?TYPE=projectedScores&L=${MFL_LEAGUE_ID}&W=${week}&JSON=1`, { signal: AbortSignal.timeout(8000) }).catch(() => null),
+  mflGet(`${mflBase}?TYPE=weeklyResults&L=${MFL_LEAGUE_ID}&W=YTD&JSON=1`, { signal: AbortSignal.timeout(8000) }).catch(() => null),
+  mflGet(`${mflBase}?TYPE=fantasyPointsAllowed&L=${MFL_LEAGUE_ID}&JSON=1`, { signal: AbortSignal.timeout(8000) }).catch(() => null),
+  mflGet(`${mflBase}?TYPE=players&L=${MFL_LEAGUE_ID}&JSON=1`, { signal: AbortSignal.timeout(8000) }).catch(() => null),
+  event ? Promise.resolve({} as Awaited<ReturnType<typeof loadLiveOdds>>) : loadLiveOdds(week),
   // The requested week's results — the readable record of who is in a
   // lineup. An export of `myStarters` used to be here; that is an IMPORT
   // type, which MFL rejects, so no submitted lineup ever loaded (see
   // utils/lineup-sources.ts).
-  fetch(`${mflBase}?TYPE=weeklyResults&L=${MFL_LEAGUE_ID}&W=${week}&JSON=1`, { signal: AbortSignal.timeout(8000) }).catch(() => null),
-  fetch(`${mflBase}?TYPE=nflSchedule&W=${week}&JSON=1`, { signal: AbortSignal.timeout(8000) }).catch(() => null),
+  mflGet(`${mflBase}?TYPE=weeklyResults&L=${MFL_LEAGUE_ID}&W=${week}&JSON=1`, { signal: AbortSignal.timeout(8000) }).catch(() => null),
+  mflGet(`${mflBase}?TYPE=nflSchedule&W=${week}&JSON=1`, { signal: AbortSignal.timeout(8000) }).catch(() => null),
   // The FANTASY schedule — who we play this week. Plural: both leagues run
   // double-header weeks (TheLeague 1-3 and 13 in 2026, the AFL three).
-  fetch(`${mflBase}?TYPE=schedule&L=${MFL_LEAGUE_ID}&W=${week}&JSON=1`, { signal: AbortSignal.timeout(8000) }).catch(() => null),
+  mflGet(`${mflBase}?TYPE=schedule&L=${MFL_LEAGUE_ID}&W=${week}&JSON=1`, { signal: AbortSignal.timeout(8000) }).catch(() => null),
 ]);
 
 const liveRostersData = rostersRes?.ok ? await rostersRes.json().catch(() => null) : null;
@@ -174,7 +183,7 @@ const weeklyData = weeklyRes?.ok ? await weeklyRes.json().catch(() => null) : nu
 // couldn't read their lineup. One transient stall used to be enough to lock
 // Submit for the whole visit (AFL Week 16, 2026-12-22). Only the failure path
 // pays the extra wait, and it is bounded by its own abort.
-if (!payloadCarriesAnyWeek(weekResultsData) && !payloadCarriesAnyWeek(weeklyData)) {
+if (!event && !payloadCarriesAnyWeek(weekResultsData) && !payloadCarriesAnyWeek(weeklyData)) {
   await new Promise((r) => setTimeout(r, 600));
   const retryRes = await fetch(`${mflBase}?TYPE=weeklyResults&L=${MFL_LEAGUE_ID}&W=${week}&JSON=1`, { signal: AbortSignal.timeout(6000) }).catch(() => null);
   const retryData = retryRes?.ok ? await retryRes.json().catch(() => null) : null;
@@ -383,7 +392,7 @@ schedule.forEach((g, i) => {
 });
 
 // Build roster
-const roster: LineupPlayer[] = rosterPlayers.map((rp: any) => {
+const roster: LineupPlayer[] = event ? event.roster : rosterPlayers.map((rp: any) => {
   const pd = playerMap.get(rp.id);
   const identity = lineupPlayerIdentityMap.get(rp.id);
   const nflTeam = identity?.nflTeam ?? normalizeTeamCode(pd?.team || '');
@@ -466,10 +475,10 @@ const weekScheduled = weekLineup.weekScheduled;
 const starterIds = new Set(weekLineup.starters.map((p) => p.id));
 
 // If MFL returned starters, use those; otherwise fill optimally by projection
-const hasStarters = starterIds.size > 0;
+const hasStarters = event ? event.onFile : starterIds.size > 0;
 // A week that has already been played can't take a new lineup, so never offer
 // to submit one over it — the projection fill there is a read-only view.
-const weekIsPast = week < currentWeek;
+const weekIsPast = event ? event.past : week < currentWeek;
 const candidatePool = hasStarters
   ? roster.filter(p => starterIds.has(p.id))
   // Only active-roster players are legal starters, so the auto-fill must not
@@ -489,14 +498,17 @@ const candidatePool = hasStarters
 // A saved lineup is seated in the owner's own arrangement when the site has
 // one that still matches what MFL holds — MFL stores starters as a set, so
 // which WR sits in FLEX lives only on our side (utils/lineup-slot-order.ts).
-const savedSlotOrder = hasStarters
+const savedSlotOrder = hasStarters && !event
   ? await loadLineupOrder({ leagueId: league.id, year: leagueYear, week, franchiseId: user.franchiseId })
   : null;
-const slots = applySavedSlotOrder(savedSlotOrder, candidatePool, slotLayout)
+const slots = event?.slots ?? applySavedSlotOrder(savedSlotOrder, candidatePool, slotLayout)
   ?? assignLineupSlots(candidatePool, slotLayout);
 
 // What the nine slots actually represent, and whether saving them is safe.
-const fillState = resolveLineupFillState({
+// The tournament's own storage answers both questions: 'saved' shows no MFL note.
+const fillState = event
+  ? { mode: 'saved' as const, canSubmitEdits: event.canSubmit, canSubmitUnsaved: event.canSubmit && !event.onFile, canSubmitBlind: false, fillIsProjected: false }
+  : resolveLineupFillState({
   hasStarters,
   lineupReadOk,
   weekIsPast,
@@ -509,7 +521,7 @@ const fillState = resolveLineupFillState({
 // The bench is whoever the nine slots did not seat — derived from the slots
 // themselves, through the same helper the client re-render uses, so the two
 // can never disagree about who is down here.
-const benchRoster = selectBenchPlayers(roster, slots);
+const benchRoster = event ? benchSeasons(roster, slots.map((s) => s.playerId)) : selectBenchPlayers(roster, slots);
 
 const canSubmitUnsaved = fillState.canSubmitUnsaved;
 const canSubmitEdits = fillState.canSubmitEdits;
@@ -575,7 +587,7 @@ const teamsById = new Map<string, any>(teams.map((t: any) => [t.franchiseId, t])
 // Throwback Week. Resolved server-side, once. The picks are read for the
 // WHOLE league, not just the teams this page renders: eras are claimed
 // league-wide, so an opponent's era depends on what everyone else claimed.
-const throwbackActive = throwbackScope !== null && isThrowbackWeekForScope(week, throwbackScope);
+const throwbackActive = !event && throwbackScope !== null && isThrowbackWeekForScope(week, throwbackScope);
 const throwbackOverrides = throwbackActive
   ? await getAllThrowbackPreferences(teams.map((t: any) => t.franchiseId), throwbackScope!)
   : {};
@@ -602,7 +614,55 @@ const shortNameFor = (franchiseId: string): string | undefined => {
   return team.nameShort || undefined;
 };
 
-const matchupCards = buildMatchupCards({
+const brandFor = (franchiseId: string): MatchupCardBrand => {
+  if (usesBrandRegistry) {
+    const brand = getThrowbackFranchiseBrand(franchiseId, throwbackActive, throwbackOverrides[franchiseId], throwbackOverrides);
+    // A throwback brand arrives with its dark cuts already cleared, so an era
+    // crest resolves to the era artwork and is never ringed — see
+    // `getThrowbackFranchiseBrand`.
+    const crest = resolveDarkSurfaceCrest(brand, league.navSlug, crestStrokes);
+    return { name: brand.name, shortName: shortNameFor(franchiseId), color: brand.color, watermark: crest.src, watermarkFilter: crest.filter };
+  }
+
+  const team = teamsById.get(franchiseId);
+  if (!team) return { name: '' };
+
+  if (throwbackActive) {
+    const identity = resolveThrowbackIdentity(
+      team,
+      throwbackOverrides[franchiseId],
+      throwbackScope!,
+      teams,
+      throwbackOverrides,
+    );
+    // Only when the franchise ACTUALLY threw back. `resolveThrowbackIdentity`
+    // falls through to the current identity for one with no eligible era,
+    // and taking its `icon` as "the era crest" would hand back the modern
+    // LIGHT art — wrong on a panel that is dark in both themes. Same guard
+    // as `resolveEraCrest` at the player-modal band.
+    if (identity.isHistorical) {
+      return {
+        name: identity.nameShort || identity.name,
+        shortName: shortNameFor(franchiseId),
+        color: identity.colorPrimary ?? team.colorPrimary,
+        // Era art has no dark cut and was never stroke-measured, so it
+        // renders as authored — no filter.
+        watermark: identity.icon,
+      };
+    }
+  }
+
+  const crest = resolveDarkSurfaceCrest(team, league.navSlug, crestStrokes);
+  return {
+    name: team?.nameShort || team?.name || '',
+    shortName: shortNameFor(franchiseId),
+    color: team?.colorPrimary,
+    watermark: crest?.src,
+    watermarkFilter: crest?.filter,
+  };
+};
+
+const matchupCards = event ? event.cards(brandFor) : buildMatchupCards({
   userFranchiseId: user.franchiseId,
   matchups: userMatchups,
   week,
@@ -617,58 +677,12 @@ const matchupCards = buildMatchupCards({
   slotPositions: SLOT_POSITIONS,
   slotEligibility: SLOT_ELIGIBILITY,
   positionMax: POSITION_MAX,
-  brandFor: (franchiseId) => {
-    if (usesBrandRegistry) {
-      const brand = getThrowbackFranchiseBrand(franchiseId, throwbackActive, throwbackOverrides[franchiseId], throwbackOverrides);
-      // A throwback brand arrives with its dark cuts already cleared, so an era
-      // crest resolves to the era artwork and is never ringed — see
-      // `getThrowbackFranchiseBrand`.
-      const crest = resolveDarkSurfaceCrest(brand, league.navSlug, crestStrokes);
-      return { name: brand.name, shortName: shortNameFor(franchiseId), color: brand.color, watermark: crest.src, watermarkFilter: crest.filter };
-    }
-
-    const team = teamsById.get(franchiseId);
-    if (!team) return { name: '' };
-
-    if (throwbackActive) {
-      const identity = resolveThrowbackIdentity(
-        team,
-        throwbackOverrides[franchiseId],
-        throwbackScope!,
-        teams,
-        throwbackOverrides,
-      );
-      // Only when the franchise ACTUALLY threw back. `resolveThrowbackIdentity`
-      // falls through to the current identity for one with no eligible era,
-      // and taking its `icon` as "the era crest" would hand back the modern
-      // LIGHT art — wrong on a panel that is dark in both themes. Same guard
-      // as `resolveEraCrest` at the player-modal band.
-      if (identity.isHistorical) {
-        return {
-          name: identity.nameShort || identity.name,
-          shortName: shortNameFor(franchiseId),
-          color: identity.colorPrimary ?? team.colorPrimary,
-          // Era art has no dark cut and was never stroke-measured, so it
-          // renders as authored — no filter.
-          watermark: identity.icon,
-        };
-      }
-    }
-
-    const crest = resolveDarkSurfaceCrest(team, league.navSlug, crestStrokes);
-    return {
-      name: team?.nameShort || team?.name || '',
-      shortName: shortNameFor(franchiseId),
-      color: team?.colorPrimary,
-      watermark: crest?.src,
-      watermarkFilter: crest?.filter,
-    };
-  },
+  brandFor,
 });
 
 // Available weeks for selector
-const availableWeeks: { week: number; label: string; isCurrent: boolean; isPast: boolean }[] = [];
-for (let w = 1; w <= 22; w++) {
+const availableWeeks: { week: number; label: string; isCurrent: boolean; isPast: boolean }[] = event ? event.rounds : [];
+for (let w = 1; !event && w <= 22; w++) {
   availableWeeks.push({
     week: w,
     label: `Week ${w}`,
@@ -693,7 +707,7 @@ const irFixUrl = irViolations.length && user?.franchiseId
 // unscheduled week has nothing to fix. A player problem links to the owner's
 // roster with that player's sheet open (`?player=`), where Activate from IR
 // and Cut live.
-const problemsEnabled = !weekIsPast && (fillState.canSubmitEdits || fillState.canSubmitUnsaved);
+const problemsEnabled = !event && !weekIsPast && (fillState.canSubmitEdits || fillState.canSubmitUnsaved);
 const rosterPlayerPath = resolveLeaguePath(
   `/${PAGE_LEAGUE_SLUG}/rosters?franchise=${user.franchiseId}`,
   Astro.locals.hideLeaguePrefix ?? false,
@@ -701,7 +715,7 @@ const rosterPlayerPath = resolveLeaguePath(
 // Auto-sub (AutoSubPanel.astro): only where the registry turns it on, and
 // only for a week that can still take a lineup.
 // Admin-only for now (Brandon, 2026-12-06), until a real swap is tested.
-const autoSubEnabled = leagueHasFeature(league.slug, 'autoSub') && !weekIsPast && isCommissionerOrAdmin(user);
+const autoSubEnabled = !event && leagueHasFeature(league.slug, 'autoSub') && !weekIsPast && isCommissionerOrAdmin(user);
 const hidePrefix = Astro.locals.hideLeaguePrefix ?? false;
 const autoSubLoginHref = loginUrlFor({
   league,
@@ -755,6 +769,8 @@ const lineupPayload = {
   // What the slots represent — a saved draft from a different mode was built
   // on a different base and must not be replayed.
   fillMode: fillState.mode,
+  // The All-Time Tournament's half of the page, or null for an NFL week.
+  event: event && { second: event.second, best: event.best, top: event.top, query: event.query },
   // The problems sheet (utils/lineup-problems.ts). IR violations come from the
   // server; starter problems are recomputed from the live slots.
   problems: {
@@ -787,12 +803,16 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
     class="lineup-page"
     data-league={PAGE_LEAGUE_SLUG}
     data-controller="lineup"
-    data-api={lineupApiPath(league.slug)}
-    data-draft-key={lineupDraftStorageKey(league.slug)}
+    data-api={event ? '/api/all-time-tournament/lineup' : lineupApiPath(league.slug)}
+    data-draft-key={`${lineupDraftStorageKey(league.slug)}${event ? '-all-time' : ''}`}
+    data-event={event ? (event.past ? 'final' : 'open') : undefined}
   >
     <!-- Header -->
     <header class="lineup-header">
-      <h1 class="lineup-title">Set Lineup</h1>
+      <div>
+        {event && <p class="lineup-kicker">All-Time Tournament</p>}
+        <h1 class="lineup-title">Set Lineup</h1>
+      </div>
       <div class="lineup-week-select">
         <label for="lineup-week" class="visually-hidden">Select week</label>
         <select id="lineup-week" class="lineup-week-select__input">
@@ -808,10 +828,10 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
       </div>
     </header>
 
-    <LineupGameStrip cards={matchupCards} week={week} />
+    <LineupGameStrip cards={matchupCards} week={week} roundLabel={event?.roundLabel} totalsLabel={event?.totalsLabel} />
 
     <!-- Toolbar -->
-    <div class="lineup-toolbar">
+    <div class="lineup-toolbar" hidden={event?.past}>
       <button class="lineup-optimal" id="lineup-optimal" aria-label="Set optimal lineup based on projections">
         <svg class="lineup-optimal__icon" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
           <path d="M8 1l2.09 4.26L15 6.27l-3.5 3.42L12.18 15 8 12.77 3.82 15l.68-5.31L1 6.27l4.91-.71L8 1z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
@@ -894,6 +914,23 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
       </p>
     )}
 
+    {event && (
+      <p class:list={['lineup-unsaved-note', event.warn && 'lineup-unsaved-note--warn']}>
+        <svg class="lineup-unsaved-note__icon" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16">
+          <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M8 4.75v4M8 11.1v.15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span>{event.note}</span>
+      </p>
+    )}
+    {event && !event.past && (
+      <AllTimeLineupPanel
+        starters={slots.map((s) => (s.playerId ? rosterById.get(s.playerId) ?? null : null))}
+        second={event.second}
+        rulesHref={`${resolveLeaguePath(`/${PAGE_LEAGUE_SLUG}/playoffs`, hidePrefix)}?view=rules${event.query}`}
+      />
+    )}
+
     <!-- Starters -->
     <section class="lineup-starters" aria-labelledby="starters-heading">
       <div class="lineup-starters__header">
@@ -913,9 +950,12 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
 
           return (
             <li class={`lineup-slot ${slot.locked ? 'lineup-slot--locked' : ''} ${!player ? 'lineup-slot--empty' : ''}`}
-                data-slot={slot.position} data-index={String(i)} data-player-id={player?.id || ''}>
+                data-slot={slot.position} data-index={String(i)} data-player-id={player?.id || ''}
+                data-second={player && player.id === event?.second ? '' : undefined}>
               <button class="lineup-slot__card"
-                      aria-label={player
+                      aria-label={player?.season
+                        ? `${slot.position}: ${player.name}, ${seasonLabel(player)}.${slot.locked ? '' : ' Tap to change.'}`
+                        : player
                         ? `${slot.position}: ${player.name}, ${player.nflTeam}. ${player.isBye ? 'On bye. ' : oppTeam ? `${matchupLabel}${game?.kickoffShort ? `, ${game.kickoffShort}` : ''}. ` : ''}${player.projection ? `Projected ${player.projection} points.` : ''}${game?.channel ? ` On ${game.channel.name}.` : ''} Tap to change.`
                         : `${slot.position}: Empty slot. Tap to set.`}
                       aria-disabled={slot.locked ? 'true' : 'false'}
@@ -927,7 +967,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
                       headshot={player.headshot}
                       position={player.position}
                       nflTeam={player.nflTeam}
-                      mflId={player.id}
+                      mflId={player.season?.pid ?? player.id}
                       espnId={player.espnId}
                       size="default"
                     >
@@ -953,7 +993,8 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
                     />
                   </div>
                 )}
-                {player && (
+                {player?.season && <div class="lineup-slot__game" set:html={seasonGameHTML(player)} />}
+                {player && !player.season && (
                   <div class="lineup-slot__game">
                     {player.isBye ? (
                       <span class="lineup-slot__bye">BYE</span>
@@ -997,7 +1038,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
     </section>
 
     <!-- Bench -->
-    <section class="lineup-bench" aria-labelledby="bench-heading">
+    <section class="lineup-bench" aria-labelledby="bench-heading" hidden={event?.past}>
       <div class="lineup-bench__header">
         <h2 class="section-title" id="bench-heading">Bench</h2>
         <span class="count-display"><strong id="bench-count">{benchRoster.length}</strong> players</span>
@@ -1045,6 +1086,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
                 <img src={`/assets/nfl-logos/${oppTeam}.svg`} alt="" aria-hidden="true" class="lineup-bench-row__opp-logo" width="18" height="18" onerror={NFL_LOGO_ONERROR} onload={NFL_LOGO_ONLOAD} />
               </div>
             ) : null}
+            {player.season && <span class="lineup-bench-row__opp-prefix">{player.season.year}</span>}
             {player.projection != null && (
               <span class="lineup-bench-row__proj">{player.projection.toFixed(1)}</span>
             )}
@@ -1064,7 +1106,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
     )}
 
     <!-- Submit bar (fixed bottom) -->
-    <div class="lineup-submit-bar" id="lineup-submit-bar">
+    <div class="lineup-submit-bar" id="lineup-submit-bar" hidden={event?.past}>
       <span class="lineup-changes" id="lineup-changes" aria-live="polite" style="display:none">
         <strong>0</strong> changes
       </span>
@@ -1103,6 +1145,17 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
             <h3 class="section-title" id="cdm-list-title">Eligible Replacements</h3>
             <button type="button" class="lineup-cdm__sort-label" id="cdm-sort-toggle" aria-label="Sort eligible replacements">by Projection</button>
           </div>
+          {event && (
+            <div class="att-tools">
+              <input type="search" class="att-field" id="att-search" placeholder="Search name or year" aria-label="Search name or year" />
+              <div class="ui-pills" role="group" aria-label="Sort by" id="att-sorts">
+                <button type="button" class="ui-pill" data-sort="avg" aria-pressed="true">Average</button>
+                <button type="button" class="ui-pill" data-sort="steady" aria-pressed="false">Steadiest</button>
+                <button type="button" class="ui-pill" data-sort="boom" aria-pressed="false">Biggest swings</button>
+                <button type="button" class="ui-pill" data-sort="fits" aria-pressed="false">Fits the cap</button>
+              </div>
+            </div>
+          )}
           <div class="lineup-cdm__table-scroll">
             <table class="ui-table lineup-cdm__table" aria-label="Available replacement players">
               <thead id="cdm-thead"></thead>
@@ -1176,6 +1229,8 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
     import type { LineupPlayer } from '../../../types/lineups';
     import { exceedsPositionMax } from '../../../utils/lineup-slots';
     import { findLineupProblems, hasBlockingProblem, type LineupProblem } from '../../../utils/lineup-problems';
+    import { LINEUP_CAP, defaultSecondChance } from '../../../utils/league-history/all-time-lineup.mjs';
+    import { benchSeasons, capMeter, gameDotsHTML, seasonGameHTML, seasonLabel, secondOptionsHTML } from '../../../utils/league-history/all-time-lineup-html';
     /**
      * CLIENTROUTER-SAFE INIT (frontend.md, "Interactive scripts must re-init on
      * astro:page-load"). This module is bundled, so it is evaluated ONCE per
@@ -1270,6 +1325,14 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
       const rosterMap = new Map(
         (data.roster as LineupPlayer[]).map((p): [string, LineupPlayer] => [p.id, p]),
       );
+      /** The All-Time Tournament's half of the payload; null on an NFL week. */
+      const event: { second: string | null; best: { picks: string[]; second: string | null }; top: number; query: string } | null = data.event ?? null;
+      let second = event?.second ?? null;
+      let originalSecond = second;
+      let eventSort = 'avg';
+      const eventSearch = document.getElementById('att-search') as HTMLInputElement | null;
+      const eventSecond = document.getElementById('att-second') as HTMLSelectElement | null;
+
       let lastSwap: { slotIndex: number; oldPlayerId: string; newPlayerId: string } | null = null;
       let lastClear: { slots: (string | null)[] } | null = null;
       let previousFocus: HTMLElement | null = null;
@@ -1323,7 +1386,12 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
       // The owner's top board (composite "My Rank" when they've built one), shown
       // next to each candidate so the start/sit call has more than a projection
       // behind it. Scoped to this league by rankings-scope.ts, via the helper.
-      let rankings = loadLineupRankings();
+      // The tournament has no rankings: nobody ranks a 2015 season.
+      const readRankings = () => {
+        const board = loadLineupRankings();
+        return event ? { ...board, available: false } : board;
+      };
+      let rankings = readRankings();
       // Which order the candidate list is in. Projection is the in-season default;
       // rank is the "who's the better player" read.
       let cdmSort: 'projection' | 'rank' = 'projection';
@@ -1361,6 +1429,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
        * same line. The kickoff is server-formatted (`kickoffLabel`).
        */
       function cdmMatchupHTML(p: any): string {
+        if (event) return gameDotsHTML(p, event.top);
         if (p.isBye) return `<span class="cdm-matchup cdm-matchup--bye">BYE</span>`;
         const game = getGame(p);
         if (!game) return '';
@@ -1394,10 +1463,41 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
         for (let i = 0; i < currentSlots.length; i++) {
           if (currentSlots[i].playerId !== originalSlots[i].playerId) count++;
         }
+        if (second !== originalSecond) count++;
         return count;
       }
 
+      /**
+       * All-Time Tournament: keep the second-chance pick on a starter and the
+       * cap meter honest. Returns true when the lineup is over the cap.
+       */
+      function updateEventPanel(): boolean {
+        const panel = document.getElementById('att-panel');
+        if (!event || !eventSecond || !panel || !slotsContainer.isConnected) return false;
+        const starters = currentSlots.map((s) => getPlayer(s.playerId));
+        const seated = starters.filter((p): p is LineupPlayer => Boolean(p));
+        if (!seated.some((p) => p.id === second)) {
+          second = defaultSecondChance({ picks: seated.map((p) => p.id), pool: seated.map((p) => ({ key: p.id, games: p.season!.games })) as any });
+        }
+        eventSecond.innerHTML = secondOptionsHTML(starters, second);
+        Array.from(slotsContainer.children).forEach((li, i) =>
+          li.toggleAttribute('data-second', second != null && currentSlots[i]?.playerId === second));
+        const meter = capMeter(starters);
+        document.getElementById('att-total')!.textContent = meter.total;
+        document.getElementById('att-room')!.textContent = meter.room;
+        document.getElementById('att-fill')!.style.width = meter.fill;
+        panel.classList.toggle('att-panel--over', meter.over);
+        return meter.over;
+      }
+
+      /** The most a slot's player may average under the cap. */
+      function capRoomFor(slotIndex: number): number {
+        const others = currentSlots.reduce((n, s, i) => n + (i === slotIndex ? 0 : Math.round((getPlayer(s.playerId)?.projection ?? 0) * 10)), 0);
+        return Math.max(0, LINEUP_CAP - others / 10);
+      }
+
       function updateSubmitBar() {
+        const overCap = updateEventPanel();
         const changes = countChanges();
         const state = resolveSubmitButtonState({
           changes,
@@ -1409,9 +1509,9 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
           canSubmitBlind: data.canSubmitBlind,
         });
 
-        submitBtn.className = state.className;
-        submitBtn.disabled = state.disabled;
-        submitText.textContent = state.text;
+        submitBtn.className = overCap ? 'lineup-submit lineup-submit--disabled' : state.className;
+        submitBtn.disabled = overCap || state.disabled;
+        submitText.textContent = overCap ? 'Over the cap' : state.text;
         // Any edit after a refusal makes the old reason stale.
         refusal = null;
         renderIssues();
@@ -1577,7 +1677,9 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
         // question init()'s own gate asks.
         if (!benchList.isConnected) return;
 
-        const bench = selectBenchPlayers(data.roster as LineupPlayer[], currentSlots);
+        const bench = event
+          ? benchSeasons(data.roster, currentSlots.map((s) => s.playerId))
+          : selectBenchPlayers(data.roster as LineupPlayer[], currentSlots);
         benchList.innerHTML = bench
           .map((p) => buildBenchRowHTML(p, getGame(p)))
           .join('');
@@ -1611,7 +1713,9 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
         const btn = li.querySelector('.lineup-slot__card') as HTMLButtonElement;
         if (!btn) return;
 
-        btn.ariaLabel = player
+        btn.ariaLabel = player?.season
+          ? `${esc(slot.position)}: ${esc(player.name)}, ${esc(seasonLabel(player))}. Tap to change.`
+          : player
           ? `${esc(slot.position)}: ${esc(player.name)}, ${esc(player.nflTeam)}. ${player.isBye ? 'On bye. ' : oppTeam ? `${esc(matchupLabel)}${game?.kickoffShort ? `, ${esc(game.kickoffShort)}` : ''}. ` : ''}${player.projection ? `Projected ${player.projection.toFixed(1)} points.` : ''}${ch ? ` On ${esc(ch.name)}.` : ''} Tap to change.`
           : `${esc(slot.position)}: Empty slot. Tap to set.`;
         btn.ariaDisabled = slot.locked ? 'true' : 'false';
@@ -1636,7 +1740,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
           headshot: player.headshot,
           position: player.position,
           nflTeam: player.nflTeam,
-          mflId: player.id,
+          mflId: player.season?.pid ?? player.id,
           espnId: player.espnId,
           size: 'default',
           afterName: player.injury ? injuryBadgeHTML(player.injury) : '',
@@ -1653,7 +1757,9 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
         // player swap — reproduces the badge the page shipped with instead of
         // dropping it. Same markup as the .astro branch above; the two are a
         // pair and have to move together.
-        if (player.isBye) {
+        if (player.season) {
+          gameHtml = seasonGameHTML(player);
+        } else if (player.isBye) {
           gameHtml = `<span class="lineup-slot__bye">BYE</span>`;
         } else if (oppTeam) {
           const matchupPrefix = isHome ? 'vs' : '@';
@@ -1690,6 +1796,12 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
        */
       function updateSortToggle() {
         if (!cdmSortToggle) return;
+        // The tournament sorts by its own pills and says what fits here instead.
+        if (event) {
+          cdmSortToggle.textContent = activeSlotIndex === null ? '' : `Up to ${capRoomFor(activeSlotIndex).toFixed(1)} fits the cap`;
+          cdmSortToggle.disabled = true;
+          return;
+        }
         const sortingByRank = cdmSort === 'rank' && rankings.available;
         cdmSortToggle.textContent = sortingByRank ? `by ${rankings.label}` : 'by Projection';
         cdmSortToggle.disabled = !rankings.available;
@@ -1735,7 +1847,17 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
         const usedIds = new Set(currentSlots.map(s => s.playerId).filter(Boolean));
         if (slot.playerId) usedIds.delete(slot.playerId);
 
+        // One season per player: a man already starting is out, whatever the year.
+        const usedPids = new Set(currentSlots.filter((_, i) => i !== slotIndex).map((s) => getPlayer(s.playerId)?.season?.pid).filter(Boolean));
+        const words = (eventSearch?.value ?? '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const room = event ? capRoomFor(slotIndex) : 0;
+
         const eligible = data.roster.filter((p: any) => {
+          if (event) {
+            if (usedPids.has(p.season.pid)) return false;
+            if (!words.every((w) => `${p.name} ${p.season.year}`.toLowerCase().includes(w))) return false;
+            if (eventSort === 'fits' && p.projection > room) return false;
+          }
           if (usedIds.has(p.id)) return false;
           if (p.id === slot.playerId) return false;
           // Taxi-squad and IR players can't start. Offering them here is how
@@ -1749,7 +1871,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
           return !exceedsPositionMax(p.position, seatedPositionsExcept(currentSlots, slotIndex), data.positionMax ?? {});
         });
 
-        if (eligible.length === 0) {
+        if (eligible.length === 0 && !event) {
           console.warn('[CDM] No eligible players for slot:', slot.position, '| roster:', data.roster.length,
             '| sample:', data.roster.slice(0, 5).map((p: any) => ({ name: p.name, pos: p.position, slots: p.eligibleSlots, locked: p.gameLocked })));
         }
@@ -1783,6 +1905,10 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
       function renderCdmRows(eligible: any[], selectedId: string | null) {
         sortCandidates(eligible);
         updateSortToggle();
+        if (event) {
+          renderEventRows(eligible);
+          return;
+        }
         const colCount = 5 + (rankings.available ? 1 : 0);
 
         cdmThead.innerHTML = `<tr>
@@ -1841,6 +1967,33 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
         }).join('');
       }
 
+      /** The same table for the tournament: his games as dots, his average, and how much he swings. */
+      function renderEventRows(eligible: LineupPlayer[]) {
+        const room = activeSlotIndex === null ? 0 : capRoomFor(activeSlotIndex);
+        if (eventSort === 'steady') eligible.sort((a, b) => a.season!.spread - b.season!.spread);
+        if (eventSort === 'boom') eligible.sort((a, b) => b.season!.spread - a.season!.spread);
+        cdmThead.innerHTML = `<tr>
+          <th class="cdm-th cdm-th--player">Player</th>
+          <th class="cdm-th cdm-th--num">Avg</th>
+        </tr>`;
+        cdmTbody.innerHTML = eligible.map((p, i) => {
+          const cell = buildPlayerCellHTML({
+            name: p.name,
+            headshot: p.headshot,
+            position: p.position,
+            nflTeam: p.nflTeam,
+            mflId: p.season!.pid,
+            espnId: p.espnId,
+            size: 'compact',
+          });
+          const over = (p.projection ?? 0) > room;
+          return `<tr class="cdm-row" role="option" tabindex="${i === 0 ? '0' : '-1'}" data-player-id="${esc(p.id)}" aria-selected="false">
+            <td class="cdm-td cdm-td--player">${cell}${gameDotsHTML(p, event!.top)}</td>
+            <td class="cdm-td cdm-td--num cdm-td--proj ${over ? 'fpa--bad' : ''}" ${over ? 'title="Over the cap"' : ''}>${(p.projection ?? 0).toFixed(1)}<span class="att-spread">±${p.season!.spread.toFixed(1)}</span></td>
+          </tr>`;
+        }).join('') || '<tr><td class="cdm-td" colspan="2">Nobody matches.</td></tr>';
+      }
+
       /** The "Current Starter" card — the same card whichever mode opened the sheet. */
       function currentCardHTML(title: string, currentPlayer: any): string {
         if (!currentPlayer) {
@@ -1856,7 +2009,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
           headshot: currentPlayer.headshot,
           position: currentPlayer.position,
           nflTeam: currentPlayer.nflTeam,
-          mflId: currentPlayer.id,
+          mflId: currentPlayer.season?.pid ?? currentPlayer.id,
           espnId: currentPlayer.espnId,
           size: 'compact',
           afterName: currentPlayer.injury ? injuryBadgeHTML(currentPlayer.injury) : '',
@@ -1867,7 +2020,8 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
             <div class="lineup-cdm__current-player">${cell}${cdmMatchupHTML(currentPlayer)}</div>
             <div class="lineup-cdm__current-stats">
               ${rankings.available && rankings.rank(currentPlayer.id) != null ? `<span class="lineup-cdm__stat lineup-cdm__stat--rank" title="${esc(rankings.fullName)}">#${rankings.rank(currentPlayer.id)} ${esc(rankings.label)}</span>` : ''}
-              ${currentPlayer.projection != null ? `<span class="lineup-cdm__stat"><strong>${currentPlayer.projection.toFixed(1)}</strong> proj</span>` : ''}
+              ${currentPlayer.projection != null ? `<span class="lineup-cdm__stat"><strong>${currentPlayer.projection.toFixed(1)}</strong> ${event ? 'avg' : 'proj'}</span>` : ''}
+              ${currentPlayer.season ? `<span class="lineup-cdm__stat">±${currentPlayer.season.spread.toFixed(1)}</span>` : ''}
               ${currentPlayer.last3Avg != null ? `<span class="lineup-cdm__stat">${currentPlayer.last3Avg.toFixed(1)} L3</span>` : ''}
               ${currentPlayer.seasonAvg != null ? `<span class="lineup-cdm__stat">${currentPlayer.seasonAvg.toFixed(1)} avg</span>` : ''}
             </div>
@@ -1914,6 +2068,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
         cdmEl.setAttribute('aria-label', 'Choose replacement player');
         if (cdmListTitle) cdmListTitle.textContent = 'Eligible Replacements';
         activeSlotIndex = slotIndex;
+        if (eventSearch) eventSearch.value = '';
         const slot = currentSlots[slotIndex];
         const currentPlayer = getPlayer(slot.playerId);
         previousFocus = document.activeElement as HTMLElement;
@@ -2020,7 +2175,13 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
           return p.projection ?? 0;
         }
 
-        for (let i = 0; i < newSlots.length; i++) {
+        // The tournament's best lineup is a knapsack under the cap, solved on the server.
+        if (event) {
+          newSlots.forEach((s, i) => { if (!s.locked) s.playerId = event.best.picks[i]; });
+          second = event.best.second;
+        }
+
+        for (let i = 0; !event && i < newSlots.length; i++) {
           if (newSlots[i].locked) {
             if (newSlots[i].playerId) used.add(newSlots[i].playerId!);
             continue;
@@ -2038,7 +2199,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
           }
         }
 
-        for (let i = 0; i < newSlots.length; i++) {
+        for (let i = 0; !event && i < newSlots.length; i++) {
           if (newSlots[i].locked || newSlots[i].position !== 'FLEX') continue;
           const seated = seatedPositionsExcept(newSlots, i);
           const best = available
@@ -2057,6 +2218,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
         }
 
         if (changedCount === 0) {
+          updateSubmitBar();
           announce('Lineup is already optimal.');
           statusEl.textContent = 'Already optimal!';
           setTimeout(() => { statusEl.textContent = ''; }, 2000);
@@ -2109,6 +2271,7 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
         // a resubmit would only be refused again. The sheet's Try again is the
         // deliberate retry.
         if (refusal) { openIssues(); return; }
+        if (event) { await submitEvent(); return; }
 
         const starterIds = currentSlots.map(s => s.playerId).filter(Boolean);
         if (starterIds.length !== 9) {
@@ -2250,6 +2413,48 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
           showToast('Couldn’t reach the server. Check your connection and try again.');
           announce('Lineup not submitted. Couldn’t reach the server.');
         }
+      }
+
+      /** Save the All-Time Tournament lineup: our own storage, so no MFL retry or queue. */
+      async function submitEvent() {
+        const picks = currentSlots.map((s) => s.playerId);
+        const sentSecond = second;
+        submitBtn.className = 'lineup-submit lineup-submit--ready loading-btn loading-btn--on-accent is-loading';
+        submitBtn.disabled = true;
+        submitBtn.setAttribute('aria-busy', 'true');
+        submitText.textContent = 'Submitting...';
+        let error = 'Couldn’t reach the server. Check your connection and try again.';
+        try {
+          const res = await fetch(lineupApi, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ league: leagueSlug, picks, second: sentSecond }),
+          });
+          const result = await res.json();
+          error = res.ok && result.ok ? '' : (result.error || 'Your lineup did not save. Try again.');
+        } catch {}
+        submitBtn.removeAttribute('aria-busy');
+        if (error) {
+          submitBtn.className = 'lineup-submit lineup-submit--error';
+          submitBtn.disabled = false;
+          submitText.textContent = 'Not saved. Try again';
+          showToast(error);
+          announce(error);
+          haptic('heavy');
+          return;
+        }
+        picks.forEach((id, i) => { originalSlots[i].playerId = id; });
+        originalSecond = sentSecond;
+        data.lineupOnFile = true;
+        data.canSubmitUnsaved = false;
+        unsavedNote?.remove();
+        try { localStorage.removeItem(STORAGE_KEY); } catch {}
+        submitBtn.className = 'lineup-submit lineup-submit--success';
+        submitText.textContent = 'Saved!';
+        haptic('heavy');
+        announce('Lineup saved.');
+        document.querySelectorAll('.lineup-slot--swapped').forEach((el) => el.classList.remove('lineup-slot--swapped'));
+        setTimeout(updateSubmitBar, 2000);
       }
 
       // ---------------------------------------------------------------------------
@@ -2410,13 +2615,22 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
       stopBackupWatch = () => document.removeEventListener('lineup:pick-backup', onPickBackup);
       cdmClose.addEventListener('click', closeCDM);
       cdmSortToggle?.addEventListener('click', toggleCdmSort);
+      eventSearch?.addEventListener('input', rerenderCdm);
+      document.getElementById('att-sorts')?.addEventListener('click', (e) => {
+        const pill = (e.target as HTMLElement).closest<HTMLElement>('[data-sort]');
+        if (!pill) return;
+        eventSort = pill.dataset.sort!;
+        pill.parentElement!.querySelectorAll('[data-sort]').forEach((p) => p.setAttribute('aria-pressed', String(p === pill)));
+        rerenderCdm();
+      });
+      eventSecond?.addEventListener('change', () => { second = eventSecond.value; updateSubmitBar(); });
 
       // The owner can import or re-weight a board in another tab while this page
       // is open — pick the new one up rather than showing a stale column.
       // Registers on `window`, which the router does not replace — keep the
       // unsubscribe so this page's watch dies with this page.
       stopRankingsWatch = onRankingsChanged(() => {
-        rankings = loadLineupRankings();
+        rankings = readRankings();
         if (!rankings.available) cdmSort = 'projection';
         updateSortToggle();
         refreshRankChips();
@@ -2508,11 +2722,11 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
       weekSelect.addEventListener('change', () => {
         const newWeek = weekSelect.value;
         const changes = countChanges();
-        if (changes > 0 && !confirm(`You have ${changes} unsaved changes for Week ${data.week}. Discard?`)) {
+        if (changes > 0 && !confirm(`You have ${changes} unsaved changes for ${event ? 'this round' : `Week ${data.week}`}. Discard?`)) {
           weekSelect.value = String(data.week);
           return;
         }
-        window.location.href = `/${leagueSlug}/lineup?week=${newWeek}`;
+        window.location.href = `/${leagueSlug}/lineup?week=${newWeek}${event?.query ?? ''}`;
       });
 
       // Shake to undo (mobile)
@@ -2786,6 +3000,18 @@ const rosterById = new Map(roster.map(p => [p.id, p]));
     color: var(--color-gray-900, #111827);
     margin: 0;
   }
+
+  .lineup-kicker {
+    margin: 0 0 0.125rem;
+    font-size: var(--font-size-2xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-primary, #1c497c);
+  }
+  /* A finished tournament round has nothing left to set. */
+  .lineup-toolbar[hidden],
+  .lineup-submit-bar[hidden] { display: none; }
 
   /* Week selector */
   .lineup-week-select {

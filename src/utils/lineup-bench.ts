@@ -39,6 +39,7 @@ export interface BenchPlayer {
   isBye: boolean;
   /** NFL injury designation, when the player carries one. */
   injury?: PlayerInjury | null;
+  season?: { year: number };
 }
 
 /** The schedule fields a bench row reads (`GameInfo`, as both pages build it). */
@@ -103,6 +104,9 @@ export function buildBenchRowHTML(player: BenchPlayer, game: BenchGame | null): 
   } else if (oppTeam) {
     gameHtml = `<div class="lineup-bench-row__opp" aria-label="${esc(matchupLabel)}">${netHtml}<span class="lineup-bench-row__opp-prefix">${matchupPrefix}</span><img src="/assets/nfl-logos/${esc(oppTeam)}.svg" alt="" aria-hidden="true" class="lineup-bench-row__opp-logo" width="18" height="18" onerror="${esc(NFL_LOGO_ONERROR)}" onload="${esc(NFL_LOGO_ONLOAD)}" /></div>`;
   }
+
+  // All-Time Tournament: which of his seasons this is.
+  if (player.season) gameHtml = `<span class="lineup-bench-row__opp-prefix">${player.season.year}</span>`;
 
   const projHtml =
     player.projection != null

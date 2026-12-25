@@ -1,0 +1,34 @@
+---
+/**
+ * League History all-time team leaderboard (AFL) — thin route wrapper.
+ *
+ * Shared implementation: components/shared/league-history/HistoryAllTimeBoardPage.
+ * The dataset is imported HERE because a static import specifier can't be a
+ * runtime variable, and the gate lives here because `Astro.redirect()` only
+ * redirects from a page. Open to every visitor since 2026-10-25
+ * (utils/league-history/access.ts).
+ */
+import HistoryAllTimeBoardPage from '../../../components/shared/league-history/HistoryAllTimeBoardPage.astro';
+import { getAuthUser } from '../../../utils/auth';
+import { mflLoginUrl } from '../../../utils/mfl-login-redirect';
+import { canViewLeagueHistory } from '../../../utils/league-history/access';
+import { getLeagueBySlug } from '../../../config/leagues';
+import { loadLeagueData } from '../../../utils/league-data';
+
+// Derived history files, read through the league-data loader
+// (src/utils/league-data.ts) instead of being bundled into the function.
+const AFL_DERIVED = `${getLeagueBySlug('afl-fantasy')!.dataPath}/derived`;
+const [historyData] = await Promise.all([
+  loadLeagueData<any>(`${AFL_DERIVED}/league-history.json`),
+]);
+
+export const prerender = false;
+
+const authUser = getAuthUser(Astro.request);
+if (!canViewLeagueHistory(authUser)) {
+  if (!authUser) return Astro.redirect(mflLoginUrl(Astro.url.pathname));
+  return Astro.rewrite('/_not-found');
+}
+---
+
+<HistoryAllTimeBoardPage leagueSlug="afl-fantasy" data={historyData} />

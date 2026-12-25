@@ -36,10 +36,8 @@ import { canonicalRivalryPair } from '../../../utils/rivalries';
 import { recordBook, resultLabel } from '../../../utils/league-history/records.mjs';
 import { franchiseHistory } from '../../../utils/league-history/franchise.mjs';
 import HistoryAllTimeTeam from './HistoryAllTimeTeam.astro';
-import { allTimeTeam, lineupSlots } from '../../../utils/league-history/all-time-team.mjs';
-import { combinedPlayoffWeekKeys } from '../../../utils/combined-playoff-core.mjs';
-import { loadLeagueData } from '../../../utils/league-data';
-import { getGlobalPlayerMap, getPlayerMap, preloadPlayerIdentity } from '../../../utils/player-map';
+import { allTimeTeam } from '../../../utils/league-history/all-time-team.mjs';
+import { loadAllTimeData } from '../../../utils/league-history/all-time-data';
 
 interface Entity {
   key: string;
@@ -148,70 +146,22 @@ const ownerLabel = h.owner && !h.owner.key.startsWith('slot:') ? h.owner.name : 
 // the history files, so every History league has it; a league without the
 // player file or the lineup setting simply has no section.
 const latestYear = h.seasons.at(-1)?.y ?? (data as any)?.lastSeason;
-const [historyPlayers, leagueSettings] = await Promise.all([
-  loadLeagueData<any>(`${league.dataPath}/derived/league-history-players.json`).catch(() => null),
-  latestYear ? loadLeagueData<any>(`${league.dataPath}/mfl-feeds/${latestYear}/league.json`).catch(() => null) : null,
-  latestYear ? preloadPlayerIdentity([latestYear]).catch(() => undefined) : undefined,
-]);
-// A combined-score playoff (Archie's) has no playoff games to find in the
-// history, so its playoff weeks come from the league's rules and frozen fields
-// (Brandon, 2026-12-21: "Archies does have playoff weeks ... use those").
-const playoffRules = league.combinedPlayoff;
-const playoffFields = Object.fromEntries(
-  await Promise.all(
-    h.seasons
-      .filter((s) => playoffRules && s.y >= (playoffRules.qualifiersSince ?? 0))
-      .map(async ({ y }) => [
-        y,
-        await loadLeagueData<any>(`src/data/playoff-fields/${league.slug}-${y}.json`).catch(() => null),
-      ]),
-  ),
-);
-const pastPlayoffField = playoffRules
-  ? await loadLeagueData<any>(`src/data/playoff-fields/${league.slug}-past.json`).catch(() => null)
-  : null;
-const slots = lineupSlots((leagueSettings?.league ?? leagueSettings)?.starters);
-// Today's feed first (an active player's ESPN headshot), then every season
-// the league has played (a retired player's MFL photo and real position).
-// A league with no identity file reads as no photos, never a broken page.
-const safeMap = (read: () => Map<string, any>) => {
-  try {
-    return read();
-  } catch {
-    return new Map<string, any>();
-  }
-};
-const currentPlayers = latestYear ? safeMap(() => getPlayerMap(latestYear)) : new Map<string, any>();
-const pastPlayers = safeMap(() => getGlobalPlayerMap(leagueSlug));
-const identityOf = (pid: string) => currentPlayers.get(pid) ?? pastPlayers.get(pid);
+const viewYears = h.seasons.map((s) => s.y);
+const allTimeData = await loadAllTimeData(leagueSlug, viewYears, latestYear);
 const allTime =
-  historyPlayers && slots
+  allTimeData.players && allTimeData.slots
     ? allTimeTeam({
         ix,
-        players: historyPlayers,
+        players: allTimeData.players,
         franchiseId,
-        years: h.seasons.map((s) => s.y),
-        slots,
-        positionOf: (pid: string) => pastPlayers.get(pid)?.position,
-        playoffWeeks: combinedPlayoffWeekKeys({
-          rules: playoffRules,
-          seeding: league.standingsSeeding,
-          fields: playoffFields,
-          past: pastPlayoffField,
-          franchiseId,
-          years: h.seasons.map((s) => s.y),
-        }),
+        years: viewYears,
+        slots: allTimeData.slots,
+        positionOf: allTimeData.positionOf,
+        playoffWeeks: allTimeData.playoffWeeksOf(franchiseId, viewYears),
       })
     : {};
 const hasAllTime = Object.values(allTime).some((lineup: any) => lineup.some((e: any) => e.player));
-// Only the picked players' photos travel to the section.
-const allTimeIdentities: Record<string, { headshot?: string; nflEspnId?: string | null; nflTeam?: string }> = {};
-for (const lineup of Object.values(allTime) as any[]) {
-  for (const e of lineup) {
-    const id = e.player ? identityOf(e.player.pid) : undefined;
-    if (id) allTimeIdentities[e.player.pid] = { headshot: id.headshot, nflEspnId: id.nflEspnId, nflTeam: id.nflTeam };
-  }
-}
+const allTimeIdentities = allTimeData.identitiesFor(Object.values(allTime));
 
 // The viewer's own franchise, by the same holding match the Record Book uses.
 const authUser = getAuthUser(Astro.request);
@@ -398,6 +348,7 @@ const priorNames = [
         <p class="hf-section__kicker">Best at every spot</p>
         <h2 class="hf-section__title" id="hf-all-time">All-time team</h2>
         <HistoryAllTimeTeam teams={allTime} identities={allTimeIdentities} />
+        {h.active && <a class="hf-all-time-link" href={r('/history/all-time-teams')}>See how every team ranks ›</a>}
       </section>
     )}
 
@@ -770,6 +721,13 @@ const priorNames = [
     font-weight: var(--font-weight-semibold);
     text-transform: uppercase;
     letter-spacing: 0.08em;
+  }
+  .hf-all-time-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target-min);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
   }
   .hf-empty {
     margin: 0;

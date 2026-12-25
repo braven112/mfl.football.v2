@@ -420,6 +420,13 @@ export interface LeagueDefinition {
    */
   playoffContest?: { name: string; shortName: string; leagueIds: Record<number, string | null>; prizes: number[]; note?: string };
   /**
+   * The league plays the All-Time Tournament
+   * (src/utils/league-history/all-time-tournament.mjs) on its Set Lineup and
+   * Playoffs pages while it runs. Needs at least 16 teams and player history.
+   * Not a feature flag: new leagues are not offered it.
+   */
+  allTimeTournament?: true;
+  /**
    * How the league seeds, for playoff odds (src/utils/playoff-odds.mjs). See
    * TheLeague's entry in leagues-data.mjs. Absent → no odds on any surface.
    */

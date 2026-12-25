@@ -13,7 +13,7 @@ const sortedYears = [...availableYears].sort((a, b) => b - a);
     id="year-select"
     class="year-select"
     value={currentYear}
-    onchange="window.location.search = '?year=' + this.value + (window.location.search.includes('view=') ? '&view=' + new URLSearchParams(window.location.search).get('view') : '')"
+    onchange="const q = new URLSearchParams({ year: this.value }); const now = new URLSearchParams(window.location.search); for (const k of ['view', 'testDate']) if (now.get(k)) q.set(k, now.get(k)); window.location.search = q.toString()"
   >
     {sortedYears.map(year => (
       <option value={year} selected={year === currentYear}>
