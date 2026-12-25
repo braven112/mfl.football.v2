@@ -101,7 +101,9 @@ export const variantKey = (mode, points, weeks, rate = 'total') => `${mode}-${po
 /**
  * Per game needs a body of work, or one huge week tops the list: about a
  * season for a career, half a season for a single season (less in a run too
- * short to reach it). A spot nobody qualifies for takes the best average anyway.
+ * short to reach it). A spot nobody qualifies for goes to whoever played it
+ * most, never to the best average: that let one 29.5-point start by a streamed
+ * defense put a team first on the leaderboard (2026-12-25).
  */
 export const MIN_GAMES_FOR_AVERAGE = { career: 16, season: 8 };
 
@@ -222,13 +224,14 @@ export function allTimeTeam({ ix, players, franchiseId, years, slots, positionOf
           // most games anyone played here stands in for it.
           const most = Math.max(0, ...cands.map((c) => c.weeks));
           const min = rate === 'avg' ? Math.min(MIN_GAMES_FOR_AVERAGE[mode], Math.ceil(most / 2)) : 0;
+          const mostUsed = rate === 'avg' ? [...ranked].sort((x, z) => z.weeks - x.weeks) : ranked;
           const used = new Set();
           const atPos = {};
           const pick = ({ positions, max }) => {
             // A flex never takes a position past the league's limit (Archie's: two QBs).
             const open = (c) =>
               !used.has(c.pid) && positions.includes(c.position) && (atPos[c.position] ?? 0) < (max?.[c.position] ?? Infinity);
-            const hit = ranked.find((c) => open(c) && c.weeks >= min) ?? ranked.find(open) ?? null;
+            const hit = ranked.find((c) => open(c) && c.weeks >= min) ?? mostUsed.find(open) ?? null;
             if (hit) {
               used.add(hit.pid);
               atPos[hit.position] = (atPos[hit.position] ?? 0) + 1;

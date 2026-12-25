@@ -56,6 +56,7 @@ export const PACKAGE_ROUTES = {
   'history/index.astro': 'leagueHistory',
   'history/record-book.astro': 'leagueHistory',
   'history/franchises/index.astro': 'leagueHistory',
+  'history/all-time-teams.astro': 'leagueHistory',
   'history/ask/index.astro': 'leagueHistory',
   'history/ask/[id].astro': 'leagueHistory',
   'rivalries/index.astro': 'leagueHistory',
