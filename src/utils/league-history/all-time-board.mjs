@@ -23,15 +23,16 @@ import { ALL_TIME_MODES, ALL_TIME_POINTS, ALL_TIME_RATES, ALL_TIME_WEEKS, allTim
 export const FULL_RUN_SEASONS = 5;
 
 /**
- * The seasons that count for a team: its own (team-seasons.mjs), plus the rest
- * of the franchise's when its owner has fewer than FULL_RUN_SEASONS.
+ * The seasons that count for a team: its own (team-seasons.mjs), or the
+ * franchise page's "All owners" seasons, which the board links to, when its
+ * owner has fewer than FULL_RUN_SEASONS.
  * `slotOf(year)` is the franchise id that season was played at.
  */
 export function countedSeasons(ix, franchiseId) {
   const own = teamSeasons(ix, franchiseId);
-  const either = new Map([...teamSeasons(ix, franchiseId, { ownerOnly: false }), ...own]);
-  const wholeFranchise = own.size < FULL_RUN_SEASONS && either.size > own.size;
-  const counted = wholeFranchise ? either : own;
+  const all = teamSeasons(ix, franchiseId, { ownerOnly: false });
+  const wholeFranchise = own.size < FULL_RUN_SEASONS && all.size > own.size;
+  const counted = wholeFranchise ? all : own;
   return {
     years: [...counted.keys()].sort((a, b) => a - b),
     slotOf: (year) => counted.get(year),

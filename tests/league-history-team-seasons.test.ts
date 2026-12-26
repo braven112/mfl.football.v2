@@ -40,8 +40,17 @@ describe.each(['theleague', 'afl-fantasy', 'archies', 'gumbas'])('%s', (slug) =>
       const want = [...teamSeasons(ix, f)];
       const page = franchiseHistory(ix, f, { ownerOnly: true })!;
       expect(page.seasons.map((s: any) => [s.y, s.franchiseId]), f).toEqual(want);
+      // The board counts the seasons of the page it links to, all owners' for a short run.
       const counted = countedSeasons(ix, f);
-      for (const [y, slot] of want) expect(counted.slotOf(y), `${f} ${y}`).toBe(slot);
+      const linked = franchiseHistory(ix, f, { ownerOnly: !counted.wholeFranchise })!;
+      expect(counted.years.map((y: number) => [y, counted.slotOf(y)]), f).toEqual(linked.seasons.map((s: any) => [s.y, s.franchiseId]));
+      // A season this id played that the page leaves out is one pill away.
+      const missing = ix.ds.seasons.some((s: any) => s.teams[f] && !want.some(([y, slot]) => y === s.y && slot === f));
+      expect(page.viewsDiffer, f).toBe(missing);
+      // A best game links to its opponent's team today, never to the id's next holder.
+      for (const g of [page.highs.game, page.highs.win]) {
+        if (g?.opponentId) expect(ix.team(g.y, teamSeasons(ix, g.opponentId).get(g.y)).n, `${f} ${g.y}`).toBe(g.opponent);
+      }
       const key = ix.entityOf(latest.y, f);
       const owner = key.includes('+') || key.startsWith('slot:') ? null : ownerHistory(ix, key);
       if (owner) {

@@ -81,6 +81,7 @@ export function franchiseHistory(ix, franchiseId, { ownerOnly = false } = {}) {
 
   const holding = seasons.at(-1)?.entityKey ?? null;
   const everyOwner = [...teamSeasons(ix, franchiseId, { ownerOnly: false }).keys()];
+  const ownSeasons = teamSeasons(ix, franchiseId);
   const done = seasons.filter((s) => !s.live);
   const titles = done.filter((s) => s.r === 'C').map((s) => s.y);
   const finals = done.filter((s) => s.r === 'C' || s.r === 'R').map((s) => s.y);
@@ -167,13 +168,24 @@ export function franchiseHistory(ix, franchiseId, { ownerOnly = false } = {}) {
     done.filter((s) => s.w + s.l + s.t > 0),
     (s) => winPct(s.w, s.l, s.t) + (s.pf ?? 0) / 1e7,
   );
+  // The current owner's view links to the rivalry with the opponent's owner, at
+  // the id they hold today; null when that team has left the league.
+  const opponentToday = (g) => {
+    if (!ownerOnly) return g.of;
+    const rival = ix.entityOf(g.y, g.of);
+    return (
+      Object.keys(ds.seasons.at(-1).teams).find(
+        (f) => ix.entityOf(latestYear, f) === rival && teamSeasons(ix, f).get(g.y) === g.of,
+      ) ?? null
+    );
+  };
   const gameLine = (g) =>
     g && {
       y: g.y,
       wk: g.wk,
       s: g.s,
       os: g.os,
-      opponentId: g.of,
+      opponentId: opponentToday(g),
       // The name that year: an earlier id's opponent may be this very franchise id.
       opponent: ix.team(g.y, g.of)?.n ?? g.of,
       playoffs: g.kind === 'playoffs',
@@ -184,7 +196,9 @@ export function franchiseHistory(ix, franchiseId, { ownerOnly = false } = {}) {
   return {
     franchiseId,
     ownerOnly,
-    /** Whether the slot ever had another owner, i.e. whether the views differ. */
+    /** Whether the two views differ: another owner ran the slot, or this owner's own season that year was at another id. */
+    viewsDiffer: everyOwner.some((y) => ownSeasons.get(y) !== franchiseId),
+    /** Whether the slot ever had another owner. */
     hadOtherOwners: everyOwner.some((y) => ix.entityOf(y, franchiseId) !== holding),
     franchiseFirstYear: everyOwner[0] ?? null,
     name: now.name,

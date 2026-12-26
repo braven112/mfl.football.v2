@@ -75,13 +75,14 @@ interface GameLine {
   wk: number;
   s: number;
   os: number;
-  opponentId: string;
+  opponentId: string | null;
   opponent: string;
   playoffs: boolean;
 }
 interface History {
   franchiseId: string;
   ownerOnly: boolean;
+  viewsDiffer: boolean;
   hadOtherOwners: boolean;
   franchiseFirstYear: number;
   name: string;
@@ -229,8 +230,8 @@ const fmt2 = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2
 const fmt1 = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const ownerHref = (e: Entity) => (e.ownerSlug ? r(`/owners/${e.ownerSlug}`) : null);
 // The rivalry page has the same two views, so the all-owners view opens its every-game view.
-const rivalryHref = (opp: string) =>
-  rivalriesPage && opp !== franchiseId ? r(`/rivalries/${canonicalRivalryPair(franchiseId, opp)}${ownerOnly ? '' : '?view=all'}`) : null;
+const rivalryHref = (opp: string | null) =>
+  rivalriesPage && opp && opp !== franchiseId ? r(`/rivalries/${canonicalRivalryPair(franchiseId, opp)}${ownerOnly ? '' : '?view=all'}`) : null;
 const initials = (name: string) =>
   name
     .split(/\s+/)
@@ -307,7 +308,7 @@ const priorNames = [
 
     {showHistoryTabs && <HistoryTabs leagueSlug={league.slug} current="franchises" />}
 
-    {h.hadOtherOwners && (
+    {h.viewsDiffer && (
       <ul class="ui-pills hf-pills" aria-label="Seasons counted">
         <li>
           <a class="ui-pill" href={pageHref} aria-current={ownerOnly ? 'page' : undefined}>
@@ -316,7 +317,7 @@ const priorNames = [
         </li>
         <li>
           <a class="ui-pill" href={`${pageHref}?view=all`} aria-current={!ownerOnly ? 'page' : undefined}>
-            All owners · since {h.franchiseFirstYear}
+            {h.hadOtherOwners ? 'All owners' : 'This franchise spot'} · since {h.franchiseFirstYear}
           </a>
         </li>
       </ul>
