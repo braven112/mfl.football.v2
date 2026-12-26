@@ -233,9 +233,9 @@ describe('resolveAflTitleSpotlight (live awards)', () => {
 describe('resolveAflStreakSpotlight', () => {
   it('counts an active streak back to its first season', () => {
     const s = resolveAflStreakSpotlight([
-      { year: 2025, playoffResult: 'playoffs' },
-      { year: 2024, playoffResult: 'playoffs' },
-      { year: 2023, playoffResult: 'missed' },
+      { year: 2025, madePlayoffs: true },
+      { year: 2024, madePlayoffs: true },
+      { year: 2023, madePlayoffs: false },
     ]);
     expect(s!.kind).toBe('streak');
     expect(s!.value).toBe('2');
@@ -244,8 +244,8 @@ describe('resolveAflStreakSpotlight', () => {
 
   it('singularizes a one-season streak', () => {
     const s = resolveAflStreakSpotlight([
-      { year: 2025, playoffResult: 'playoffs' },
-      { year: 2024, playoffResult: 'missed' },
+      { year: 2025, madePlayoffs: true },
+      { year: 2024, madePlayoffs: false },
     ]);
     expect(s!.sub).toBe('straight season');
   });
@@ -255,8 +255,8 @@ describe('resolveAflStreakSpotlight', () => {
     // nothing here, not a "16 years since" counter.
     expect(
       resolveAflStreakSpotlight([
-        { year: 2025, playoffResult: 'missed' },
-        { year: 2024, playoffResult: 'playoffs' },
+        { year: 2025, madePlayoffs: false },
+        { year: 2024, madePlayoffs: true },
       ])
     ).toBeNull();
   });

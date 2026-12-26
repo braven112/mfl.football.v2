@@ -16,6 +16,16 @@ had them all. Six teams in the two main leagues and about half of Archie's.
 owner page and the all-time teams list the same seasons in every league. The
 "All owners" view stays the franchise id's own seasons.
 
+**Follow-up (same day, Brandon: "all leagues will need a single source of
+truth"):** the franchises indexes and the AFL homepage card added up their own
+careers from `franchise-history.json` or the raw standings, whose seasons come
+from the config's `ownerHistory`. That missed three teams the owner tenures
+have right: AFL Computer Jocks 2014, and a season each for Archie's 0044 and
+0074. They now read `team-careers.mjs`, and the test holds the list of files
+still reading a career from `franchise-history.json`. An owner under five
+seasons counts BOTH their seasons at another id and everyone's at this one, so
+a year can count twice: pass `countedSeasons().stints`, never a year → id map.
+
 ## 2026-12-21 — A playoff that MFL never recorded has to be written down
 
 **Context:** the franchise All-Time Team has a "Playoffs only" view. Archie's

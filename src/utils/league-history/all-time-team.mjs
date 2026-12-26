@@ -115,40 +115,41 @@ export const MIN_GAMES_FOR_AVERAGE = { career: 16, season: 8 };
  *   players: { players?: Record<string, [string, string]>, nflTeams?: Record<string, Record<string, string>>, weeks?: Array<[number, number, string, string, number, number]> } | null,
  *   franchiseId: string,
  *   years: Iterable<number>,
- *   slotOf?: (year: number) => string | undefined,
+ *   stints?: Array<[number, string]>,
  *   slots: Array<{ key: string, label: string, positions: string[], flex?: boolean, max?: Record<string, number> }>,
  *   positionOf?: (pid: string) => string | null | undefined,
- *   playoffWeeks?: Set<string>,
+ *   playoffWeeksOf?: (franchiseId: string, years: number[]) => Set<string>,
  * }} input
  *   years: the seasons the page's view covers (the current owner's run, or
- *   every season of the slot). slotOf: the franchise id each season was played
- *   at, when the view follows an owner across ids. positionOf: a fallback position for a player
+ *   every season of the slot). stints: `[year, franchise id]` for each season
+ *   that counts, when they are not all at `franchiseId`; a year can be there
+ *   twice, at two ids. positionOf: a fallback position for a player
  *   whose name file carries none the lineup uses (MFL relabels some retired
- *   players `XX`; Adrian Peterson is one). playoffWeeks: `year|week` keys that
- *   were playoff weeks for this team though no game says so (a combined-score
+ *   players `XX`; Adrian Peterson is one). playoffWeeksOf: `year|week` keys that
+ *   were playoff weeks for a team though no game says so (a combined-score
  *   playoff has none; combined-playoff-core.mjs combinedPlayoffWeekKeys).
  * @returns {Record<string, Array<{ slot: { key: string, label: string }, player: null | {
  *   pid: string, name: string, position: string, points: number, avg: number, weeks: number, nflTeam: string | null,
  *   firstYear: number, lastYear: number, seasons: number, year: number | null,
  * } }>>} variant key → one entry per spot (player null when nobody qualifies).
  */
-export function allTimeTeam({ ix, players, franchiseId, years, slotOf = () => franchiseId, slots, positionOf = () => null, playoffWeeks = new Set() }) {
+export function allTimeTeam({ ix, players, franchiseId, years, stints = [...years].map((y) => [y, franchiseId]), slots, positionOf = () => null, playoffWeeksOf = () => new Set() }) {
   const out = {};
   if (!players?.weeks || !slots?.length) return out;
-  const inView = new Set(years);
+  const inView = new Set(stints.map(([y, f]) => `${y}|${f}`));
   const eligible = new Set(slots.flatMap((s) => s.positions));
 
-  // The kind of each week for this franchise, from its games.
+  // The kind of each week for each franchise id in view, from its games.
   const kinds = new Map();
   for (const g of ix.teamGames) {
-    if (!inView.has(g.y) || g.f !== slotOf(g.y)) continue;
-    const k = `${g.y}|${g.wk}`;
+    if (!inView.has(`${g.y}|${g.f}`)) continue;
+    const k = `${g.f}|${g.y}|${g.wk}`;
     const prev = kinds.get(k);
     // A doubleheader week with any playoff game is a playoff week, then regular, then consolation.
     const rank = { playoffs: 3, regular: 2, consolation: 1 };
     if (!prev || rank[g.kind] > rank[prev]) kinds.set(k, g.kind);
   }
-  for (const k of playoffWeeks) kinds.set(k, 'playoffs');
+  for (const [y, f] of stints) for (const k of playoffWeeksOf(f, [y])) kinds.set(`${f}|${k}`, 'playoffs');
 
   const posCache = new Map();
   const posOf = (pid) => {
@@ -170,24 +171,29 @@ export function allTimeTeam({ ix, players, franchiseId, years, slotOf = () => fr
     return null;
   };
 
-  // Raw rows for this franchise in view, with their week kind.
-  const rows = [];
+  // Raw rows in view, with their week kind. A player two counted teams both had
+  // that week (a league with copies of a player) played one game, a start if
+  // either started him.
+  const rows = new Map();
   for (const [y, wk, f, pid, score, flags] of players.weeks) {
-    if (!inView.has(y) || f !== slotOf(y)) continue;
-    const kind = kinds.get(`${y}|${wk}`);
+    if (!inView.has(`${y}|${f}`)) continue;
+    const kind = kinds.get(`${f}|${y}|${wk}`);
     if (kind !== 'regular' && kind !== 'playoffs') continue;
     // MFL's empty-slot placeholder is not a player.
     if (!/^\d+$/.test(String(pid)) || /^0+$/.test(String(pid))) continue;
     const pos = posOf(pid);
     if (!pos) continue;
-    rows.push({ y, pid, pos, score: Number(score) || 0, started: (flags & 1) === 1, playoff: kind === 'playoffs' });
+    const k = `${pid}|${y}|${wk}`;
+    const started = (flags & 1) === 1;
+    if (rows.has(k) && (rows.get(k).started || !started)) continue;
+    rows.set(k, { y, pid, pos, score: Number(score) || 0, started, playoff: kind === 'playoffs' });
   }
 
   for (const mode of ALL_TIME_MODES) {
     for (const points of ALL_TIME_POINTS) {
       for (const weeks of ALL_TIME_WEEKS) {
         const agg = new Map();
-        for (const r of rows) {
+        for (const r of rows.values()) {
           if (points === 'starts' && !r.started) continue;
           if (weeks === 'regular' ? r.playoff : !r.playoff) continue;
           const k = mode === 'career' ? r.pid : `${r.pid}|${r.y}`;

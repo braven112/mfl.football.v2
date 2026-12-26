@@ -4,12 +4,14 @@
  * that changed franchise ids or conferences without its earlier years
  * (Chatmaster read "Since 2010" on 2026-12-26; they started in 2004).
  */
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { countedSeasons } from '../src/utils/league-history/all-time-board.mjs';
+import { FULL_RUN_SEASONS, countedSeasons } from '../src/utils/league-history/all-time-board.mjs';
 import { franchiseHistory } from '../src/utils/league-history/franchise.mjs';
 import { ownerHistory } from '../src/utils/league-history/owner.mjs';
 import { recordBook } from '../src/utils/league-history/records.mjs';
+import { teamCareers } from '../src/utils/league-history/team-careers.mjs';
 import { teamSeasons } from '../src/utils/league-history/team-seasons.mjs';
 import { getLeagueBySlug } from '../src/config/leagues';
 
@@ -31,19 +33,48 @@ it('leaves an id that no longer plays with its own seasons', () => {
   expect(teamSeasons(ix, 'never').size).toBe(0);
 });
 
+// franchise-history.json picks each team's seasons from the config's ownership
+// claims, which lag the owner tenures (Computer Jocks' 2014). Its trades, drafts
+// and badges are still read; a record, a season count or a season list is not.
+// Shrink this list, never grow it: read teamCareers or franchiseHistory.
+const CAREER_READERS = new Set([
+  'src/components/shared/franchises/FranchisePage.astro', // the page before a league's history is built
+  'src/components/theleague/franchises/TheLeagueFranchiseExtras.astro', // eras of the ids it lists
+  'src/pages/archies/franchises/[id].astro',
+  'src/pages/gumbas/franchises/[id].astro',
+  'src/pages/sandbox/franchises/[id].astro',
+  'src/pages/theleague/franchises/index.astro', // era anchors only
+  'src/utils/franchise-eras.ts',
+  'src/utils/owner-map.ts', // today's division only
+]);
+it('no new file reads a team career from franchise-history.json', () => {
+  const readers = execFileSync('git', ['grep', '-lE', '\\byearByYear\\b|\\bfr\\??\\.career(Wins|Losses|Ties|PointsFor)', '--', 'src/pages', 'src/components', 'src/utils'], { encoding: 'utf8' })
+    .trim()
+    .split('\n');
+  expect(readers.filter((f) => !CAREER_READERS.has(f))).toEqual([]);
+});
+
 describe.each(['theleague', 'afl-fantasy', 'archies', 'gumbas'])('%s', (slug) => {
   const ix = ixOf(slug);
   const latest = ix.ds.seasons.at(-1);
+  const careers = teamCareers(ix.ds).byFranchise;
 
   it('shows the same seasons on the franchise page, the owner page and the all-time teams', () => {
     for (const f of Object.keys(latest.teams)) {
       const want = [...teamSeasons(ix, f)];
       const page = franchiseHistory(ix, f, { ownerOnly: true })!;
       expect(page.seasons.map((s: any) => [s.y, s.franchiseId]), f).toEqual(want);
-      // The board counts the seasons of the page it links to, all owners' for a short run.
+      // The board counts the same seasons, plus the rest of the franchise's for a short run.
       const counted = countedSeasons(ix, f);
-      const linked = franchiseHistory(ix, f, { ownerOnly: !counted.wholeFranchise })!;
-      expect(counted.years.map((y: number) => [y, counted.slotOf(y)]), f).toEqual(linked.seasons.map((s: any) => [s.y, s.franchiseId]));
+      const all = [...teamSeasons(ix, f, { ownerOnly: false })];
+      const both = new Set([...want, ...(want.length < FULL_RUN_SEASONS ? all : [])].map(String));
+      expect(new Set(counted.stints.map(String)), f).toEqual(both);
+      expect(counted.stints.length, f).toBe(both.size);
+      // The franchises index and the AFL homepage card add up the same seasons.
+      const career = careers.get(f)!;
+      const sum = (k: 'w' | 'l' | 't') => page.seasons.reduce((n: number, s: any) => n + s[k], 0);
+      expect([career.wins, career.losses, career.ties], f).toEqual([sum('w'), sum('l'), sum('t')]);
+      expect(career.titles, f).toEqual(page.titles);
       // A season this id played that the page leaves out is one pill away.
       const missing = ix.ds.seasons.some((s: any) => s.teams[f] && !want.some(([y, slot]) => y === s.y && slot === f));
       expect(page.viewsDiffer, f).toBe(missing);

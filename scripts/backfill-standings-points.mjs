@@ -5,7 +5,7 @@
  * Problem: MFL's plain TYPE=leagueStandings export returns only the columns
  * that league-year had *configured* on its standings page. AFL 2010–2022 were
  * configured with avgpf/avgpa but no raw pf/pa, so the committed feeds carry
- * no exact points and src/utils/afl-career-stats.ts has to approximate with
+ * no exact points, and a career total could only approximate them with
  * avgpf × games. Re-running the plain fetch returns the same sparse columns
  * forever — but the endpoint's ALL=1 parameter requests the full column set
  * regardless of league config (see docs/features/mfl-api.md).

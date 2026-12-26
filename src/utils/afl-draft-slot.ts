@@ -274,7 +274,7 @@ function feedPath(year: number, file: string): string {
  *
  * Committed feeds only change on deploy, so a process-lifetime cache has
  * exactly the staleness `import.meta.glob` already has (and matches how
- * `afl-career-stats.ts` memoizes). Misses are cached too: a feed that does not
+ * other league feeds are cached). Misses are cached too: a feed that does not
  * exist must not be re-`stat`'d on every request.
  */
 const feedCache = new Map<string, unknown>();

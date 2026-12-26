@@ -36,6 +36,7 @@ import { canonicalRivalryPair } from '../../../utils/rivalries';
 import { recordBook, resultLabel } from '../../../utils/league-history/records.mjs';
 import { franchiseHistory } from '../../../utils/league-history/franchise.mjs';
 import HistoryAllTimeTeam from './HistoryAllTimeTeam.astro';
+import { countedSeasons } from '../../../utils/league-history/all-time-board.mjs';
 import { allTimeTeam } from '../../../utils/league-history/all-time-team.mjs';
 import { loadAllTimeData } from '../../../utils/league-history/all-time-data';
 
@@ -145,25 +146,31 @@ const pageHref = r(`/franchises/${franchiseId}`);
 const ownerLabel = h.owner && !h.owner.key.startsWith('slot:') ? h.owner.name : 'Current owner';
 
 // The all-time team: the best player at each spot of the league's own MFL
-// lineup, over the seasons this view covers (Brandon, 2026-12-20). Built from
+// lineup, over the seasons this view covers (Brandon, 2026-12-20). For an owner
+// short of a full run the all-owners view is the All-Time Teams board's lineup,
+// which links here: every season at this id plus the owner's own elsewhere. Built from
 // the history files, so every History league has it; a league without the
 // player file or the lineup setting simply has no section.
 const latestYear = h.seasons.at(-1)?.y ?? (data as any)?.lastSeason;
-const viewYears = h.seasons.map((s) => s.y);
 const seasonByYear = new Map(h.seasons.map((s) => [s.y, s]));
 const slotOf = (y: number) => seasonByYear.get(y)?.franchiseId;
-const allTimeData = await loadAllTimeData(leagueSlug, viewYears, latestYear);
+const counted = countedSeasons(ix, franchiseId);
+const allTimeStints: Array<[number, string]> =
+  !ownerOnly && counted.wholeFranchise ? counted.stints : h.seasons.map((s) => [s.y, s.franchiseId]);
+const allTimeYears = [...new Set(allTimeStints.map(([y]) => y))];
+const allTimeElsewhere = !ownerOnly && allTimeStints.some(([, f]) => f !== franchiseId);
+const allTimeData = await loadAllTimeData(leagueSlug, allTimeYears, latestYear);
 const allTime =
   allTimeData.players && allTimeData.slots
     ? allTimeTeam({
         ix,
         players: allTimeData.players,
         franchiseId,
-        years: viewYears,
-        slotOf,
+        years: allTimeYears,
+        stints: allTimeStints,
         slots: allTimeData.slots,
         positionOf: allTimeData.positionOf,
-        playoffWeeks: new Set(viewYears.flatMap((y) => [...allTimeData.playoffWeeksOf(slotOf(y)!, [y])])),
+        playoffWeeksOf: allTimeData.playoffWeeksOf,
       })
     : {};
 const hasAllTime = Object.values(allTime).some((lineup: any) => lineup.some((e: any) => e.player));
@@ -352,6 +359,7 @@ const priorNames = [
       <section class="hf-section" aria-labelledby="hf-all-time">
         <p class="hf-section__kicker">Best at every spot</p>
         <h2 class="hf-section__title" id="hf-all-time">All-time team</h2>
+        {allTimeElsewhere && <p class="hf-all-time-note">Includes the current owner’s seasons at another franchise spot.</p>}
         <HistoryAllTimeTeam teams={allTime} identities={allTimeIdentities} />
         {h.active && <a class="hf-all-time-link" href={r('/history/all-time-teams')}>See how every team ranks ›</a>}
       </section>
@@ -726,6 +734,11 @@ const priorNames = [
     font-weight: var(--font-weight-semibold);
     text-transform: uppercase;
     letter-spacing: 0.08em;
+  }
+  .hf-all-time-note {
+    margin: 0 0 0.75rem;
+    color: var(--content-text-muted);
+    font-size: var(--font-size-sm);
   }
   .hf-all-time-link {
     display: inline-flex;
