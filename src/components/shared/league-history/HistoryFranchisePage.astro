@@ -54,6 +54,8 @@ interface Tally {
 }
 interface Season {
   y: number;
+  /** The franchise id the team played this season at. */
+  franchiseId: string;
   name: string;
   icon: string | null;
   w: number;
@@ -147,6 +149,8 @@ const ownerLabel = h.owner && !h.owner.key.startsWith('slot:') ? h.owner.name : 
 // player file or the lineup setting simply has no section.
 const latestYear = h.seasons.at(-1)?.y ?? (data as any)?.lastSeason;
 const viewYears = h.seasons.map((s) => s.y);
+const seasonByYear = new Map(h.seasons.map((s) => [s.y, s]));
+const slotOf = (y: number) => seasonByYear.get(y)?.franchiseId;
 const allTimeData = await loadAllTimeData(leagueSlug, viewYears, latestYear);
 const allTime =
   allTimeData.players && allTimeData.slots
@@ -155,9 +159,10 @@ const allTime =
         players: allTimeData.players,
         franchiseId,
         years: viewYears,
+        slotOf,
         slots: allTimeData.slots,
         positionOf: allTimeData.positionOf,
-        playoffWeeks: allTimeData.playoffWeeksOf(franchiseId, viewYears),
+        playoffWeeks: new Set(viewYears.flatMap((y) => [...allTimeData.playoffWeeksOf(slotOf(y)!, [y])])),
       })
     : {};
 const hasAllTime = Object.values(allTime).some((lineup: any) => lineup.some((e: any) => e.player));
@@ -176,7 +181,6 @@ const pairStyle = (f: string) => {
   return `--hf-a: ${p.primary}; --hf-b: ${p.secondary}`;
 };
 
-const seasonByYear = new Map(h.seasons.map((s) => [s.y, s]));
 const ownerName = (key: string) => {
   const o = h.owners.find((x) => x.entity.key === key);
   return o && !key.startsWith('slot:') ? o.entity.name : 'Earlier owner';
@@ -189,14 +193,14 @@ const banner = (y: number, kind: RafterBanner['kind'], label?: string): RafterBa
   return {
     year: y,
     kind,
-    franchiseId,
+    franchiseId: s.franchiseId,
     name: s.name,
     icon: s.icon,
     caption,
     // A banner hangs in its own era's colors whenever the team kept a look for
     // that year: an old name, or the same name under an earlier crest (Smokane
     // FC's 2006-2018 gas mask) (Brandon, 2026-10-25/26).
-    colors: getTeamEraColors(franchiseId, navSlug, y),
+    colors: getTeamEraColors(s.franchiseId, navSlug, y),
     title: `${y} ${label ?? (kind === 'C' ? 'champion' : kind === 'R' ? 'runner-up' : 'division champion')}: ${s.name}, ${s.w}-${s.l}${s.t ? `-${s.t}` : ''}`,
   };
 };
@@ -205,7 +209,7 @@ const banner = (y: number, kind: RafterBanner['kind'], label?: string): RafterBa
 // only seasons this view covers.
 const titleRows: Array<{ label: string | null; banners: RafterBanner[] }> = honors
   ? groupRows(
-      honors.filter((x) => x.franchiseId === franchiseId && seasonByYear.has(x.year) && !seasonByYear.get(x.year)!.live),
+      honors.filter((x) => x.franchiseId === slotOf(x.year) && !seasonByYear.get(x.year)!.live),
       (x) => banner(x.year, x.tier === 'silver' ? 'R' : 'C', x.caption),
     )
   : [
@@ -226,7 +230,7 @@ const fmt1 = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 1
 const ownerHref = (e: Entity) => (e.ownerSlug ? r(`/owners/${e.ownerSlug}`) : null);
 // The rivalry page has the same two views, so the all-owners view opens its every-game view.
 const rivalryHref = (opp: string) =>
-  rivalriesPage ? r(`/rivalries/${canonicalRivalryPair(franchiseId, opp)}${ownerOnly ? '' : '?view=all'}`) : null;
+  rivalriesPage && opp !== franchiseId ? r(`/rivalries/${canonicalRivalryPair(franchiseId, opp)}${ownerOnly ? '' : '?view=all'}`) : null;
 const initials = (name: string) =>
   name
     .split(/\s+/)

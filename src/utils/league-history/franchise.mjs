@@ -4,10 +4,12 @@
  * built only from the dataset, so any league with a dataset gets the page
  * (Brandon, 2026-10-25: the franchise pages are part of the history product).
  *
- * A franchise page is a SLOT, not an owner: the seasons are every season this
- * franchise id played, whoever held it, and `owners` lists the holdings that
- * ran it. Records count regular season and playoff games, never consolation
- * games, the Record Book's "all games" scope.
+ * Which seasons are the franchise's is team-seasons.mjs: the current owner's
+ * whole career, across franchise ids, or (`ownerOnly` false) every season this
+ * id played, whoever held it, with `owners` listing the holdings that ran it.
+ * Each season carries the `franchiseId` it was played at. Records count
+ * regular season and playoff games, never consolation games, the Record
+ * Book's "all games" scope.
  *
  * The head-to-head table reads rivalry.mjs, the site's one head-to-head
  * definition: in the current owner's view each row is the games against that
@@ -15,6 +17,7 @@
  */
 
 import { headToHeadBySlot } from './rivalry.mjs';
+import { teamSeasons } from './team-seasons.mjs';
 
 const record = (w, l, t) => `${w}-${l}${t ? `-${t}` : ''}`;
 const winPct = (w, l, t) => {
@@ -42,9 +45,8 @@ export function franchiseList(ds) {
 
 /**
  * The franchise's history, or null when the dataset never saw this id.
- * `ownerOnly` keeps only the seasons and games of the holding that ran the
- * slot most recently (Brandon, 2026-10-25: both views, whole franchise by
- * default, the current owner's run one pill away).
+ * `ownerOnly` is the current owner's seasons and games, at every id they held
+ * (Brandon, 2026-10-25: both views).
  */
 export function franchiseHistory(ix, franchiseId, { ownerOnly = false } = {}) {
   const { ds } = ix;
@@ -52,13 +54,15 @@ export function franchiseHistory(ix, franchiseId, { ownerOnly = false } = {}) {
   if (!looks.has(franchiseId)) return null;
   const latestYear = ds.seasons.at(-1)?.y;
 
-  let seasons = [];
-  for (const s of ds.seasons) {
-    const t = s.teams[franchiseId];
-    if (!t) continue;
+  const slots = teamSeasons(ix, franchiseId, { ownerOnly });
+  const seasons = [];
+  for (const [y, slot] of slots) {
+    const s = ix.seasonByYear.get(y);
+    const t = s.teams[slot];
     seasons.push({
-      y: s.y,
-      name: t.n ?? franchiseId,
+      y,
+      franchiseId: slot,
+      name: t.n ?? slot,
       icon: t.i ?? null,
       w: t.w ?? 0,
       l: t.l ?? 0,
@@ -70,14 +74,13 @@ export function franchiseHistory(ix, franchiseId, { ownerOnly = false } = {}) {
       r: s.done ? (t.r ?? null) : null,
       wonDivision: s.done && t.wd === 1,
       live: !s.done,
-      entityKey: ix.entityOf(s.y, franchiseId),
+      entityKey: ix.entityOf(y, slot),
       teams: Object.keys(s.teams).length,
     });
   }
 
   const holding = seasons.at(-1)?.entityKey ?? null;
-  const fullSpan = { firstYear: seasons[0]?.y ?? null, seasons: seasons.length };
-  if (ownerOnly) seasons = seasons.filter((s) => s.entityKey === holding);
+  const everyOwner = [...teamSeasons(ix, franchiseId, { ownerOnly: false }).keys()];
   const done = seasons.filter((s) => !s.live);
   const titles = done.filter((s) => s.r === 'C').map((s) => s.y);
   const finals = done.filter((s) => s.r === 'C' || s.r === 'R').map((s) => s.y);
@@ -85,9 +88,7 @@ export function franchiseHistory(ix, franchiseId, { ownerOnly = false } = {}) {
   const divisionTitles = done.filter((s) => s.wonDivision).map((s) => s.y);
 
   // Games: the Record Book's all-games scope (no consolation games).
-  const games = ix.teamGames.filter(
-    (g) => g.f === franchiseId && g.kind !== 'consolation' && (!ownerOnly || ix.entityOf(g.y, franchiseId) === holding),
-  );
+  const games = ix.teamGames.filter((g) => g.kind !== 'consolation' && g.f === slots.get(g.y));
   const tally = (list) => {
     let w = 0;
     let l = 0;
@@ -173,7 +174,8 @@ export function franchiseHistory(ix, franchiseId, { ownerOnly = false } = {}) {
       s: g.s,
       os: g.os,
       opponentId: g.of,
-      opponent: looks.get(g.of)?.name ?? g.of,
+      // The name that year: an earlier id's opponent may be this very franchise id.
+      opponent: ix.team(g.y, g.of)?.n ?? g.of,
       playoffs: g.kind === 'playoffs',
     };
 
@@ -183,8 +185,8 @@ export function franchiseHistory(ix, franchiseId, { ownerOnly = false } = {}) {
     franchiseId,
     ownerOnly,
     /** Whether the slot ever had another owner, i.e. whether the views differ. */
-    hadOtherOwners: fullSpan.seasons !== seasons.length || owners.length > 1,
-    franchiseFirstYear: fullSpan.firstYear,
+    hadOtherOwners: everyOwner.some((y) => ix.entityOf(y, franchiseId) !== holding),
+    franchiseFirstYear: everyOwner[0] ?? null,
     name: now.name,
     icon: now.icon,
     active: now.year === latestYear,

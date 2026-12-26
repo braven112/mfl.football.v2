@@ -34,20 +34,20 @@ const tenths = (n) => Math.round(n * 10);
  * Every player season a team can start, best average first. Regular-season
  * starts only, as the leaderboard opens on.
  *
- * @param {{ ix: any, players: any, franchiseId: string, years: Iterable<number>, slots: any[], positionOf?: (pid: string) => string | null | undefined }} input
+ * @param {{ ix: any, players: any, franchiseId: string, years: Iterable<number>, slotOf?: (year: number) => string | undefined, slots: any[], positionOf?: (pid: string) => string | null | undefined }} input
  * @returns {Array<{ key: string, pid: string, year: number, name: string, position: string, games: number[], weeks: number[], avg: number, spread: number, low: number, high: number }>}
- *   `key` is `pid|year`; `games` are the scores a draw picks from and `weeks` the
+ *   `slotOf`: see allTimeTeam. `key` is `pid|year`; `games` are the scores a draw picks from and `weeks` the
  *   NFL week of each; `spread` is their standard deviation, the owner's measure
  *   of steady against boom or bust.
  */
-export function lineupPool({ ix, players, franchiseId, years, slots, positionOf = () => null }) {
+export function lineupPool({ ix, players, franchiseId, years, slotOf = () => franchiseId, slots, positionOf = () => null }) {
   const inView = new Set(years);
   const eligible = new Set(slots.flatMap((s) => s.positions));
   const regular = new Set();
-  for (const g of ix.teamGames) if (g.f === franchiseId && g.kind === 'regular') regular.add(`${g.y}|${g.wk}`);
+  for (const g of ix.teamGames) if (g.kind === 'regular' && g.f === slotOf(g.y)) regular.add(`${g.y}|${g.wk}`);
   const bySeason = new Map();
   for (const [year, wk, f, pid, score, flags] of players.weeks) {
-    if (f !== franchiseId || !(flags & 1) || !inView.has(year) || !regular.has(`${year}|${wk}`)) continue;
+    if (!(flags & 1) || !inView.has(year) || f !== slotOf(year) || !regular.has(`${year}|${wk}`)) continue;
     const key = `${pid}|${year}`;
     const got = bySeason.get(key);
     if (got) {

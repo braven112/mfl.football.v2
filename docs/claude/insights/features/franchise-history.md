@@ -1,5 +1,21 @@
 # Franchise History Pages — Insights
 
+## 2026-12-26 — Ask `teamSeasons` which seasons are a team's, never a franchise id
+
+**Context:** the All-Time Teams board showed Chatmaster "Since 2010". They
+started in 2004 at another franchise id: an AFL team that changes conference
+gets a new MFL id. The franchise page, keepers and pick trades had the same gap.
+
+**Insight:** each of those filtered one franchise id by its latest owner, so an
+owner's years at an earlier id fell off every one of them while the owner page
+had them all. Six teams in the two main leagues and about half of Archie's.
+
+**Resolution:** `src/utils/league-history/team-seasons.mjs` is the one answer
+(season → the id it was played at), read by all of them.
+`tests/league-history-team-seasons.test.ts` checks that the franchise page, the
+owner page and the all-time teams list the same seasons in every league. The
+"All owners" view stays the franchise id's own seasons.
+
 ## 2026-12-21 — A playoff that MFL never recorded has to be written down
 
 **Context:** the franchise All-Time Team has a "Playoffs only" view. Archie's

@@ -15,7 +15,7 @@ interface Tally { w: number; l: number; t: number }
 interface History {
   titles: number[];
   finals: number[];
-  seasons: Array<{ y: number; live: boolean }>;
+  seasons: Array<{ y: number; live: boolean; franchiseId: string }>;
   regular: Tally;
   playoffs: Tally;
   games: number;
@@ -63,12 +63,12 @@ describe.each(['theleague', 'afl-fantasy'])('%s franchise history', (slug) => {
       const whole = franchiseHistory(ix, f.franchiseId)!;
       const mine = franchiseHistory(ix, f.franchiseId, { ownerOnly: true })!;
       expect(mine.owners).toHaveLength(1);
-      expect(mine.seasons.length).toBeLessThanOrEqual(whole.seasons.length);
       // The head-to-head rows are the rivalry page's records (games against each
       // opponent's CURRENT owner, following owners across slots), pinned against
       // rivalryPairs in tests/head-to-head.test.ts, so they are not a split of
       // this slot's own games.
-      expect(mine.games).toBeLessThanOrEqual(whole.games);
+      const moved = mine.seasons.some((s) => s.franchiseId !== f.franchiseId);
+      if (!moved) expect(mine.games).toBeLessThanOrEqual(whole.games);
     }
   });
 
