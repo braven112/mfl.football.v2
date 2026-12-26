@@ -13,7 +13,7 @@
       "sleeper": "cached",
       "nflverse": "https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_2026.csv.gz"
     },
-    "fetchedAt": "2026-12-25T01:48:07.992Z"
+    "fetchedAt": "2026-12-26T01:48:48.099Z"
   },
   "players": [
     {
@@ -54,8 +54,8 @@
           "K"
         ],
         "experience": 12,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Back",
         "gsisId": "00-0031136"
       },
       "nflverse": {
@@ -1533,7 +1533,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": null,
-        "depthChartOrder": 7,
+        "depthChartOrder": 6,
         "fantasyPositions": [
           "WR"
         ],
@@ -4241,8 +4241,8 @@
           "RB"
         ],
         "experience": 1,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Concussion",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -6806,29 +6806,30 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Tank Bigsby",
         "team": "PHI",
         "position": "RB",
-        "offenseSnaps": 15,
-        "offenseSnapPct": 0.24,
+        "offenseSnaps": 20,
+        "offenseSnapPct": 0.34,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
-        "stSnaps": 8,
-        "stSnapPct": 0.38,
+        "stSnaps": 0,
+        "stSnapPct": 0,
         "pfrPlayerId": "BigsTa00",
-        "gamesPlayed": 6,
+        "gamesPlayed": 7,
         "gamesPlayedWeeks": [
           1,
           2,
           3,
           4,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 6,
+      "gamesPlayed": 7,
       "depthChartAhead": null
     },
     {
@@ -7470,8 +7471,8 @@
           "RB"
         ],
         "experience": 1,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Out",
+        "injuryBodyPart": "Knee",
         "gsisId": null
       },
       "nflverse": {
@@ -7765,19 +7766,19 @@
         "gsisId": "00-0034351"
       },
       "nflverse": {
-        "week": 12,
+        "week": 16,
         "season": "2026",
         "player": "Dallas Goedert",
         "team": "PHI",
         "position": "TE",
-        "offenseSnaps": 9,
-        "offenseSnapPct": 0.15,
+        "offenseSnaps": 50,
+        "offenseSnapPct": 0.85,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "GoedDa00",
-        "gamesPlayed": 9,
+        "gamesPlayed": 10,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -7787,10 +7788,11 @@
           8,
           9,
           11,
-          12
+          12,
+          16
         ]
       },
-      "gamesPlayed": 9,
+      "gamesPlayed": 10,
       "depthChartAhead": null
     },
     {
@@ -7836,7 +7838,7 @@
         "gsisId": "00-0033787"
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Jake Elliott",
         "team": "PHI",
@@ -7846,9 +7848,9 @@
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 7,
-        "stSnapPct": 0.33,
+        "stSnapPct": 0.22,
         "pfrPlayerId": "ElliJa03",
-        "gamesPlayed": 14,
+        "gamesPlayed": 15,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -7863,10 +7865,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 14,
+      "gamesPlayed": 15,
       "depthChartAhead": null
     },
     {
@@ -9222,7 +9225,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -9257,10 +9260,6 @@
       },
       "gamesPlayed": 7,
       "depthChartAhead": [
-        {
-          "id": "17497",
-          "name": "Tate, Carnell"
-        },
         {
           "id": "17073",
           "name": "Ayomanor, Elic"
@@ -9300,7 +9299,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 4,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -9341,10 +9340,6 @@
       },
       "gamesPlayed": 13,
       "depthChartAhead": [
-        {
-          "id": "17497",
-          "name": "Tate, Carnell"
-        },
         {
           "id": "17073",
           "name": "Ayomanor, Elic"
@@ -9468,8 +9463,8 @@
           "TE"
         ],
         "experience": 5,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Foot",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -9702,19 +9697,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "DeVonta Smith",
         "team": "PHI",
         "position": "WR",
-        "offenseSnaps": 59,
-        "offenseSnapPct": 0.95,
+        "offenseSnaps": 57,
+        "offenseSnapPct": 0.97,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "SmitDe07",
-        "gamesPlayed": 9,
+        "gamesPlayed": 10,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -9724,10 +9719,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 9,
+      "gamesPlayed": 10,
       "depthChartAhead": null
     },
     {
@@ -10677,12 +10673,12 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 1,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "WR"
         ],
         "experience": 4,
-        "injuryStatus": "Questionable",
+        "injuryStatus": "Out",
         "injuryBodyPart": "Concussion",
         "gsisId": null
       },
@@ -10718,7 +10714,16 @@
         ]
       },
       "gamesPlayed": 14,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "15755",
+          "name": "Dotson, Jahan"
+        },
+        {
+          "id": "17507",
+          "name": "Branch, Zachariah"
+        }
+      ]
     },
     {
       "id": "15721",
@@ -10990,8 +10995,8 @@
           "RB"
         ],
         "experience": 1,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Ankle",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -11093,19 +11098,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 11,
+        "week": 16,
         "season": "2026",
         "player": "Kayshon Boutte",
         "team": "HOU",
         "position": "WR",
-        "offenseSnaps": 34,
-        "offenseSnapPct": 0.52,
+        "offenseSnaps": 21,
+        "offenseSnapPct": 0.31,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "BoutKa00",
-        "gamesPlayed": 10,
+        "gamesPlayed": 11,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -11116,10 +11121,11 @@
           7,
           9,
           10,
-          11
+          11,
+          16
         ]
       },
-      "gamesPlayed": 10,
+      "gamesPlayed": 11,
       "depthChartAhead": [
         {
           "id": "15290",
@@ -11654,12 +11660,12 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 1,
+        "depthChartOrder": 6,
         "fantasyPositions": [
           "WR"
         ],
         "experience": 12,
-        "injuryStatus": "Questionable",
+        "injuryStatus": "Out",
         "injuryBodyPart": "Achilles",
         "gsisId": "00-0031408"
       },
@@ -11692,7 +11698,12 @@
         ]
       },
       "gamesPlayed": 11,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "11222",
+          "name": "Allen, Keenan"
+        }
+      ]
     },
     {
       "id": "14860",
@@ -11995,19 +12006,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Xavier Hutchinson",
         "team": "HOU",
         "position": "WR",
-        "offenseSnaps": 53,
-        "offenseSnapPct": 0.87,
+        "offenseSnaps": 41,
+        "offenseSnapPct": 0.6,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
-        "stSnaps": 1,
-        "stSnapPct": 0.04,
+        "stSnaps": 0,
+        "stSnapPct": 0,
         "pfrPlayerId": "HutcXa00",
-        "gamesPlayed": 14,
+        "gamesPlayed": 15,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -12022,10 +12033,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 14,
+      "gamesPlayed": 15,
       "depthChartAhead": [
         {
           "id": "15290",
@@ -12248,8 +12260,8 @@
           "RB"
         ],
         "experience": 0,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Ankle",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -12664,24 +12676,24 @@
           "RB"
         ],
         "experience": 1,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Ankle",
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Woody Marks",
         "team": "HOU",
         "position": "RB",
         "offenseSnaps": 35,
-        "offenseSnapPct": 0.57,
+        "offenseSnapPct": 0.51,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "MarkWo00",
-        "gamesPlayed": 13,
+        "gamesPlayed": 14,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -12695,10 +12707,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 13,
+      "gamesPlayed": 14,
       "depthChartAhead": null
     },
     {
@@ -15706,8 +15719,8 @@
           "RB"
         ],
         "experience": 1,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Out",
+        "injuryBodyPart": "Coach's Decision",
         "gsisId": null
       },
       "nflverse": {
@@ -16226,20 +16239,20 @@
       "gamesPlayed": 1,
       "depthChartAhead": [
         {
-          "id": "11671",
-          "name": "Evans, Mike"
-        },
-        {
-          "id": "14136",
-          "name": "Samuel, Deebo"
-        },
-        {
           "id": "11222",
           "name": "Allen, Keenan"
         },
         {
+          "id": "11671",
+          "name": "Evans, Mike"
+        },
+        {
           "id": "13633",
           "name": "Kirk, Christian"
+        },
+        {
+          "id": "14136",
+          "name": "Samuel, Deebo"
         }
       ]
     },
@@ -16506,12 +16519,12 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 1,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "RB"
         ],
         "experience": 3,
-        "injuryStatus": "Questionable",
+        "injuryStatus": "Out",
         "injuryBodyPart": "Knee",
         "gsisId": null
       },
@@ -16547,7 +16560,12 @@
         ]
       },
       "gamesPlayed": 14,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "15716",
+          "name": "Robinson, Brian"
+        }
+      ]
     },
     {
       "id": "16150",
@@ -16592,19 +16610,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "C.J. Stroud",
         "team": "HOU",
         "position": "QB",
-        "offenseSnaps": 61,
+        "offenseSnaps": 68,
         "offenseSnapPct": 1,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "StroCJ00",
-        "gamesPlayed": 14,
+        "gamesPlayed": 15,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -16619,10 +16637,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 14,
+      "gamesPlayed": 15,
       "depthChartAhead": null
     },
     {
@@ -16742,12 +16761,12 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 2,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "TE"
         ],
         "experience": 3,
-        "injuryStatus": "Questionable",
+        "injuryStatus": "Out",
         "injuryBodyPart": "Knee",
         "gsisId": null
       },
@@ -18492,7 +18511,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "WR"
         ],
@@ -18533,12 +18552,7 @@
         ]
       },
       "gamesPlayed": 14,
-      "depthChartAhead": [
-        {
-          "id": "17497",
-          "name": "Tate, Carnell"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "17103",
@@ -19123,7 +19137,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -19162,10 +19176,6 @@
       },
       "gamesPlayed": 11,
       "depthChartAhead": [
-        {
-          "id": "15751",
-          "name": "London, Drake"
-        },
         {
           "id": "15755",
           "name": "Dotson, Jahan"
@@ -19438,19 +19448,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Eli Stowers",
         "team": "PHI",
         "position": "TE",
-        "offenseSnaps": 51,
-        "offenseSnapPct": 0.82,
+        "offenseSnaps": 27,
+        "offenseSnapPct": 0.46,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
-        "stSnaps": 8,
-        "stSnapPct": 0.38,
+        "stSnaps": 11,
+        "stSnapPct": 0.34,
         "pfrPlayerId": "StowEl00",
-        "gamesPlayed": 8,
+        "gamesPlayed": 9,
         "gamesPlayedWeeks": [
           7,
           8,
@@ -19459,10 +19469,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 8,
+      "gamesPlayed": 9,
       "depthChartAhead": [
         {
           "id": "13674",
@@ -19872,7 +19883,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 6,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "WR"
         ],
@@ -20959,19 +20970,19 @@
         "gsisId": "00-0034383"
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Dalton Schultz",
         "team": "HOU",
         "position": "TE",
-        "offenseSnaps": 41,
-        "offenseSnapPct": 0.67,
+        "offenseSnaps": 42,
+        "offenseSnapPct": 0.62,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "SchuDa00",
-        "gamesPlayed": 14,
+        "gamesPlayed": 15,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -20986,10 +20997,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 14,
+      "gamesPlayed": 15,
       "depthChartAhead": null
     },
     {
@@ -21358,7 +21370,7 @@
           "TE"
         ],
         "experience": 11,
-        "injuryStatus": "Questionable",
+        "injuryStatus": "Doubtful",
         "injuryBodyPart": "Knee",
         "gsisId": "00-0031610"
       },
@@ -22091,7 +22103,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": null,
-        "depthChartOrder": 9,
+        "depthChartOrder": 8,
         "fantasyPositions": [
           "WR"
         ],
@@ -22331,7 +22343,7 @@
         "gsisId": "00-0032726"
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Ka'imi Fairbairn",
         "team": "HOU",
@@ -22340,10 +22352,10 @@
         "offenseSnapPct": 0,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
-        "stSnaps": 5,
-        "stSnapPct": 0.18,
+        "stSnaps": 8,
+        "stSnapPct": 0.25,
         "pfrPlayerId": "FairKa01",
-        "gamesPlayed": 14,
+        "gamesPlayed": 15,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -22358,10 +22370,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 14,
+      "gamesPlayed": 15,
       "depthChartAhead": null
     },
     {
@@ -22671,7 +22684,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "WR"
         ],
@@ -22710,12 +22723,7 @@
         ]
       },
       "gamesPlayed": 12,
-      "depthChartAhead": [
-        {
-          "id": "15751",
-          "name": "London, Drake"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "17501",
@@ -22755,8 +22763,8 @@
           "WR"
         ],
         "experience": 0,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Knee",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -23617,7 +23625,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "WR"
         ],
@@ -23658,16 +23666,7 @@
         ]
       },
       "gamesPlayed": 14,
-      "depthChartAhead": [
-        {
-          "id": "11671",
-          "name": "Evans, Mike"
-        },
-        {
-          "id": "14136",
-          "name": "Samuel, Deebo"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "17042",
@@ -24340,12 +24339,12 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 1,
+        "depthChartOrder": 9,
         "fantasyPositions": [
           "WR"
         ],
         "experience": 0,
-        "injuryStatus": "Questionable",
+        "injuryStatus": "Out",
         "injuryBodyPart": "Ankle",
         "gsisId": null
       },
@@ -24379,7 +24378,20 @@
         ]
       },
       "gamesPlayed": 12,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "17073",
+          "name": "Ayomanor, Elic"
+        },
+        {
+          "id": "17077",
+          "name": "Restrepo, Xavier"
+        },
+        {
+          "id": "13629",
+          "name": "Ridley, Calvin"
+        }
+      ]
     },
     {
       "id": "15873",
@@ -24546,8 +24558,8 @@
           "RB"
         ],
         "experience": 2,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Shoulder",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -24620,7 +24632,7 @@
           "QB"
         ],
         "experience": 2,
-        "injuryStatus": "Questionable",
+        "injuryStatus": "Out",
         "injuryBodyPart": "Abdomen",
         "gsisId": null
       },
@@ -24757,7 +24769,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 8,
+        "depthChartOrder": 7,
         "fantasyPositions": [
           "WR"
         ],
@@ -24787,16 +24799,12 @@
       "gamesPlayed": 1,
       "depthChartAhead": [
         {
-          "id": "11671",
-          "name": "Evans, Mike"
-        },
-        {
-          "id": "14136",
-          "name": "Samuel, Deebo"
-        },
-        {
           "id": "11222",
           "name": "Allen, Keenan"
+        },
+        {
+          "id": "11671",
+          "name": "Evans, Mike"
         }
       ]
     },
@@ -24904,7 +24912,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "KR",
-        "depthChartOrder": 10,
+        "depthChartOrder": 9,
         "fantasyPositions": [
           "WR"
         ],
@@ -25131,13 +25139,13 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 6,
+        "depthChartOrder": 9,
         "fantasyPositions": [
           "WR"
         ],
         "experience": 0,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Out",
+        "injuryBodyPart": "Coach's Decision",
         "gsisId": null
       },
       "nflverse": {
@@ -25327,7 +25335,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": null,
-        "depthChartOrder": 8,
+        "depthChartOrder": 7,
         "fantasyPositions": [
           "WR"
         ],
@@ -26815,12 +26823,12 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 9,
         "fantasyPositions": [
           "WR"
         ],
         "experience": 7,
-        "injuryStatus": "Questionable",
+        "injuryStatus": "Out",
         "injuryBodyPart": "Shoulder",
         "gsisId": " 00-0035719"
       },
@@ -26854,8 +26862,16 @@
       "gamesPlayed": 10,
       "depthChartAhead": [
         {
+          "id": "11222",
+          "name": "Allen, Keenan"
+        },
+        {
           "id": "11671",
           "name": "Evans, Mike"
+        },
+        {
+          "id": "13633",
+          "name": "Kirk, Christian"
         }
       ]
     },
@@ -26959,7 +26975,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "RB"
         ],
@@ -27000,12 +27016,7 @@
         ]
       },
       "gamesPlayed": 14,
-      "depthChartAhead": [
-        {
-          "id": "16161",
-          "name": "Robinson, Bijan"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "17523",
@@ -27510,12 +27521,12 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 3,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "RB"
         ],
         "experience": 2,
-        "injuryStatus": "Doubtful",
+        "injuryStatus": "Out",
         "injuryBodyPart": "Personal",
         "gsisId": null
       },
@@ -27910,19 +27921,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Nico Collins",
         "team": "HOU",
         "position": "WR",
-        "offenseSnaps": 50,
-        "offenseSnapPct": 0.82,
+        "offenseSnaps": 64,
+        "offenseSnapPct": 0.94,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "CollNi00",
-        "gamesPlayed": 12,
+        "gamesPlayed": 13,
         "gamesPlayedWeeks": [
           1,
           4,
@@ -27935,10 +27946,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 12,
+      "gamesPlayed": 13,
       "depthChartAhead": null
     },
     {
@@ -28402,19 +28414,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Makai Lemon",
         "team": "PHI",
         "position": "WR",
         "offenseSnaps": 55,
-        "offenseSnapPct": 0.89,
+        "offenseSnapPct": 0.93,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "LemoMa00",
-        "gamesPlayed": 14,
+        "gamesPlayed": 15,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -28429,10 +28441,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 14,
+      "gamesPlayed": 15,
       "depthChartAhead": [
         {
           "id": "15282",
@@ -28478,8 +28491,8 @@
           "TE"
         ],
         "experience": 9,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Foot",
         "gsisId": "00-0033885"
       },
       "nflverse": {
@@ -28871,8 +28884,8 @@
           "QB"
         ],
         "experience": 0,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Out",
+        "injuryBodyPart": "Coach's Decision",
         "gsisId": null
       },
       "nflverse": null,
