@@ -322,7 +322,8 @@ export function playoffResume(ix, franchiseId) {
   if (!h) return null;
   const done = h.seasons.filter((s) => !s.live);
   const trips = done.filter((s) => s.r && s.r !== 'M');
-  const games = ix.teamGames.filter((g) => g.f === franchiseId && g.kind === 'playoffs' && ix.entityOf(g.y, franchiseId) === h.seasons.at(-1)?.entityKey);
+  const slotOf = new Map(h.seasons.map((s) => [s.y, s.franchiseId]));
+  const games = ix.teamGames.filter((g) => g.kind === 'playoffs' && g.f === slotOf.get(g.y));
   const w = games.filter((g) => g.won).length;
   const l = games.filter((g) => g.lost).length;
   return {

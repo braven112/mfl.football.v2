@@ -112,8 +112,8 @@ export async function loadTournament(leagueSlug: CanonicalLeagueSlug) {
   const pools = new Map<string, PoolPlayer[]>();
   const poolOf = (franchiseId: string) => {
     if (!pools.has(franchiseId)) {
-      const { years } = countedSeasons(ix, franchiseId);
-      pools.set(franchiseId, lineupPool({ ix, players, franchiseId, years, slots, positionOf: allTime.positionOf }));
+      const { years, slotOf } = countedSeasons(ix, franchiseId);
+      pools.set(franchiseId, lineupPool({ ix, players, franchiseId, years, slotOf, slots, positionOf: allTime.positionOf }));
     }
     return pools.get(franchiseId)!;
   };

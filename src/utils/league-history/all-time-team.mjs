@@ -115,12 +115,14 @@ export const MIN_GAMES_FOR_AVERAGE = { career: 16, season: 8 };
  *   players: { players?: Record<string, [string, string]>, nflTeams?: Record<string, Record<string, string>>, weeks?: Array<[number, number, string, string, number, number]> } | null,
  *   franchiseId: string,
  *   years: Iterable<number>,
+ *   slotOf?: (year: number) => string | undefined,
  *   slots: Array<{ key: string, label: string, positions: string[], flex?: boolean, max?: Record<string, number> }>,
  *   positionOf?: (pid: string) => string | null | undefined,
  *   playoffWeeks?: Set<string>,
  * }} input
  *   years: the seasons the page's view covers (the current owner's run, or
- *   every season of the slot). positionOf: a fallback position for a player
+ *   every season of the slot). slotOf: the franchise id each season was played
+ *   at, when the view follows an owner across ids. positionOf: a fallback position for a player
  *   whose name file carries none the lineup uses (MFL relabels some retired
  *   players `XX`; Adrian Peterson is one). playoffWeeks: `year|week` keys that
  *   were playoff weeks for this team though no game says so (a combined-score
@@ -130,7 +132,7 @@ export const MIN_GAMES_FOR_AVERAGE = { career: 16, season: 8 };
  *   firstYear: number, lastYear: number, seasons: number, year: number | null,
  * } }>>} variant key → one entry per spot (player null when nobody qualifies).
  */
-export function allTimeTeam({ ix, players, franchiseId, years, slots, positionOf = () => null, playoffWeeks = new Set() }) {
+export function allTimeTeam({ ix, players, franchiseId, years, slotOf = () => franchiseId, slots, positionOf = () => null, playoffWeeks = new Set() }) {
   const out = {};
   if (!players?.weeks || !slots?.length) return out;
   const inView = new Set(years);
@@ -139,7 +141,7 @@ export function allTimeTeam({ ix, players, franchiseId, years, slots, positionOf
   // The kind of each week for this franchise, from its games.
   const kinds = new Map();
   for (const g of ix.teamGames) {
-    if (g.f !== franchiseId || !inView.has(g.y)) continue;
+    if (!inView.has(g.y) || g.f !== slotOf(g.y)) continue;
     const k = `${g.y}|${g.wk}`;
     const prev = kinds.get(k);
     // A doubleheader week with any playoff game is a playoff week, then regular, then consolation.
@@ -171,7 +173,7 @@ export function allTimeTeam({ ix, players, franchiseId, years, slots, positionOf
   // Raw rows for this franchise in view, with their week kind.
   const rows = [];
   for (const [y, wk, f, pid, score, flags] of players.weeks) {
-    if (f !== franchiseId || !inView.has(y)) continue;
+    if (!inView.has(y) || f !== slotOf(y)) continue;
     const kind = kinds.get(`${y}|${wk}`);
     if (kind !== 'regular' && kind !== 'playoffs') continue;
     // MFL's empty-slot placeholder is not a player.

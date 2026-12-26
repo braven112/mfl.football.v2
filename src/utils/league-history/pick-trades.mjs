@@ -11,6 +11,7 @@
  * and what each pick turned into); the Record Book ranks the picks that moved
  * the most and counts picks traded per season.
  */
+import { teamSeasons } from './team-seasons.mjs';
 
 /**
  * @typedef {{ kind: 'player', name: string, position: string }
@@ -84,25 +85,21 @@ function items(pt, ix, picks, gave, key, season) {
 
 /**
  * Every trade a franchise made that moved a draft pick, newest first, with
- * both sides and what each pick became. `ownerOnly` keeps the trades made
- * under the holding that ran the slot most recently (the franchise page's
- * default, matching franchiseKeepers).
+ * both sides and what each pick became, over the seasons the franchise page
+ * shows (team-seasons.mjs). A trade made before the dataset has its season is
+ * the current team's.
  * @returns {FranchisePickTrades | null}
  */
 export function franchisePickTrades(pt, ix, franchiseId, { ownerOnly = false } = {}) {
   const picks = byId(pt);
-  const latestYear = ix.ds.seasons.findLast((s) => s.teams[franchiseId])?.y;
-  const holding = ownerOnly && latestYear != null ? ix.entityOf(latestYear, franchiseId) : null;
+  const slots = teamSeasons(ix, franchiseId, { ownerOnly });
   const trades = [];
   let sent = 0;
   let received = 0;
   for (const [key, t] of Object.entries(pt?.trades ?? {})) {
-    const mine = t.sides.find((s) => s.franchise === franchiseId);
+    const slot = ix.seasonByYear.has(t.season) ? slots.get(t.season) : franchiseId;
+    const mine = slot && t.sides.find((s) => s.franchise === slot);
     if (!mine) continue;
-    if (ownerOnly) {
-      const season = ix.team(t.season, franchiseId) ? t.season : latestYear;
-      if (ix.entityOf(season, franchiseId) !== holding) continue;
-    }
     const theirs = t.sides.find((s) => s !== mine);
     const gave = items(pt, ix, picks, mine.gave, key, t.season);
     const got = items(pt, ix, picks, theirs?.gave ?? [], key, t.season);

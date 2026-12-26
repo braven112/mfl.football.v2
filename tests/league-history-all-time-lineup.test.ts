@@ -72,8 +72,8 @@ describe.each(['theleague', 'afl-fantasy'] as const)('%s', (slug) => {
 
   it('gives every team a legal default lineup close to the cap', () => {
     for (const franchiseId of Object.keys(latest.teams)) {
-      const { years } = countedSeasons(ix, franchiseId);
-      const pool = lineupPool({ ix, players, franchiseId, years, slots });
+      const { years, slotOf } = countedSeasons(ix, franchiseId);
+      const pool = lineupPool({ ix, players, franchiseId, years, slotOf, slots });
       expect(pool.every((p) => p.games.length >= MIN_STARTS && years.includes(p.year))).toBe(true);
       const picks = defaultLineup({ pool, slots });
       expect(picks, franchiseId).not.toBeNull();

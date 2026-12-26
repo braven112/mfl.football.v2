@@ -7,29 +7,38 @@
  * A lineup's score is its players added up: points per game by default,
  * because career totals mostly rank who has been in the league longest.
  *
- * Whose seasons count: the current owner's run, the franchise page's own
- * default. An owner with fewer than FULL_RUN_SEASONS seasons is given the
+ * Whose seasons count: the team's own, the franchise page's default
+ * (team-seasons.mjs). An owner with fewer than FULL_RUN_SEASONS seasons is given the
  * franchise's whole history instead (Brandon, 2026-12-25: owners with less
  * than 5 years "need more history to make the competition fair"). Whole, not
  * topped up to five: five seasons still left the newest owners at the bottom.
  *
  * Pure: no I/O. The page passes the files in.
  */
-import { franchiseHistory, franchiseList } from './franchise.mjs';
+import { franchiseList } from './franchise.mjs';
+import { teamSeasons } from './team-seasons.mjs';
 import { ALL_TIME_MODES, ALL_TIME_POINTS, ALL_TIME_RATES, ALL_TIME_WEEKS, allTimeTeam, variantKey } from './all-time-team.mjs';
 
 /** Seasons an owner needs for the all-time team to be theirs alone. */
 export const FULL_RUN_SEASONS = 5;
 
 /**
- * The seasons that count for a team: its owner's run, or every season of the
- * franchise when the owner has fewer than FULL_RUN_SEASONS.
+ * The seasons that count for a team: its own (team-seasons.mjs), or the
+ * franchise page's "All owners" seasons, which the board links to, when its
+ * owner has fewer than FULL_RUN_SEASONS.
+ * `slotOf(year)` is the franchise id that season was played at.
  */
 export function countedSeasons(ix, franchiseId) {
-  const run = franchiseHistory(ix, franchiseId, { ownerOnly: true }).seasons.map((s) => s.y);
-  const all = ix.ds.seasons.filter((s) => s.teams[franchiseId]).map((s) => s.y);
-  const wholeFranchise = run.length < FULL_RUN_SEASONS && all.length > run.length;
-  return { years: wholeFranchise ? all : run, wholeFranchise, ownerSeasons: run.length };
+  const own = teamSeasons(ix, franchiseId);
+  const all = teamSeasons(ix, franchiseId, { ownerOnly: false });
+  const wholeFranchise = own.size < FULL_RUN_SEASONS && all.size > own.size;
+  const counted = wholeFranchise ? all : own;
+  return {
+    years: [...counted.keys()].sort((a, b) => a - b),
+    slotOf: (year) => counted.get(year),
+    wholeFranchise,
+    ownerSeasons: own.size,
+  };
 }
 
 /** The four switches: URL parameter, its values, and the one the board opens on. */
@@ -77,28 +86,30 @@ export function boardQuery(view) {
  */
 export function allTimeBoard({ ix, players, slots, view, positionOf, playoffWeeksOf = () => new Set() }) {
   if (!players?.weeks || !slots?.length) return [];
-  // Each franchise reads only its own rows, not the league's.
+  // Each team reads only its own rows, not the league's.
   const weeksOf = new Map();
   for (const row of players.weeks) {
-    const own = weeksOf.get(row[2]);
+    const k = `${row[0]}|${row[2]}`;
+    const own = weeksOf.get(k);
     if (own) own.push(row);
-    else weeksOf.set(row[2], [row]);
+    else weeksOf.set(k, [row]);
   }
   const key = variantKey(view.mode, view.points, view.weeks, view.rate);
   const value = view.rate === 'avg' ? 'avg' : 'points';
   const rows = franchiseList(ix.ds)
     .filter((f) => f.active)
     .map(({ franchiseId, name, icon }) => {
-      const { years, wholeFranchise, ownerSeasons } = countedSeasons(ix, franchiseId);
+      const { years, slotOf, wholeFranchise, ownerSeasons } = countedSeasons(ix, franchiseId);
       const lineup =
         allTimeTeam({
           ix,
-          players: { ...players, weeks: weeksOf.get(franchiseId) ?? [] },
+          players: { ...players, weeks: years.flatMap((y) => weeksOf.get(`${y}|${slotOf(y)}`) ?? []) },
           franchiseId,
           years,
+          slotOf,
           slots,
           positionOf,
-          playoffWeeks: playoffWeeksOf(franchiseId, years),
+          playoffWeeks: new Set(years.flatMap((y) => [...playoffWeeksOf(slotOf(y), [y])])),
         })[key] ?? [];
       const score = Math.round(lineup.reduce((n, e) => n + (e.player?.[value] ?? 0), 0) * 100) / 100;
       return {

@@ -12,6 +12,7 @@
  * rather than recorded; `estimated.uncertain[year][franchiseId]` names the
  * players picked to fill a set to the limit. Pages label both.
  */
+import { teamSeasons } from './team-seasons.mjs';
 
 /**
  * @typedef {{ id: string, name: string, position: string, streak: number, uncertain: boolean }} KeptPlayer
@@ -102,19 +103,14 @@ function longestKept(cards) {
 }
 
 /**
- * A franchise's keepers, newest season first. `ownerOnly` keeps the seasons of
- * the holding that ran the slot most recently, the franchise page's default.
+ * A franchise's keepers, newest season first, over the seasons the franchise
+ * page shows (team-seasons.mjs).
  * @returns {KeeperHistory | null}
  */
 export function franchiseKeepers(kh, ix, franchiseId, { ownerOnly = false } = {}) {
-  let rows = keeperSeasons(kh).filter((r) => r.franchiseId === franchiseId && ix.team(r.y, franchiseId));
+  const slots = teamSeasons(ix, franchiseId, { ownerOnly });
+  const rows = keeperSeasons(kh).filter((r) => r.franchiseId === slots.get(r.y));
   if (!rows.length) return null;
-  if (ownerOnly) {
-    const latestYear = ix.ds.seasons.findLast((s) => s.teams[franchiseId])?.y;
-    const holding = latestYear != null ? ix.entityOf(latestYear, franchiseId) : null;
-    rows = rows.filter((r) => ix.entityOf(r.y, franchiseId) === holding);
-    if (!rows.length) return null;
-  }
   const seasons = seasonCards(kh, ix, rows);
   return { seasons, longest: longestKept(seasons) };
 }
