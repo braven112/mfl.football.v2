@@ -1,246 +1,186 @@
 {
   "version": "1.0",
+  "encoding": "utf-8",
   "nflSchedule": {
-    "week": "16",
     "matchup": [
       {
         "gameSecondsRemaining": "0",
-        "kickoff": "1798161300",
         "team": [
           {
-            "id": "HOU",
-            "isHome": "0",
             "score": "17",
-            "hasPossession": "0",
-            "spread": "-7",
-            "rushOffenseRank": "29",
             "passDefenseRank": "10",
-            "passOffenseRank": "7",
+            "rushOffenseRank": "29",
+            "isHome": "0",
+            "id": "HOU",
+            "spread": "-7",
             "inRedZone": "0",
-            "rushDefenseRank": "13"
+            "hasPossession": "0",
+            "rushDefenseRank": "13",
+            "passOffenseRank": "7"
           },
           {
-            "spread": "7.0",
-            "id": "PHI",
-            "isHome": "1",
-            "hasPossession": "0",
-            "score": "13",
             "passOffenseRank": "28",
             "inRedZone": "0",
             "rushDefenseRank": "28",
+            "hasPossession": "0",
+            "spread": "7.0",
+            "isHome": "1",
             "rushOffenseRank": "26",
+            "id": "PHI",
+            "score": "13",
             "passDefenseRank": "18"
           }
-        ]
+        ],
+        "kickoff": "1798161300"
+      },
+      {
+        "gameSecondsRemaining": "0",
+        "team": [
+          {
+            "spread": "3.5",
+            "isHome": "0",
+            "rushOffenseRank": "30",
+            "id": "GBP",
+            "score": "19",
+            "passDefenseRank": "4",
+            "passOffenseRank": "2",
+            "inRedZone": "0",
+            "rushDefenseRank": "26",
+            "hasPossession": "0"
+          },
+          {
+            "score": "21",
+            "passDefenseRank": "19",
+            "id": "CHI",
+            "rushOffenseRank": "6",
+            "isHome": "1",
+            "spread": "-3.5",
+            "inRedZone": "0",
+            "hasPossession": "0",
+            "rushDefenseRank": "13",
+            "passOffenseRank": "9"
+          }
+        ],
+        "kickoff": "1798221600"
       },
       {
         "team": [
           {
-            "spread": "3.5",
-            "score": "19",
-            "hasPossession": "0",
-            "id": "GBP",
+            "score": "24",
+            "passDefenseRank": "26",
             "isHome": "0",
-            "rushDefenseRank": "26",
+            "rushOffenseRank": "1",
+            "id": "BUF",
+            "spread": "-3",
             "inRedZone": "0",
-            "passOffenseRank": "2",
-            "passDefenseRank": "4",
-            "rushOffenseRank": "30"
+            "hasPossession": "0",
+            "rushDefenseRank": "8",
+            "passOffenseRank": "11"
           },
           {
-            "rushOffenseRank": "6",
-            "passDefenseRank": "19",
-            "passOffenseRank": "9",
-            "inRedZone": "0",
-            "rushDefenseRank": "13",
-            "id": "CHI",
-            "isHome": "1",
-            "score": "21",
             "hasPossession": "0",
-            "spread": "-3.5"
+            "rushDefenseRank": "23",
+            "inRedZone": "0",
+            "passOffenseRank": "20",
+            "passDefenseRank": "9",
+            "score": "20",
+            "id": "DEN",
+            "rushOffenseRank": "25",
+            "isHome": "1",
+            "spread": "3.0"
           }
         ],
-        "kickoff": "1798221600",
+        "kickoff": "1798234200",
+        "gameSecondsRemaining": "0"
+      },
+      {
+        "kickoff": "1798247700",
+        "team": [
+          {
+            "rushOffenseRank": "3",
+            "isHome": "0",
+            "id": "LAR",
+            "spread": "3.5",
+            "passDefenseRank": "5",
+            "score": "13",
+            "passOffenseRank": "12",
+            "hasPossession": "0",
+            "rushDefenseRank": "7",
+            "inRedZone": "0"
+          },
+          {
+            "passOffenseRank": "22",
+            "inRedZone": "0",
+            "rushDefenseRank": "4",
+            "hasPossession": "0",
+            "spread": "-3.5",
+            "rushOffenseRank": "8",
+            "isHome": "1",
+            "id": "SEA",
+            "score": "20",
+            "passDefenseRank": "1"
+          }
+        ],
         "gameSecondsRemaining": "0"
       },
       {
         "team": [
           {
-            "rushDefenseRank": "8",
-            "inRedZone": "0",
-            "passOffenseRank": "11",
-            "passDefenseRank": "26",
-            "rushOffenseRank": "1",
-            "spread": "-3",
-            "score": "10",
-            "hasPossession": "1",
-            "isHome": "0",
-            "id": "BUF"
-          },
-          {
-            "rushDefenseRank": "23",
-            "inRedZone": "0",
-            "passOffenseRank": "20",
-            "passDefenseRank": "9",
-            "rushOffenseRank": "25",
-            "spread": "3.0",
-            "hasPossession": "0",
-            "score": "17",
-            "id": "DEN",
-            "isHome": "1"
-          }
-        ],
-        "kickoff": "1798234200",
-        "gameSecondsRemaining": "411"
-      },
-      {
-        "team": [
-          {
-            "passOffenseRank": "12",
-            "inRedZone": "0",
-            "rushDefenseRank": "7",
-            "rushOffenseRank": "3",
-            "passDefenseRank": "5",
-            "spread": "3.5",
-            "id": "LAR",
-            "isHome": "0",
-            "hasPossession": "0",
-            "score": ""
-          },
-          {
-            "rushDefenseRank": "4",
-            "inRedZone": "0",
-            "passOffenseRank": "22",
-            "passDefenseRank": "1",
-            "rushOffenseRank": "8",
-            "spread": "-3.5",
-            "hasPossession": "0",
-            "score": "",
-            "isHome": "1",
-            "id": "SEA"
-          }
-        ],
-        "kickoff": "1798247700",
-        "gameSecondsRemaining": "3600"
-      },
-      {
-        "team": [
-          {
-            "score": "",
-            "hasPossession": "0",
-            "id": "CIN",
-            "isHome": "0",
             "spread": "-7",
+            "id": "CIN",
             "rushOffenseRank": "28",
+            "isHome": "0",
             "passDefenseRank": "23",
+            "score": "17",
             "passOffenseRank": "1",
             "rushDefenseRank": "25",
+            "hasPossession": "0",
             "inRedZone": "0"
           },
           {
-            "spread": "7.0",
-            "hasPossession": "0",
-            "score": "",
-            "id": "IND",
-            "isHome": "1",
             "passOffenseRank": "30",
+            "hasPossession": "1",
             "rushDefenseRank": "27",
             "inRedZone": "0",
             "rushOffenseRank": "7",
-            "passDefenseRank": "11"
+            "isHome": "1",
+            "id": "IND",
+            "spread": "7.0",
+            "passDefenseRank": "11",
+            "score": "13"
           }
         ],
         "kickoff": "1798320600",
-        "gameSecondsRemaining": "3600"
+        "gameSecondsRemaining": "1920"
       },
       {
-        "gameSecondsRemaining": "3600",
         "kickoff": "1798333200",
         "team": [
           {
-            "passOffenseRank": "24",
+            "passDefenseRank": "30",
+            "score": "",
+            "id": "WAS",
+            "rushOffenseRank": "9",
+            "isHome": "0",
+            "spread": "7",
+            "hasPossession": "0",
             "rushDefenseRank": "9",
             "inRedZone": "0",
-            "rushOffenseRank": "9",
-            "passDefenseRank": "30",
-            "spread": "7",
-            "score": "",
-            "hasPossession": "0",
-            "id": "WAS",
-            "isHome": "0"
+            "passOffenseRank": "24"
           },
           {
             "passDefenseRank": "2",
+            "score": "",
             "rushOffenseRank": "21",
+            "id": "MIN",
+            "isHome": "1",
+            "spread": "-7.0",
+            "hasPossession": "0",
             "rushDefenseRank": "12",
             "inRedZone": "0",
-            "passOffenseRank": "26",
-            "hasPossession": "0",
-            "score": "",
-            "isHome": "1",
-            "id": "MIN",
-            "spread": "-7.0"
-          }
-        ]
-      },
-      {
-        "gameSecondsRemaining": "3600",
-        "kickoff": "1798394400",
-        "team": [
-          {
-            "hasPossession": "0",
-            "score": "",
-            "id": "LAC",
-            "isHome": "0",
-            "spread": "-4.5",
-            "rushOffenseRank": "14",
-            "passDefenseRank": "25",
-            "passOffenseRank": "27",
-            "rushDefenseRank": "18",
-            "inRedZone": "0"
-          },
-          {
-            "passDefenseRank": "13",
-            "rushOffenseRank": "24",
-            "inRedZone": "0",
-            "rushDefenseRank": "17",
-            "passOffenseRank": "31",
-            "id": "MIA",
-            "isHome": "1",
-            "hasPossession": "0",
-            "score": "",
-            "spread": "4.5"
-          }
-        ]
-      },
-      {
-        "team": [
-          {
-            "score": "",
-            "hasPossession": "0",
-            "isHome": "0",
-            "id": "NEP",
-            "spread": "1.5",
-            "passDefenseRank": "16",
-            "rushOffenseRank": "15",
-            "rushDefenseRank": "14",
-            "inRedZone": "0",
-            "passOffenseRank": "13"
-          },
-          {
-            "passDefenseRank": "7",
-            "rushOffenseRank": "16",
-            "rushDefenseRank": "20",
-            "inRedZone": "0",
-            "passOffenseRank": "18",
-            "hasPossession": "0",
-            "score": "",
-            "id": "NYJ",
-            "isHome": "1",
-            "spread": "-1.5"
+            "passOffenseRank": "26"
           }
         ],
-        "kickoff": "1798394400",
         "gameSecondsRemaining": "3600"
       },
       {
@@ -248,176 +188,236 @@
         "kickoff": "1798394400",
         "team": [
           {
-            "spread": "-3",
-            "hasPossession": "0",
-            "score": "",
+            "spread": "-4.5",
+            "id": "LAC",
+            "rushOffenseRank": "14",
             "isHome": "0",
-            "id": "CAR",
-            "passOffenseRank": "3",
-            "rushDefenseRank": "21",
+            "passDefenseRank": "25",
+            "score": "",
+            "passOffenseRank": "27",
+            "rushDefenseRank": "18",
+            "hasPossession": "0",
+            "inRedZone": "0"
+          },
+          {
+            "passOffenseRank": "31",
             "inRedZone": "0",
+            "hasPossession": "0",
+            "rushDefenseRank": "17",
+            "rushOffenseRank": "24",
+            "id": "MIA",
+            "isHome": "1",
+            "spread": "4.5",
+            "score": "",
+            "passDefenseRank": "13"
+          }
+        ]
+      },
+      {
+        "gameSecondsRemaining": "3600",
+        "kickoff": "1798394400",
+        "team": [
+          {
+            "hasPossession": "0",
+            "rushDefenseRank": "14",
+            "inRedZone": "0",
+            "passOffenseRank": "13",
+            "passDefenseRank": "16",
+            "score": "",
+            "rushOffenseRank": "15",
+            "id": "NEP",
+            "isHome": "0",
+            "spread": "1.5"
+          },
+          {
+            "passDefenseRank": "7",
+            "score": "",
+            "rushOffenseRank": "16",
+            "id": "NYJ",
+            "isHome": "1",
+            "spread": "-1.5",
+            "hasPossession": "0",
+            "rushDefenseRank": "20",
+            "inRedZone": "0",
+            "passOffenseRank": "18"
+          }
+        ]
+      },
+      {
+        "kickoff": "1798394400",
+        "team": [
+          {
+            "passOffenseRank": "3",
+            "inRedZone": "0",
+            "hasPossession": "0",
+            "rushDefenseRank": "21",
+            "isHome": "0",
             "rushOffenseRank": "12",
+            "id": "CAR",
+            "spread": "-3",
+            "score": "",
             "passDefenseRank": "28"
           },
           {
             "passDefenseRank": "12",
+            "score": "",
             "rushOffenseRank": "23",
-            "inRedZone": "0",
-            "rushDefenseRank": "2",
-            "passOffenseRank": "23",
             "id": "PIT",
             "isHome": "1",
+            "spread": "3.0",
             "hasPossession": "0",
-            "score": "",
-            "spread": "3.0"
+            "rushDefenseRank": "2",
+            "inRedZone": "0",
+            "passOffenseRank": "23"
           }
-        ]
+        ],
+        "gameSecondsRemaining": "3600"
       },
       {
         "gameSecondsRemaining": "3600",
         "kickoff": "1798394400",
         "team": [
           {
-            "spread": "-3",
-            "score": "",
-            "hasPossession": "0",
-            "isHome": "0",
-            "id": "TBB",
-            "passOffenseRank": "29",
             "rushDefenseRank": "6",
+            "hasPossession": "0",
             "inRedZone": "0",
+            "passOffenseRank": "29",
+            "passDefenseRank": "20",
+            "score": "",
+            "spread": "-3",
+            "isHome": "0",
             "rushOffenseRank": "2",
-            "passDefenseRank": "20"
+            "id": "TBB"
           },
           {
             "spread": "3.0",
-            "hasPossession": "0",
-            "score": "",
-            "isHome": "1",
+            "rushOffenseRank": "11",
             "id": "ATL",
-            "rushDefenseRank": "16",
-            "inRedZone": "0",
-            "passOffenseRank": "22",
+            "isHome": "1",
             "passDefenseRank": "24",
-            "rushOffenseRank": "11"
+            "score": "",
+            "passOffenseRank": "22",
+            "rushDefenseRank": "16",
+            "hasPossession": "0",
+            "inRedZone": "0"
           }
         ]
       },
       {
         "kickoff": "1798394400",
-        "gameSecondsRemaining": "3600",
         "team": [
           {
-            "rushOffenseRank": "23",
             "passDefenseRank": "14",
-            "passOffenseRank": "21",
-            "rushDefenseRank": "24",
-            "inRedZone": "0",
-            "hasPossession": "0",
             "score": "",
+            "spread": "6",
+            "rushOffenseRank": "23",
             "id": "ARI",
             "isHome": "0",
-            "spread": "6"
+            "rushDefenseRank": "24",
+            "hasPossession": "0",
+            "inRedZone": "0",
+            "passOffenseRank": "21"
           },
           {
-            "passDefenseRank": "17",
-            "rushOffenseRank": "22",
-            "rushDefenseRank": "29",
-            "inRedZone": "0",
-            "passOffenseRank": "15",
-            "score": "",
-            "hasPossession": "0",
-            "id": "NOS",
+            "spread": "-6.0",
             "isHome": "1",
-            "spread": "-6.0"
+            "rushOffenseRank": "22",
+            "id": "NOS",
+            "passDefenseRank": "17",
+            "score": "",
+            "passOffenseRank": "15",
+            "rushDefenseRank": "29",
+            "hasPossession": "0",
+            "inRedZone": "0"
           }
-        ]
+        ],
+        "gameSecondsRemaining": "3600"
       },
       {
         "gameSecondsRemaining": "3600",
-        "kickoff": "1798394400",
         "team": [
           {
-            "passOffenseRank": "16",
-            "inRedZone": "0",
-            "rushDefenseRank": "15",
-            "rushOffenseRank": "20",
+            "score": "",
             "passDefenseRank": "6",
             "spread": "3",
+            "rushOffenseRank": "20",
             "isHome": "0",
             "id": "CLE",
-            "score": "",
-            "hasPossession": "0"
+            "inRedZone": "0",
+            "rushDefenseRank": "15",
+            "hasPossession": "0",
+            "passOffenseRank": "16"
           },
           {
-            "passOffenseRank": "17",
             "rushDefenseRank": "10",
-            "inRedZone": "0",
-            "rushOffenseRank": "10",
-            "passDefenseRank": "21",
-            "spread": "-3.0",
-            "score": "",
             "hasPossession": "0",
-            "isHome": "1",
-            "id": "BAL"
+            "inRedZone": "0",
+            "passOffenseRank": "17",
+            "passDefenseRank": "21",
+            "score": "",
+            "spread": "-3.0",
+            "id": "BAL",
+            "rushOffenseRank": "10",
+            "isHome": "1"
           }
-        ]
+        ],
+        "kickoff": "1798394400"
       },
       {
+        "gameSecondsRemaining": "3600",
         "team": [
           {
             "spread": "2.5",
-            "isHome": "0",
             "id": "TEN",
-            "score": "",
-            "hasPossession": "0",
-            "inRedZone": "0",
-            "rushDefenseRank": "19",
-            "passOffenseRank": "25",
+            "rushOffenseRank": "19",
+            "isHome": "0",
             "passDefenseRank": "31",
-            "rushOffenseRank": "19"
+            "score": "",
+            "passOffenseRank": "25",
+            "rushDefenseRank": "19",
+            "hasPossession": "0",
+            "inRedZone": "0"
           },
           {
-            "passOffenseRank": "10",
-            "inRedZone": "0",
-            "rushDefenseRank": "30",
-            "rushOffenseRank": "27",
-            "passDefenseRank": "29",
             "spread": "-2.5",
+            "rushOffenseRank": "27",
             "id": "LVR",
             "isHome": "1",
+            "passDefenseRank": "29",
+            "score": "",
+            "passOffenseRank": "10",
+            "rushDefenseRank": "30",
             "hasPossession": "0",
-            "score": ""
+            "inRedZone": "0"
           }
         ],
-        "gameSecondsRemaining": "3600",
         "kickoff": "1798405500"
       },
       {
         "team": [
           {
-            "spread": "-3",
             "score": "",
-            "hasPossession": "0",
-            "isHome": "0",
-            "id": "SFO",
-            "rushDefenseRank": "1",
-            "inRedZone": "0",
-            "passOffenseRank": "5",
             "passDefenseRank": "15",
-            "rushOffenseRank": "4"
+            "spread": "-3",
+            "rushOffenseRank": "4",
+            "id": "SFO",
+            "isHome": "0",
+            "inRedZone": "0",
+            "rushDefenseRank": "1",
+            "hasPossession": "0",
+            "passOffenseRank": "5"
           },
           {
-            "spread": "3.0",
-            "score": "",
+            "passOffenseRank": "8",
+            "inRedZone": "0",
             "hasPossession": "0",
+            "rushDefenseRank": "11",
+            "rushOffenseRank": "7",
             "isHome": "1",
             "id": "KCC",
-            "rushDefenseRank": "11",
-            "inRedZone": "0",
-            "passOffenseRank": "8",
-            "passDefenseRank": "3",
-            "rushOffenseRank": "7"
+            "spread": "3.0",
+            "score": "",
+            "passDefenseRank": "3"
           }
         ],
         "kickoff": "1798406700",
@@ -426,64 +426,64 @@
       {
         "team": [
           {
-            "rushOffenseRank": "13",
-            "passDefenseRank": "15",
             "passOffenseRank": "14",
-            "inRedZone": "0",
             "rushDefenseRank": "3",
+            "hasPossession": "0",
+            "inRedZone": "0",
+            "spread": "-3.5",
+            "rushOffenseRank": "13",
             "isHome": "0",
             "id": "JAC",
-            "score": "",
-            "hasPossession": "0",
-            "spread": "-3.5"
-          },
-          {
-            "isHome": "1",
-            "id": "DAL",
-            "score": "",
-            "hasPossession": "0",
-            "spread": "3.5",
-            "passDefenseRank": "22",
-            "rushOffenseRank": "18",
-            "inRedZone": "0",
-            "rushDefenseRank": "31",
-            "passOffenseRank": "4"
-          }
-        ],
-        "gameSecondsRemaining": "3600",
-        "kickoff": "1798420800"
-      },
-      {
-        "gameSecondsRemaining": "3600",
-        "kickoff": "1798506900",
-        "team": [
-          {
-            "passOffenseRank": "19",
-            "inRedZone": "0",
-            "rushDefenseRank": "22",
-            "rushOffenseRank": "17",
-            "passDefenseRank": "8",
-            "spread": "6",
-            "id": "NYG",
-            "isHome": "0",
-            "hasPossession": "0",
+            "passDefenseRank": "15",
             "score": ""
           },
           {
-            "spread": "-6.0",
-            "id": "DET",
-            "isHome": "1",
             "score": "",
-            "hasPossession": "0",
+            "passDefenseRank": "22",
+            "spread": "3.5",
+            "isHome": "1",
+            "rushOffenseRank": "18",
+            "id": "DAL",
             "inRedZone": "0",
+            "rushDefenseRank": "31",
+            "hasPossession": "0",
+            "passOffenseRank": "4"
+          }
+        ],
+        "kickoff": "1798420800",
+        "gameSecondsRemaining": "3600"
+      },
+      {
+        "kickoff": "1798506900",
+        "team": [
+          {
+            "score": "",
+            "passDefenseRank": "8",
+            "isHome": "0",
+            "rushOffenseRank": "17",
+            "id": "NYG",
+            "spread": "6",
+            "inRedZone": "0",
+            "hasPossession": "0",
+            "rushDefenseRank": "22",
+            "passOffenseRank": "19"
+          },
+          {
+            "hasPossession": "0",
             "rushDefenseRank": "5",
+            "inRedZone": "0",
             "passOffenseRank": "6",
             "passDefenseRank": "27",
-            "rushOffenseRank": "5"
+            "score": "",
+            "isHome": "1",
+            "rushOffenseRank": "5",
+            "id": "DET",
+            "spread": "-6.0"
           }
-        ]
+        ],
+        "gameSecondsRemaining": "3600"
       }
-    ]
-  },
-  "encoding": "utf-8"
+    ],
+    "week": "16"
+  }
 }
