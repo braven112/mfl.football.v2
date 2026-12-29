@@ -101,7 +101,8 @@ function anglesFor(s) {
     if (margin <= 3) add('close-game', 74 - margin, lost ? 'a loss by almost nothing' : 'an escape');
     if (s.previousStreak >= 4) add('streak-snapped', 60 + s.previousStreak, `a ${s.previousStreak}-game ${s.previousResult === 'W' ? 'winning' : 'losing'} streak just ended`);
     if (margin >= 35) add('blowout', 40 + margin / 4, lost ? 'they were run off the field' : 'they ran somebody off the field');
-    if (s.oppRank && s.oppRank - s.rankBefore <= -8 && g.result === 'W') add('upset', 58, `they knocked off a team ranked ${s.rankBefore - s.oppRank} spots above them last week`);
+    const oppRank = s.rankOf(g.opp);
+    if (oppRank && s.rankBefore - oppRank >= 8 && g.result === 'W') add('upset', 58, `they knocked off a team ranked ${s.rankBefore - oppRank} spots above them last week`);
     if (lost && s.weekRank <= Math.ceil(s.size / 4)) add('unlucky', 64, `the number ${s.weekRank} score of the week, and it lost`);
     if (g.result === 'W' && s.weekRank > (s.size * 2) / 3) add('lucky', 62, 'a low score that won anyway');
   }
@@ -176,7 +177,7 @@ export function buildTeamStories({ rankings, teams, pairings, weeklyResults, raw
       week, size, row, fid, games: played, previousStreak, previousResult: previousStreak ? games.at(-2).result : null, score, brackets,
       weekRank: thisWeek.findIndex(([id]) => id === fid) + 1,
       rankBefore: before.get(fid)?.rank ?? null,
-      oppRank: before.get(played.at(-1)?.opp)?.rank ?? null,
+      rankOf: (id) => before.get(id)?.rank ?? null,
       move: row.previousRank == null ? 0 : row.previousRank - row.rank,
       streak: row.factsForBlurb?.streak,
       isHigh: totals.length >= 6 && score === Math.max(...totals),
@@ -284,9 +285,10 @@ function factsOf(s, nameOf, angle) {
     if (TOPS.has(angle) && l.top.length) out.push(`Best starters: ${l.top.map(withPoints).join('; ')}. The best one was ${l.share} percent of the team's points; ${l.twenties} of ${l.starters} starters reached 20.`);
     if (EMPTY.has(angle) && l.empty.length) out.push(`Starters who scored nothing: ${l.empty.map((p) => playerLabel(p.meta)).join('; ')}.`);
     if (BENCH.has(angle) && l.swap && l.swap.gain >= 5) {
-      const loss = s.games.find((g) => g.result === 'L');
-      const lost = Boolean(loss);
-      const margin = loss ? loss.theirs - loss.mine : 0;
+      // The closest loss is the one the bench could have turned.
+      const losses = s.games.filter((g) => g.result === 'L');
+      const lost = losses.length > 0;
+      const margin = Math.min(...losses.map((g) => g.theirs - g.mine));
       const effect = lost ? (l.swap.gain > margin ? ' (enough to turn the loss into a win)' : ' (not enough to change the result)') : '';
       out.push(`On the bench: ${withPoints(l.swap.in)}, behind starter ${withPoints(l.swap.out)}.${effect}`);
     }
@@ -372,8 +374,7 @@ const numberCount = (t) => [...t.matchAll(/\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)*/g)].
 export function unsupportedNumbers(text, source) {
   const numbers = (t) => [...t.matchAll(/(?<![\d.])\d+(?:\.\d+)?/g)].map((m) => m[0]);
   const known = numbers(source).map(Number);
-  // An ordinal is a rank, which checkRankClaims judges.
-  return numbers(text.replace(/\d+(?:st|nd|rd|th)\b/g, '')).filter((n) => {
+  return numbers(text).filter((n) => {
     const places = n.split('.')[1]?.length ?? 0;
     const step = 10 ** -places;
     // Rounded or cut short: 150.24 may be written 150, 41.57 as 41 or 42.

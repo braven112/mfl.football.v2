@@ -56,6 +56,10 @@ describe('pathClaimErrors', () => {
   it.each([
     ['Own Team lost to First Foe.', /loss to First Foe/],
     ['Own Team edged Next Foe.', /win over Next Foe/],
+    ['Own Team beat Next Foe to get here.', /win over Next Foe/],
+    ['After a win over Next Foe, Own Team rest.', /win over Next Foe/],
+    ['Own Team rolled past Stranger. Own Team rolled past Next Foe.', /win over Next Foe/],
+    ['Own Team are on a four-game losing streak.', /4 straight losses/],
     ['Own Team are chasing Stranger.', /not in this team's facts/],
     ['Own Team have won five in a row.', /5 straight/],
     ['Own Team saw their title run end.', /never in the title bracket/],
@@ -68,6 +72,10 @@ describe('pathClaimErrors', () => {
     'Get past Next Foe and fifth place is theirs. Beat Next Foe and it is over.',
     'Own Team play for the 5th Place title next week.',
     'Own Team had lost two straight before this.',
+    'If they beat Next Foe, fifth place is theirs. A win over Next Foe makes it official.',
+    'The win snapped a two-game losing streak.',
+    'The run of three straight died when they lost at home.',
+    'Own Team hold a five-game lead, and what a run it has been.',
   ])('passes %s', (t) => {
     expect(pathClaimErrors(t, { ...facts, brackets: [...facts.brackets, 'AFL Championship'] } as any)).toEqual([]);
   });
@@ -79,6 +87,10 @@ describe('pathClaimErrors', () => {
   it('lets the champion win "the final" of a one-game title bracket', () => {
     const won = { ...facts, path: pathOf('afl-fantasy', 17, '0015') };
     expect(pathClaimErrors('Own Team won it all in the final.', won as any)).toEqual([]);
+  });
+  it('does not call a one-game consolation bracket the final', () => {
+    const path = { ...facts.path, steps: [{ week: 16, bracket: 'AFL 5th Place Game', stage: 'game', opp: '2', mine: 2, theirs: 1, result: 'W' }], next: null };
+    expect(pathClaimErrors('Own Team won the final.', { ...facts, path } as any).join()).toMatch(/final/);
   });
   it('lets an NIT finalist play for the NIT championship', () => {
     const nit = { ...facts, path: pathOf('afl-fantasy', 17, '0012'), brackets: ['NIT Championship'] };

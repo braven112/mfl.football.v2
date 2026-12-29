@@ -970,7 +970,11 @@ async function main() {
   }
 
   // Never swap a published column for the stock wording because the writer was down.
-  if (opts.regenerate && useAI && issue.voiceMode !== 'schefter') throw new Error('the writer did not run; keeping the published issue');
+  // Not an exit code: the workflow runs one league after another.
+  if (opts.regenerate && useAI && issue.voiceMode !== 'schefter') {
+    console.log(`::warning::${league.name}: the writer did not run; keeping the published Pecking Order`);
+    return;
+  }
 
   await fs.mkdir(peckingOrderDir(league), { recursive: true });
   await fs.writeFile(outPath, JSON.stringify(issue, null, 2) + '\n', 'utf8');

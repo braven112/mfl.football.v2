@@ -13,7 +13,7 @@ import { isDefaultPersona } from '../../src/utils/persona.mjs';
 import { toChatPlainText } from '../../src/utils/chat-plain-text.mjs';
 import { capSentences, LEDE_MAX_SENTENCES } from '../../src/utils/pecking-order-lede.mjs';
 import { spellOutShorthand, streakCoversRecord } from '../../src/utils/pecking-order-wording.mjs';
-import { checkRankClaims } from '../../src/utils/pecking-order-claims.mjs';
+import { checkRankClaims, statRank } from '../../src/utils/pecking-order-claims.mjs';
 import { FACT, findProblems, storyLines } from './pecking-order-stories.mjs';
 
 // ─── Quality-gate constants ────────────────────────────────────────
@@ -357,7 +357,8 @@ export function recapProblems({ blurbs, rows, rankRows = rows, teams, stories, p
     sourceOf: (fid) => {
       const row = rows.find((r) => r.franchiseId === fid);
       const m = row.metrics ?? {};
-      const stats = [row.rank, row.previousRank, row.previousRank - row.rank, rankRows.length, (m.allPlayPct ?? 0) * 100, m.rolling3Ppg, m.seasonPpg, Math.abs(m.avgMargin ?? 0), row.factsForBlurb?.streak?.length];
+      const stats = [row.rank, row.previousRank, row.previousRank - row.rank, rankRows.length, (m.allPlayPct ?? 0) * 100, m.rolling3Ppg, m.seasonPpg, Math.abs(m.avgMargin ?? 0), row.factsForBlurb?.streak?.length,
+        ...['avgMargin', 'allPlayPct', 'seasonPpg', 'rolling3Ppg'].flatMap((k) => { const at = statRank(claimRows, fid, k); return at ? [at.rank, at.fromBottom] : []; })];
       const rec = row.factsForBlurb?.last3Record;
       return [stories?.get(fid)?.angleLine ?? '', ...(stories?.get(fid)?.facts ?? []).filter((f) => !f.startsWith("Last week's recap")), stats.filter(Number.isFinite).join(' '), rec ? `${rec.wins} ${rec.losses}` : '', row.record ?? '', teams.get(fid)?.name ?? ''].join(' ');
     },
