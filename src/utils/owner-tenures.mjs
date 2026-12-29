@@ -948,6 +948,19 @@ export const buildOwnerTenures = ({
     }
   }
 
+  // One id per owner. A renumbered team's id is built from the franchise id it
+  // holds today and its first year anywhere, which can also be the first season
+  // of a former owner at that franchise id: Archie's Demons (0029 in 2022, 0044
+  // from 2024) and Cardinals (0044 in 2022) shared one, and every page that
+  // reads the League History dataset merged their seasons. The current owner
+  // keeps the id, since milestone posts are remembered by it.
+  const idHolders = new Set(owners.filter((o) => o.isCurrent).map((o) => o.ownerId));
+  for (const owner of owners) {
+    if (owner.isCurrent || owner.source !== 'inferred') continue;
+    if (idHolders.has(owner.ownerId)) owner.ownerId += ':former';
+    idHolders.add(owner.ownerId);
+  }
+
   // ── Indexes + succession ─────────────────────────────────────────────────
   // Slug collisions. `kebab(dominantName)-firstYear` is unique in practice but
   // not by construction — two slots can wear the same name from the same year.

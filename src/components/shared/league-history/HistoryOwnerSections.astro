@@ -131,7 +131,7 @@ const ix = recordBook(data).ix;
 const ownerId = ownerIdForSlug(data, ownerSlug);
 const h = (ownerId ? ownerHistory(ix, ownerId) : null) as OwnerHistory | null;
 
-const latestYear: number | undefined = data.seasons.at(-1)?.y;
+const latestYear: number | undefined = ix.ds.seasons.at(-1)?.y;
 const viewerKey = viewerFranchise && latestYear ? ix.entityOf(latestYear, viewerFranchise) : null;
 
 const pairStyle = (f: string, prefix = 'ho') => {

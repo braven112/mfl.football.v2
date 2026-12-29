@@ -237,8 +237,9 @@ describe("Archie's combined-score playoff", () => {
       years: [2025],
       slots: lineupSlots((settings.league ?? settings).starters)!,
     };
+    const keysSet = (f: string, years: number[]) => new Set<string>(keys(f, years));
     const before = allTimeTeam(input);
-    const after = allTimeTeam({ ...input, playoffWeeks: new Set(keys('0044', [2025])) });
+    const after = allTimeTeam({ ...input, playoffWeeksOf: keysSet });
     const regular = variantKey('career', 'starts', 'regular');
     const playoffs = variantKey('career', 'starts', 'playoffs');
     expect(before[playoffs].every((e) => !e.player)).toBe(true);
@@ -246,6 +247,25 @@ describe("Archie's combined-score playoff", () => {
     expect(after[playoffs].every((e) => !e.player || e.player.weeks <= 3)).toBe(true);
     expect(after[regular]).toEqual(before[regular]);
     expect(after[regular].filter((e) => e.player?.position === 'QB').length).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('two counted teams in one season', () => {
+  it('adds both, and counts a week both had the same player once', () => {
+    const ix = { teamGames: ['0001', '0002'].flatMap((f) => [1, 2, 3].map((wk) => ({ f, y: 2023, wk, kind: 'regular' }))) };
+    const players = {
+      players: { 1: ['QB One', 'QB'] },
+      weeks: [
+        [2023, 1, '0001', '1', 10, 1],
+        [2023, 1, '0002', '1', 10, 1],
+        [2023, 2, '0001', '1', 20, 0],
+        [2023, 2, '0002', '1', 20, 1],
+        [2023, 3, '0003', '1', 99, 1],
+      ],
+    };
+    const slots = lineupSlots({ count: '1', position: [{ name: 'QB', limit: '1' }] })!;
+    const team = allTimeTeam({ ix, players: players as any, franchiseId: '0001', years: [2023], stints: [[2023, '0001'], [2023, '0002']], slots });
+    expect(team[variantKey('career', 'starts', 'regular')][0].player).toMatchObject({ weeks: 2, points: 30 });
   });
 });
 

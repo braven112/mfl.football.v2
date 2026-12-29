@@ -65,7 +65,7 @@ const pairs = rivalryPairs(ix) as Map<string, Pair>;
 const heat = rivalryHeat(ix) as { ranked: Pair[]; pairings: number };
 
 // Today's teams, by name. The dataset's latest season is today's alignment.
-const latest = (data as { seasons: Array<{ y: number; teams: Record<string, { n: string; i?: string | null }> }> }).seasons.at(-1);
+const latest = (ix.ds as { seasons: Array<{ y: number; teams: Record<string, { n: string; i?: string | null }> }> }).seasons.at(-1);
 const teams: Team[] = Object.entries(latest?.teams ?? {})
   .map(([franchiseId, t]) => ({ franchiseId, name: t.n, icon: t.i ?? null }))
   .sort((x, y) => x.name.localeCompare(y.name));

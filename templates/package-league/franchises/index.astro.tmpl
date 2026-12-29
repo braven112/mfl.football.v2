@@ -4,7 +4,8 @@
  * AFL renders (src/components/shared/franchises/FranchisesIndexPage.astro).
  *
  * __LEAGUE_SHORT__'s clubs, grouped by division, with career records from every season
- * MFL holds for the league (the franchise-history chain). The history is read
+ * MFL holds for the league (utils/league-history/team-careers.mjs, the seasons
+ * the franchise pages count). The history is read
  * through the league-data loader (missing → null): until the first sync after the Franchise pages box is ticked
  * has built it, every card reads 0-0 and the lede says the history is coming.
  */
@@ -13,28 +14,29 @@ import config from '../../../../data/__LEAGUE_SLUG__/__LEAGUE_SLUG__.config.json
 import { getLeagueBySlug } from '../../../config/leagues';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
 import { loadLeagueData } from '../../../utils/league-data';
+import { teamCareers } from '../../../utils/league-history/team-careers.mjs';
 
 export const prerender = false;
 
 const league = getLeagueBySlug('__LEAGUE_SLUG__')!;
 const short = league.shortName ?? league.name;
 const r = (p: string) => resolveLeaguePath(p, Astro.locals.hideLeaguePrefix ?? false);
-const history: any = await loadLeagueData(`${league.dataPath}/derived/franchise-history.json`);
+const { byFranchise, years } = teamCareers(await loadLeagueData(`${league.dataPath}/derived/league-history.json`));
 
 const card = (team: any): FranchiseCardRow & { wins: number } => {
-  const fr = history?.franchises?.[team.franchiseId];
-  const w = fr?.careerWins ?? 0;
-  const l = fr?.careerLosses ?? 0;
-  const t = fr?.careerTies ?? 0;
+  const fr = byFranchise.get(team.franchiseId);
+  const w = fr?.wins ?? 0;
+  const l = fr?.losses ?? 0;
+  const t = fr?.ties ?? 0;
   const games = w + l + t;
-  const titles = fr?.championships?.length ?? 0;
+  const titles = fr?.titles.length ?? 0;
   return {
     team,
     wins: w,
     record: t > 0 ? `${w}-${l}-${t}` : `${w}-${l}`,
     pct: games ? ((w + t * 0.5) / games).toFixed(3).replace(/^0/, '') : '.000',
-    seasons: (fr?.yearByYear ?? []).filter((y: any) => y.wins + y.losses + y.ties > 0).length,
-    points: fr?.careerPointsFor ?? 0,
+    seasons: fr?.seasons ?? 0,
+    points: fr?.pointsFor ?? 0,
     subtitle: titles ? `${titles} ${titles === 1 ? 'title' : 'titles'}` : (team.division ?? ''),
   };
 };
@@ -47,7 +49,6 @@ const groups = (config.divisions as Array<{ id: string; name: string }>).map((d)
     .sort((a, b) => b.wins - a.wins),
 }));
 
-const years: number[] = history?.yearsCovered ?? [];
 const span = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : null;
 ---
 

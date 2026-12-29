@@ -13,14 +13,16 @@ import {
 } from '../../../utils/franchise-eras';
 import { loadLeagueData } from '../../../utils/league-data';
 import { getLeagueBySlug } from '../../../config/leagues';
+import { teamCareers } from '../../../utils/league-history/team-careers.mjs';
 
 // Read through the league-data loader, never bundled into the function
 // (src/utils/league-data.ts).
 const THELEAGUE_DATA = getLeagueBySlug('theleague')!.dataPath;
-const [franchiseHistory, ownerTenures] = (await Promise.all([
+const [franchiseHistory, ownerTenures, historyData] = (await Promise.all([
   loadLeagueData(`${THELEAGUE_DATA}/derived/franchise-history.json`),
   loadLeagueData(`${THELEAGUE_DATA}/derived/owner-tenures.json`),
-])) as [any, any];
+  loadLeagueData(`${THELEAGUE_DATA}/derived/league-history.json`),
+])) as [any, any, any];
 
 interface FranchiseRow {
   franchiseId: string;
@@ -47,7 +49,22 @@ export const prerender = false;
 
 const hideLeaguePrefix = Astro.locals.hideLeaguePrefix ?? false;
 
-const allFranchises: FranchiseRow[] = Object.values(franchiseHistory.franchises as Record<string, FranchiseRow>);
+// Record, points, seasons and titles over the seasons the franchise pages count.
+const { byFranchise: careers, years: yearsCovered } = teamCareers(historyData);
+const allFranchises: FranchiseRow[] = Object.values(franchiseHistory.franchises as Record<string, FranchiseRow>).map((f) => {
+  const c = careers.get(f.franchiseId);
+  return c
+    ? {
+        ...f,
+        careerWins: c.wins,
+        careerLosses: c.losses,
+        careerTies: c.ties,
+        careerPointsFor: c.pointsFor,
+        yearsActive: c.seasons,
+        championships: c.titles,
+      }
+    : f;
+});
 
 allFranchises.sort((a, b) => {
   // Sort by championships desc, then career wins desc
@@ -71,7 +88,6 @@ function winPct(f: FranchiseRow): string {
 }
 
 // Latest year for header context
-const yearsCovered = (franchiseHistory.yearsCovered as number[]).slice().sort((a, b) => a - b);
 const firstYear = yearsCovered[0];
 const lastYear = yearsCovered[yearsCovered.length - 1];
 

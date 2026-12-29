@@ -16,6 +16,7 @@
  * opponent's current owner, the rivalry page's own record for the pair.
  */
 
+import { startedDataset } from './records.mjs';
 import { headToHeadBySlot } from './rivalry.mjs';
 import { teamSeasons } from './team-seasons.mjs';
 
@@ -35,7 +36,8 @@ function latestLooks(ds) {
 }
 
 /** Every franchise id in the dataset, newest name first: `[{ franchiseId, name, icon, active }]`. */
-export function franchiseList(ds) {
+export function franchiseList(dataset) {
+  const ds = startedDataset(dataset);
   const looks = latestLooks(ds);
   const latest = ds.seasons.at(-1)?.y;
   return [...looks.entries()]

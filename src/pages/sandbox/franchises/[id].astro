@@ -27,6 +27,9 @@ import { getAuthUser, franchiseIdForLeague } from '../../../utils/auth';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
 import { nameErasFromSeasons } from '../../../utils/franchise-name-eras';
 import { listLeagueData, loadLeagueData } from '../../../utils/league-data';
+import { recordBook } from '../../../utils/league-history/records.mjs';
+import { teamCareers } from '../../../utils/league-history/team-careers.mjs';
+import { teamSeasons } from '../../../utils/league-history/team-seasons.mjs';
 
 export const prerender = false;
 
@@ -48,14 +51,22 @@ const anyPlayoffs = Object.values(history?.franchises ?? {}).some((f: any) => f.
 
 // Weeks this club scored in, season by season — the divisor for a weekly
 // average, since a league may play several games a week on one score.
+// Counted at the franchise id the team held each season, like its points.
+const career = historyData ? teamCareers(historyData).byFranchise.get(team.franchiseId) : null;
+const idIn: Map<number, string> | null = career ? teamSeasons(recordBook(historyData).ix, team.franchiseId) : null;
 const weeklyFeeds = await Promise.all(
-  listLeagueData(`${league.dataPath}/mfl-feeds/*/weekly-results.json`).map((p) => loadLeagueData<any>(p)),
+  listLeagueData(`${league.dataPath}/mfl-feeds/*/weekly-results.json`).map(async (p) => ({
+    year: Number(p.split('/').at(-2)),
+    weeks: ((await loadLeagueData<any>(p))?.weeks ?? []) as Array<{ scores?: Record<string, unknown> }>,
+  })),
 );
 let weeksScored = 0;
-for (const feed of weeklyFeeds) {
-  for (const week of feed?.weeks ?? []) if (week.scores?.[team.franchiseId] != null) weeksScored += 1;
+for (const { year, weeks } of weeklyFeeds) {
+  const id = idIn ? idIn.get(year) : team.franchiseId;
+  for (const week of weeks) if (id && week.scores?.[id] != null) weeksScored += 1;
 }
-const pointsPerWeek = fr && weeksScored ? fr.careerPointsFor / weeksScored : null;
+const careerPoints = career ? career.pointsFor : fr?.careerPointsFor;
+const pointsPerWeek = careerPoints != null && weeksScored ? careerPoints / weeksScored : null;
 // With League History ticked, the franchise page is the History one — the
 // page TheLeague and the AFL replaced theirs with (2026-10-25).
 const historyPage = leagueHasFeature(league.slug, 'leagueHistory') && Boolean(historyData);

@@ -89,7 +89,7 @@ const grid = seasonGrid(ix) as { years: number[]; live: number | null; rows: Gri
 
 // The viewer's own row, the same "holding" match the Record Book uses.
 const viewerFranchise = franchiseIdForLeague(getAuthUser(Astro.request), league.id);
-const latest = (data as { seasons: Array<{ y: number; teams: Record<string, { h: string }> }> }).seasons.at(-1);
+const latest = (ix.ds as { seasons: Array<{ y: number; teams: Record<string, { h: string }> }> }).seasons.at(-1);
 const myIds = new Set(viewerFranchise ? (latest?.teams[viewerFranchise]?.h ?? `slot:${viewerFranchise}`).split('+') : []);
 const mine = (key: string) => key.split('+').some((id) => myIds.has(id));
 

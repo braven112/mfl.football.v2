@@ -30,6 +30,7 @@ import {
 import type { NameEra } from '../../../utils/afl-name-history';
 import { recordBook } from '../../../utils/league-history/records.mjs';
 import { rivalEntries } from '../../../utils/league-history/rivalry.mjs';
+import { teamCareers } from '../../../utils/league-history/team-careers.mjs';
 import PreviousOwners from './PreviousOwners.astro';
 import type { OwnerTenuresFile } from '../../../types/owner-tenures';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
@@ -167,21 +168,29 @@ for (const t of teams) {
 // renders the page exactly as it did before rather than 500ing.
 const fr: any = (franchiseHistory.franchises as any)?.[id!] ?? null;
 
-const totalGames = fr ? fr.careerWins + fr.careerLosses + fr.careerTies : 0;
-const careerRecord = fr
-  ? formatRivalryRecord(fr.careerWins, fr.careerLosses, fr.careerTies)
-  : null;
-const winPct = totalGames
-  ? ((fr.careerWins + fr.careerTies * 0.5) / totalGames).toFixed(3).replace(/^0/, '')
-  : null;
-const ppg = totalGames ? (fr.careerPointsFor / totalGames).toFixed(1) : null;
+// The career line is the franchises index's own (team-careers.mjs), so the card
+// and the page it opens agree. A league with no League History dataset has only
+// the older file, whose yearByYear carries a row for a season before a snap is
+// taken: that one is not a season played.
+const listed = !part && historyData ? teamCareers(historyData).byFranchise.get(id!) : null;
+const career = listed
+  ? { ...listed, playoffs: listed.results.filter((r) => r.madePlayoffs).length }
+  : fr && {
+      wins: fr.careerWins,
+      losses: fr.careerLosses,
+      ties: fr.careerTies,
+      pointsFor: fr.careerPointsFor,
+      seasons: fr.yearByYear.filter((y: any) => y.wins + y.losses + y.ties > 0).length,
+      titles: fr.championships ?? [],
+      playoffs: fr.playoffAppearances,
+    };
 
-// Seasons actually played — yearByYear carries a row for the in-progress
-// season before a snap is taken, and counting it makes a 23-season franchise
-// claim 24.
-const seasonsPlayed = fr
-  ? fr.yearByYear.filter((y: any) => y.wins + y.losses + y.ties > 0).length
-  : 0;
+const totalGames = career ? career.wins + career.losses + career.ties : 0;
+const careerRecord = career ? formatRivalryRecord(career.wins, career.losses, career.ties) : null;
+const winPct = totalGames
+  ? ((career.wins + career.ties * 0.5) / totalGames).toFixed(3).replace(/^0/, '')
+  : null;
+const ppg = totalGames ? (career.pointsFor / totalGames).toFixed(1) : null;
 
 // Only the full page shows Top Rivals; a `part` render skips the work.
 const topRivals: Array<{ opponentId: string; wins: number; losses: number; ties: number; games: number; playoffGames: number }> =
@@ -365,7 +374,7 @@ const hasHighlights = Boolean(
 
     {part !== 'hero' && <slot name="before-career" />}
 
-    {!part && fr && totalGames > 0 && (
+    {!part && totalGames > 0 && (
       <section class="franchise-section career-strip" id="career-record">
         <h2 class="sr-only">All-time record</h2>
         <dl class="career-stats">
@@ -379,11 +388,11 @@ const hasHighlights = Boolean(
           </div>
           <div class="career-stat">
             <dt>Seasons</dt>
-            <dd>{seasonsPlayed}</dd>
+            <dd>{career.seasons}</dd>
           </div>
           <div class="career-stat">
             <dt>Points for</dt>
-            <dd>{Math.round(fr.careerPointsFor).toLocaleString()}</dd>
+            <dd>{Math.round(career.pointsFor).toLocaleString()}</dd>
           </div>
           <div class="career-stat">
             <dt>{pointsPerWeek != null ? 'Per week' : 'Per game'}</dt>
@@ -392,14 +401,14 @@ const hasHighlights = Boolean(
           {showPlayoffApps && (
             <div class="career-stat">
               <dt>Playoff apps</dt>
-              <dd>{fr.playoffAppearances}</dd>
+              <dd>{career.playoffs}</dd>
             </div>
           )}
           {showTitles && (
             <div class="career-stat">
               <dt>Titles</dt>
-              <dd title={fr.championships?.length ? `Champion ${fr.championships.join(', ')}` : undefined}>
-                {fr.championships?.length ?? 0}
+              <dd title={career.titles.length ? `Champion ${career.titles.join(', ')}` : undefined}>
+                {career.titles.length}
               </dd>
             </div>
           )}

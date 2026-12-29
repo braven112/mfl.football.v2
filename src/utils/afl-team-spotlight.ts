@@ -34,7 +34,7 @@
  */
 import type { AwardSlug } from './afl-awards';
 import { getFranchiseTrophyCase } from './afl-awards';
-import { getAflCareerStats } from './afl-career-stats';
+import { teamCareers } from './league-history/team-careers.mjs';
 import { getLeagueBySlug } from '../config/leagues';
 import { loadLeagueData } from './league-data';
 import { pageIcon } from './page-icon';
@@ -288,11 +288,10 @@ export function pickTitleSpotlight(
 
 // ── Playoff streak ──────────────────────────────────────────────────────────
 
-/** One season's playoff outcome, newest first, as franchise-history records it. */
+/** One season's playoff outcome, newest first, as teamCareers lists it. */
 export interface SeasonPlayoffResult {
   year: number;
-  /** franchise-history's `playoffResult`; anything but 'missed' counts. */
-  playoffResult: string;
+  madePlayoffs: boolean;
 }
 
 /**
@@ -303,11 +302,11 @@ export interface SeasonPlayoffResult {
 export function resolveAflStreakSpotlight(
   seasons: SeasonPlayoffResult[]
 ): AflSpotlight | null {
-  if (!seasons.length || seasons[0].playoffResult === 'missed') return null;
+  if (!seasons.length || !seasons[0].madePlayoffs) return null;
 
   let streak = 0;
   for (const season of seasons) {
-    if (season.playoffResult === 'missed') break;
+    if (!season.madePlayoffs) break;
     streak += 1;
   }
   if (streak < 1) return null;
@@ -365,35 +364,16 @@ export function resolveAflRecordSpotlight(
 // ── Chain ───────────────────────────────────────────────────────────────────
 
 /**
- * franchise-history.json is 2.7 MB and only the streak tier needs it, so it is
- * loaded on demand through the league-data loader: the ~80% of franchises
- * holding a trophy resolve at tier 2 and never read it. A checkout without the
- * computed file simply has no streak tier.
+ * The team's career over the seasons its franchise page counts. Loaded on
+ * demand: the ~80% of franchises holding a trophy resolve at tier 2 and never
+ * read it. A checkout without the computed file has no streak tier.
  */
-async function loadPlayoffResults(
-  franchiseId: string
-): Promise<SeasonPlayoffResult[]> {
+async function loadCareer(franchiseId: string) {
   try {
-    const history = (await loadLeagueData(`${getLeagueBySlug('afl-fantasy')!.dataPath}/derived/franchise-history.json`)) as {
-      franchises?: Record<string, { yearByYear?: Array<Record<string, unknown>> }>;
-    } | null;
-    const rows = history?.franchises?.[franchiseId]?.yearByYear ?? [];
-    return rows
-      .filter((r) => {
-        // Skip seasons with no games — franchise-history carries a zeroed row
-        // for the upcoming year, and an unplayed season must not read as a
-        // missed playoff and break a live streak.
-        const games =
-          Number(r.wins ?? 0) + Number(r.losses ?? 0) + Number(r.ties ?? 0);
-        return games > 0;
-      })
-      .map((r) => ({
-        year: Number(r.year),
-        playoffResult: String(r.playoffResult ?? 'missed'),
-      }))
-      .sort((a, b) => b.year - a.year);
+    const data = await loadLeagueData(`${getLeagueBySlug('afl-fantasy')!.dataPath}/derived/league-history.json`);
+    return teamCareers(data).byFranchise.get(franchiseId);
   } catch {
-    return [];
+    return undefined;
   }
 }
 
@@ -421,11 +401,9 @@ export async function resolveAflTeamSpotlight(
   const title = resolveAflTitleSpotlight(franchiseId);
   if (title) return title;
 
-  const streak = resolveAflStreakSpotlight(await loadPlayoffResults(franchiseId));
+  const career = await loadCareer(franchiseId);
+  const streak = resolveAflStreakSpotlight(career?.results ?? []);
   if (streak) return streak;
 
-  return resolveAflRecordSpotlight(
-    franchiseId,
-    (await getAflCareerStats()).byFranchise.get(franchiseId)
-  );
+  return resolveAflRecordSpotlight(franchiseId, career);
 }

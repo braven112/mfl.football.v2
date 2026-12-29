@@ -2,8 +2,7 @@
 /**
  * AFL franchises index — route over the shared franchises index
  * (src/components/shared/franchises/FranchisesIndexPage.astro), which package
- * leagues render too. What stays here is the AFL's own: its career stats
- * source (awards-history era records, src/utils/afl-career-stats.ts), its
+ * leagues render too. What stays here is the AFL's own: its
  * two-conference grouping and title-first sort, and its title badges
  * (AflFranchiseCardBadges).
  */
@@ -12,7 +11,7 @@ import AflFranchiseCardBadges from '../../../components/afl-fantasy/AflFranchise
 import aflConfig from '../../../../data/afl-fantasy/afl.config.json';
 import { getTeamCompetition } from '../../../utils/afl-competition';
 import { getFranchiseTitleProgress, type TitleTypeProgress } from '../../../utils/afl-awards';
-import { getAflCareerStats, type AflCareerStats } from '../../../utils/afl-career-stats';
+import { teamCareers } from '../../../utils/league-history/team-careers.mjs';
 import { getConferenceName, type ConferenceId } from '../../../utils/afl-conference';
 import { buildHistoricalIdentities } from '../../../utils/franchise-eras';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
@@ -23,11 +22,13 @@ import { loadLeagueData } from '../../../utils/league-data';
 // Derived history files, read through the league-data loader
 // (src/utils/league-data.ts) instead of being bundled into the function.
 const AFL_DERIVED = `${getLeagueBySlug('afl-fantasy')!.dataPath}/derived`;
-const [ownerTenures] = await Promise.all([
+const [ownerTenures, historyData] = await Promise.all([
   loadLeagueData<any>(`${AFL_DERIVED}/owner-tenures.json`),
+  loadLeagueData<any>(`${AFL_DERIVED}/league-history.json`),
 ]);
 
-const { byFranchise, yearsCovered } = await getAflCareerStats();
+const { byFranchise, years: yearsCovered } = teamCareers(historyData);
+type AflCareerStats = NonNullable<ReturnType<typeof byFranchise.get>>;
 const firstYear = yearsCovered[0];
 const lastYear = yearsCovered[yearsCovered.length - 1];
 
@@ -73,7 +74,6 @@ function winPct(s: AflCareerStats | null): string {
   return pct.toFixed(3).replace(/^0/, '');
 }
 
-const pointsApproximate = rows.some((r) => r.stats?.pointsApproximate);
 const pointsMissingYears = [
   ...new Set(rows.flatMap((r) => r.stats?.pointsMissingYears ?? [])),
 ].sort((a, b) => a - b);
@@ -113,7 +113,6 @@ const toCard = (r: CardRow): FranchiseCardRow => ({
 });
 
 const notes = [
-  ...(pointsApproximate ? ["Some seasons' points are approximated from per-game averages."] : []),
   ...(pointsMissingYears.length > 0
     ? [
         `MFL has no points data for ${pointsMissingYears.join(', ')}; those seasons count toward records but not points totals.`,

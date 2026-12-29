@@ -23,19 +23,21 @@ import { ALL_TIME_MODES, ALL_TIME_POINTS, ALL_TIME_RATES, ALL_TIME_WEEKS, allTim
 export const FULL_RUN_SEASONS = 5;
 
 /**
- * The seasons that count for a team: its own (team-seasons.mjs), or the
- * franchise page's "All owners" seasons, which the board links to, when its
- * owner has fewer than FULL_RUN_SEASONS.
- * `slotOf(year)` is the franchise id that season was played at.
+ * The seasons that count for a team: its own (team-seasons.mjs), plus every
+ * other owner's at its franchise id when its owner has fewer than
+ * FULL_RUN_SEASONS. An owner who came from another id then has both teams of
+ * the same year (Brandon, 2026-12-26: "count those as well").
+ * `stints` is `[year, franchise id]` for each, oldest first.
  */
 export function countedSeasons(ix, franchiseId) {
   const own = teamSeasons(ix, franchiseId);
   const all = teamSeasons(ix, franchiseId, { ownerOnly: false });
-  const wholeFranchise = own.size < FULL_RUN_SEASONS && all.size > own.size;
-  const counted = wholeFranchise ? all : own;
+  const others = own.size < FULL_RUN_SEASONS ? [...all].filter(([y, f]) => own.get(y) !== f) : [];
+  const wholeFranchise = others.length > 0;
+  const stints = [...own, ...others].sort((a, b) => a[0] - b[0]);
   return {
-    years: [...counted.keys()].sort((a, b) => a - b),
-    slotOf: (year) => counted.get(year),
+    stints,
+    years: [...new Set(stints.map(([y]) => y))],
     wholeFranchise,
     ownerSeasons: own.size,
   };
@@ -77,14 +79,14 @@ export function boardQuery(view) {
  *   view: { mode: string, points: string, weeks: string, rate: string },
  *   positionOf?: (pid: string) => string | null | undefined,
  *   playoffWeeksOf?: (franchiseId: string, years: number[]) => Set<string>,
- * }} input playoffWeeksOf: see allTimeTeam's `playoffWeeks`.
+ * }} input playoffWeeksOf: see allTimeTeam.
  * @returns {Array<{
  *   franchiseId: string, name: string, icon: string | null, rank: number | null, score: number, behind: number,
  *   lineup: Array<{ slot: { key: string, label: string }, player: any }>,
  *   wholeFranchise: boolean, ownerSeasons: number, seasons: number, firstYear: number, lastYear: number,
  * }>} best first; a team with nobody to field has no rank and comes last.
  */
-export function allTimeBoard({ ix, players, slots, view, positionOf, playoffWeeksOf = () => new Set() }) {
+export function allTimeBoard({ ix, players, slots, view, positionOf, playoffWeeksOf }) {
   if (!players?.weeks || !slots?.length) return [];
   // Each team reads only its own rows, not the league's.
   const weeksOf = new Map();
@@ -99,17 +101,17 @@ export function allTimeBoard({ ix, players, slots, view, positionOf, playoffWeek
   const rows = franchiseList(ix.ds)
     .filter((f) => f.active)
     .map(({ franchiseId, name, icon }) => {
-      const { years, slotOf, wholeFranchise, ownerSeasons } = countedSeasons(ix, franchiseId);
+      const { stints, years, wholeFranchise, ownerSeasons } = countedSeasons(ix, franchiseId);
       const lineup =
         allTimeTeam({
           ix,
-          players: { ...players, weeks: years.flatMap((y) => weeksOf.get(`${y}|${slotOf(y)}`) ?? []) },
+          players: { ...players, weeks: stints.flatMap(([y, f]) => weeksOf.get(`${y}|${f}`) ?? []) },
           franchiseId,
           years,
-          slotOf,
+          stints,
           slots,
           positionOf,
-          playoffWeeks: new Set(years.flatMap((y) => [...playoffWeeksOf(slotOf(y), [y])])),
+          playoffWeeksOf,
         })[key] ?? [];
       const score = Math.round(lineup.reduce((n, e) => n + (e.player?.[value] ?? 0), 0) * 100) / 100;
       return {

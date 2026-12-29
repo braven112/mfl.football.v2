@@ -164,7 +164,7 @@ const CHART_W_PHONE = 290;
 // franchise in the latest season, matched against every entity key, so an
 // owner who moved slots still finds every season of theirs.
 const viewerFranchise = franchiseIdForLeague(getAuthUser(Astro.request), league.id);
-const latestSeason = (data as HistoryData).seasons.at(-1);
+const latestSeason = (book.ix.ds as HistoryData).seasons.at(-1);
 const myHolding = viewerFranchise ? (latestSeason?.teams[viewerFranchise]?.h ?? `slot:${viewerFranchise}`) : null;
 const myIds = new Set(myHolding ? myHolding.split('+') : []);
 const mine = (key: string | null | undefined) => !!key && key.split('+').some((id) => myIds.has(id));
