@@ -143,8 +143,8 @@ export function pathClaimErrors(text, { path, self, others, games, related, stre
       const has = (r) => games.some((g) => g.opp === id && g.result === r);
       // "Beat X and fifth place is theirs" or "if they beat X" looks ahead; "they beat X" does not.
       const played = id === path?.next?.opp
-        ? t.replace(new RegExp(`(^|[.!?:;]\\s+|\\b(?:if they|to|would|will|can|could|must|should)\\s+)beat ${at}`, 'gi'), '$1')
-          .replace(new RegExp(`(^|[.!?:;]\\s+)(?:(?:a|another|one more) )?win over ${at}(?= (?:and|would|will|means|makes|gets|puts|sends|gives|is|earns)\\b)`, 'gi'), '$1')
+        ? t.replace(new RegExp(`(^|[.!?:;]\\s+|\\b(?:if they|to|would|will|can|could|must|should)(?: still| just| finally)?\\s+)(?:beat|beating) ${at}`, 'gi'), '$1')
+          .replace(new RegExp(`(^|[.!?:;]\\s+)(?:with )?(?:(?:a|another|one more) )?(?:win|victory) over ${at}(?=,? (?:they|and|would|will|means|makes|gets|puts|sends|gives|is|earns)\\b)`, 'gi'), '$1')
         : t;
       if (new RegExp(`\\b${BEAT} ${at}`, 'i').test(played) && !has('W')) why.push(`says a win over ${n} that did not happen`);
       if (new RegExp(`\\b${LOST} ${at}`, 'i').test(t) && !has('L')) why.push(`says a loss to ${n} that did not happen`);
@@ -153,13 +153,13 @@ export function pathClaimErrors(text, { path, self, others, games, related, stre
   }
 
   const word = '([a-z]+)';
-  const run = new RegExp(`(?:\\b${word} )?\\b(\\d+|[a-z]+)[ -](?:(?:straight|consecutive|in a row)\\b(?! (?:weeks|scores))(?: ${word})?|game (?:${word} )?(streak|run|skid|slide)\\b)`, 'gi');
+  const run = new RegExp(`(?:\\b${word}(?: (?:their|the|its|of|last|past))* )?\\b(\\d+|[a-z]+)[ -](?:(?:straight|consecutive|in a row)\\b(?! (?:weeks|scores))(?: ${word})?|game (?:${word} )?(streak|run|skid|slide)\\b)`, 'gi');
   for (const m of t.matchAll(run)) {
     const count = Number(m[2]) || COUNT.indexOf(m[2].toLowerCase());
     if (count < 2) continue;
     // Only the words around the count say which kind of run it is.
     const near = [m[1], m[3], m[4], m[5]].filter(Boolean).join(' ');
-    const kind = /\b(?:los(?:t|s|ses|ing|e)|defeats|dropped|skid|slide)\b/i.test(near) ? 'L' : /\b(?:won|wins?|winning|victories)\b/i.test(near) ? 'W' : null;
+    const kind = /\b(?:los(?:t|s|ses|ing|ers|e)|defeats|dropped|skid|slide)\b/i.test(near) ? 'L' : /\b(?:won|wins?|winners|winning|victories)\b/i.test(near) ? 'W' : null;
     const most = kind ? streaks[kind] : Math.max(streaks.W, streaks.L);
     if (count > most) why.push(`says ${count} straight${kind ? (kind === 'W' ? ' wins' : ' losses') : ''}; the results show ${most}`);
   }
@@ -172,7 +172,7 @@ export function pathClaimErrors(text, { path, self, others, games, related, stre
   const titleGame = path.steps.some((g) => g.stage === 'game' && (path.status === 'champion' || g.week === path.knockout?.week))
     || (path.status === 'alive' && path.next?.stage === 'game');
   // "the final", not "finally", "final week" or "final score".
-  if (/\bfinals?\b(?! (?:week|weeks|score|stretch|minute|play|tally|total|opponent|obstacle))/i.test(t.replace(/semi-?finals?/gi, ''))
+  if (/\bfinals?\b(?! (?:week|weeks|score|stretch|minute|play|tally|total|opponent|obstacle|game of|game left))/i.test(t.replace(/semi-?finals?/gi, ''))
     && !stages.has('final') && path.next?.stage !== 'semifinal' && !titleGame) why.push('mentions a final this team is not in');
   // "NIT 5th Place" before "NIT", so a bracket is matched by its own words.
   const words = (name) => {
