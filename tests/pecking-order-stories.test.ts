@@ -68,6 +68,11 @@ describe('the repeat check', () => {
   it('passes two recaps that say different things', () => {
     expect(findProblems(new Map([['1', 'Alpha Dogs blew it late.'], ['2', 'A quiet, tidy win for Beta Cats.']]), { names }).size).toBe(0);
   });
+  it('stops a running joke and a box score', () => {
+    const joke = ['Check the lineup page.', 'Somebody open that lineup page!', 'The lineup page exists.'];
+    expect([...findProblems(new Map(joke.map((t, i) => [String(i), t])), { names }).keys()]).toEqual(['2']);
+    expect(findProblems(new Map([['1', 'Won 120 to 90 with 27 and 25 from two backs.']]), { names }).get('1')![0]).toMatch(/box score/);
+  });
   it('accepts a rounded number and refuses an invented one', () => {
     expect(unsupportedNumbers('Won 150 to 112, by 41.', '150.24 to 112.03 (margin 41.57)')).toEqual([]);
     expect(unsupportedNumbers('Scored 163.', '150.24')).toEqual(['163']);

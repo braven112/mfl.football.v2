@@ -243,7 +243,9 @@ function factsOf(s, nameOf, angle) {
     const b = s.brackets.find((x) => x.week === g.week);
     out.push(`This week: ${VERB[g.result]} ${nameOf(g.opp)}, ${f2(g.mine)} to ${f2(g.theirs)} (margin ${f2(Math.abs(g.mine - g.theirs))})${b ? `, ${roundText(b)}` : ''}.`);
   }
-  if (Number.isFinite(s.score) && s.weekRank) {
+  // A middling week's rank is not a story; handed over, it gets recited.
+  const notable = s.isHigh || s.isLow || s.weekRank <= 3 || s.weekRank > s.size - 3 || angle === 'lucky' || angle === 'unlucky' || !s.games.length;
+  if (Number.isFinite(s.score) && s.weekRank && notable) {
     const extreme = s.isHigh ? '; their highest score of the season' : s.isLow ? '; their lowest score of the season' : '';
     out.push(`Their ${f2(s.score)} was number ${s.weekRank} of ${s.size} in scoring this week${extreme}.`);
   }
@@ -268,7 +270,7 @@ function factsOf(s, nameOf, angle) {
     if (BENCH.has(angle) && l.swap && l.swap.gain >= 5) {
       const lost = s.game?.result === 'L';
       const margin = s.game ? Math.abs(s.game.mine - s.game.theirs) : 0;
-      const effect = lost ? (l.swap.gain > margin ? ' That swap wins the game.' : ' That swap does not change the result.') : '';
+      const effect = lost ? (l.swap.gain > margin ? ' (enough to turn the loss into a win)' : ' (not enough to change the result)') : '';
       out.push(`On the bench: ${withPoints(l.swap.in)}, behind starter ${withPoints(l.swap.out)}.${effect}`);
     }
   }
@@ -319,6 +321,18 @@ function phrases(text, names) {
   return out;
 }
 
+/** Neighboring words that both carry meaning: how a joke or a stock line repeats ("lineup page"). */
+function wordPairs(text, names) {
+  const out = new Set();
+  for (const words of pieces(text, names)) {
+    for (let i = 0; i + 1 < words.length; i++) {
+      if (words[i].length > 3 && words[i + 1].length > 3 && !FILLER.has(words[i]) && !FILLER.has(words[i + 1])) out.add(`${words[i]} ${words[i + 1]}`);
+    }
+  }
+  return out;
+}
+const FILLER = new Set('that this with from they them their then than have been were what when while just only into over still even points week'.split(' '));
+
 /** A recap that only restates the heading its card already sits under. */
 const STATUS_LINE = /\b(?:out of|in|still in|alive in)\s+the\s+(?:title|championship|playoff)\s+(?:hunt|race|picture|mix)\b/i;
 
@@ -348,6 +362,8 @@ export function unsupportedNumbers(text, source) {
  */
 export function findProblems(recaps, { names, previous = new Map(), sourceOf = () => null }) {
   const cuts = [...new Set(names)].filter((n) => n && n.length > 2).sort((a, b) => b.length - a.length);
+  const stock = new Map();
+  const stockCap = Math.max(2, Math.ceil(recaps.size / 8));
   const seen = new Set();
   const problems = new Map();
   for (const [fid, text] of recaps) {
@@ -362,6 +378,11 @@ export function findProblems(recaps, { names, previous = new Map(), sourceOf = (
       for (const p of mine) if (before.has(p)) why.push(`repeats last week's recap: "${p}"`);
     }
     for (const p of mine) seen.add(p);
+    for (const pair of wordPairs(text, cuts)) {
+      const n = (stock.get(pair) ?? 0) + 1;
+      stock.set(pair, n);
+      if (n > stockCap) why.push(`"${pair}" is already in ${n - 1} other recaps`);
+    }
     if (STATUS_LINE.test(text)) why.push('states playoff status the page heading already states');
     const bare = cuts.reduce((t, n) => t.split(n).join(' '), text);
     if (numberCount(bare) > MAX_NUMBERS) why.push(`reads like a box score: ${numberCount(bare)} numbers, at most ${MAX_NUMBERS}`);
