@@ -50,7 +50,7 @@ import {
   recapProblems,
   getRewritePrompt,
 } from './lib/pecking-order-ai.mjs';
-import { buildTeamStories } from './lib/pecking-order-stories.mjs';
+import { FACT, buildTeamStories, plainRecap } from './lib/pecking-order-stories.mjs';
 import {
   computePeckingOrder,
   attachTrend,
@@ -160,7 +160,7 @@ async function tryLoadJSON(p) {
  * resolves the AFL's division to its conference display name, so a division
  * heading can say which half of the league it belongs to.
  */
-async function loadTeamsConfig(league) {
+export async function loadTeamsConfig(league) {
   const cfg = await loadJSON(path.join(projectRoot, ...league.configPath.split('/')));
   const teams = new Map();
   for (const t of cfg.teams) {
@@ -766,7 +766,12 @@ async function applySchefterVoice(issue, teams, league, { topN = null, stories, 
       for (const fid of problems.keys()) if (again?.blurbs?.[fid]) aiOutput.blurbs = { ...aiOutput.blurbs, [fid]: again.blurbs[fid] };
       problems = check();
     }
-    for (const [fid, why] of problems) console.warn(`  [warn] ${fid} still has a problem: ${why.join('; ')}`);
+    for (const [fid, why] of problems) {
+      console.warn(`  [warn] ${fid} still has a problem: ${why.join('; ')}`);
+      // A repeated phrase can run; a wrong fact cannot.
+      const plain = why.some((w) => w.startsWith(FACT)) && plainRecap(stories.get(fid), teams.get(fid)?.name);
+      if (plain) aiOutput.blurbs = { ...aiOutput.blurbs, [fid]: plain };
+    }
   } catch (err) {
     console.warn(`  [warn] AI call failed (${err.message}). Keeping templated voice.`);
     if (!aiOutput) return issue;

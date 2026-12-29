@@ -14,7 +14,7 @@ import { toChatPlainText } from '../../src/utils/chat-plain-text.mjs';
 import { capSentences, LEDE_MAX_SENTENCES } from '../../src/utils/pecking-order-lede.mjs';
 import { spellOutShorthand, streakCoversRecord } from '../../src/utils/pecking-order-wording.mjs';
 import { checkRankClaims } from '../../src/utils/pecking-order-claims.mjs';
-import { findProblems, storyLines } from './pecking-order-stories.mjs';
+import { FACT, findProblems, storyLines } from './pecking-order-stories.mjs';
 
 // ─── Quality-gate constants ────────────────────────────────────────
 
@@ -346,6 +346,7 @@ export function recapProblems({ blurbs, rows, rankRows = rows, teams, stories, p
     if (text) {
       recaps.set(r.franchiseId, text);
       errs.push(...checkRankClaims(text, r.franchiseId, claimRows).errors);
+      errs.push(...(stories?.get(r.franchiseId)?.check?.(text) ?? []).map((e) => FACT + e));
       if (claimsLiveTitleHunt(text, playoffs, r.franchiseId)) errs.push('puts an eliminated team in the title hunt');
     }
     if (errs.length) problems.set(r.franchiseId, errs);

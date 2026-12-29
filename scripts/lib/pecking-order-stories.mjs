@@ -14,7 +14,8 @@
  *
  * Pure functions; scripts/generate-pecking-order.mjs loads the files.
  */
-import { asWeeks, bracketGamesFor, knockoutOf } from '../../src/utils/pecking-order-playoffs.mjs';
+import { asWeeks, bracketGamesFor } from '../../src/utils/pecking-order-playoffs.mjs';
+import { gameText, pathClaimErrors, pathLines, playoffPath, recentStreak } from '../../src/utils/playoff-path.mjs';
 import { scoreResult } from '../../src/utils/game-results.mjs';
 
 const toArray = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]);
@@ -149,14 +150,17 @@ export function buildTeamStories({ rankings, teams, pairings, weeklyResults, raw
   const size = thisWeek.length;
 
   const ladder = Object.entries(playoffs?.points ?? {}).map(([id, n]) => [id, Number(n)]).sort((a, b) => b[1] - a[1]);
+  const allBrackets = [...new Set(playoffs && !playoffs.ordered && feed ? [...teams.keys()].flatMap((id) => bracketGamesFor(feed, id).map((b) => b.name)) : [])];
   const drafts = rankings.map((row) => {
     const fid = row.franchiseId;
     const games = gamesOf(fid, pairings, scores, week);
     const played = games.filter((g) => g.week === week);
-    const brackets = playoffs && feed ? bracketGamesFor(feed, fid) : [];
+    // How the team got here comes from the bracket results, and only from there.
+    const inBrackets = playoffs && !playoffs.ordered && feed;
+    const brackets = inBrackets ? bracketGamesFor(feed, fid) : [];
+    const route = inBrackets ? playoffPath({ leagueSlug, feed, weeklyResults, week, fid }) : null;
     const nextGame = pairings.get(week + 1)?.find((g) => g.some((x) => x.id === fid));
     const nextId = nextGame?.find((x) => x.id !== fid)?.id;
-    const nextBracket = brackets.find((b) => b.week === week + 1);
     const totals = [...scores].filter(([w]) => w <= week).map(([, t]) => Number(t[fid])).filter((n) => Number.isFinite(n) && n > 0);
     const score = Number(scores.get(week)?.[fid]);
     const lastScore = Number(scores.get(week - 1)?.[fid]);
@@ -179,18 +183,20 @@ export function buildTeamStories({ rankings, teams, pairings, weeklyResults, raw
       isHigh: totals.length >= 6 && score === Math.max(...totals),
       isLow: totals.length >= 6 && score === Math.min(...totals),
       lineup: lineupOf(rawWeek, fid, meta),
+      route,
       champion: playoffs?.champion === fid,
       alive: Boolean(playoffs && !playoffs.ordered && !playoffs.champion && playoffs.teams.includes(fid)),
-      knockout: playoffs && !playoffs.ordered && feed ? knockoutOf({ leagueSlug, feed, weeklyResults, week, fid }) : null,
-      next: nextId ? { id: nextId, name: nameOf(nextId), bracket: nextBracket } : null,
+      knockout: route?.knockout ? { ...route.knockout } : null,
+      next: nextId ? { id: nextId, name: nameOf(nextId) } : null,
       points: playoffs?.points?.[fid] ?? null,
       place: place + 1,
-      above: place > 0 ? { name: nameOf(ladder[place - 1][0]), gap: ladder[place - 1][1] - ladder[place][1] } : null,
+      above: place > 0 ? { id: ladder[place - 1][0], name: nameOf(ladder[place - 1][0]), gap: ladder[place - 1][1] - ladder[place][1] } : null,
       jump: Number.isFinite(lastScore) && lastScore > 0 ? score - lastScore : 0,
       recentScores: [...scores].filter(([w, t]) => w <= week && w > week - 5 && Number(t[fid]) > 0).sort((a, b) => a[0] - b[0]).map(([w, t]) => [w, Number(t[fid])]),
       record: recordOf(games.filter((g) => g.week < firstBracketWeek)),
       hasBracket: brackets.length > 0,
       earlier: games.filter((g) => g.week < week && g.week >= week - 4 && !brackets.some((b) => b.week === g.week)),
+      allGames: games,
       metNext: nextId ? games.filter((g) => g.opp === nextId) : [],
       lastBlurb: before.get(fid)?.blurb ?? null,
     };
@@ -210,7 +216,28 @@ export function buildTeamStories({ rankings, teams, pairings, weeklyResults, raw
     used.set(pick.key, (used.get(pick.key) ?? 0) + 1);
     chosen.set(s.fid, pick);
   }
-  return new Map(drafts.map((s) => [s.fid, { angle: chosen.get(s.fid).key, angleLine: chosen.get(s.fid).line, facts: factsOf(s, nameOf, chosen.get(s.fid).key), names: properNames(s) }]));
+  return new Map(drafts.map((s) => [s.fid, { angle: chosen.get(s.fid).key, angleLine: chosen.get(s.fid).line, facts: factsOf(s, nameOf, chosen.get(s.fid).key), names: properNames(s), plain: plainOf(s, nameOf), check: checkerFor(s, teams, allBrackets) }]));
+}
+
+function plainOf(s, nameOf) {
+  if (!s.game) return s.points != null ? `scored ${f2(s.score)} this week and are number ${s.place} in the playoff race.` : null;
+  const next = s.route?.next;
+  return `${VERB[s.game.result]} ${nameOf(s.game.opp)}, ${Math.round(s.game.mine)} to ${Math.round(s.game.theirs)}.${next?.opp ? ` They play ${nameOf(next.opp)} in ${gameText(next)} next week.` : ''}`;
+}
+
+/** `(text) => string[]`: claims in a recap that the results do not support. */
+function checkerFor(s, teams, brackets) {
+  const names = (t) => [t.name, t.nameMedium];
+  const facts = {
+    path: s.route,
+    self: names(teams.get(s.fid)),
+    others: [...teams].filter(([id]) => id !== s.fid).map(([id, t]) => ({ id, names: names(t) })),
+    games: s.allGames,
+    related: new Set([...s.games, ...s.earlier, ...s.brackets, s.next && { opp: s.next.id }, s.above && { opp: s.above.id }].filter(Boolean).map((g) => g.opp)),
+    longestStreak: recentStreak(s.allGames),
+    brackets,
+  };
+  return (text) => pathClaimErrors(text, facts);
 }
 
 /** Player and bracket names a recap may carry: sharing one is not a repeat. */
@@ -219,14 +246,6 @@ const properNames = (s) => [
     .filter(Boolean).flatMap((p) => [playerLabel(p.meta), playerLabel(p.meta).replace(/^[A-Z]+, /, '')]),
   ...s.brackets.flatMap((b) => [b.name, b.name.replace(/ (?:Game|Championship)$/, '')]),
 ];
-
-/** "a semifinal of the NL Championship", "the AFL 3rd Place Game". */
-function roundText(b) {
-  if (b.rounds === 1) return `the ${b.name}`;
-  if (b.round === b.rounds) return `the final of the ${b.name}`;
-  if (b.round === b.rounds - 1) return `a semifinal of the ${b.name}`;
-  return `round ${b.round} of ${b.rounds} of the ${b.name}`;
-}
 
 /**
  * Lineup facts go only to the teams whose angle is about the lineup. Handed to
@@ -239,9 +258,10 @@ const NEXT = new Set(['title-game', 'next-game', 'week-after']);
 
 function factsOf(s, nameOf, angle) {
   const out = [];
+  if (s.route) out.push(`HOW THEY GOT HERE (exact; never contradict or add to it): ${pathLines(s.route, nameOf).join(' ')}`);
   for (const g of s.games) {
-    const b = s.brackets.find((x) => x.week === g.week);
-    out.push(`This week: ${VERB[g.result]} ${nameOf(g.opp)}, ${f2(g.mine)} to ${f2(g.theirs)} (margin ${f2(Math.abs(g.mine - g.theirs))})${b ? `, ${roundText(b)}` : ''}.`);
+    const step = s.route?.steps.find((x) => x.week === g.week);
+    out.push(`This week: ${VERB[g.result]} ${nameOf(g.opp)}, ${f2(g.mine)} to ${f2(g.theirs)} (margin ${f2(Math.abs(g.mine - g.theirs))})${step ? `, ${gameText(step)}` : ''}.`);
   }
   // A middling week's rank is not a story; handed over, it gets recited.
   const notable = s.isHigh || s.isLow || s.weekRank <= 3 || s.weekRank > s.size - 3 || angle === 'lucky' || angle === 'unlucky' || !s.games.length;
@@ -250,14 +270,6 @@ function factsOf(s, nameOf, angle) {
     out.push(`Their ${f2(s.score)} was number ${s.weekRank} of ${s.size} in scoring this week${extreme}.`);
   }
   if (s.previousStreak >= 3) out.push(`That ended a streak of ${s.previousStreak} straight ${s.game.result === 'L' ? 'wins' : 'losses'}.`);
-  const earlier = s.brackets.filter((b) => b.week < s.week && b.opp);
-  for (const b of earlier) out.push(`Week ${b.week}: ${VERB[b.result] ?? 'played'} ${nameOf(b.opp)}, ${f2(b.mine)} to ${f2(b.theirs)} (margin ${f2(Math.abs(b.mine - b.theirs))}), ${roundText(b)}.`);
-  const seed = s.brackets.find((b) => b.seed)?.seed;
-  if (seed) out.push(`Seeded number ${seed} in ${s.brackets.find((b) => b.seed).name}.`);
-  if (s.champion) out.push('They are the champions.');
-  else if (s.alive) out.push('They are still playing for the championship.');
-  else if (s.knockout) out.push(`Their title run ended in Week ${s.knockout.week} against ${s.knockout.oppName}, not before.`);
-  else if (s.brackets.length) out.push('They never had a place in the title bracket: do not say a title run ended.');
   if (s.record) out.push(`${s.hasBracket ? 'Regular-season' : 'Season'} record: ${s.record}.`);
   if (s.earlier.length) out.push(`Before that: ${s.earlier.map((g) => `Week ${g.week} ${VERB[g.result]} ${nameOf(g.opp)}, ${f2(g.mine)} to ${f2(g.theirs)}`).join('; ')}.`);
   if (!s.games.length && s.recentScores.length) out.push(`Scores, week by week: ${s.recentScores.map(([w, n]) => `Week ${w} ${f2(n)}`).join('; ')}.`);
@@ -276,10 +288,18 @@ function factsOf(s, nameOf, angle) {
   }
   if (s.next && NEXT.has(angle)) {
     const met = s.metNext.at(-1);
-    out.push(`Next week: ${s.next.name}${s.next.bracket ? `, ${roundText(s.next.bracket)}` : ''}.${met ? ` They last met in Week ${met.week}: ${VERB[met.result]} them, ${f2(met.mine)} to ${f2(met.theirs)}.` : ''}`);
+    out.push(`Next week: ${s.next.name}.${met ? ` They last met in Week ${met.week}: ${VERB[met.result]} them, ${f2(met.mine)} to ${f2(met.theirs)}.` : ''}`);
   }
   if (s.lastBlurb) out.push(`Last week's recap, do not reuse its wording or its point: "${s.lastBlurb}"`);
   return out;
+}
+
+/**
+ * The week in one plain sentence or two, straight from the results. It runs
+ * when the writer still has a fact wrong after its rewrites.
+ */
+export function plainRecap(story, name) {
+  return story.plain ? `${name} ${story.plain}` : null;
 }
 
 /** The TEAM STORIES section of the fact sheet. */
@@ -336,6 +356,9 @@ const FILLER = new Set('that this with from they them their then than have been 
 /** A recap that only restates the heading its card already sits under. */
 const STATUS_LINE = /\b(?:out of|in|still in|alive in)\s+the\s+(?:title|championship|playoff)\s+(?:hunt|race|picture|mix)\b/i;
 
+/** Marks a reason that is a wrong fact, which must never publish. */
+export const FACT = 'wrong fact: ';
+
 /** More numbers than this and a recap is a box score. */
 export const MAX_NUMBERS = 3;
 const numberCount = (t) => [...t.matchAll(/\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)*/g)].length;
@@ -387,7 +410,7 @@ export function findProblems(recaps, { names, previous = new Map(), sourceOf = (
     const bare = cuts.reduce((t, n) => t.split(n).join(' '), text);
     if (numberCount(bare) > MAX_NUMBERS) why.push(`reads like a box score: ${numberCount(bare)} numbers, at most ${MAX_NUMBERS}`);
     const source = sourceOf(fid);
-    if (source) for (const n of unsupportedNumbers(text, source)) why.push(`${n} is not in this team's facts`);
+    if (source) for (const n of unsupportedNumbers(text, source)) why.push(`${FACT}${n} is not in this team's facts`);
     if (why.length) problems.set(fid, why);
   }
   return problems;

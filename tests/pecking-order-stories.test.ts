@@ -42,10 +42,10 @@ describe('team stories', () => {
 
   it('dates a title run to the week it ended, and only for a team that had one', async () => {
     const { stories, issue } = await storiesFor('afl-fantasy', 16);
-    const ended = [...stories.values()].flatMap((s) => s.facts).filter((f: string) => f.startsWith('Their title run ended'));
+    const ended = [...stories.values()].flatMap((s) => s.facts).filter((f: string) => f.includes('That game ended their title run'));
     // Eight started, two are left.
     expect(ended).toHaveLength(6);
-    for (const fid of issue.playoffs.teams) expect(stories.get(fid)!.facts).toContain('They are still playing for the championship.');
+    for (const fid of issue.playoffs.teams) expect(stories.get(fid)!.facts).toContainEqual(expect.stringContaining('the winner is the champion'));
   });
 });
 
@@ -97,7 +97,7 @@ describe('streaks count playoff games', () => {
   it('a team knocked out last week is not on a winning streak', async () => {
     // MFL's own strk stops at the end of the regular season.
     const { issue, stories } = await storiesFor('afl-fantasy', 16);
-    const out = issue.rankings.filter((r: any) => stories.get(r.franchiseId)!.facts.some((f: string) => f.includes('title run ended in Week 16')));
+    const out = issue.rankings.filter((r: any) => stories.get(r.franchiseId)!.facts.some((f: string) => /Week 16:.*That game ended/.test(f)));
     expect(out).toHaveLength(2);
     for (const r of out) expect(r.blurb).not.toMatch(/winning streak/);
   });
