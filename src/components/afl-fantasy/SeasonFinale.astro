@@ -81,7 +81,7 @@ const mid = BASE - (BASE - TOP) / 2;
       The money winners
     </h2>
     <div class="ui-card sf-champ">
-      <div class="sf-badge" role="img" aria-label={`${year} Premier League champion badge`} set:html={premierBadge} />
+      <div class="sf-medal" role="img" aria-label={`${year} Premier League champion badge`} set:html={premierBadge} />
       {champions.map((r) => (
         <div class="sf-champ__team">
           <img src={team(r.franchiseId).icon} alt="" width="72" height="72" />
@@ -116,7 +116,7 @@ const mid = BASE - (BASE - TOP) / 2;
       The D-League champion
     </h2>
     <div class="ui-card sf-champ">
-      <div class="sf-badge sf-badge--small" role="img" aria-label={`${year} D-League champion badge`} set:html={dleagueBadge} />
+      <div class="sf-medal sf-medal--small" role="img" aria-label={`${year} D-League champion badge`} set:html={dleagueBadge} />
       {finale.dleagueChampions.map((r) => (
         <div class="sf-champ__team">
           <img src={team(r.franchiseId).icon} alt="" width="72" height="72" loading="lazy" />
@@ -147,7 +147,7 @@ const mid = BASE - (BASE - TOP) / 2;
                 <a href={href(r.franchiseId)}>{team(r.franchiseId).name}</a>
                 <span class="sf-sub">{ordinal(r.place)} in the {m.from}, {record(r.allPlay)}</span>
               </span>
-              <span class={`sf-how sf-how--${m.dir}`}>{m.how[r.how]}</span>
+              <span class={`ui-badge ui-badge--${m.dir === 'up' ? 'success' : 'error'} sf-how`}>{m.how[r.how]}</span>
             </li>
           ))}
         </ul>
@@ -267,9 +267,9 @@ const mid = BASE - (BASE - TOP) / 2;
 .sf-arrow--down { color: var(--color-error-dark); }
 
 .sf-champ { padding: var(--spacing-lg) var(--spacing-md); display: grid; gap: var(--spacing-md); justify-items: center; }
-.sf-badge { width: min(190px, 52vw); }
-.sf-badge--small { width: min(140px, 40vw); }
-.sf-badge :global(svg) { display: block; width: 100%; height: auto; }
+.sf-medal { width: min(190px, 52vw); }
+.sf-medal--small { width: min(140px, 40vw); }
+.sf-medal :global(svg) { display: block; width: 100%; height: auto; }
 .sf-champ__team { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--spacing-md); }
 .sf-champ__team img { width: 64px; height: 64px; object-fit: contain; }
 .sf-champ__name { font-size: var(--font-size-xl); line-height: 1.1; overflow-wrap: anywhere; }
@@ -283,17 +283,7 @@ const mid = BASE - (BASE - TOP) / 2;
 .sf-place { flex: none; width: 1.4ch; font-family: var(--font-display); font-size: var(--font-size-xl); font-variant-numeric: tabular-nums; }
 .sf-prize { font-size: var(--font-size-lg); font-variant-numeric: tabular-nums; color: var(--afl-gold-text, var(--page-text)); }
 .sf-prize--big { font-size: var(--font-size-2xl); }
-.sf-how {
-  flex: none;
-  max-width: 7.5rem;
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  text-align: center;
-}
-.sf-how--up { background: var(--badge-success-bg); color: var(--badge-success-text); }
-.sf-how--down { background: var(--badge-error-bg); color: var(--badge-error-text); }
+.sf-how { flex: none; padding: 0.2rem 0.55rem; font-size: var(--font-size-xs); }
 
 .sf-plate { padding: var(--spacing-xl) var(--spacing-md); display: grid; gap: var(--spacing-sm); justify-items: center; text-align: center; }
 .sf-plate img { width: 96px; height: 96px; object-fit: contain; }

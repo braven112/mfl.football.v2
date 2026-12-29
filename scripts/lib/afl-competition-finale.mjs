@@ -392,13 +392,14 @@ export function unsupportedNumbers(text, factSheet) {
   return numbersIn(text).filter((n) => !facts.has(n));
 }
 
-const cleanCopy = (v) => String(v ?? '').replace(/<[^>]*>/g, '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+const cleanCopy = (v) => String(v ?? '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 
 /** Why each part of a draft cannot run: part → reasons. Empty = clean. */
 export function finaleProblems(ai, finale, factSheet) {
   const problems = new Map();
   const add = (part, why) => problems.set(part, [...(problems.get(part) ?? []), why]);
-  const checkNumbers = (part, text) => {
+  const checkText = (part, text) => {
+    if (/[<>]/.test(text)) add(part, 'has HTML in it; every field is plain text');
     const bad = unsupportedNumbers(text, factSheet);
     if (bad.length) add(part, `these numbers are not in the fact sheet: ${bad.join(', ')}`);
   };
@@ -406,7 +407,7 @@ export function finaleProblems(ai, finale, factSheet) {
     const text = cleanCopy(ai?.[part]);
     if (!text) add(part, 'missing');
     else if (text.length > max) add(part, `longer than ${max} characters`);
-    checkNumbers(part, text);
+    checkText(part, text);
   }
   const mustName = {
     money: finale.money,
@@ -423,7 +424,7 @@ export function finaleProblems(ai, finale, factSheet) {
     }
     const missing = mustName[part].map((r) => finale.teams[r.franchiseId].name).filter((n) => !text.includes(n));
     if (missing.length) add(part, `never names ${missing.join(', ')}`);
-    checkNumbers(part, text);
+    checkText(part, text);
   }
   return problems;
 }

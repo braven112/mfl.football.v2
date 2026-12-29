@@ -96,6 +96,10 @@ describe('the finale copy', () => {
     expect(merged.stories.up).toEqual(plain.stories.up);
   });
 
+  it('rejects HTML, since the page prints every field as text', () => {
+    expect([...finaleProblems({ ...plainFinale(f), lede: '<p>Club 0001 won.</p>' }, f, facts).keys()]).toEqual(['lede']);
+  });
+
   it('announces in one sentence that ends in the link', () => {
     const text = buildGroupMeAnnouncement({ year: 2030, week: 17, finale: f }, new Map(), ALL_LEAGUES.find((l) => l.slug === 'afl-fantasy'));
     expect(text).toContain('Club 0001 on top');
