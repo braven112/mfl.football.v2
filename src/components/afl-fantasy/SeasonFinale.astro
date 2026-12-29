@@ -213,11 +213,17 @@ const mid = BASE - (BASE - TOP) / 2;
     {rename.pastNames.length > 0 && (
       <div class="ui-card sf-block">
         <h3 class="sf-h3">Names last place has earned</h3>
-        <ol class="sf-plain">
+        <ol class="sf-names">
+          <li>
+            <span class="sf-names__blank" aria-hidden="true">?</span>
+            <p class="sf-names__cap"><strong>To be named</strong><span class="sf-num">{next}</span></p>
+          </li>
           {[...rename.pastNames].reverse().map((n) => (
-            <li><span>{n.name}</span><span class="sf-num">{n.year}</span></li>
+            <li>
+              {n.banner && <img src={n.banner} alt="" width="950" height="158" loading="lazy" />}
+              <p class="sf-names__cap"><strong>{n.name}</strong><span class="sf-num">{n.year}</span></p>
+            </li>
           ))}
-          <li class="sf-plain__next"><span>To be named</span><span class="sf-num">{next}</span></li>
         </ol>
       </div>
     )}
@@ -319,6 +325,19 @@ const mid = BASE - (BASE - TOP) / 2;
 .sf-plain li { display: flex; justify-content: space-between; gap: var(--spacing-md); padding: 0.55rem 0; }
 .sf-plain li + li { border-top: 1px solid var(--content-border); }
 .sf-num { flex: none; color: var(--content-text-muted); font-variant-numeric: tabular-nums; }
-.sf-plain__next { font-weight: 700; }
+.sf-names { display: grid; gap: var(--spacing-lg); }
+.sf-names li { display: grid; gap: var(--spacing-xs); }
+.sf-names img { display: block; width: 100%; height: auto; }
+.sf-names__blank {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 950 / 158;
+  border: 2px dashed var(--content-border);
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-size: var(--font-size-2xl);
+  color: var(--content-text-muted);
+}
+.sf-names__cap { display: flex; justify-content: space-between; gap: var(--spacing-md); }
 .sf-foot { font-size: var(--font-size-sm); color: var(--content-text-muted); }
 </style>

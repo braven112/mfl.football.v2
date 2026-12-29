@@ -3,13 +3,14 @@
  * the Premier League / D-League recap, and Week 18 columns are off unless a
  * league lists them.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  buildCompetitionFinale, finaleFacts, finaleProblems, mergeFinaleCopy, plainFinale, splitPrizes, unsupportedNumbers,
+  buildCompetitionFinale, finaleFacts, finaleProblems, lastPlaceNames, mergeFinaleCopy, plainFinale, splitPrizes, unsupportedNumbers,
 } from '../scripts/lib/afl-competition-finale.mjs';
 import { buildGroupMeAnnouncement, seasonFinaleWeek } from '../scripts/generate-pecking-order.mjs';
 import { getLeagueBySlug } from '../src/config/leagues';
+import aflConfig from '../data/afl-fantasy/afl.config.json';
 import { ALL_LEAGUES } from '../src/config/leagues-data.mjs';
 import { schefterArticleDispatches, week18Allows } from '../src/utils/sync-cadence';
 import { resolvePeckingOrderLanding, type LandingIssue } from '../src/utils/pecking-order-landing';
@@ -66,6 +67,13 @@ describe('the finale snapshot', () => {
 
   it('keeps the last-place team’s name, which is about to change', () => {
     expect(build().teams['0024']).toEqual({ name: 'Club 0024', icon: '/0024.png' });
+  });
+
+  it('shows every last-place name with the banner it wore', () => {
+    const names = lastPlaceNames(aflConfig.teams, 2026);
+    expect(names.length).toBeGreaterThanOrEqual(7);
+    for (const n of names) expect(existsSync(`public${n.banner}`), `${n.year} ${n.name}`).toBe(true);
+    expect(lastPlaceNames(aflConfig.teams, 2020).map((n) => n.year)).toEqual([2019, 2020]);
   });
 
   it('splits the money on a prize tie, including one for the last paid place', () => {

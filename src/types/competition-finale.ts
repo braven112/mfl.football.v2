@@ -58,7 +58,7 @@ export interface CompetitionFinale {
     bench: { total: number; rank: number; of: number; worst: { week: number; points: number } } | null;
     leaders: Array<{ label: string; starts: number; points: number }>;
     escaped: { franchiseId: string; allPlay: AllPlayRecord; points: number };
-    pastNames: Array<{ name: string; year: number }>;
+    pastNames: Array<{ name: string; year: number; banner?: string }>;
   };
   /** Names and art as they were: the last-place team's name changes after this runs. */
   teams: Record<string, { name: string; icon: string }>;

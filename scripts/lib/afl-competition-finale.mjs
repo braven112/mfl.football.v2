@@ -146,13 +146,13 @@ function leadersOf(rawWeekly, franchiseId, players, throughWeek) {
     .slice(0, 3);
 }
 
-/** Every name a last-place finish has put on a team, oldest first, from the team config's rebrand tags. */
+/** Every name a last-place finish has put on a team, with its banner, oldest first, from the team config's rebrand tags. */
 export function lastPlaceNames(configTeams, year) {
   return configTeams
     .flatMap((t) => [
-      ...toArray(t.history).filter((e) => e.rebrand?.reason === 'last-place').map((e) => ({ name: e.name, year: e.yearStart })),
+      ...toArray(t.history).filter((e) => e.rebrand?.reason === 'last-place').map((e) => ({ name: e.name, year: e.yearStart, banner: e.banner })),
       ...(t.currentRebrand?.reason === 'last-place'
-        ? [{ name: t.name, year: Math.max(0, ...toArray(t.history).map((e) => e.yearEnd ?? 0)) + 1 }]
+        ? [{ name: t.name, year: Math.max(0, ...toArray(t.history).map((e) => e.yearEnd ?? 0)) + 1, banner: t.banner }]
         : []),
     ])
     .filter((e) => e.year <= year)
