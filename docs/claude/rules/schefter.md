@@ -1775,6 +1775,31 @@ The Pecking Order and Gauntlet GroupMe posts name one hook and link the
 column; the column does the talking. Never re-tell the column in the chat
 (`tests/groupme-one-sentence-promos.test.ts`).
 
+## Every recap is about its team (Dec 2026)
+
+Owner's rule, a core tenet of every league's column: "each short recap to be
+unique and relevant to the team ... so it feels like a real person wrote it."
+The 2026 Week 16 AFL Pecking Order told 21 of 22 eliminated teams they were
+"out of the title hunt", because the fact sheet gave the writer a stats row,
+that label, and an instruction to say it.
+
+- **Give the writer a story, not a stats row.** `buildTeamStories`
+  (`scripts/lib/pecking-order-stories.mjs`) hands each team its game, how its
+  title run ended, its lineup, what is next, and last week's recap.
+- **Code picks the angle.** No angle covers more than about an eighth of the
+  teams, so the column cannot settle on one point.
+- **A recap never restates its heading.** The page already prints the playoff
+  status over each group.
+- **Check, then rewrite.** `recapProblems` names every recap that shares four
+  words in a row with another team or with last week, states the status, or
+  uses a number its own facts lack. Only those go back to the writer.
+- **MFL freezes `strk` after the regular season**, so a playoff streak is
+  counted from the games (`deriveStreak`).
+
+Preview the writer without publishing: dispatch `schefter-articles.yml` with
+`type: pecking-order`, `week`, `dry_run: true`, and `lore_ref` for a prompt
+branch. Tests: `tests/pecking-order-stories.test.ts`.
+
 ## Every column renders in 1-2 sentence paragraphs (Nov 2026)
 
 Owner's call: the previews read as a wall of text on a phone, and he then

@@ -40,6 +40,15 @@ on:
         required: false
         type: boolean
         default: false
+      dry_run:
+        description: "Pecking Order only: print the column to the log. Nothing is committed or announced"
+        required: false
+        type: boolean
+        default: false
+      lore_ref:
+        description: "Branch of the private beat-reporter repo to read prompts from (blank = its default branch)"
+        required: false
+        type: string
 
 concurrency:
   group: schefter-articles
@@ -82,6 +91,7 @@ jobs:
           repository: braven112/beat-reporter
           token: ${{ secrets.BEAT_REPORTER_TOKEN }}
           path: .private/beat-reporter
+          ref: ${{ github.event.inputs.lore_ref }}
 
       - name: Use Node.js
         uses: actions/setup-node@v6
@@ -92,7 +102,13 @@ jobs:
         id: resolve
         env:
           INPUT_TYPE: ${{ github.event.inputs.type }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: |
+          # Only the Pecking Order can run without publishing.
+          if [ "$DRY_RUN" = "true" ] && [ "$INPUT_TYPE" != "pecking-order" ]; then
+            echo "::error::dry_run is only for pecking-order"
+            exit 1
+          fi
           # Every run is a dispatch (Vercel's bridge or a human), so the type
           # is always the input — there is no cron string left to map.
           echo "type=$INPUT_TYPE" >> "$GITHUB_OUTPUT"
@@ -151,6 +167,7 @@ jobs:
           SCHEFTER_ANNOUNCE_QUEUE: ${{ runner.temp }}/schefter-announce-queue.json
           WEEK_OVERRIDE: ${{ github.event.inputs.week }}
           REPLACE: ${{ github.event.inputs.replace }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
           GROUPME_SCHEFTER_BOT_ID: ${{ secrets.GROUPME_SCHEFTER_BOT_ID }}
           GROUPME_AFL_SCHEFTER_BOT_ID: ${{ secrets.GROUPME_AFL_SCHEFTER_BOT_ID }}
           # cut-watch reads autocut:{fid} cutdown-plan status (counts only)
@@ -220,7 +237,13 @@ jobs:
             # Every league with the Power rankings box ticked. A large league
             # writes up only its registry peckingOrder.topN (Archie's: 25);
             # a Slack league is announced by the drainer below.
-            each_league pecking-order node scripts/generate-pecking-order.mjs --publish $WEEK_ARG
+            #
+            # "replace" rewrites a week already published and never announces
+            # it again; "dry_run" only prints.
+            MODE="--publish"
+            if [ -n "$REPLACE_ARG" ]; then MODE="--regenerate"; fi
+            if [ "$DRY_RUN" = "true" ]; then MODE="--dry-run"; fi
+            each_league pecking-order node scripts/generate-pecking-order.mjs $MODE $WEEK_ARG
           elif [ "$ARTICLE_TYPE" = "schedule-strength" ]; then
             # The Gauntlet runs for BOTH leagues: compute fresh derived data
             # first (the article reads the derived JSON, never raw feeds), then
@@ -291,10 +314,11 @@ jobs:
       # Stamp playerIds onto the new article (prose names → MFL ids) so My
       # Watch List can highlight it. Idempotent, never fails the job.
       - name: Tag players in feed posts
+        if: github.event.inputs.dry_run != 'true'
         run: node scripts/schefter-tag-players.mjs
 
       - name: Commit and push
-        if: steps.resolve.outputs.type != ''
+        if: steps.resolve.outputs.type != '' && github.event.inputs.dry_run != 'true'
         env:
           UPSTASH_REDIS_REST_URL: ${{ secrets.UPSTASH_REDIS_REST_URL }}
           UPSTASH_REDIS_REST_TOKEN: ${{ secrets.UPSTASH_REDIS_REST_TOKEN }}
@@ -350,7 +374,7 @@ jobs:
       # not in main. An empty queue (a clean skip, or the push-only nag) is a
       # no-op.
       - name: Announce after the deploy is live
-        if: steps.resolve.outputs.type != ''
+        if: steps.resolve.outputs.type != '' && github.event.inputs.dry_run != 'true'
         env:
           # Same path the generate step wrote to — they are one queue.
           SCHEFTER_ANNOUNCE_QUEUE: ${{ runner.temp }}/schefter-announce-queue.json

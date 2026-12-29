@@ -20,6 +20,7 @@
  * Every function is pure; scripts/generate-pecking-order.mjs loads the files.
  */
 import { buildCombinedPlayoff } from './combined-playoff-core.mjs';
+import { scoreResult } from './game-results.mjs';
 import {
   bracketMetas,
   getChampionshipFieldSize,
@@ -50,6 +51,52 @@ function gamesOf(feed, bracketId) {
   return toArray(feed?.brackets?.[bracketId]?.playoffBracket?.playoffRound).flatMap((round) =>
     toArray(round?.playoffGame).map((game) => ({ bracketId, week: Number(round.week), game })),
   );
+}
+
+/** weekly-results.json as week → { franchiseId: score }. */
+export function asWeeks(weeklyResults) {
+  return new Map(toArray(weeklyResults?.weeks).map((w) => [Number(w.week), w.scores ?? {}]));
+}
+
+/**
+ * Every bracket game a team is placed in, title path or not, in week order.
+ * `result`, `mine`, `theirs` and `opp` are null until MFL has filled them. The
+ * name drops MFL's draft-pick suffix ("… Challenge - 1.17") and leading "The".
+ */
+export function bracketGamesFor(feed, fid) {
+  return bracketMetas(feed)
+    .flatMap((meta) => {
+      const games = gamesOf(feed, String(meta.id));
+      const weeks = [...new Set(games.map((g) => g.week))].sort((a, b) => a - b);
+      return games
+        .filter(({ game }) => [game.home, game.away].some((s) => s?.franchise_id === fid))
+        .map(({ week, game }) => {
+          const [me, them] = game.home?.franchise_id === fid ? [game.home, game.away] : [game.away, game.home];
+          return {
+            name: String(meta.name ?? 'playoffs').replace(/\s+-\s+[\d.]+$/, '').replace(/^The\s+/, ''),
+            week,
+            round: weeks.indexOf(week) + 1,
+            rounds: weeks.length,
+            seed: Number(me.seed) || null,
+            opp: them?.franchise_id ?? null,
+            mine: Number(me.points) || 0,
+            theirs: Number(them?.points) || 0,
+            result: scoreResult(me.points, them?.points),
+          };
+        });
+    })
+    .sort((a, b) => a.week - b.week);
+}
+
+/** The week a title-bracket team was knocked out, and by whom; null if it never was. */
+export function knockoutOf({ leagueSlug, feed, weeklyResults, week, fid }) {
+  if (!bracketTitlePicture({ leagueSlug, feed, weeklyResults, week })?.field.includes(fid)) return null;
+  for (let w = 1; w <= week; w++) {
+    const picture = bracketTitlePicture({ leagueSlug, feed, weeklyResults, week: w });
+    if (!picture || picture.alive.includes(fid)) continue;
+    return { week: w, opp: bracketGamesFor(feed, fid).find((g) => g.week === w)?.opp ?? null };
+  }
+  return null;
 }
 
 /** Every game a team can win the title through, in week order. */
@@ -92,7 +139,7 @@ export function bracketTitlePicture({ leagueSlug, feed, weeklyResults, week }) {
     .sort((a, b) => (Number(a.seed) || 99) - (Number(b.seed) || 99))
     .map((s) => s.franchise_id);
 
-  const scoresByWeek = new Map(toArray(weeklyResults?.weeks).map((w) => [Number(w.week), w.scores ?? {}]));
+  const scoresByWeek = asWeeks(weeklyResults);
   const results = new Map(); // "bracket:game" → { winner, loser }
   const out = new Set();
   let undecided = 0;

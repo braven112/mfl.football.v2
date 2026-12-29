@@ -183,7 +183,7 @@ describe('buildFactSheet', () => {
 
   it('includes rankings with trend, record, ppg, and streak', () => {
     const sheet = buildFactSheet({ issue, teams });
-    expect(sheet).toContain('#1 | Pigskins');
+    expect(sheet).toContain('#1 | Pacific Pigskins');
     expect(sheet).toContain('up 4 (was #5)');
     expect(sheet).toContain('132.5 PPG over the last three weeks');
     expect(sheet).toContain('4-game winning streak');
@@ -197,7 +197,7 @@ describe('buildFactSheet', () => {
   // hides the record from the writer and hands it other stats instead.
   it('never hands the writer a record the streak already covers', () => {
     const sheet = buildFactSheet({ issue, teams });
-    const pigskinsRow = sheet.split('\n').find((l) => l.startsWith('#1 | Pigskins'))!;
+    const pigskinsRow = sheet.split('\n').find((l) => l.startsWith('#1 | Pacific Pigskins'))!;
     expect(pigskinsRow).not.toContain('3-0');
     expect(pigskinsRow).toContain('covered by the streak');
     expect(pigskinsRow).toContain('1st of 2 in scoring over the last three weeks');

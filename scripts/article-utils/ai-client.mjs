@@ -7,7 +7,7 @@ import { isDefaultPersona } from '../../src/utils/persona.mjs';
 import { beatExamplesBlock } from '../lib/beat-reporter-examples.mjs';
 import { formatSalary } from './data-loaders.mjs';
 import { foreignLeagueNames, ownLeagueLabel } from '../../src/utils/league-name-guard.mjs';
-import { HAIKU_MODEL, HAIKU_THINKING, responseText } from '../../src/utils/claude-models.mjs';
+import { HAIKU_MODEL, HAIKU_THINKING, SONNET_MODEL, responseText } from '../../src/utils/claude-models.mjs';
 
 /**
  * Another league's name can read as a plain phrase ("the league"), so the
@@ -75,9 +75,11 @@ function repairJSON(text) {
  *   System prompt — either a plain string or an array of content blocks (for prompt caching).
  * @param {string} userPrompt - User prompt (fact sheet + output instructions)
  * @param {number} maxTokens - Max tokens for response
+ * @param {{ strong?: boolean }} [options] - strong: Sonnet instead of Haiku.
+ *   Sonnet always thinks and thinking spends maxTokens, so leave it room.
  * @returns {object} Parsed JSON from the AI response
  */
-export async function callAnthropic(systemPrompt, userPrompt, maxTokens = 4000) {
+export async function callAnthropic(systemPrompt, userPrompt, maxTokens = 4000, { strong = false } = {}) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     throw new Error('ANTHROPIC_API_KEY environment variable required');
@@ -92,8 +94,7 @@ export async function callAnthropic(systemPrompt, userPrompt, maxTokens = 4000) 
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: MODEL,
-        thinking: HAIKU_THINKING,
+        ...(strong ? { model: SONNET_MODEL, output_config: { effort: 'medium' } } : { model: MODEL, thinking: HAIKU_THINKING }),
         max_tokens: maxTokens,
         system: systemPrompt,
         messages: [{ role: 'user', content: userPrompt }],
