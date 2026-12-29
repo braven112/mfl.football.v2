@@ -247,6 +247,7 @@ export type SchefterArticleType =
   | 'schedule-strength'
   | 'waiver-pickups'
   | 'matchup-preview'
+  | 'championship-preview'
   | 'cut-watch'
   | 'schedule-release'
   | 'history-notebook'
@@ -282,6 +283,9 @@ export const SCHEFTER_ARTICLE_SLOTS: readonly SchefterArticleSlot[] = [
   // AND the first-come-first-served scramble that follows it, which runs well
   // past midnight (Brandon, 2026-11-26). TheLeague runs at 7 PM, the AFL 8 PM.
   { type: 'waiver-pickups', weekday: 4, hour: 8, minute: 0 },
+  // The finalists' deep dive, before the title week's first kickoff. Fires every
+  // Thursday and skips every week but the title game's (Brandon, 2026-12-29).
+  { type: 'championship-preview', weekday: 4, hour: 10, minute: 0 },
   { type: 'matchup-preview', weekday: 6, hour: 11, minute: 0 },
   { type: 'cut-watch', weekday: 0, hour: 8, minute: 0 },
   { type: 'schedule-release', weekday: null, hour: 11, minute: 30 },

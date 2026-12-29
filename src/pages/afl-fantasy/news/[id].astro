@@ -22,6 +22,9 @@ import '../../../styles/schefter-feed.css';
 import '../../../styles/schefter-article.css';
 import GauntletArticleSection from '../../../components/shared/schedule-strength/GauntletArticleSection.astro';
 import MatchupPreviewSection from '../../../components/shared/matchup-preview/MatchupPreviewSection.astro';
+import ChampionshipPreviewSection from '../../../components/shared/championship-preview/ChampionshipPreviewSection.astro';
+import { aflBadgeSvgs, aflPageSeasonId } from '../../../utils/afl-badge-art';
+import { stampBadgeYear } from '../../../utils/afl-badge';
 import OwnerMapArticleLink from '../../../components/shared/owner-map/OwnerMapArticleLink.astro';
 import type { GauntletDerived } from '../../../utils/schedule-strength';
 import { getLeagueBySlug } from '../../../config/leagues';
@@ -72,6 +75,10 @@ const byAuthor = getAuthor(post.authorId);
 const byline = await postByline({ league: 'afl-fantasy' }, byAuthor, getAuthorAvatar(byAuthor));
 const hideLeaguePrefix = Astro.locals.hideLeaguePrefix ?? false;
 const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
+// The championship preview's title card carries the AFL trophy, year-stamped.
+const trophy = post.championship
+  ? stampBadgeYear(aflBadgeSvgs(aflPageSeasonId(Astro.url))['afl-championship.svg'] ?? '', post.championship.year, 'cpv')
+  : undefined;
 const imagePath = post.image ? `/assets/schefter/${post.image}` : null;
 const formattedDate = new Date(post.timestamp).toLocaleDateString('en-US', {
   year: 'numeric', month: 'long', day: 'numeric',
@@ -128,6 +135,15 @@ const formattedDate = new Date(post.timestamp).toLocaleDateString('en-US', {
         part="chart"
       />
 
+      <!-- Championship preview: the title card leads the copy -->
+      <ChampionshipPreviewSection
+        preview={post.championship}
+        teams={aflConfig.teams}
+        leagueName="AFL"
+        trophy={trophy}
+        part="top"
+      />
+
       <!-- Matchup Preview: the Game of the Week rivalry panel leads the copy -->
       <MatchupPreviewSection
         visuals={post.matchupVisuals}
@@ -143,6 +159,15 @@ const formattedDate = new Date(post.timestamp).toLocaleDateString('en-US', {
           <p set:html={paragraph} />
         ))}
       </div>
+
+      <!-- Championship preview: the finalists' history, common opponents and years in review -->
+      <ChampionshipPreviewSection
+        preview={post.championship}
+        teams={aflConfig.teams}
+        leagueName="AFL"
+        rivalriesBase={r('/afl-fantasy/rivalries')}
+        part="sections"
+      />
 
       <!-- Matchup Preview: a tale-of-the-tape card for every matchup, under the copy -->
       <MatchupPreviewSection

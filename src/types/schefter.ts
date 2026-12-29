@@ -333,6 +333,11 @@ export interface SchefterPost {
    * (scripts/article-editions/combined-playoff-preview.mjs).
    */
   playoffRace?: PlayoffRaceVisuals;
+  /**
+   * Championship preview: the two finalists' deep dive, snapshotted when the
+   * column was written (src/utils/championship-preview.mjs).
+   */
+  championship?: ChampionshipPreview;
   /** Featured image path relative to /assets/schefter/ (articles only) */
   image?: string;
   /** Image alt text (articles only) */
@@ -558,7 +563,11 @@ export type MatchupVisualsSeries =
       biggest?: MatchupVisualsGame;
       closest?: MatchupVisualsGame;
       /** Game of the Week only: every meeting, A's score first. */
-      meetings?: Array<{ year: number; week: number; score: number; opp: number; playoff: boolean }>;
+      meetings?: Array<{
+        year: number; week: number; score: number; opp: number; playoff: boolean;
+        /** Championship preview only: the bracket a playoff meeting belonged to. */
+        bracket?: string | null;
+      }>;
     };
 
 export interface MatchupVisuals {
@@ -593,6 +602,78 @@ export interface MatchupVisuals {
     /** The NIT's prize and draft bonus, worded once (playoff-preview.mjs#nitDraftNote). */
     nitNote: string | null;
   };
+}
+
+export interface ChampionshipGame {
+  week: number;
+  franchiseId: string;
+  score: number;
+  opp: number;
+  result: 'W' | 'L' | 'T';
+}
+
+export interface ChampionshipWeek {
+  week: number;
+  score: number;
+  /** Rank among every score in the league that week. */
+  rank: number;
+  of: number;
+  /** One per game: a doubleheader week has two. */
+  results: Array<'W' | 'L' | 'T'>;
+  opponents: string[];
+  playoff: boolean;
+}
+
+export interface ChampionshipReview {
+  weeks: ChampionshipWeek[];
+  average: number;
+  /** `seasonRank`: where the score sits among every team's weeks this season. */
+  high: ChampionshipWeek & { seasonRank: number };
+  low: ChampionshipWeek;
+  /** Weeks this team had the league's top score. */
+  topWeeks: number;
+  biggestWin: ChampionshipGame | null;
+  closestWin: ChampionshipGame | null;
+  worstLoss: ChampionshipGame | null;
+  winStreak: { count: number; from: number; to: number } | null;
+  losingStreak: { count: number; from: number; to: number } | null;
+  /** Top starters by points scored in this team's lineup. */
+  leaders: Array<{ playerId: string; name: string; position: string; starts: number; points: number }>;
+  bestGame: { playerId: string; name: string; position: string; week: number; score: number } | null;
+}
+
+export interface ChampionshipTeam extends MatchupVisualsSide {
+  seed: number | null;
+  resume: { since: number | null; seasons: number; trips: number; lastTrip: number | null; wins: number; losses: number; finals: number; titles: number[] } | null;
+  titleGames: Array<{ year: number; won: boolean; score: number; opp: number; opponent: string }>;
+  ledger: Array<{ year: number; record: string; finish: 'live' | 'champion' | 'final' | 'playoffs' | 'missed' }>;
+  vsPlayoffTeams: { wins: number; losses: number };
+  review: ChampionshipReview | null;
+}
+
+export interface ChampionshipRecordVs {
+  wins: number;
+  losses: number;
+  ties: number;
+  /** Average margin per game. */
+  margin: number;
+}
+
+export interface ChampionshipPreview {
+  year: number;
+  week: number;
+  a: ChampionshipTeam;
+  b: ChampionshipTeam;
+  series: MatchupVisualsSeries | null;
+  common: {
+    rows: Array<{ franchiseId: string; a: ChampionshipRecordVs; b: ChampionshipRecordVs }>;
+    a: ChampionshipRecordVs;
+    b: ChampionshipRecordVs;
+  } | null;
+  /** The last back-to-back champion in league history. */
+  lastRepeat: { years: number[]; name: string } | null;
+  /** The write-ups that sit with each section, plain text. */
+  stories?: { history: string[]; a: string[]; b: string[] };
 }
 
 export interface MatchupKeyNflGame {

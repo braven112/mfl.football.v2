@@ -1984,3 +1984,22 @@ days before it, labeling each pickup as a waiver claim, an FCFS add after the
 run, or an FCFS add before it; the AFL's `WAIVER` rows carry `added`/`dropped`
 with no `transaction`, so read them through `rosterMoveString`.
 Guard: `tests/waiver-recap-window.test.ts`.
+
+## The championship preview
+
+`championship-preview` (Brandon, 2026-12-29) is its own article on the title
+game's Thursday, 10 AM PT, for TheLeague and the AFL. The slot fires every
+Thursday; `titleGame` (`src/utils/championship-preview.mjs`) declines any week
+where the bracket does not have exactly two teams left who meet that week, so
+never gate it on a week number.
+
+- The snapshot on the post (`post.championship`) is the only source of numbers:
+  the page and the fact sheet both read it.
+- MFL files a 5th place game under "playoffs". A past playoff meeting is named
+  from that season's bracket, or "Placement game" when it was played in title
+  week and was not the title game. Never call one a title game.
+- It makes no pick. Saturday's Matchup Preview does, and two columns must not
+  disagree.
+- A doubleheader week is one score and two games.
+
+Guard: `tests/championship-preview.test.ts`.

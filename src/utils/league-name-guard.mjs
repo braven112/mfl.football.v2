@@ -133,6 +133,10 @@ function postStrings(post) {
       if (typeof p === 'string') out.push([key, () => post[key][i], (v) => { post[key][i] = v; }]);
     });
   }
+  // The championship preview's section write-ups ride on its snapshot.
+  for (const list of Object.values(post.championship?.stories ?? {})) {
+    list.forEach((_, i) => out.push(['championship', () => list[i], (v) => { list[i] = v; }]));
+  }
   if (Array.isArray(post.grades)) {
     post.grades.forEach((g) => {
       if (!g || typeof g !== 'object') return;

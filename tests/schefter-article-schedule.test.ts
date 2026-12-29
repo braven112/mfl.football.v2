@@ -47,6 +47,7 @@ describe('schefterArticleDecision', () => {
     expect(due('2026-11-18T17:00:00Z')).toEqual(['schedule-strength']); // Wed 9am PST
     expect(due('2026-11-19T16:00:00Z')).toEqual(['waiver-pickups']); // Thu 8am PST
     expect(due('2026-11-19T06:00:00Z')).toEqual([]); // Wed 10pm PST: no longer the slot
+    expect(due('2026-12-31T18:00:00Z')).toEqual(['championship-preview']); // Thu 10am PST
     expect(due('2026-08-02T15:00:00Z')).toEqual(['cut-watch']); // Sun 8am PDT
   });
 

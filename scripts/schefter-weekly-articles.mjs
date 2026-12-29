@@ -16,6 +16,7 @@
  *   weekend-preview     Upcoming NFL weekend (Friday)
  *   matchup-preview     Fantasy matchups + broadcast guide (Saturday)
  *   cut-watch           Teams over roster limit (Sundays, Jul 15–Aug 16)
+ *   championship-preview The two finalists, in depth (title-game Thursday)
  *   championship-recap  Season champion (manual)
  *   playoff-wrap        Combined-playoff weekly wrap (Archie's, its own schedule)
  *   draft-grades        Rookie draft grade cards (manual)
@@ -74,6 +75,7 @@ const VALID_TYPES = [
   'weekend-preview',
   'matchup-preview',
   'cut-watch',
+  'championship-preview',
   'championship-recap',
   'draft-grades',
   'team-grades',
@@ -331,8 +333,9 @@ async function main() {
 
   // The playoff brackets, from MFL LIVE (Dec 2026): a playoff round fills in
   // only once the one before it is final, after the roster sync may have run.
-  // Only a league with a playoff edition asks; the committed copy is the fallback.
-  if (mod.config.playoffBrackets && LEAGUES[league]?.playoffPreview) {
+  // Only a league with a playoff edition asks, unless the column needs the
+  // bracket in every league; the committed copy is the fallback.
+  if (mod.config.playoffBrackets === 'every-league' || (mod.config.playoffBrackets && LEAGUES[league]?.playoffPreview)) {
     try {
       data.playoffBrackets = await fetchLivePlayoffBrackets(league, year);
     } catch (err) {

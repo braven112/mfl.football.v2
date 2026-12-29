@@ -12,6 +12,7 @@ import Breadcrumbs from './Breadcrumbs.astro';
 import SchefterReactionBar from './SchefterReactionBar.tsx';
 import GauntletArticleSection from './schedule-strength/GauntletArticleSection.astro';
 import MatchupPreviewSection from './matchup-preview/MatchupPreviewSection.astro';
+import ChampionshipPreviewSection from './championship-preview/ChampionshipPreviewSection.astro';
 import CombinedPlayoffArticleSection from './combined-playoff/CombinedPlayoffArticleSection.astro';
 import { resolveLeaguePath } from '../../utils/nav-utils';
 import { getLeagueBySlug, type CanonicalLeagueSlug } from '../../config/leagues';
@@ -82,6 +83,14 @@ const formattedDate = new Date(post.timestamp).toLocaleDateString('en-US', {
         part="chart"
       />
 
+      <!-- Championship preview: the title card leads the copy -->
+      <ChampionshipPreviewSection
+        preview={post.championship}
+        teams={teams as any}
+        leagueName={league.name}
+        part="top"
+      />
+
       <!-- Matchup Preview: the playoff race board leads the copy -->
       <MatchupPreviewSection
         visuals={post.matchupVisuals}
@@ -102,6 +111,14 @@ const formattedDate = new Date(post.timestamp).toLocaleDateString('en-US', {
       <div class="sf-article__body">
         {articleParagraphs(post).map((paragraph) => <p set:html={paragraph} />)}
       </div>
+
+      <!-- Championship preview: the finalists' history, common opponents and years in review -->
+      <ChampionshipPreviewSection
+        preview={post.championship}
+        teams={teams as any}
+        leagueName={league.name}
+        part="sections"
+      />
 
       <!-- Matchup Preview: one card per game, biggest stakes first -->
       <MatchupPreviewSection
