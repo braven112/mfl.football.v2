@@ -64,8 +64,8 @@ describe('the runners handle a missing prompt', () => {
 
   it('generate-pecking-order builds its prompts inside the try that keeps the templated voice', () => {
     const src = read('scripts/generate-pecking-order.mjs');
-    const tryAt = src.indexOf('aiOutput = await callAnthropic(');
-    const sysAt = src.indexOf('getSystemPrompt(league.name', tryAt);
+    const tryAt = src.indexOf('try {', src.indexOf('let aiOutput;'));
+    const sysAt = src.indexOf('getSystemPrompt(league.name');
     const catchAt = src.indexOf('Keeping templated voice', tryAt);
     expect(tryAt).toBeGreaterThan(-1);
     expect(sysAt).toBeGreaterThan(tryAt);

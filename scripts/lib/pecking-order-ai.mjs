@@ -13,7 +13,8 @@ import { isDefaultPersona } from '../../src/utils/persona.mjs';
 import { toChatPlainText } from '../../src/utils/chat-plain-text.mjs';
 import { capSentences, LEDE_MAX_SENTENCES } from '../../src/utils/pecking-order-lede.mjs';
 import { spellOutShorthand, streakCoversRecord } from '../../src/utils/pecking-order-wording.mjs';
-import { checkRankClaims } from '../../src/utils/pecking-order-claims.mjs';
+import { checkRankClaims, statRank } from '../../src/utils/pecking-order-claims.mjs';
+import { FACT, findProblems, storyLines } from './pecking-order-stories.mjs';
 
 // ─── Quality-gate constants ────────────────────────────────────────
 
@@ -53,6 +54,7 @@ const CURLY_QUOTE_RE = /[‘’“”]/;
  * @param {string} [args.leagueKind] — 'dynasty' (default) or 'redraft'.
  * @param {string} [args.voiceName] — the league persona's name (default Schefter).
  * @param {number|null} [args.topN] — write up only ranks 1..N (a big league).
+ * @param {Map<string, any>|null} [args.stories] — buildTeamStories' output.
  * @returns {string} Plaintext fact sheet.
  */
 export function buildFactSheet({
@@ -62,6 +64,7 @@ export function buildFactSheet({
   leagueKind = 'dynasty',
   voiceName = 'Claude Schefter',
   topN = null,
+  stories = null,
 }) {
   const size = issue.rankings.length;
   // A big league (archies: 99 teams) writes up only its top N; the sheet then
@@ -102,7 +105,7 @@ export function buildFactSheet({
   const marginRank = rankBy(issue.rankings, (r) => r.metrics?.avgMargin);
   for (const r of rows) {
     const team = teams.get(r.franchiseId);
-    const name = team?.nameMedium ?? team?.name ?? r.franchiseId;
+    const name = team?.name ?? r.franchiseId;
     const trend = r.previousRank == null
       ? 'new'
       : r.previousRank === r.rank
@@ -142,7 +145,7 @@ export function buildFactSheet({
 
   // ─ League leaders: who is first and last in each stat, over the whole league ─
   lines.push('=== LEAGUE LEADERS (the only teams that may be called best or worst in each stat) ===');
-  const nameOf = (fid) => teams.get(fid)?.nameMedium ?? teams.get(fid)?.name ?? fid;
+  const nameOf = (fid) => teams.get(fid)?.name ?? fid;
   const ends = (ranks) => {
     const vals = [...ranks.values()];
     if (!vals.length) return null;
@@ -167,6 +170,8 @@ export function buildFactSheet({
     lines.push(`- Longest active ${label} streak (${longest}): ${of.filter((x) => x.s.length === longest).map((x) => nameOf(x.fid)).join(', ')}`);
   }
   lines.push('');
+
+  if (stories) lines.push(...storyLines(rows, stories, nameOf));
 
   // ─ Awards (deterministic context) ─
   // The writer's surname ("Schefter" for the default persona, so the default
@@ -220,7 +225,7 @@ function playoffLines(playoffs, size) {
         : `The playoffs are on. #1-#${n} are the only teams still alive for the championship.`;
   return [
     `PLAYOFF ORDER: ${order} Every other team ranks below them, whatever its numbers; the formula sets the order inside each group${playoffs.ordered ? ' below the playoff teams' : ''}.`,
-    'Each row ends with its playoff status. It is a fact: never say or hint that a team whose status is not a title one can still win the title or make the playoffs, and never say a team in the hunt is out of it. When a team drops because it was knocked out, say so instead of blaming its numbers. The lede is about the title race.',
+    'Each row ends with its playoff status. It is a fact: never say or hint that a team whose status is not a title one can still win the title or make the playoffs, and never say a team in the hunt is out of it. The page prints that status as a heading over each group, so a recap never restates it. The lede is about the title race.',
   ];
 }
 
@@ -311,6 +316,79 @@ export function getUserPrompt(factSheet, franchiseCount = 16) {
   return articlePrompt('pecking-order', 'user', { FACT_SHEET: factSheet, FRANCHISE_COUNT: franchiseCount });
 }
 
+/** Ask again for only the recaps that failed, with every other one in view. */
+export function getRewritePrompt(userPrompt, blurbs, problems) {
+  return [
+    userPrompt,
+    '',
+    'You already wrote this column. These are the recaps as they stand:',
+    ...Object.entries(blurbs).map(([fid, text]) => `[${fid}] ${text}`),
+    '',
+    'Rewrite ONLY these, each with a different sentence shape and different words from every recap above:',
+    ...[...problems].map(([fid, why]) => `[${fid}] ${why.join('; ')}`),
+    '',
+    'Respond with ONLY valid JSON: {"blurbs": {"<franchiseId>": "..."}}',
+  ].join('\n');
+}
+
+/**
+ * Every recap the column should not run as written: missing, invalid, off its
+ * facts, or repeating another recap or last week's.
+ * @returns {Map<string, string[]>} franchiseId → reasons
+ */
+export function recapProblems({ blurbs, rows, rankRows = rows, teams, stories, previous = null, playoffs = null }) {
+  const recaps = new Map();
+  const problems = new Map();
+  const claimRows = claimRowsOf(rankRows);
+  for (const r of rows) {
+    const text = plain(blurbs?.[r.franchiseId]);
+    const errs = validateBlurb(text, { franchise: teams.get(r.franchiseId) });
+    if (text) {
+      recaps.set(r.franchiseId, text);
+      errs.push(...checkRankClaims(text, r.franchiseId, claimRows).errors);
+      errs.push(...(stories?.get(r.franchiseId)?.check?.(text) ?? []).map((e) => FACT + e));
+      if (claimsLiveTitleHunt(text, playoffs, r.franchiseId)) errs.push('puts an eliminated team in the title hunt');
+    }
+    if (errs.length) problems.set(r.franchiseId, errs);
+  }
+  const found = findProblems(recaps, {
+    names: [...[...teams.values()].flatMap((t) => [t.name, t.nameMedium]), ...[...(stories?.values() ?? [])].flatMap((s) => s.names ?? [])],
+    previous: new Map((previous?.rankings ?? []).filter((r) => r.blurb).map((r) => [r.franchiseId, r.blurb])),
+    sourceOf: (fid) => {
+      const row = rows.find((r) => r.franchiseId === fid);
+      const m = row.metrics ?? {};
+      const stats = [row.rank, row.previousRank, row.previousRank - row.rank, rankRows.length, (m.allPlayPct ?? 0) * 100, m.rolling3Ppg, m.seasonPpg, Math.abs(m.avgMargin ?? 0), row.factsForBlurb?.streak?.length,
+        ...['avgMargin', 'allPlayPct', 'seasonPpg', 'rolling3Ppg'].flatMap((k) => { const at = statRank(claimRows, fid, k); return at ? [at.rank, at.fromBottom] : []; })];
+      const rec = row.factsForBlurb?.last3Record;
+      return [stories?.get(fid)?.angleLine ?? '', ...(stories?.get(fid)?.facts ?? []).filter((f) => !f.startsWith("Last week's recap")), stats.filter(Number.isFinite).join(' '), rec ? `${rec.wins} ${rec.losses}` : '', row.record ?? '', teams.get(fid)?.name ?? ''].join(' ');
+    },
+  });
+  for (const [fid, why] of found) problems.set(fid, [...(problems.get(fid) ?? []), ...why]);
+  return problems;
+}
+
+/** A team is called by its name: "Bruin Pegs Me" is "A Bruin Pegs Me". */
+export function restoreNameArticle(text, teams) {
+  if (typeof text !== 'string') return text;
+  let out = text;
+  for (const { name } of teams.values()) {
+    const bare = name?.match(/^(An?) (.+)$/);
+    if (!bare) continue;
+    const at = bare[2].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    out = out.replace(new RegExp(`(?<!\\b${bare[1]} )\\b${at}\\b`, 'gi'), name);
+  }
+  return out;
+}
+
+// The prompt forbids HTML, but the shared base block tells the model to wrap
+// paragraphs in <p> tags and it sometimes obeys that instead: TheLeague's
+// 2026 Week 5 issue shipped every blurb as `<p>…</p>`, printed literally on
+// the page and in the GroupMe post. Every field here renders as text, so
+// normalise before validating rather than trusting the instruction.
+const plain = (v) => (typeof v === 'string' ? spellOutShorthand(toChatPlainText(v)) : v);
+
+const claimRowsOf = (rows) => (rows || []).map((r) => ({ franchiseId: r.franchiseId, metrics: r.metrics, streak: r.factsForBlurb?.streak ?? null }));
+
 // ─── Validation ────────────────────────────────────────────────────
 
 /**
@@ -374,18 +452,13 @@ export function applyAIVoice(issue, aiOutput, teams, { rankRows = issue.rankings
     awardBlurbs: { applied: 0, fallback: 0, fails: [] },
   };
   const out = { ...issue };
-  // The prompt forbids HTML, but the shared base block tells the model to wrap
-  // paragraphs in <p> tags and it sometimes obeys that instead: TheLeague's
-  // 2026 Week 5 issue shipped every blurb as `<p>…</p>`, printed literally on
-  // the page and in the GroupMe post. Every field here renders as text, so
-  // normalise before validating rather than trusting the instruction.
-  const plain = (v) => (typeof v === 'string' ? spellOutShorthand(toChatPlainText(v)) : v);
+  const named = (v) => restoreNameArticle(plain(v), teams);
   aiOutput = aiOutput && {
     ...aiOutput,
-    headline: plain(aiOutput.headline),
-    lede: plain(aiOutput.lede),
-    blurbs: aiOutput.blurbs && Object.fromEntries(Object.entries(aiOutput.blurbs).map(([k, v]) => [k, plain(v)])),
-    awardBlurbs: aiOutput.awardBlurbs && Object.fromEntries(Object.entries(aiOutput.awardBlurbs).map(([k, v]) => [k, plain(v)])),
+    headline: named(aiOutput.headline),
+    lede: named(aiOutput.lede),
+    blurbs: aiOutput.blurbs && Object.fromEntries(Object.entries(aiOutput.blurbs).map(([k, v]) => [k, named(v)])),
+    awardBlurbs: aiOutput.awardBlurbs && Object.fromEntries(Object.entries(aiOutput.awardBlurbs).map(([k, v]) => [k, named(v)])),
   };
 
   // Headline
@@ -418,7 +491,7 @@ export function applyAIVoice(issue, aiOutput, teams, { rankRows = issue.rankings
   // Every rank claim ("the league's best all-play mark") is checked against
   // the whole league's numbers and rewritten to the true rank; a claim that
   // can't be rewritten (a false "longest streak") fails the blurb.
-  const claimRows = (rankRows || []).map((r) => ({ franchiseId: r.franchiseId, metrics: r.metrics, streak: r.factsForBlurb?.streak ?? null }));
+  const claimRows = claimRowsOf(rankRows);
   out.rankings = (issue.rankings || []).map(r => {
     let aiBlurb = aiOutput?.blurbs?.[r.franchiseId];
     if (!aiBlurb) {

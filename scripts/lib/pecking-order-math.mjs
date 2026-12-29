@@ -199,11 +199,13 @@ export function buildPairings(schedule, rawWeekly) {
  * @param {object} weeklyResults — weekly-results.json shape.
  * @param {Map<number, Array<Array<{id: string}>>>} pairings — week → games.
  * @param {number} throughWeek
- * @param {{ deriveMargin?: boolean }} [options] — deriveMargin: also derive
+ * @param {{ deriveMargin?: boolean, deriveStreak?: boolean }} [options] —
+ *   deriveStreak: count the streak from the games even where MFL sends one, so
+ *   playoff games extend or end it. deriveMargin: also derive
  *   `avg_margin` for a row MFL already gave a pa (the Pecking Order wants it
  *   for every row; the shared standings page leaves a full row untouched).
  */
-export function enrichStandingsFromResults(standingsByFid, weeklyResults, pairings, throughWeek, { deriveMargin = false } = {}) {
+export function enrichStandingsFromResults(standingsByFid, weeklyResults, pairings, throughWeek, { deriveMargin = false, deriveStreak = false } = {}) {
   const weeks = (Array.isArray(weeklyResults?.weeks) ? weeklyResults.weeks : [])
     .map((w) => ({ week: int(w?.week, 0), scores: w?.scores || {} }))
     .filter((w) => w.week >= 1 && w.week <= throughWeek)
@@ -272,7 +274,8 @@ export function enrichStandingsFromResults(standingsByFid, weeklyResults, pairin
       next.all_play_pct = games ? ((rec.w + rec.t / 2) / games).toFixed(3) : '';
     }
     if (rec && blank(row.all_play_wlt)) next.all_play_wlt = `${rec.w}-${rec.l}-${rec.t}`;
-    if (blank(row.strk)) next.strk = streakOf(results.get(fid));
+    // MFL's own `strk` stops at the last regular-season week.
+    if (blank(row.strk) || deriveStreak) next.strk = streakOf(results.get(fid));
     const paDerived = blank(row.pa) && pa.has(fid);
     if (paDerived) next.pa = pa.get(fid).toFixed(2);
     // With deriveMargin the margin comes from the games themselves, through

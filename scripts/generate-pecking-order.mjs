@@ -47,7 +47,10 @@ import {
   applyAIVoice,
   rankBy,
   ordinal,
+  recapProblems,
+  getRewritePrompt,
 } from './lib/pecking-order-ai.mjs';
+import { FACT, buildTeamStories, plainRecap } from './lib/pecking-order-stories.mjs';
 import {
   computePeckingOrder,
   attachTrend,
@@ -157,7 +160,7 @@ async function tryLoadJSON(p) {
  * resolves the AFL's division to its conference display name, so a division
  * heading can say which half of the league it belongs to.
  */
-async function loadTeamsConfig(league) {
+export async function loadTeamsConfig(league) {
   const cfg = await loadJSON(path.join(projectRoot, ...league.configPath.split('/')));
   const teams = new Map();
   for (const t of cfg.teams) {
@@ -575,7 +578,7 @@ export async function generatePeckingOrder({ league, year, week, useAI = false }
   }
   // Fill all-play / streak / PA where the league's export lacks them (archies);
   // a no-op for a league whose MFL standings already carry them.
-  standingsByFid = enrichStandingsFromResults(standingsByFid, weeklyResults, pairings, week, { deriveMargin: true });
+  standingsByFid = enrichStandingsFromResults(standingsByFid, weeklyResults, pairings, week, { deriveMargin: true, deriveStreak: true });
 
   if (pastRealGames) {
     standingsByFid = new Map([...standingsByFid].map(([fid, row]) => {
@@ -690,7 +693,24 @@ export async function generatePeckingOrder({ league, year, week, useAI = false }
   };
 
   if (useAI) {
-    issue = await applySchefterVoice(issue, teamsConfig.teams, league, topN);
+    const [players, feed] = await Promise.all([
+      tryLoadJSON(path.join(dir, 'players.json')),
+      tryLoadJSON(path.join(dir, 'playoff-brackets.json')),
+    ]);
+    const stories = buildTeamStories({
+      rankings: topN ? rankings.filter((r) => r.rank <= topN) : rankings,
+      teams: teamsConfig.teams,
+      pairings,
+      weeklyResults,
+      rawWeekly,
+      players: players?.players?.player,
+      feed,
+      playoffs,
+      previous,
+      leagueSlug: league.slug,
+      week,
+    });
+    issue = await applySchefterVoice(issue, teamsConfig.teams, league, { topN, stories, previous });
   }
 
   // Strip transient fact-bag from output rows; below a top-N cut a row keeps
@@ -706,30 +726,54 @@ export async function generatePeckingOrder({ league, year, week, useAI = false }
   return { issue, teams: teamsConfig.teams };
 }
 
-async function applySchefterVoice(issue, teams, league, topN = null) {
+/** Rounds of "rewrite only these recaps" before the column goes out as it is. */
+const REWRITE_ROUNDS = 2;
+/** Room for Sonnet's thinking plus a recap for every team. */
+const MAX_TOKENS = 16000;
+
+async function applySchefterVoice(issue, teams, league, { topN = null, stories, previous }) {
   // The league's own writer (commissioner-editable); the default persona
   // leaves every prompt byte-identical to before.
   const persona = await loadLeaguePersona(league.slug);
   const leagueKind = league.features?.contracts || league.features?.keepers ? 'dynasty' : 'redraft';
-  const factSheet = buildFactSheet({ issue, teams, leagueName: league.name, leagueKind, voiceName: persona.name, topN });
+  const factSheet = buildFactSheet({ issue, teams, leagueName: league.name, leagueKind, voiceName: persona.name, topN, stories });
   const voicedRows = topN ? issue.rankings.filter((r) => r.rank <= topN) : issue.rankings;
   console.log(`  Calling Claude for ${persona.name}'s voice…`);
   let aiOutput;
   try {
-    aiOutput = await callAnthropic(
-      getSystemPrompt(league.name, {
-        // A writer with its own voice also gets delivery examples suited to a
-        // ranking column (scripts/lib/beat-reporter-examples.mjs); Schefter's
-        // prompt stays byte-for-byte.
-        persona: isDefaultPersona(persona) ? persona : { ...persona, examples: pickBeatExamples({ lanes: lanesForNews('pecking-order'), count: 3 }) },
-        topN,
-      }),
-      getUserPrompt(factSheet, voicedRows.length),
-      4000,
-    );
+    const system = getSystemPrompt(league.name, {
+      // A writer with its own voice also gets delivery examples suited to a
+      // ranking column (scripts/lib/beat-reporter-examples.mjs); Schefter's
+      // prompt stays byte-for-byte.
+      persona: isDefaultPersona(persona) ? persona : { ...persona, examples: pickBeatExamples({ lanes: lanesForNews('pecking-order'), count: 3 }) },
+      topN,
+    });
+    const user = getUserPrompt(factSheet, voicedRows.length);
+    aiOutput = await callAnthropic(system, user, MAX_TOKENS, { strong: true });
+
+    const check = () => recapProblems({ blurbs: aiOutput?.blurbs, rows: voicedRows, rankRows: issue.rankings, teams, stories, previous, playoffs: issue.playoffs });
+    let problems = check();
+    for (let round = 1; round <= REWRITE_ROUNDS && problems.size; round++) {
+      console.log(`  Rewriting ${problems.size} recap(s), round ${round}:`);
+      for (const [fid, why] of problems) console.log(`    ${fid}: ${why.join('; ')}`);
+      let again;
+      try {
+        again = await callAnthropic(system, getRewritePrompt(user, aiOutput.blurbs, problems), MAX_TOKENS, { strong: true });
+      } catch (err) {
+        console.warn(`  [warn] Rewrite failed (${err.message}). Keeping the first version.`);
+        break;
+      }
+      for (const fid of problems.keys()) if (again?.blurbs?.[fid]) aiOutput.blurbs = { ...aiOutput.blurbs, [fid]: again.blurbs[fid] };
+      problems = check();
+    }
+    for (const [fid, why] of problems) {
+      console.warn(`  [warn] ${fid} still has a problem: ${why.join('; ')}`);
+      // A repeated phrase can run; a wrong fact cannot.
+      if (why.some((w) => w.startsWith(FACT))) aiOutput.blurbs = { ...aiOutput.blurbs, [fid]: plainRecap(stories.get(fid), teams.get(fid)?.name) };
+    }
   } catch (err) {
     console.warn(`  [warn] AI call failed (${err.message}). Keeping templated voice.`);
-    return issue;
+    if (!aiOutput) return issue;
   }
 
   // Voice only the rows the sheet carried; the rest ride through untouched.
@@ -922,6 +966,13 @@ async function main() {
     console.log(JSON.stringify(issue, null, 2));
     console.log('--- GROUPME PREVIEW ---');
     console.log(buildGroupMeAnnouncement(issue, teams, league));
+    return;
+  }
+
+  // Never swap a published column for the stock wording because the writer was down.
+  // Not an exit code: the workflow runs one league after another.
+  if (opts.regenerate && useAI && issue.voiceMode !== 'schefter') {
+    console.log(`::warning::${league.name}: the writer did not run; keeping the published Pecking Order`);
     return;
   }
 
