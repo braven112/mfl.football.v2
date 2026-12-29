@@ -243,8 +243,8 @@ function checkerFor(s, teams, brackets) {
     streaks: recentStreaks(s.allGames),
     brackets,
   };
-  return (text) => [...pathClaimErrors(text, facts), // With no game that week, a "slide" can only be the score.
-    ...(s.games.length ? [] : scoreClaimErrors(text, { totals: s.totals, week: s.week, move: s.move }))];
+  return (text) => [...pathClaimErrors(text, facts), // Playing for combined points, a "slide" can only be the score.
+    ...(s.games.length || s.points == null ? [] : scoreClaimErrors(text, { totals: s.totals, week: s.week, move: s.move }))];
 }
 
 /** How many weeks in a row the score has gone down (sign -1) or up (1). */
@@ -263,23 +263,25 @@ const UP = /\b(?:climb|ris|rose|improv|up\b)/i;
 /**
  * What a recap says about a team's weekly scores, checked against them: runs of
  * falling or rising weeks, "since Week 12", "best in five weeks", a two-week
- * ranking nobody computed, and leaving a cellar it is still in. Only for a week
- * without games: elsewhere a "four-game slide" is about losses.
+ * ranking nobody computed, and leaving a cellar it is still in. Only for a team
+ * playing for combined points: elsewhere a "four-game slide" is about losses.
  * @param {string} text
  * @param {{ totals: number[], week: number, move: number }} facts  totals: oldest first
  */
 export function scoreClaimErrors(text, { totals, week, move }) {
   const why = [];
   for (const sentence of text.split(/(?<=[.!?])\s+/)) {
-    const sign = DOWN.test(sentence) ? -1 : UP.test(sentence) ? 1 : 0;
+    // A sentence that goes both ways says nothing checkable about either.
+    const [down, up] = [DOWN.test(sentence), UP.test(sentence)];
+    const sign = down === up ? 0 : down ? -1 : 1;
     const run = scoreRun(totals, sign);
     const count = sentence.match(new RegExp(`\\b${N}[- ](?:weeks? (?:running|in a row|straight)|(?:straight|consecutive) weeks|(?:week|game) (?:[a-z]+ )?(?:slide|drift|fade|decline|drop|climb|rise))\\b`, 'i'));
     if (sign && count && countOf(count[1]) > run) why.push(`says the score moved ${count[1]} weeks in a row; it was ${run}`);
     if (/\b(?:sliding|falling|dropping|sinking|fading|climbing|rising)\b[^.]*\bsince\b/i.test(sentence)) {
-      const from = text.match(/\bWeek (\d+)/i);
+      const from = sentence.match(/\bsince Week (\d+)/i) ?? text.match(/\bWeek (\d+)/i);
       if (sign && from && week - Number(from[1]) > run) why.push(`says the score has moved one way since Week ${from[1]}; it has not`);
     }
-    const best = sentence.match(new RegExp(`\\b(best|highest|worst|lowest)\\b[^.]*\\bin ${N} weeks\\b`, 'i'));
+    const best = sentence.match(new RegExp(`(?<!(?:second|third|\\dnd|\\drd|th|\\dst)[- ])\\b(best|highest|worst|lowest)\\b[^.]*\\bin ${N} weeks\\b`, 'i'));
     if (best) {
       const recent = totals.slice(-countOf(best[2]));
       if (totals.at(-1) !== (/best|highest/i.test(best[1]) ? Math.max : Math.min)(...recent)) why.push(`this is not their ${best[1]} score in ${best[2]} weeks`);

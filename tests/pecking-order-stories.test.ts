@@ -122,6 +122,9 @@ describe('score claims (from the first live Archie\'s column)', () => {
     'Phantoms have fallen two weeks in a row.',
     'Phantoms have been sliding since Week 14.',
     'It was their worst score in five weeks.',
+    'It was their fifth-best score in five weeks.',
+    'They dropped to ninth after climbing three straight weeks.',
+    'They scored 224.72 in Week 12. They have been sliding since Week 14.',
     'Phantoms fell to 123.78 after a week that looked fine.',
   ])('passes %s', (t) => expect(scoreClaimErrors(t, facts)).toEqual([]));
 });
