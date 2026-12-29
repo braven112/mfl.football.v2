@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { pathClaimErrors, pathLines, playoffPath, recentStreak } from '../src/utils/playoff-path.mjs';
+import { pathClaimErrors, pathLines, playoffPath, recentStreaks } from '../src/utils/playoff-path.mjs';
 import { LEAGUES } from '../src/config/leagues-data.mjs';
 
 /** Checked against the 2025 postseason, which is complete. */
@@ -44,7 +44,7 @@ describe('pathClaimErrors', () => {
     others: [{ id: '0011', names: ['First Foe'] }, { id: '0012', names: ['Next Foe'] }, { id: '0099', names: ['Stranger'] }],
     games: [{ opp: '0011', result: 'W' }],
     related: new Set(['0011', '0012']),
-    longestStreak: 3,
+    streaks: { W: 3, L: 2 },
     brackets: ['League Championship', '5th Place Bracket', 'Toilet Bowl Challenge'],
   };
   const errors = (t: string) => pathClaimErrors(t, facts as any);
@@ -63,8 +63,44 @@ describe('pathClaimErrors', () => {
   ])('refuses %s', (t, why) => {
     expect(errors(t).join()).toMatch(why);
   });
+  it.each([
+    'Own Team are the best story in the AFL.',
+    'Get past Next Foe and fifth place is theirs. Beat Next Foe and it is over.',
+    'Own Team play for the 5th Place title next week.',
+    'Own Team had lost two straight before this.',
+  ])('passes %s', (t) => {
+    expect(pathClaimErrors(t, { ...facts, brackets: [...facts.brackets, 'AFL Championship'] } as any)).toEqual([]);
+  });
+  it('judges wins and losses apart, in either wording', () => {
+    expect(errors('Own Team are on a five-game winning streak.').join()).toMatch(/5 straight wins/);
+    expect(errors('Own Team have dropped three straight.').join()).toMatch(/3 straight losses/);
+    expect(errors('Own Team ended a 3-game winning streak.')).toEqual([]);
+  });
+  it('lets the champion win "the final" of a one-game title bracket', () => {
+    const won = { ...facts, path: pathOf('afl-fantasy', 17, '0015') };
+    expect(pathClaimErrors('Own Team won it all in the final.', won as any)).toEqual([]);
+  });
+  it('lets an NIT finalist play for the NIT championship', () => {
+    const nit = { ...facts, path: pathOf('afl-fantasy', 17, '0012'), brackets: ['NIT Championship'] };
+    expect(pathClaimErrors('Own Team play in the NIT championship game next week.', nit as any)).toEqual([]);
+  });
   it('counts the current streak or the one it just ended', () => {
-    expect(recentStreak(['W', 'W', 'W', 'W', 'L', 'W', 'L'].map((result) => ({ result })))).toBe(1);
-    expect(recentStreak(['L', 'W', 'W', 'W', 'L'].map((result) => ({ result })))).toBe(3);
+    const runs = (r: string) => recentStreaks([...r].map((result) => ({ result })));
+    expect(runs('WWWWLWL')).toEqual({ W: 1, L: 1 });
+    expect(runs('LWWWL')).toEqual({ W: 3, L: 1 });
+  });
+});
+
+describe('an incomplete feed', () => {
+  const read = (f: string) => JSON.parse(readFileSync(`${L.theleague.dataPath}/mfl-feeds/2025/${f}`, 'utf8'));
+  it('says nothing about the route before the title bracket can be read', () => {
+    const args = { leagueSlug: 'theleague', feed: read('playoff-brackets.json'), weeklyResults: { weeks: [] }, week: 14, fid: '0012' };
+    const p = playoffPath(args);
+    expect(p === null || p.titleBracket).toBe(true);
+  });
+  it('takes a score the bracket lacks from the weekly results', () => {
+    const feed = JSON.parse(JSON.stringify(read('playoff-brackets.json')).replace(/"points":"[^"]*"/g, '"points":""'));
+    const p = playoffPath({ leagueSlug: 'theleague', feed, weeklyResults: read('weekly-results.json'), week: 16, fid: '0012' })!;
+    expect(p.steps.map((x) => [x.mine, x.result])).toEqual(pathOf('theleague', 16, '0012').steps.map((x) => [x.mine, x.result]));
   });
 });

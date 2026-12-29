@@ -36,18 +36,20 @@ export function gameText({ bracket, stage }) {
  * @param {{ leagueSlug: string, feed: any, weeklyResults: any, week: number, fid: string }} args
  *   `week` is the last week played.
  * @returns {null | {
- *   titleBracket: boolean, seed: number|null, bye: boolean,
+ *   titleBracket: boolean, first: string, seed: number|null, bye: boolean,
  *   status: 'alive'|'champion'|'knocked-out'|'consolation',
  *   knockout: { week: number, opp: string|null } | null,
- *   steps: { week: number, bracket: string, stage: string, opp: string|null, mine: number, theirs: number, result: string|null }[],
+ *   steps: { week: number, bracket: string, stage: string, opp: string|null, mine: number, theirs: number, result: string }[],
  *   next: null | { week: number, bracket: string, stage: string, opp: string|null, stakes: string|null },
- * }} null when the team is in no bracket.
+ * }} null when the team is in no bracket,
+ *   or while the title bracket is too incomplete to say who is in it.
  */
 export function playoffPath({ leagueSlug, feed, weeklyResults, week, fid }) {
-  const games = feed ? bracketGamesFor(feed, fid) : [];
+  const games = feed ? bracketGamesFor(feed, fid, weeklyResults) : [];
   if (!games.length) return null;
   const picture = bracketTitlePicture({ leagueSlug, feed, weeklyResults, week });
-  const titleBracket = Boolean(picture?.field.includes(fid));
+  if (!picture) return null;
+  const titleBracket = picture.field.includes(fid);
   const knockout = knockoutOf({ leagueSlug, feed, weeklyResults, week, fid });
   const step = (b) => ({ week: b.week, bracket: b.name, stage: stageOf(b), opp: b.opp });
   const nextGame = games.find((b) => b.week > week);
@@ -55,17 +57,18 @@ export function playoffPath({ leagueSlug, feed, weeklyResults, week, fid }) {
   if (next && (next.stage === 'final' || next.stage === 'game')) {
     const place = placeOf(next.bracket);
     if (place) next.stakes = `the winner finishes ${place}${/\bNIT\b/.test(next.bracket) ? ' in the NIT' : ''}`;
-    else if (picture?.alive.includes(fid)) next.stakes = 'the winner is the champion';
+    else if (picture.alive.includes(fid)) next.stakes = 'the winner is the champion';
     else next.stakes = `the winner takes the ${next.bracket}`;
   }
-  const alive = Boolean(picture?.alive.includes(fid));
+  const alive = Boolean(picture.alive.includes(fid));
   return {
     titleBracket,
     seed: games.find((b) => b.seed)?.seed ?? null,
+    first: games[0].name,
     bye: titleBracket && games[0].round > 1,
     status: !titleBracket ? 'consolation' : knockout ? 'knocked-out' : alive && picture.alive.length === 1 ? 'champion' : 'alive',
     knockout,
-    steps: games.filter((b) => b.week <= week).map((b) => ({ ...step(b), mine: b.mine, theirs: b.theirs, result: b.result })),
+    steps: games.filter((b) => b.week <= week && b.result).map((b) => ({ ...step(b), mine: b.mine, theirs: b.theirs, result: b.result })),
     next,
   };
 }
@@ -77,7 +80,7 @@ export function pathLines(path, nameOf) {
   const out = [
     path.titleBracket
       ? `${began} in the title bracket${seed}${path.bye ? ', with a first-round bye' : ''}.`
-      : `Never in the title bracket. ${began} in the ${(path.steps[0] ?? path.next).bracket}${seed}.`,
+      : `Never in the title bracket. ${began} in the ${path.first}${seed}.`,
   ];
   for (const s of path.steps) {
     out.push(`Week ${s.week}: ${VERB[s.result] ?? 'played'} ${nameOf(s.opp)}, ${f2(s.mine)} to ${f2(s.theirs)} (margin ${f2(Math.abs(s.mine - s.theirs))}), in ${gameText(s)}.`);
@@ -88,25 +91,26 @@ export function pathLines(path, nameOf) {
     out.push(`Week ${path.next.week}: ${path.next.opp ? `play ${nameOf(path.next.opp)} in` : 'in'} ${gameText(path.next)}${path.next.stakes ? `; ${path.next.stakes}` : ''}.`);
   } else if (path.status !== 'champion') {
     const last = path.steps.at(-1);
-    const decided = last.result === 'W' && (last.stage === 'final' || last.stage === 'game');
-    const place = placeOf(last.bracket);
+    const decided = last?.result === 'W' && (last.stage === 'final' || last.stage === 'game');
+    const place = decided ? placeOf(last.bracket) : null;
     out.push(!decided ? 'No later game in the brackets.' : place ? `They finished ${place}${/\bNIT\b/.test(last.bracket) ? ' in the NIT' : ''}.` : `They won the ${last.bracket}.`);
   }
   return out;
 }
 
-/** The longest of a team's last three runs of one result: the current streak, or one it just ended. */
-export function recentStreak(games) {
+/** The longest winning and losing run among a team's last three runs: the current streak, or one it just ended. */
+export function recentStreaks(games) {
   const runs = [];
   for (const { result } of games) {
     if (runs.at(-1)?.result === result) runs.at(-1).n++;
     else runs.push({ result, n: 1 });
   }
-  return Math.max(1, ...runs.slice(-3).map((r) => r.n));
+  const longest = (r) => Math.max(0, ...runs.slice(-3).filter((x) => x.result === r).map((x) => x.n));
+  return { W: longest('W'), L: longest('L') };
 }
 
 const COUNT = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
-const BEAT = '(?:beat|beats|beating|edged|edging|buried|flattened|routed|crushed|bounced|knocked off|knocked out|took down|got past|survived|escaped|handled|ran past|over|past)';
+const BEAT = '(?:beat|beats|beating|edged|edging|buried|flattened|routed|crushed|bounced|knocked off|knocked out|took down|got past|survived|escaped|handled|(?:win|victory|rout) over)';
 const LOST = '(?:lost to|loses to|losing to|fell to|falling to|dropped (?:one|a game) to)';
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -120,12 +124,12 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  *   others: { id: string, names: string[] }[],         every other team
  *   games: { opp: string, result: string }[],          the season's games
  *   related: Set<string>,                              teams its facts mention
- *   longestStreak: number,                             the longest recent run (recentStreak)
+ *   streaks: { W: number, L: number },                 recentStreaks
  *   brackets: string[],                                every bracket name in the league
  * }} facts
  * @returns {string[]}
  */
-export function pathClaimErrors(text, { path, self, others, games, related, longestStreak, brackets }) {
+export function pathClaimErrors(text, { path, self, others, games, related, streaks, brackets }) {
   const why = [];
   // Longest names first, and the team's own out of the way.
   let t = text;
@@ -137,15 +141,25 @@ export function pathClaimErrors(text, { path, self, others, games, related, long
     if (!related.has(id)) why.push(`names ${n}, who are not in this team's facts`);
     else {
       const has = (r) => games.some((g) => g.opp === id && g.result === r);
-      if (new RegExp(`\\b${BEAT} ${at}`, 'i').test(t) && !has('W')) why.push(`says a win over ${n} that did not happen`);
+      // "Beat X and fifth place is theirs" looks ahead, so a bare "beat" is not a claim about the next opponent.
+      const beat = id === path?.next?.opp ? BEAT.replace('beat|beats|beating|', '').replace('|(?:win|victory|rout) over', '') : BEAT;
+      if (new RegExp(`\\b${beat} ${at}`, 'i').test(t) && !has('W')) why.push(`says a win over ${n} that did not happen`);
       if (new RegExp(`\\b${LOST} ${at}`, 'i').test(t) && !has('L')) why.push(`says a loss to ${n} that did not happen`);
     }
     t = t.split(n).join('OPPONENT');
   }
 
-  for (const [, word, n] of t.matchAll(/\b((\d+)|[a-z]+)[ -](?:straight|consecutive|in a row)\b(?! (?:weeks|scores))/gi)) {
-    const count = n ? Number(n) : COUNT.indexOf(word.toLowerCase());
-    if (count > longestStreak) why.push(`says ${count} straight; the results show ${longestStreak}`);
+  for (const sentence of t.split(/(?<=[.!?])\s+/)) {
+    for (const m of sentence.matchAll(/\b(?:(\d+)|([a-z]+))(?:[ -](?:straight|consecutive|in a row)\b(?! (?:weeks|scores))|[ -]game (winning|losing|win|unbeaten)?)/gi)) {
+      const count = m[1] ? Number(m[1]) : COUNT.indexOf(m[2].toLowerCase());
+      if (count < 2 || (m[0].match(/game/i) && !/\b(?:streak|run|skid|slide)\b/i.test(sentence.slice(m.index)))) continue;
+      const near = `${m[3] ?? ''} ${sentence.slice(m.index + m[0].length).match(/^\s*\S+/)?.[0] ?? ''}`;
+      const won = /\bw[io]n/i;
+      const lost = /\blos[ste]|\bdefeat|\bdropped|\bskid|\bslide/i;
+      const kind = won.test(near) ? 'W' : lost.test(near) ? 'L' : won.test(sentence) === lost.test(sentence) ? null : won.test(sentence) ? 'W' : 'L';
+      const most = kind ? streaks[kind] : Math.max(streaks.W, streaks.L);
+      if (count > most) why.push(`says ${count} straight${kind ? (kind === 'W' ? ' wins' : ' losses') : ''}; the results show ${most}`);
+    }
   }
   if (!path) return why;
 
@@ -154,15 +168,21 @@ export function pathClaimErrors(text, { path, self, others, games, related, long
   if (/\bsemi-?finals?\b|\bsemis\b/i.test(t) && !stages.has('semifinal')) why.push('mentions a semifinal this team was never in');
   // "the final", not "finally", "final week" or "final score".
   if (/\bfinals?\b(?! (?:week|weeks|score|stretch|minute|play|tally|total|opponent|obstacle))/i.test(t.replace(/semi-?finals?/gi, ''))
-    && !stages.has('final') && path.next?.stage !== 'semifinal' && !(path.titleBracket && path.next?.stage === 'game')) why.push('mentions a final this team is not in');
+    && !stages.has('final') && path.next?.stage !== 'semifinal' && !stages.has('game')) why.push('mentions a final this team is not in');
   // "NIT 5th Place" before "NIT", so a bracket is matched by its own words.
-  const words = (name) => name === 'League Championship' ? name : name.replace(/ (?:Game|Bracket|Championship|Challenge|Consolation)$/, '').replace(/^(?:AFL|NIT) (?=\d)/, '');
+  const words = (name) => {
+    const short = name.replace(/ (?:Game|Bracket|Championship|Challenge|Consolation)$/, '').replace(/^(?:AFL|NIT) (?=\d)/, '');
+    // "AFL" or "League" alone is the league, not its bracket.
+    return /^(?:AFL|AL|NL|League)$/.test(short) ? name : short;
+  };
   const mine = new Set(games2.map((g) => words(g.bracket).toLowerCase()));
   const mineAll = games2.map((g) => g.bracket.toLowerCase()).join(' | ');
   for (const w of new Set(brackets.map(words))) {
     if (new RegExp(`\\b${escape(w)}\\b`, 'i').test(t) && !mine.has(w.toLowerCase()) && !mineAll.includes(w.toLowerCase())) why.push(`mentions the ${w} bracket, which this team was never in`);
   }
-  if (!path.titleBracket && /\btitle (?:run|bracket|game|hopes|shot)\b|\bplaying for (?:the|a) title\b|\bchampionship (?:run|hopes|game)\b/i.test(t)) {
+  // Its own bracket has a championship too ("the NIT championship game").
+  const rest = games2.reduce((x, g) => x.replace(new RegExp(`${escape(words(g.bracket))} (?:title|championship)`, 'gi'), ''), t);
+  if (!path.titleBracket && /\btitle (?:run|bracket|game|hopes|shot)\b|\bplaying for (?:the|a) title\b|\bchampionship (?:run|hopes|game)\b/i.test(rest)) {
     why.push('talks about a title run; this team was never in the title bracket');
   }
   return why;

@@ -60,10 +60,12 @@ export function asWeeks(weeklyResults) {
 
 /**
  * Every bracket game a team is placed in, title path or not, in week order.
- * `result`, `mine`, `theirs` and `opp` are null until MFL has filled them. The
- * name drops MFL's draft-pick suffix ("… Challenge - 1.17") and leading "The".
+ * `result`, `mine`, `theirs` and `opp` are null until they are known; a score the
+ * bracket feed lacks is read from `weeklyResults`. The name drops MFL's draft-pick suffix ("… Challenge - 1.17") and leading "The".
  */
-export function bracketGamesFor(feed, fid) {
+export function bracketGamesFor(feed, fid, weeklyResults = null) {
+  const scores = asWeeks(weeklyResults);
+  const pointsOf = (side, week) => (Number(side?.points) > 0 ? side.points : scores.get(week)?.[side?.franchise_id]);
   return bracketMetas(feed)
     .flatMap((meta) => {
       const games = gamesOf(feed, String(meta.id));
@@ -72,6 +74,8 @@ export function bracketGamesFor(feed, fid) {
         .filter(({ game }) => [game.home, game.away].some((s) => s?.franchise_id === fid))
         .map(({ week, game }) => {
           const [me, them] = game.home?.franchise_id === fid ? [game.home, game.away] : [game.away, game.home];
+          const [mine, theirs] = [pointsOf(me, week), pointsOf(them, week)];
+          const result = scoreResult(mine, theirs);
           return {
             name: String(meta.name ?? 'playoffs').replace(/\s+-\s+[\d.]+$/, '').replace(/^The\s+/, ''),
             week,
@@ -79,9 +83,9 @@ export function bracketGamesFor(feed, fid) {
             rounds: weeks.length,
             seed: Number(me.seed) || null,
             opp: them?.franchise_id ?? null,
-            mine: Number(me.points) || 0,
-            theirs: Number(them?.points) || 0,
-            result: scoreResult(me.points, them?.points),
+            mine: result ? Number(mine) : null,
+            theirs: result ? Number(theirs) : null,
+            result,
           };
         });
     })

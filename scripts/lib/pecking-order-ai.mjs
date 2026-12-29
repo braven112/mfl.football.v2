@@ -357,9 +357,9 @@ export function recapProblems({ blurbs, rows, rankRows = rows, teams, stories, p
     sourceOf: (fid) => {
       const row = rows.find((r) => r.franchiseId === fid);
       const m = row.metrics ?? {};
-      const stats = [row.rank, row.previousRank, (m.allPlayPct ?? 0) * 100, m.rolling3Ppg, m.seasonPpg, Math.abs(m.avgMargin ?? 0), row.factsForBlurb?.streak?.length];
+      const stats = [row.rank, row.previousRank, row.previousRank - row.rank, rankRows.length, (m.allPlayPct ?? 0) * 100, m.rolling3Ppg, m.seasonPpg, Math.abs(m.avgMargin ?? 0), row.factsForBlurb?.streak?.length];
       const rec = row.factsForBlurb?.last3Record;
-      return [...(stories?.get(fid)?.facts ?? []).filter((f) => !f.startsWith("Last week's recap")), stats.filter(Number.isFinite).join(' '), rec ? `${rec.wins} ${rec.losses}` : '', row.record ?? '', teams.get(fid)?.name ?? ''].join(' ');
+      return [stories?.get(fid)?.angleLine ?? '', ...(stories?.get(fid)?.facts ?? []).filter((f) => !f.startsWith("Last week's recap")), stats.filter(Number.isFinite).join(' '), rec ? `${rec.wins} ${rec.losses}` : '', row.record ?? '', teams.get(fid)?.name ?? ''].join(' ');
     },
   });
   for (const [fid, why] of found) problems.set(fid, [...(problems.get(fid) ?? []), ...why]);

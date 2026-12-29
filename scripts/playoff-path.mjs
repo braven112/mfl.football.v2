@@ -32,5 +32,5 @@ for (const [fid, team] of teams) {
   if (want && fid !== want && !team.name.toLowerCase().includes(want)) continue;
   const p = playoffPath({ leagueSlug: league.slug, feed, weeklyResults, week, fid });
   console.log(`\n[${fid}] ${team.name}`);
-  for (const line of p ? pathLines(p, nameOf) : ['In no playoff bracket.']) console.log(`  ${line}`);
+  for (const line of p ? pathLines(p, nameOf) : ['In no playoff bracket, or the brackets are not filled in yet.']) console.log(`  ${line}`);
 }

@@ -769,8 +769,7 @@ async function applySchefterVoice(issue, teams, league, { topN = null, stories, 
     for (const [fid, why] of problems) {
       console.warn(`  [warn] ${fid} still has a problem: ${why.join('; ')}`);
       // A repeated phrase can run; a wrong fact cannot.
-      const plain = why.some((w) => w.startsWith(FACT)) && plainRecap(stories.get(fid), teams.get(fid)?.name);
-      if (plain) aiOutput.blurbs = { ...aiOutput.blurbs, [fid]: plain };
+      if (why.some((w) => w.startsWith(FACT))) aiOutput.blurbs = { ...aiOutput.blurbs, [fid]: plainRecap(stories.get(fid), teams.get(fid)?.name) };
     }
   } catch (err) {
     console.warn(`  [warn] AI call failed (${err.message}). Keeping templated voice.`);
@@ -969,6 +968,9 @@ async function main() {
     console.log(buildGroupMeAnnouncement(issue, teams, league));
     return;
   }
+
+  // Never swap a published column for the stock wording because the writer was down.
+  if (opts.regenerate && useAI && issue.voiceMode !== 'schefter') throw new Error('the writer did not run; keeping the published issue');
 
   await fs.mkdir(peckingOrderDir(league), { recursive: true });
   await fs.writeFile(outPath, JSON.stringify(issue, null, 2) + '\n', 'utf8');

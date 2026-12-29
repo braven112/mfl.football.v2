@@ -93,6 +93,20 @@ describe('the finished column', () => {
   });
 });
 
+describe('the plain recap', () => {
+  it('never prints a win and a loss as the same score', async () => {
+    const { stories } = await storiesFor('afl-fantasy', 16);
+    for (const s of stories.values()) {
+      const m = s.plain?.match(/^(beat|lost to) .*?, ([\d.]+) to ([\d.]+)\./);
+      if (m) expect(m[2]).not.toBe(m[3]);
+    }
+  });
+  it('covers both games of a doubleheader', async () => {
+    const { stories } = await storiesFor('afl-fantasy', 13);
+    expect([...stories.values()].some((s) => /, and (?:beat|lost to) /.test(s.plain))).toBe(true);
+  });
+});
+
 describe('streaks count playoff games', () => {
   it('a team knocked out last week is not on a winning streak', async () => {
     // MFL's own strk stops at the end of the regular season.
