@@ -57,6 +57,13 @@ describe.each(leagues)('$league.slug owner tenures', ({ league, ownersPath, ledg
   const ledger = readJson(ledgerPath);
   const history = readJson(historyPath);
 
+  it('gives every owner an id of their own', () => {
+    // Two owners with one id read as one person everywhere the League History
+    // dataset is used (nine pairs in Archie's until 2026-12-29).
+    const ids = owners.owners.map((o: any) => o.ownerId);
+    expect(ids.filter((id: string, i: number) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+
   const ownedKeys = owners.owners.flatMap((o: any) =>
     o.tenures.flatMap((t: any) => t.seasons.map((s: any) => `${t.franchiseId}|${s.year}`))
   );

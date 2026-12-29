@@ -1,5 +1,22 @@
 # Franchise History Pages — Insights
 
+## 2026-12-29 — When two sources disagree on a season, check who played it
+
+**Context:** the config's `ownerHistory` and the owner tenures disagreed on three
+teams. We took the tenures as right in all three and shipped them (#1921).
+
+**Insight:** they were right about one (Computer Jocks 2014, now in the config).
+The two in Archie's were an id collision: a current owner's inferred id is
+franchise id + first year, and a former owner of that franchise id can start the
+same year. The Demons (0029 in 2022, 0044 from 2024) took on the Cardinals'
+2022-2023 at 0044. Nine pairs shared an id. `tests/owner-history-boundaries.test.ts`
+caught it, because MFL's feed still named the 2023 team Cardinals.
+
+**Resolution:** `buildOwnerTenures` never hands out an id twice (the former owner
+gets `:former`), and `owner-tenures-data.test.ts` pins it. The config's seasons
+must equal `teamSeasons` in every league, so trades, drafts, trophies and badges
+cannot drift from the pages again.
+
 ## 2026-12-26 — Ask `teamSeasons` which seasons are a team's, never a franchise id
 
 **Context:** the All-Time Teams board showed Chatmaster "Since 2010". They
@@ -19,9 +36,7 @@ owner page and the all-time teams list the same seasons in every league. The
 **Follow-up (same day, Brandon: "all leagues will need a single source of
 truth"):** the franchises indexes and the AFL homepage card added up their own
 careers from `franchise-history.json` or the raw standings, whose seasons come
-from the config's `ownerHistory`. That missed three teams the owner tenures
-have right: AFL Computer Jocks 2014, and a season each for Archie's 0044 and
-0074. They now read `team-careers.mjs`, and the test holds the list of files
+from the config's `ownerHistory`. That missed Computer Jocks' 2014. They now read `team-careers.mjs`, and the test holds the list of files
 still reading a career from `franchise-history.json`. An owner under five
 seasons counts BOTH their seasons at another id and everyone's at this one, so
 a year can count twice: pass `countedSeasons().stints`, never a year → id map.

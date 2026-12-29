@@ -34,8 +34,8 @@ it('leaves an id that no longer plays with its own seasons', () => {
 });
 
 // franchise-history.json picks each team's seasons from the config's ownership
-// claims, which lag the owner tenures (Computer Jocks' 2014). Its trades, drafts
-// and badges are still read; a record, a season count or a season list is not.
+// claims. The test below holds those to teamSeasons, but a record, a season count
+// or a season list still has one reader.
 // Shrink this list, never grow it: read teamCareers or franchiseHistory.
 const CAREER_READERS = new Set([
   'src/components/shared/franchises/FranchisePage.astro', // the page before a league's history is built
@@ -54,7 +54,7 @@ it('no new file reads a team career from franchise-history.json', () => {
   expect(readers.filter((f) => !CAREER_READERS.has(f))).toEqual([]);
 });
 
-describe.each(['theleague', 'afl-fantasy', 'archies', 'gumbas'])('%s', (slug) => {
+describe.each(['theleague', 'afl-fantasy', 'archies', 'gumbas', 'sandbox'])('%s', (slug) => {
   const ix = ixOf(slug);
   const latest = ix.ds.seasons.at(-1);
   const careers = teamCareers(ix.ds).byFranchise;
@@ -68,6 +68,17 @@ describe.each(['theleague', 'afl-fantasy', 'archies', 'gumbas'])('%s', (slug) =>
     expect(franchiseList(offseason)).toEqual(franchiseList(ix.ds));
     expect(franchiseList(offseason).some((f) => f.active)).toBe(true);
     for (const f of Object.keys(latest.teams)) expect(teamSeasons(next, f), f).toEqual(teamSeasons(ix, f));
+  });
+
+  it('credits trades, drafts, trophies and badges to the seasons the pages show', () => {
+    const { franchises } = JSON.parse(readFileSync(`${getLeagueBySlug(slug)!.dataPath}/derived/franchise-history.json`, 'utf8'));
+    for (const f of Object.keys(latest.teams)) {
+      const credited = franchises[f].yearByYear
+        .filter((y: any) => ix.seasonByYear.get(y.year)?.teams[y.sourceFranchiseId ?? f])
+        .map((y: any) => [y.year, y.sourceFranchiseId ?? f])
+        .sort((a: any, b: any) => a[0] - b[0]);
+      expect(credited, `${f}: fix ownerHistory in the league config`).toEqual([...teamSeasons(ix, f)]);
+    }
   });
 
   it('shows the same seasons on the franchise page, the owner page and the all-time teams', () => {

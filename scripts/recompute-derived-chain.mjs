@@ -93,6 +93,8 @@ export const CHAIN_FILES = [
  *                                      per pairing, over every league's real data
  *   afl-awards                         awards-history vs the AFL snapshot on
  *                                      which slot won each title/division
+ *   league-history-team-seasons        franchise-history credits each team the
+ *                                      seasons the owner tenures do
  *
  * NOT here: `tests/record-book.test.ts`. The record book is a different
  * producer (`compute-record-book.mjs`, built straight from the feeds and
@@ -113,6 +115,7 @@ export const CHAIN_GUARD_TESTS = [
   'tests/rivalries.test.ts',
   'tests/head-to-head.test.ts',
   'tests/afl-awards.test.ts',
+  'tests/league-history-team-seasons.test.ts',
 ];
 
 /**
