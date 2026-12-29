@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { buildTeamStories, findProblems, unsupportedNumbers } from '../scripts/lib/pecking-order-stories.mjs';
+import { buildTeamStories, findProblems, unsupportedNumbers, scoreClaimErrors } from '../scripts/lib/pecking-order-stories.mjs';
 import { recapProblems, restoreNameArticle } from '../scripts/lib/pecking-order-ai.mjs';
 import { buildPairings } from '../scripts/lib/pecking-order-math.mjs';
 import { generatePeckingOrder } from '../scripts/generate-pecking-order.mjs';
@@ -105,6 +105,28 @@ describe('the plain recap', () => {
     const { stories } = await storiesFor('afl-fantasy', 13);
     expect([...stories.values()].some((s) => /, and (?:beat|lost to) /.test(s.plain))).toBe(true);
   });
+});
+
+describe('score claims (from the first live Archie\'s column)', () => {
+  // Phantoms, Weeks 12 to 16.
+  const facts = { totals: [224.72, 155.7, 168.44, 138.32, 123.78], week: 16, move: 0 };
+  it.each([
+    'Phantoms have now fallen three weeks running.',
+    'Phantoms have been sliding since Week 12.',
+    'This week completes a five-game downward drift.',
+    'Phantoms had the second-best score in the league the last two weeks.',
+    'Phantoms climbed out of the cellar.',
+    'It was their best score in five weeks.',
+  ])('refuses %s', (t) => expect(scoreClaimErrors(t, facts)).toHaveLength(1));
+  it.each([
+    'Phantoms have fallen two weeks in a row.',
+    'Phantoms have been sliding since Week 14.',
+    'It was their worst score in five weeks.',
+    'It was their fifth-best score in five weeks.',
+    'They dropped to ninth after climbing three straight weeks.',
+    'They scored 224.72 in Week 12. They have been sliding since Week 14.',
+    'Phantoms fell to 123.78 after a week that looked fine.',
+  ])('passes %s', (t) => expect(scoreClaimErrors(t, facts)).toEqual([]));
 });
 
 describe('streaks count playoff games', () => {
