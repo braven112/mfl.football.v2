@@ -145,7 +145,8 @@ const HOW_IT_WORKS = [
       </div>
     )}
     <div class={isPreview ? 'po-sample' : undefined}>
-      <PeckingOrderIssue issue={latest.data} league={league} variant={isPreview ? 'sample' : 'live'} />
+      {/* A league's own season finale fills this slot in place of the rankings. */}
+      <slot name="issue"><PeckingOrderIssue issue={latest.data} league={league} variant={isPreview ? 'sample' : 'live'} /></slot>
     </div>
     {older.length > 0 && (
       <details class="pr-archive">

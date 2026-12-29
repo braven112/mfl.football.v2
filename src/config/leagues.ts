@@ -539,6 +539,17 @@ export interface LeagueDefinition {
   playerArchiveStartYear?: number;
   /** Weekly Schefter article types the league gets. Absent = every type. */
   articleTypes?: string[];
+  /**
+   * Weekly columns this league still publishes once Week 18 begins. Absent =
+   * none: Week 18 is off by default and chosen per league (Brandon,
+   * 2026-12-29). Read by `schefterArticleDispatches` (sync-cadence.ts).
+   */
+  week18Articles?: readonly string[];
+  /**
+   * The league's own last column, in place of its final Pecking Order
+   * (scripts/generate-pecking-order.mjs). Each finale is built for one league.
+   */
+  seasonFinale?: 'afl-competition';
   /** This league's own Schefter column times (sync-cadence.ts `leagueArticleSlots`); a listed type replaces its default slot for this league. */
   articleSchedule?: ReadonlyArray<{ type: string; weekday: number | null; hour: number; minute: number }>;
   /** Push notification icon + Android badge. Absent = the site's PWA art. */

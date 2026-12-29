@@ -28,6 +28,7 @@ import { spellOutShorthand } from '../../utils/pecking-order-wording.mjs';
 import { correctRankClaims } from '../../utils/pecking-order-claims.mjs';
 import PeckingOrderMap from './owner-map/PeckingOrderMap.astro';
 import type { CanonicalLeagueSlug } from '../../config/leagues';
+import type { CompetitionFinale } from '../../types/competition-finale';
 
 export interface RankingRow {
   rank: number;
@@ -105,6 +106,11 @@ export interface PeckingOrderData {
    * `teams` rank first, and the page heads the two groups with the labels.
    */
   playoffs?: { teams: string[]; champion: string | null; label: string; restLabel: string; note: string; points?: Record<string, number> };
+  /**
+   * The league's own last column (registry `seasonFinale`). Its component takes
+   * this one's place, through the `issue` slot of the landing and permalink.
+   */
+  finale?: CompetitionFinale;
 }
 
 export interface Props {

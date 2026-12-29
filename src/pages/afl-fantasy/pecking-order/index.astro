@@ -11,7 +11,8 @@
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../../../components/shared/Breadcrumbs.astro';
 import PeckingOrderLanding from '../../../components/shared/PeckingOrderLanding.astro';
-import { type PeckingOrderData } from '../../../components/shared/PeckingOrderIssue.astro';
+import SeasonFinale from '../../../components/afl-fantasy/SeasonFinale.astro';
+import type { PeckingOrderData } from '../../../components/shared/PeckingOrderIssue.astro';
 import { resolvePeckingOrderLanding } from '../../../utils/pecking-order-landing';
 import { getTestDateFromSearchParams } from '../../../utils/league-year';
 import { getLeagueBySlug } from '../../../config/leagues';
@@ -28,11 +29,7 @@ const issues = Object.entries(issueFiles)
   .map(([file, data]) => {
     const m = file.match(/(\d{4})-(\d{1,2})\.json$/);
     if (!m) return null;
-    return {
-      year: parseInt(m[1], 10),
-      week: parseInt(m[2], 10),
-      data: data as PeckingOrderData,
-    };
+    return { year: parseInt(m[1], 10), week: parseInt(m[2], 10), data: data as PeckingOrderData };
   })
   .filter((x): x is { year: number; week: number; data: PeckingOrderData } => x !== null);
 
@@ -45,8 +42,10 @@ const now = getTestDateFromSearchParams(Astro.url.searchParams) ?? undefined;
 // pure sorting + a date compare.
 const { mode, latest } = resolvePeckingOrderLanding(issues, now);
 
+const finale = mode === 'live' ? latest?.data.finale : undefined;
+
 const title = mode === 'live' && latest
-  ? `${latest.data.headline} · The Pecking Order · Week ${latest.week}`
+  ? `${latest.data.headline} · ${finale ? 'AFL Season Finale' : `The Pecking Order · Week ${latest.week}`}`
   : 'The Pecking Order — Weekly Power Rankings';
 ---
 
@@ -58,11 +57,12 @@ const title = mode === 'live' && latest
     ]} />
 
     <PeckingOrderLanding
-      issues={issues}
-      league="afl"
+      issues={issues} league="afl"
       basePath="/afl-fantasy/pecking-order"
       now={now}
-    />
+    >
+      {finale && latest && <SeasonFinale slot="issue" issue={latest.data} finale={finale} />}
+    </PeckingOrderLanding>
   </div>
 </TheLeagueLayout>
 

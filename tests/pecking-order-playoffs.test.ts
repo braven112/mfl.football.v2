@@ -47,7 +47,8 @@ describe('bracket leagues, a whole postseason', () => {
     const final = await issueFor(slug, 2025, 17);
     expect(order(final)[0]).toBe(champion);
     expect(final.playoffs).toMatchObject({ stage: 'final', champion });
-    expect(final.headline).toMatch(/champions/);
+    // The AFL's last issue is its own finale; the order underneath still crowns the champion.
+    expect(final.headline).toMatch(final.finale ? /Premier League/ : /champions/);
   });
 
   it('leaves the regular season alone', async () => {

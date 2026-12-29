@@ -70,6 +70,8 @@ import { num, int } from './lib/team-strength.mjs';
 import { enqueueAnnounce } from './lib/announce-queue.mjs';
 import { leaguesFor } from './lib/league-jobs.mjs';
 import { addResult, emptyRecord, scoreResult } from '../src/utils/game-results.mjs';
+import { resolveCompetitionCutoffWeek } from '../src/utils/all-play.mjs';
+import { buildCompetitionFinale, writeFinale } from './lib/afl-competition-finale.mjs';
 
 const projectRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -543,6 +545,52 @@ async function loadPlayoffs({ league, year, week, dir, weeklyResults, standings,
   return playoffs;
 }
 
+// ─── Season finale ──────────────────────────────────────────────────
+
+/**
+ * The week a league's season finale takes this column's slot, or null for a
+ * league without one (registry `seasonFinale`; off by default).
+ */
+export async function seasonFinaleWeek(league, year) {
+  if (league.seasonFinale !== 'afl-competition') return null;
+  const cfg = await tryLoadJSON(path.join(projectRoot, ...league.configPath.split('/')));
+  return cfg?.competitionSettings ? resolveCompetitionCutoffWeek(cfg.competitionSettings, year) : null;
+}
+
+/**
+ * Put the finale on the issue. The rankings stay in the file, unvoiced: they
+ * still name the champion, which is what stops a later week publishing.
+ */
+async function applySeasonFinale(issue, { league, year, week, dir, weeklyResults, rawWeekly, pairings, useAI }) {
+  const [cfg, history, players, leagueJson] = await Promise.all([
+    loadJSON(path.join(projectRoot, ...league.configPath.split('/'))),
+    loadJSON(path.join(projectRoot, ...league.dataPath.split('/'), 'competition-history.json')),
+    tryLoadJSON(path.join(dir, 'players.json')),
+    tryLoadJSON(path.join(dir, 'league.json')),
+  ]);
+  const regularWeeks = int(leagueJson?.league?.lastRegularSeasonWeek);
+  const finale = buildCompetitionFinale({
+    year,
+    throughWeek: week,
+    history,
+    weeklyResults,
+    rawWeekly,
+    configTeams: cfg.teams,
+    payouts: league.payouts,
+    players: new Map(asArray(players?.players?.player).map((p) => [p.id, p])),
+    headToHead: (fid) => (regularWeeks ? rollingRecord(pairings, weeklyResults, fid, regularWeeks, regularWeeks) : null),
+  });
+  if (!finale) throw new Error(`${league.name} ${year} has no recorded competition makeup; cannot write the season finale`);
+  const persona = useAI ? await loadLeaguePersona(league.slug) : null;
+  const { headline, lede, stories, voiced } = await writeFinale({
+    finale,
+    league,
+    persona,
+    call: useAI ? (system, user) => callAnthropic(system, user, MAX_TOKENS, { strong: true }) : null,
+  });
+  return { ...issue, headline, lede, voiceMode: voiced ? 'schefter' : 'templated', finale: { ...finale, stories } };
+}
+
 // ─── Main ──────────────────────────────────────────────────────────
 
 export async function generatePeckingOrder({ league, year, week, useAI = false }) {
@@ -692,7 +740,9 @@ export async function generatePeckingOrder({ league, year, week, useAI = false }
     ...(playoffs ? { playoffs } : {}),
   };
 
-  if (useAI) {
+  if (week === (await seasonFinaleWeek(league, year))) {
+    issue = await applySeasonFinale(issue, { league, year, week, dir, weeklyResults, rawWeekly, pairings, useAI });
+  } else if (useAI) {
     const [players, feed] = await Promise.all([
       tryLoadJSON(path.join(dir, 'players.json')),
       tryLoadJSON(path.join(dir, 'playoff-brackets.json')),
@@ -814,6 +864,11 @@ function round2(x) {
  * re-told in the chat).
  */
 export function buildGroupMeAnnouncement(issue, teams, league) {
+  if (issue.finale) {
+    const champions = issue.finale.money.filter((r) => r.rank === 1).map((r) => issue.finale.teams[r.franchiseId].name).join(' and ');
+    const lastPlace = issue.finale.teams[issue.finale.rename.franchiseId].name;
+    return `🏆 Premier League final table: ${champions} on top, and ${lastPlace} must change its name ▸ ${leagueUrl(league, issuePermalink(league, issue.year, issue.week))}`;
+  }
   const top = issue.rankings[0];
   const name = teams.get(top.franchiseId)?.nameMedium ?? top.franchiseId;
   const hook = issue.playoffs?.champion
@@ -933,6 +988,9 @@ async function main() {
       console.log(`  [skip] No completed week in ${league.name} ${year} feeds yet (offseason). Exiting cleanly.`);
       return;
     }
+    // MFL keeps scoring past the finale. A run that missed its Tuesday still
+    // writes the finale, and one that did not finds the file and stops.
+    week = Math.min(week, (await seasonFinaleWeek(league, year)) ?? week);
   }
 
   console.log(`🐔 ${COLUMN_NAME} — ${league.name} ${year} Week ${week}\n`);
@@ -1000,7 +1058,7 @@ async function main() {
       // The column itself, to owners who asked for it.
       push: {
         franchiseIds: normalizeFranchiseIds(teams.keys()),
-        title: `The Pecking Order — Week ${week}`,
+        title: issue.finale ? 'The Premier League Finale' : `The Pecking Order — Week ${week}`,
         body: issue.headline,
         url: '/pecking-order',
         tag: `pecking-order-${year}-${week}`,

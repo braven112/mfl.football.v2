@@ -20,6 +20,7 @@ import TheLeagueLayout from '../../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../../../../components/shared/Breadcrumbs.astro';
 import PeckingOrderPermalink from '../../../../components/shared/PeckingOrderPermalink.astro';
 import { type PeckingOrderData } from '../../../../components/shared/PeckingOrderIssue.astro';
+import SeasonFinale from '../../../../components/afl-fantasy/SeasonFinale.astro';
 import NotFound from '../../../404.astro';
 import { getLeagueBySlug } from '../../../../config/leagues';
 import { listLeagueData, loadLeagueData } from '../../../../utils/league-data';
@@ -47,20 +48,21 @@ if (!issue) Astro.response.status = 404;
 ---
 
 {issue ? (
-<TheLeagueLayout title={`${issue.headline} · The Pecking Order · Week ${issue.week}`}>
+<TheLeagueLayout title={issue.finale ? `${issue.headline} · AFL Season Finale` : `${issue.headline} · The Pecking Order · Week ${issue.week}`}>
   <div class="pr-page">
     <Breadcrumbs items={[
       { label: 'AFL', href: '/afl-fantasy' },
       { label: 'The Pecking Order', href: '/afl-fantasy/pecking-order' },
-      { label: `Week ${issue.week} · ${issue.year}` },
+      { label: issue.finale ? `Season Finale · ${issue.year}` : `Week ${issue.week} · ${issue.year}` },
     ]} />
 
     <PeckingOrderPermalink
       issue={issue}
-      issues={allIssues}
-      league="afl"
+      issues={allIssues} league="afl"
       basePath="/afl-fantasy/pecking-order"
-    />
+    >
+      {issue.finale && <SeasonFinale slot="issue" issue={issue} finale={issue.finale} />}
+    </PeckingOrderPermalink>
   </div>
 </TheLeagueLayout>
 ) : (

@@ -39,7 +39,7 @@ const { isCurrent, older, newer } = resolveIssuePermalink(
 );
 ---
 
-{!isCurrent && (
+{!isCurrent && !issue.finale && (
   <div class="po-archive-note" role="note">
     <span class="po-archive-note__tag">Archived issue</span>
     <p class="po-archive-note__text">
@@ -49,7 +49,8 @@ const { isCurrent, older, newer } = resolveIssuePermalink(
   </div>
 )}
 
-<PeckingOrderIssue issue={issue} league={league} />
+{/* A league's own season finale fills this slot in place of the rankings. */}
+<slot name="issue"><PeckingOrderIssue issue={issue} league={league} /></slot>
 
 <nav class="pr-nav" aria-label="Issue navigation">
   {older ? (

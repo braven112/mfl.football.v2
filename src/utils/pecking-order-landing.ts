@@ -55,17 +55,22 @@ export function resolvePeckingOrderLanding<T>(
   now: Date = new Date(),
 ): LandingState<T> {
   const sorted = sortIssues(issues);
-  const latest = sorted[0] ?? null;
+  const newest = sorted[0] ?? null;
 
   // A league with no issues at all is a preview too — a page that greets an
   // owner with "run pnpm generate:pecking-order" is not a page for owners.
   const mode: PeckingOrderMode =
-    latest && isSeasonWindowOpen(latest.year, now) ? 'live' : 'preview';
+    newest && isSeasonWindowOpen(newest.year, now) ? 'live' : 'preview';
+
+  // A season finale is one of a kind, so it cannot show what a weekly issue
+  // looks like: the sample is the newest regular one.
+  const isFinale = (i: LandingIssue<T>) => !!(i.data as { finale?: unknown } | null)?.finale;
+  const latest = mode === 'preview' ? sorted.find((i) => !isFinale(i)) ?? null : newest;
 
   return {
     mode,
     latest,
-    older: sorted.slice(1),
+    older: sorted.filter((i) => i !== latest),
     firstIssueDate: mode === 'preview' ? upcomingFirstIssueDate(now) : null,
   };
 }

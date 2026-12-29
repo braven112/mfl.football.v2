@@ -52,6 +52,8 @@
 import { lastWaiverRunAtOrBefore, type MflCalendarEvent } from './waiver-window';
 import { LEAGUE_CLOCK } from './viewer-preferences';
 import { ALL_LEAGUES } from '../config/leagues-data.mjs';
+import { getCurrentSeasonYear } from './league-year';
+import { nflWeekFor } from './nfl-week-starts.mjs';
 
 /** The Vercel cron's own cadence. Every tier interval must be a multiple. */
 export const TICK_MINUTES = 5;
@@ -317,7 +319,22 @@ type ScheduledLeague = {
   slug: string;
   officialClock?: { zone?: string };
   articleSchedule?: readonly SchefterArticleSlot[];
+  week18Articles?: readonly string[];
 };
+
+/** Columns that follow the calendar, not the season's weeks, so Week 18 does not touch them. */
+const CALENDAR_COLUMNS: readonly SchefterArticleType[] = ['cut-watch', 'schedule-release'];
+
+/**
+ * From the start of NFL Week 18 to the end of the season, a weekly column runs
+ * only for a league that lists it in `week18Articles` (Brandon, 2026-12-29:
+ * "week 18 articles will be off by default for leagues"). A column added later
+ * is off too, until a league asks for it. A run started by hand is not stopped.
+ */
+export function week18Allows(league: { week18Articles?: readonly string[] }, type: SchefterArticleType, now: Date): boolean {
+  if (CALENDAR_COLUMNS.includes(type) || nflWeekFor(getCurrentSeasonYear(now), now) < 18) return true;
+  return league.week18Articles?.includes(type) ?? false;
+}
 
 /**
  * The dispatches due on THIS tick, league by league. A type due for every
@@ -334,6 +351,7 @@ export function schefterArticleDispatches(
   for (const league of leagues) {
     const zone = league.officialClock?.zone ?? LEAGUE_CLOCK.zone;
     for (const type of schefterArticleDecision(now, { slots: leagueArticleSlots(league), zone }).types) {
+      if (!week18Allows(league, type, now)) continue;
       if (!dueFor.has(type)) dueFor.set(type, []);
       dueFor.get(type)!.push(league.slug);
     }
