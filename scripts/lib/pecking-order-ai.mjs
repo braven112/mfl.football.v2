@@ -351,7 +351,7 @@ export function recapProblems({ blurbs, rows, rankRows = rows, teams, stories, p
     if (errs.length) problems.set(r.franchiseId, errs);
   }
   const found = findProblems(recaps, {
-    names: [...teams.values()].flatMap((t) => [t.name, t.nameMedium]),
+    names: [...[...teams.values()].flatMap((t) => [t.name, t.nameMedium]), ...[...(stories?.values() ?? [])].flatMap((s) => s.names ?? [])],
     previous: new Map((previous?.rankings ?? []).filter((r) => r.blurb).map((r) => [r.franchiseId, r.blurb])),
     sourceOf: (fid) => {
       const row = rows.find((r) => r.franchiseId === fid);

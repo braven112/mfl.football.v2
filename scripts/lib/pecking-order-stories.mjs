@@ -47,6 +47,11 @@ function gamesOf(fid, pairings, scores, week) {
   return out;
 }
 
+const recordOf = (games) => {
+  const n = (r) => games.filter((g) => g.result === r).length;
+  return games.length ? `${n('W')}-${n('L')}${n('T') ? `-${n('T')}` : ''}` : null;
+};
+
 /** The week's lineup: best starters, starters who gave nothing, and the bench player who cost the most. */
 function lineupOf(rawWeek, fid, players) {
   const row = [...toArray(rawWeek?.matchup).flatMap((m) => toArray(m?.franchise)), ...toArray(rawWeek?.franchise)]
@@ -65,7 +70,12 @@ function lineupOf(rawWeek, fid, players) {
     const gain = (b.points ?? 0) - (worst.points ?? 0);
     if (gain > (swap?.gain ?? 0)) swap = { in: b, out: worst, gain };
   }
+  const best = [...starters].sort(byPoints)[0];
+  const total = starters.reduce((n, p) => n + (p.points ?? 0), 0);
   return {
+    twenties: starters.filter((p) => (p.points ?? 0) >= 20).length,
+    starters: starters.length,
+    share: best && total > 0 ? Math.round(((best.points ?? 0) / total) * 100) : null,
     top: [...starters].sort(byPoints).slice(0, 2),
     empty: starters.filter((p) => !p.points),
     swap,
@@ -102,6 +112,9 @@ function anglesFor(s) {
   if (s.streak?.length >= 4) add('streak', 46 + s.streak.length, `a ${s.streak.length}-game ${s.streak.type === 'W' ? 'winning' : 'losing'} streak`);
   if ((s.lineup?.swap?.gain ?? 0) >= 12) add('bench', 30 + s.lineup.swap.gain / 4, 'the points they left on the bench');
   if (Math.abs(s.move) >= 5) add('mover', 34 + Math.abs(s.move), s.move > 0 ? 'the jump in the order' : 'the fall in the order');
+  if (s.jump >= 30) add('surge', 42 + s.jump / 10, 'how much better they were than last week');
+  if (s.jump <= -30) add('collapse', 42 - s.jump / 10, 'how far they fell from last week');
+  if (s.above && s.above.gap <= 4) add('tight-race', 38 - s.above.gap, `how close they are to ${s.above.name}`);
   if (s.points != null) add('playoff-points', 26, 'where they stand in the race on combined playoff points');
   if (s.next) add('next-game', 24, `what is next: ${s.next.name}`);
   if (s.lineup?.top[0]?.points >= 20) add('star', 20 + s.lineup.top[0].points / 5, 'the player who carried them');
@@ -124,7 +137,7 @@ function anglesFor(s) {
  * @param {any} args.previous           last issue's `{ rankings }`, or null
  * @param {string} args.leagueSlug
  * @param {number} args.week
- * @returns {Map<string, { angle: string, facts: string[], angleLine: string }>}
+ * @returns {Map<string, { angle: string, facts: string[], angleLine: string, names: string[] }>}
  */
 export function buildTeamStories({ rankings, teams, pairings, weeklyResults, rawWeekly, players, feed, playoffs, previous, leagueSlug, week }) {
   const nameOf = (fid) => teams.get(fid)?.name ?? fid;
@@ -135,6 +148,7 @@ export function buildTeamStories({ rankings, teams, pairings, weeklyResults, raw
   const thisWeek = Object.entries(scores.get(week) ?? {}).map(([id, v]) => [id, Number(v)]).sort((a, b) => b[1] - a[1]);
   const size = thisWeek.length;
 
+  const ladder = Object.entries(playoffs?.points ?? {}).map(([id, n]) => [id, Number(n)]).sort((a, b) => b[1] - a[1]);
   const drafts = rankings.map((row) => {
     const fid = row.franchiseId;
     const games = gamesOf(fid, pairings, scores, week);
@@ -145,6 +159,9 @@ export function buildTeamStories({ rankings, teams, pairings, weeklyResults, raw
     const nextBracket = brackets.find((b) => b.week === week + 1);
     const totals = [...scores].filter(([w]) => w <= week).map(([, t]) => Number(t[fid])).filter((n) => Number.isFinite(n) && n > 0);
     const score = Number(scores.get(week)?.[fid]);
+    const lastScore = Number(scores.get(week - 1)?.[fid]);
+    const place = ladder.findIndex(([id]) => id === fid);
+    const firstBracketWeek = Math.min(...brackets.map((b) => b.week));
     // The streak their latest game ended.
     let previousStreak = 0;
     const last = games.at(-1);
@@ -167,6 +184,14 @@ export function buildTeamStories({ rankings, teams, pairings, weeklyResults, raw
       knockout: playoffs && !playoffs.ordered && feed ? knockoutOf({ leagueSlug, feed, weeklyResults, week, fid }) : null,
       next: nextId ? { id: nextId, name: nameOf(nextId), bracket: nextBracket } : null,
       points: playoffs?.points?.[fid] ?? null,
+      place: place + 1,
+      above: place > 0 ? { name: nameOf(ladder[place - 1][0]), gap: ladder[place - 1][1] - ladder[place][1] } : null,
+      jump: Number.isFinite(lastScore) && lastScore > 0 ? score - lastScore : 0,
+      recentScores: [...scores].filter(([w, t]) => w <= week && w > week - 5 && Number(t[fid]) > 0).sort((a, b) => a[0] - b[0]).map(([w, t]) => [w, Number(t[fid])]),
+      record: recordOf(games.filter((g) => g.week < firstBracketWeek)),
+      hasBracket: brackets.length > 0,
+      earlier: games.filter((g) => g.week < week && g.week >= week - 4 && !brackets.some((b) => b.week === g.week)),
+      metNext: nextId ? games.filter((g) => g.opp === nextId) : [],
       lastBlurb: before.get(fid)?.blurb ?? null,
     };
     if (s.knockout) s.knockout.oppName = nameOf(s.knockout.opp);
@@ -185,8 +210,15 @@ export function buildTeamStories({ rankings, teams, pairings, weeklyResults, raw
     used.set(pick.key, (used.get(pick.key) ?? 0) + 1);
     chosen.set(s.fid, pick);
   }
-  return new Map(drafts.map((s) => [s.fid, { angle: chosen.get(s.fid).key, angleLine: chosen.get(s.fid).line, facts: factsOf(s, nameOf) }]));
+  return new Map(drafts.map((s) => [s.fid, { angle: chosen.get(s.fid).key, angleLine: chosen.get(s.fid).line, facts: factsOf(s, nameOf, chosen.get(s.fid).key), names: properNames(s) }]));
 }
+
+/** Player and bracket names a recap may carry: sharing one is not a repeat. */
+const properNames = (s) => [
+  ...[...(s.lineup?.top ?? []), ...(s.lineup?.empty ?? []), s.lineup?.swap?.in, s.lineup?.swap?.out]
+    .filter(Boolean).flatMap((p) => [playerLabel(p.meta), playerLabel(p.meta).replace(/^[A-Z]+, /, '')]),
+  ...s.brackets.flatMap((b) => [b.name, b.name.replace(/ (?:Game|Championship)$/, '')]),
+];
 
 /** "a semifinal of the NL Championship", "the AFL 3rd Place Game". */
 function roundText(b) {
@@ -196,7 +228,16 @@ function roundText(b) {
   return `round ${b.round} of ${b.rounds} of the ${b.name}`;
 }
 
-function factsOf(s, nameOf) {
+/**
+ * Lineup facts go only to the teams whose angle is about the lineup. Handed to
+ * everyone, they turn the whole column into "WR, X scored 21.70".
+ */
+const TOPS = new Set(['star', 'season-high', 'season-low', 'title-game', 'champion']);
+const BENCH = new Set(['bench-cost-it', 'bench', 'close-game']);
+const EMPTY = new Set(['empty-spots', 'season-low', 'lucky']);
+const NEXT = new Set(['title-game', 'next-game', 'week-after']);
+
+function factsOf(s, nameOf, angle) {
   const out = [];
   for (const g of s.games) {
     const b = s.brackets.find((x) => x.week === g.week);
@@ -215,20 +256,26 @@ function factsOf(s, nameOf) {
   else if (s.alive) out.push('They are still playing for the championship.');
   else if (s.knockout) out.push(`Their title run ended in Week ${s.knockout.week} against ${s.knockout.oppName}, not before.`);
   else if (s.brackets.length) out.push('They never had a place in the title bracket: do not say a title run ended.');
-  if (s.points != null) out.push(`${f2(s.points)} combined playoff points.`);
+  if (s.record) out.push(`${s.hasBracket ? 'Regular-season' : 'Season'} record: ${s.record}.`);
+  if (s.earlier.length) out.push(`Before that: ${s.earlier.map((g) => `Week ${g.week} ${VERB[g.result]} ${nameOf(g.opp)}, ${f2(g.mine)} to ${f2(g.theirs)}`).join('; ')}.`);
+  if (!s.games.length && s.recentScores.length) out.push(`Scores, week by week: ${s.recentScores.map(([w, n]) => `Week ${w} ${f2(n)}`).join('; ')}.`);
+  if (s.points != null) out.push(`${f2(s.points)} combined playoff points, number ${s.place} in the race${s.above ? `, ${f2(s.above.gap)} behind ${s.above.name}` : ''}.`);
   const l = s.lineup;
   if (l) {
     const withPoints = (p) => `${playerLabel(p.meta)} ${f2(p.points ?? 0)}`;
-    if (l.top.length) out.push(`Best starters: ${l.top.map(withPoints).join('; ')}.`);
-    if (l.empty.length) out.push(`Starters who scored nothing: ${l.empty.map((p) => playerLabel(p.meta)).join('; ')}.`);
-    if (l.swap && l.swap.gain >= 5) {
+    if (TOPS.has(angle) && l.top.length) out.push(`Best starters: ${l.top.map(withPoints).join('; ')}. The best one was ${l.share} percent of the team's points; ${l.twenties} of ${l.starters} starters reached 20.`);
+    if (EMPTY.has(angle) && l.empty.length) out.push(`Starters who scored nothing: ${l.empty.map((p) => playerLabel(p.meta)).join('; ')}.`);
+    if (BENCH.has(angle) && l.swap && l.swap.gain >= 5) {
       const lost = s.game?.result === 'L';
       const margin = s.game ? Math.abs(s.game.mine - s.game.theirs) : 0;
       const effect = lost ? (l.swap.gain > margin ? ' That swap wins the game.' : ' That swap does not change the result.') : '';
       out.push(`On the bench: ${withPoints(l.swap.in)}, behind starter ${withPoints(l.swap.out)}.${effect}`);
     }
   }
-  if (s.next) out.push(`Next week: ${s.next.name}${s.next.bracket ? `, ${roundText(s.next.bracket)}` : ''}.`);
+  if (s.next && NEXT.has(angle)) {
+    const met = s.metNext.at(-1);
+    out.push(`Next week: ${s.next.name}${s.next.bracket ? `, ${roundText(s.next.bracket)}` : ''}.${met ? ` They last met in Week ${met.week}: ${VERB[met.result]} them, ${f2(met.mine)} to ${f2(met.theirs)}.` : ''}`);
+  }
   if (s.lastBlurb) out.push(`Last week's recap, do not reuse its wording or its point: "${s.lastBlurb}"`);
   return out;
 }
@@ -275,6 +322,10 @@ function phrases(text, names) {
 /** A recap that only restates the heading its card already sits under. */
 const STATUS_LINE = /\b(?:out of|in|still in|alive in)\s+the\s+(?:title|championship|playoff)\s+(?:hunt|race|picture|mix)\b/i;
 
+/** More numbers than this and a recap is a box score. */
+export const MAX_NUMBERS = 3;
+const numberCount = (t) => [...t.matchAll(/\d+(?:\.\d+)?(?:-\d+(?:\.\d+)?)*/g)].length;
+
 /** Numbers in `text` that `source` does not contain, to the precision written. */
 export function unsupportedNumbers(text, source) {
   const numbers = (t) => [...t.matchAll(/(?<![\d.])\d+(?:\.\d+)?/g)].map((m) => m[0]);
@@ -312,6 +363,8 @@ export function findProblems(recaps, { names, previous = new Map(), sourceOf = (
     }
     for (const p of mine) seen.add(p);
     if (STATUS_LINE.test(text)) why.push('states playoff status the page heading already states');
+    const bare = cuts.reduce((t, n) => t.split(n).join(' '), text);
+    if (numberCount(bare) > MAX_NUMBERS) why.push(`reads like a box score: ${numberCount(bare)} numbers, at most ${MAX_NUMBERS}`);
     const source = sourceOf(fid);
     if (source) for (const n of unsupportedNumbers(text, source)) why.push(`${n} is not in this team's facts`);
     if (why.length) problems.set(fid, why);
