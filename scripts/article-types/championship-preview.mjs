@@ -5,7 +5,7 @@
  *
  * Its own article, beside the Saturday Matchup Preview rather than inside it:
  * that one covers the whole week, this one covers two teams' history with
- * each other, the opponents they shared and each one's year in review.
+ * each other, the opponents that mattered and each one's year in review.
  *
  * Every number comes from src/utils/championship-preview.mjs; the page draws
  * the same snapshot the fact sheet prints. Self-skips any week that is not
@@ -95,14 +95,19 @@ export function championshipFacts(p, nameOf, leagueName) {
     lines.push('They have never met.');
   }
   lines.push('');
-  if (p.common) {
-    lines.push(`=== COMMON OPPONENTS THIS SEASON (${p.common.rows.length}) ===`);
-    lines.push(`Overall: ${A} ${rec(p.common.a)}, average margin ${p.common.a.margin.toFixed(1)}. ${B} ${rec(p.common.b)}, average margin ${p.common.b.margin.toFixed(1)}.`);
-    for (const r of p.common.rows.slice(0, 6)) {
-      lines.push(`  vs ${nameOf(r.franchiseId)}: ${A} ${rec(r.a)} (average margin ${r.a.margin.toFixed(1)}), ${B} ${rec(r.b)} (average margin ${r.b.margin.toFixed(1)})`);
-    }
-    lines.push('');
+  lines.push('=== OPPONENTS THAT MATTERED (the page shows these games) ===');
+  for (const [name, h] of [[A, p.opponents.a], [B, p.opponents.b]]) {
+    if (!h) continue;
+    const opp = nameOf(h.franchiseId);
+    lines.push(h.kind === 'avenged' ? `${opp} beat ${name} earlier this season, and ${name} then knocked them out of the playoffs:` : `The closest playoff win for ${name} came against ${opp}:`);
+    for (const g of h.games) lines.push(`  Week ${g.week}${g.round ? ` (${g.round})` : ''}: ${name} ${g.result === 'W' ? 'won' : g.result === 'L' ? 'lost' : 'tied'} ${f2(g.score)}-${f2(g.opp)}`);
   }
+  if (p.opponents.split) {
+    const { franchiseId, a, b } = p.opponents.split;
+    const did = (name, x) => `${name} ${x.result === 'W' ? 'beat them' : 'lost to them'} by ${Math.abs(x.margin).toFixed(1)}${x.games > 1 ? ' a game' : ''}`;
+    lines.push(`The team that split them, ${nameOf(franchiseId)}: ${did(A, a)}, ${did(B, b)}.`);
+  }
+  lines.push('');
   // The defending champion's angle, only when one is playing.
   const defending = [p.a, p.b].find((t) => t.titleGames.some((g) => g.won && g.year === p.year - 1));
   if (defending) {
@@ -217,5 +222,5 @@ export function buildPost(aiOutput, enrichment, articleId, { league = DEFAULT_LE
 /** Thursday's chat post: the matchup and the link, URL last (GroupMe autolinks what follows it). */
 export function buildGroupMePromo(post, enrichment, { league = DEFAULT_LEAGUE_SLUG } = {}) {
   const { preview, names } = enrichment;
-  return `🏆 ${LEAGUES[league].name} Championship: ${names[preview.a.franchiseId]} vs ${names[preview.b.franchiseId]}. Their history, common opponents and both seasons in review ▸ ${leagueUrl(LEAGUES[league], post.link)}`;
+  return `🏆 ${LEAGUES[league].name} Championship: ${names[preview.a.franchiseId]} vs ${names[preview.b.franchiseId]}. Their history, the teams they had to get past and both seasons in review ▸ ${leagueUrl(LEAGUES[league], post.link)}`;
 }

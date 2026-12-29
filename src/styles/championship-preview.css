@@ -116,7 +116,39 @@
   text-align: right;
 }
 
-/* ── Common opponents ── */
+/* ── Opponents that mattered ── */
+.cpv-hurdle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem;
+  background: var(--mpv-inset);
+}
+
+.cpv-hurdle h3 {
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--font-size-base, 1rem);
+  font-weight: 800;
+  color: var(--sf-text-primary, #0f1419);
+}
+
+.cpv-hurdle-cap {
+  margin: 0 0 0.15rem;
+  font-size: var(--font-size-xs, 0.75rem);
+  line-height: 1.35;
+  color: var(--sf-text-secondary, #4b5563);
+}
+
+.cpv-hurdle-cap b,
+.cpv-total-name {
+  color: var(--sf-text-primary, #0f1419);
+}
+
+.cpv-meetings--under {
+  border-top: 1px solid var(--sf-border, #e5e7eb);
+}
+
 .cpv-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
@@ -136,7 +168,6 @@
   background: var(--mpv-inset);
 }
 
-.cpv-total,
 .cpv-cell {
   display: flex;
   flex-direction: column;
@@ -147,13 +178,7 @@
 .cpv-total-name {
   font-size: var(--font-size-sm, 0.875rem);
   font-weight: 700;
-}
-
-.cpv-total-rec {
-  font-size: var(--font-size-xl, 1.5rem);
-  font-weight: 800;
-  line-height: 1.2;
-  color: var(--sf-text-primary, #0f1419);
+  text-align: center;
 }
 
 .cpv-avg {
@@ -181,16 +206,6 @@
 .cpv-wl--W { color: var(--mpv-win); }
 .cpv-wl--L { color: var(--mpv-loss); }
 .cpv-wl--T { color: var(--sf-text-secondary, #4b5563); }
-
-.cpv-more summary {
-  padding: 0.7rem 0.75rem;
-  border-top: 1px solid var(--sf-border, #e5e7eb);
-  font-size: var(--font-size-sm, 0.875rem);
-  font-weight: 700;
-  text-align: center;
-  color: var(--mpv-hot);
-  cursor: pointer;
-}
 
 .cpv-foot {
   margin: 0;

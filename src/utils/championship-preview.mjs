@@ -4,7 +4,7 @@
  *
  * Everything on the page is worked out here, from results, never by the
  * writer: who is in the final (the bracket's own title picture), the series,
- * the opponents both teams faced, each team's title-game past, and each
+ * the opponents that mattered, each team's title-game past, and each
  * team's season with its highs and lows. The column runner
  * (scripts/article-types/championship-preview.mjs) calls this once and the
  * post carries the result, so the page never drifts from the week it was
@@ -78,36 +78,53 @@ export function lastRepeat(ix) {
 }
 
 /**
- * The opponents BOTH finalists played this season, each side's record and
- * average margin against them. The finalists' own meetings are left out.
+ * The one playoff opponent each finalist's route is told through: a team that
+ * had beaten them this season and that they then knocked out (the latest
+ * round when there are two), else their closest playoff win. Every game
+ * against that team this season comes with it, so the page shows the turn.
  */
-export function commonOpponents(season, a, b) {
-  const by = (fid, other) => {
-    const out = new Map();
-    for (const g of season.get(fid)?.games ?? []) {
-      if (g.oppId === other) continue;
-      if (!out.has(g.oppId)) out.set(g.oppId, []);
-      out.get(g.oppId).push(g);
-    }
-    return out;
+export function hurdle(games, road) {
+  const wins = road.filter((s) => s.franchiseId);
+  const lostFirst = wins.filter((s) => games.some((g) => g.oppId === s.franchiseId && g.week < s.week && g.result === 'L'));
+  const step = lostFirst.length ? topBy(lostFirst, (s) => s.week) : topBy(wins, (s) => s.opp - s.score);
+  if (!step) return null;
+  return {
+    franchiseId: step.franchiseId,
+    kind: lostFirst.length ? 'avenged' : 'survived',
+    games: games.filter((g) => g.oppId === step.franchiseId).map((g) => {
+      const round = road.find((s) => s.week === g.week && s.franchiseId === g.oppId);
+      return {
+        week: g.week,
+        score: r2(g.score),
+        opp: r2(g.opp),
+        result: g.result,
+        round: round ? (round.stage === 'final' ? round.bracket : round.stage) : null,
+      };
+    }),
   };
-  const sum = (games) => {
-    const count = (r) => games.filter((g) => g.result === r).length;
-    return {
-      wins: count('W'),
-      losses: count('L'),
-      ties: count('T'),
-      margin: Math.round((games.reduce((n, g) => n + g.score - g.opp, 0) / games.length) * 10) / 10,
-    };
+}
+
+/**
+ * The opponent that split the finalists: beaten by one every time, never by
+ * the other. The widest gap between the two margins wins; null when no shared
+ * opponent did it. `skip` holds teams the section already names.
+ *
+ * Not a table of every common opponent: TheLeague plays everyone, so that was
+ * a list of the whole league (Brandon, 2026-12-29).
+ */
+export function splitOpponent(season, a, b, skip = []) {
+  const side = (fid, opp) => {
+    const games = (season.get(fid)?.games ?? []).filter((g) => g.oppId === opp);
+    const results = new Set(games.map((g) => g.result));
+    if (results.size !== 1) return null;
+    const margin = games.reduce((n, g) => n + g.score - g.opp, 0) / games.length;
+    return { result: games[0].result, games: games.length, margin: Math.round(margin * 10) / 10 };
   };
-  const [ga, gb] = [by(a, b), by(b, a)];
-  const shared = [...ga.keys()].filter((id) => gb.has(id));
-  if (!shared.length) return null;
-  const rows = shared.map((id) => ({ franchiseId: id, a: sum(ga.get(id)), b: sum(gb.get(id)) }));
-  // The results that disagree say the most, so they lead.
-  const gap = (r) => Math.abs(r.a.wins / (r.a.wins + r.a.losses + r.a.ties) - r.b.wins / (r.b.wins + r.b.losses + r.b.ties));
-  rows.sort((x, y) => gap(y) - gap(x) || Math.abs(y.a.margin - y.b.margin) - Math.abs(x.a.margin - x.b.margin));
-  return { rows, a: sum(shared.flatMap((id) => ga.get(id))), b: sum(shared.flatMap((id) => gb.get(id))) };
+  const rows = [...season.keys()]
+    .filter((id) => id !== a && id !== b && !skip.includes(id))
+    .map((id) => ({ franchiseId: id, a: side(a, id), b: side(b, id) }))
+    .filter((r) => r.a && r.b && ((r.a.result === 'W' && r.b.result === 'L') || (r.a.result === 'L' && r.b.result === 'W')));
+  return topBy(rows, (r) => Math.abs(r.a.margin - r.b.margin));
 }
 
 /** Longest run of one result, with the weeks it covers. */
@@ -243,13 +260,20 @@ export function buildChampionshipPreview({ leagueSlug, feed, weeklyResults, week
     vsPlayoffTeams: versusPlayoffTeams(season, fid, field),
     review: yearInReview({ season, weeklyResultsRaw, fid, week, players }),
   });
+  const [sideA, sideB] = [team(a), team(b)];
+  const past = (t) => hurdle(season.get(t.franchiseId)?.games ?? [], t.road);
+  const [pastA, pastB] = [past(sideA), past(sideB)];
   return {
     year,
     week,
-    a: team(a),
-    b: team(b),
+    a: sideA,
+    b: sideB,
     series,
-    common: commonOpponents(season, a, b),
+    opponents: {
+      a: pastA,
+      b: pastB,
+      split: splitOpponent(season, a, b, [pastA?.franchiseId, pastB?.franchiseId]),
+    },
     lastRepeat: lastRepeat(ix),
   };
 }

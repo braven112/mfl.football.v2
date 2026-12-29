@@ -651,11 +651,19 @@ export interface ChampionshipTeam extends MatchupVisualsSide {
   review: ChampionshipReview | null;
 }
 
-export interface ChampionshipRecordVs {
-  wins: number;
-  losses: number;
-  ties: number;
-  /** Average margin per game. */
+/** The playoff opponent a finalist's route is told through (championship-preview.mjs#hurdle). */
+export interface ChampionshipHurdle {
+  franchiseId: string;
+  /** `avenged`: they had beaten the finalist earlier this season. `survived`: the closest playoff win. */
+  kind: 'avenged' | 'survived';
+  /** Every game between them this season; `round` names a playoff one. */
+  games: Array<{ week: number; score: number; opp: number; result: 'W' | 'L' | 'T'; round: string | null }>;
+}
+
+/** One finalist against the split opponent; `margin` is per game. */
+export interface ChampionshipSplitSide {
+  result: 'W' | 'L' | 'T';
+  games: number;
   margin: number;
 }
 
@@ -665,11 +673,12 @@ export interface ChampionshipPreview {
   a: ChampionshipTeam;
   b: ChampionshipTeam;
   series: MatchupVisualsSeries | null;
-  common: {
-    rows: Array<{ franchiseId: string; a: ChampionshipRecordVs; b: ChampionshipRecordVs }>;
-    a: ChampionshipRecordVs;
-    b: ChampionshipRecordVs;
-  } | null;
+  opponents: {
+    a: ChampionshipHurdle | null;
+    b: ChampionshipHurdle | null;
+    /** Beat one finalist, lost to the other; null when nobody did. */
+    split: { franchiseId: string; a: ChampionshipSplitSide; b: ChampionshipSplitSide } | null;
+  };
   /** The last back-to-back champion in league history. */
   lastRepeat: { years: number[]; name: string } | null;
   /** The write-ups that sit with each section, plain text. */

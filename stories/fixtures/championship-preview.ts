@@ -989,51 +989,62 @@ export const championshipPreview: ChampionshipPreview = {
    }
   ]
  },
- "common": {
-  "rows": [
-   {
-    "franchiseId": "0001",
-    "a": {
-     "wins": 1,
-     "losses": 1,
-     "ties": 0,
-     "margin": 20.9
-    },
-    "b": {
-     "wins": 1,
-     "losses": 0,
-     "ties": 0,
-     "margin": 44.8
-    }
-   },
-   {
-    "franchiseId": "0019",
-    "a": {
-     "wins": 1,
-     "losses": 0,
-     "ties": 0,
-     "margin": 73.2
-    },
-    "b": {
-     "wins": 2,
-     "losses": 0,
-     "ties": 0,
-     "margin": 37.4
-    }
-   }
-  ],
+ "opponents": {
   "a": {
-   "wins": 2,
-   "losses": 1,
-   "ties": 0,
-   "margin": 38.3
+   "franchiseId": "0002",
+   "kind": "avenged",
+   "games": [
+    {
+     "week": 3,
+     "score": 100.32,
+     "opp": 165.56,
+     "result": "L",
+     "round": null
+    },
+    {
+     "week": 12,
+     "score": 122.68,
+     "opp": 111.86,
+     "result": "W",
+     "round": null
+    },
+    {
+     "week": 16,
+     "score": 122.26,
+     "opp": 118.9,
+     "result": "W",
+     "round": "AL Championship"
+    }
+   ]
   },
   "b": {
-   "wins": 3,
-   "losses": 0,
-   "ties": 0,
-   "margin": 39.9
-  }
+   "franchiseId": "0022",
+   "kind": "avenged",
+   "games": [
+    {
+     "week": 2,
+     "score": 196.78,
+     "opp": 129.56,
+     "result": "W",
+     "round": null
+    },
+    {
+     "week": 13,
+     "score": 78.58,
+     "opp": 151.13,
+     "result": "L",
+     "round": null
+    },
+    {
+     "week": 16,
+     "score": 159.11,
+     "opp": 137.14,
+     "result": "W",
+     "round": "NL Championship"
+    }
+   ]
+  },
+  "split": null
  },
  "lastRepeat": {
   "years": [
@@ -1046,7 +1057,7 @@ export const championshipPreview: ChampionshipPreview = {
   "history": [
    "For two teams that have shared a league since 2012, they barely know each other. Three meetings, none of them this season.",
    "Suh girls, one cup took the first in 2012. The Mariachi Ninjas have won both since, including a 133.27-99.28 placement game in Week 17 of 2023.",
-   "This season they shared just two opponents, Smokane FC and Badd Boys. The Mariachi Ninjas went 3-0 against them, Suh girls, one cup 2-1."
+   "What they share is a grudge settled. Each one beat, for its conference title, a team that had embarrassed it earlier in the season."
   ],
   "a": [
    "Suh girls, one cup saved their loudest week for the last one of the regular season: 178.25 in Week 14, the best score in the league that week.",

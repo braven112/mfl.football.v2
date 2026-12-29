@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { recordBook } from '../src/utils/league-history/records.mjs';
-import { buildChampionshipPreview, commonOpponents, titleGame } from '../src/utils/championship-preview.mjs';
+import { buildChampionshipPreview, hurdle, splitOpponent, titleGame } from '../src/utils/championship-preview.mjs';
 import { correctionFor, buildPost, buildGroupMePromo } from '../scripts/article-types/championship-preview.mjs';
 import { findForeignLeagueNamesInPost } from '../src/utils/league-name-guard.mjs';
 import { leaguesFor } from '../scripts/lib/league-jobs.mjs';
@@ -30,9 +30,9 @@ const inputs = (slug: string, week: number): any => {
 };
 
 describe.each([
-  [THELEAGUE, '0012', '0002'],
-  [AFL, '0012', '0015'],
-])('%s 2026 title game', (slug, a, b) => {
+  [THELEAGUE, '0012', '0002', ['0001', '0016', '0006']],
+  [AFL, '0012', '0015', ['0002', '0022', undefined]],
+])('%s 2026 title game', (slug, a, b, mattered) => {
   const p: any = buildChampionshipPreview(inputs(slug, 17));
 
   it('finds the two finalists, and only in the title week', () => {
@@ -50,6 +50,16 @@ describe.each([
     }
   });
 
+  it('names the team each finalist lost to and then knocked out, and the one that split them', () => {
+    const { a: pa, b: pb, split } = p.opponents;
+    expect([pa.franchiseId, pb.franchiseId, split?.franchiseId]).toEqual(mattered);
+    for (const h of [pa, pb]) {
+      expect(h.kind).toBe('avenged');
+      expect(h.games.at(-1)).toMatchObject({ result: 'W' });
+      expect(h.games.at(-1).round).toBeTruthy();
+    }
+  });
+
   it('counts every meeting in the series', () => {
     expect(p.series.meetings).toHaveLength(p.series.aWins + p.series.bWins + p.series.ties);
   });
@@ -61,15 +71,27 @@ it('calls a title-week game that was not the final a placement game', () => {
   expect(p.a.titleGames).toEqual([]);
 });
 
-it('compares only opponents both teams played, never their own meetings', () => {
-  const g = (oppId: string, score: number, opp: number) => ({ oppId, week: 1, score, opp, result: score > opp ? 'W' : 'L' });
-  const season = new Map([
-    ['A', { games: [g('B', 9, 1), g('C', 10, 5), g('D', 1, 2)] }],
-    ['B', { games: [g('A', 1, 9), g('C', 3, 6)] }],
+const game = (oppId: string, week: number, score: number, opp: number) => ({ oppId, week, score, opp, result: score > opp ? 'W' : 'L' });
+
+it('falls back to the closest playoff win when no playoff opponent had beaten them', () => {
+  const road = [
+    { week: 15, franchiseId: 'X', score: 90, opp: 60, bracket: 'Cup', stage: 'semifinal' },
+    { week: 16, franchiseId: 'Y', score: 80, opp: 79, bracket: 'Cup', stage: 'final' },
+  ];
+  const h: any = hurdle([game('X', 15, 90, 60), game('Y', 16, 80, 79)], road);
+  expect(h).toMatchObject({ franchiseId: 'Y', kind: 'survived', games: [{ round: 'Cup' }] });
+  expect(hurdle([], [])).toBeNull();
+});
+
+it('splits only on a team one beat every time and the other never did', () => {
+  const season = new Map<string, any>([
+    ['A', { games: [game('C', 1, 9, 1), game('D', 2, 9, 1), game('D', 3, 1, 9), game('B', 4, 9, 1)] }],
+    ['B', { games: [game('C', 1, 3, 6), game('D', 2, 3, 6), game('A', 4, 1, 9)] }],
+    ['C', { games: [] }],
+    ['D', { games: [] }],
   ]);
-  const c: any = commonOpponents(season, 'A', 'B');
-  expect(c.rows.map((r: any) => r.franchiseId)).toEqual(['C']);
-  expect([c.a.margin, c.b.margin]).toEqual([5, -3]);
+  expect(splitOpponent(season, 'A', 'B')).toMatchObject({ franchiseId: 'C', a: { margin: 8 }, b: { margin: -3 } });
+  expect(splitOpponent(season, 'A', 'B', ['C'])).toBeNull();
 });
 
 it('runs for the head-to-head leagues only', () => {
