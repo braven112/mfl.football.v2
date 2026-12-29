@@ -9,9 +9,10 @@ import {
   buildCompetitionFinale, finaleFacts, finaleProblems, mergeFinaleCopy, plainFinale, splitPrizes, unsupportedNumbers,
 } from '../scripts/lib/afl-competition-finale.mjs';
 import { buildGroupMeAnnouncement, seasonFinaleWeek } from '../scripts/generate-pecking-order.mjs';
+import { getLeagueBySlug } from '../src/config/leagues';
 import { ALL_LEAGUES } from '../src/config/leagues-data.mjs';
 import { schefterArticleDispatches, week18Allows } from '../src/utils/sync-cadence';
-import { resolvePeckingOrderLanding } from '../src/utils/pecking-order-landing';
+import { resolvePeckingOrderLanding, type LandingIssue } from '../src/utils/pecking-order-landing';
 
 const P = 'Premier League';
 const D = 'D-League';
@@ -33,7 +34,7 @@ function build({ overrides, rules }: { overrides?: Record<string, string>; rules
     weeklyResults: { weeks: [1, 2, 3].map((week) => ({ week, scores: Object.fromEntries(ids.map((x, i) => [x, 199 - i])) })) },
     rawWeekly: [],
     configTeams: ids.map((x) => ({ franchiseId: x, name: `Club ${x}`, icon: `/${x}.png`, history: [] })),
-    payouts: ALL_LEAGUES.find((l) => l.slug === 'afl-fantasy')!.payouts,
+    payouts: getLeagueBySlug('afl-fantasy')!.payouts,
     players: new Map(),
     headToHead: () => null,
   })!;
@@ -109,7 +110,7 @@ describe('which leagues have a finale', () => {
   });
 
   it('never uses a finale as the preseason sample', () => {
-    const issues = [{ year: 2026, week: 17, data: { finale: {} } }, { year: 2026, week: 16, data: {} }];
+    const issues: LandingIssue<{ finale?: object }>[] = [{ year: 2026, week: 17, data: { finale: {} } }, { year: 2026, week: 16, data: {} }];
     expect(resolvePeckingOrderLanding(issues, new Date('2027-07-01T12:00:00Z')).latest?.week).toBe(16);
     expect(resolvePeckingOrderLanding(issues, new Date('2027-01-06T12:00:00Z')).latest?.week).toBe(17);
   });
