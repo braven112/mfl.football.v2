@@ -644,7 +644,7 @@ export interface ChampionshipReview {
 
 export interface ChampionshipTeam extends MatchupVisualsSide {
   seed: number | null;
-  resume: { since: number | null; seasons: number; trips: number; lastTrip: number | null; wins: number; losses: number; finals: number; titles: number[] } | null;
+  resume: PlayoffResume | null;
   titleGames: Array<{ year: number; won: boolean; score: number; opp: number; opponent: string }>;
   ledger: Array<{ year: number; record: string; finish: 'live' | 'champion' | 'final' | 'playoffs' | 'missed' }>;
   vsPlayoffTeams: { wins: number; losses: number };

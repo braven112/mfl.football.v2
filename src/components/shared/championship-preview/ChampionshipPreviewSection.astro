@@ -12,6 +12,7 @@ import GameOfTheWeekPanel from '../matchup-preview/GameOfTheWeekPanel.astro';
 import YearInReview from './YearInReview.astro';
 import { canonicalRivalryPair } from '../../../utils/rivalries';
 import { teamAccentVar } from '../../../utils/team-accent-css';
+import { resultOf } from '../../../utils/game-results.mjs';
 import { shortenParagraphs } from '../../../utils/article-paragraphs.mjs';
 import type { ChampionshipPreview, ChampionshipRecordVs, ChampionshipTeam } from '../../../types/schefter';
 import '../../../styles/matchup-preview.css';
@@ -64,7 +65,7 @@ const historyStory: string[] = shortenParagraphs(stories?.history ?? []);
 const common = preview?.common ?? null;
 const SHOWN = 6;
 const margin = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)}`;
-const edge = (r: ChampionshipRecordVs) => (r.wins > r.losses ? 'W' : r.losses > r.wins ? 'L' : 'T');
+const edge = (r: ChampionshipRecordVs) => resultOf(r.wins, r.losses);
 
 const FINISH = { champion: 'Champion', final: 'Lost the final', playoffs: 'Playoffs', missed: 'Missed the playoffs', live: 'This season' } as const;
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -87,7 +88,7 @@ const legacy = (t: ChampionshipTeam) => {
       {trophy && <span class="pem-trophy" role="img" aria-label={`${leagueName} Championship trophy`} set:html={trophy} />}
       <span class="pem-eyebrow">Week {preview.week} · {preview.year}</span>
       <h2 class="pem-title">{leagueName} Championship</h2>
-      <div class="cpv-card">
+      <div class="cpv-matchup">
         {sides.map((t, i) => (
           <Fragment>
             {i === 1 && <span class="cpv-vs">vs</span>}
