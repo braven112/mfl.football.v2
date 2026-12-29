@@ -277,8 +277,8 @@ const cache = new WeakMap();
 function prepare(ds) {
   if (cache.has(ds)) return cache.get(ds);
   const ix = indexDataset(ds, { groupBy: 'owner' });
-  const latestYear = ds.seasons.at(-1)?.y ?? null;
-  const latestHoldings = new Set(Object.values(ds.seasons.at(-1)?.teams ?? {}).map((t) => t.h));
+  const latestYear = ix.ds.seasons.at(-1)?.y ?? null;
+  const latestHoldings = new Set(Object.values(ix.ds.seasons.at(-1)?.teams ?? {}).map((t) => t.h));
 
   const ownerOf = (y, f) => ix.entity(ix.entityOf(y, f));
   const teamName = (y, f) => ix.team(y, f)?.n ?? f;

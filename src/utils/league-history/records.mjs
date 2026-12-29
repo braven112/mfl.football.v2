@@ -39,8 +39,20 @@ const fmt1 = (n) =>
 const fmt0 = (n) => Number(n).toLocaleString('en-US');
 const pct = (n) => n.toFixed(3).replace(/^0(?=\.)/, '');
 
+/**
+ * The dataset without a newest season nobody has played yet. buildHistoryDataset
+ * keeps that year with `teams: {}` from the league rollover to the first game,
+ * and a reader asking the last season "who is in the league?" got nobody.
+ */
+export function startedDataset(ds) {
+  const last = ds.seasons.findLastIndex((s) => Object.keys(s.teams).length > 0);
+  if (last < 0 || last === ds.seasons.length - 1) return ds;
+  return { ...ds, seasons: ds.seasons.slice(0, last + 1), lastSeason: ds.seasons[last].y };
+}
+
 /** Index a dataset once: teams by season, holdings, and every team-game. */
-export function indexDataset(ds, { groupBy = 'owner' } = {}) {
+export function indexDataset(dataset, { groupBy = 'owner' } = {}) {
+  const ds = startedDataset(dataset);
   const seasonByYear = new Map(ds.seasons.map((s) => [s.y, s]));
   const team = (y, f) => seasonByYear.get(y)?.teams?.[f] ?? null;
   const entityOf = (y, f) => (groupBy === 'franchise' ? `fr:${f}` : (team(y, f)?.h ?? `slot:${f}`));

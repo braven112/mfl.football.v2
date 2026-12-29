@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FULL_RUN_SEASONS, countedSeasons } from '../src/utils/league-history/all-time-board.mjs';
-import { franchiseHistory } from '../src/utils/league-history/franchise.mjs';
+import { franchiseHistory, franchiseList } from '../src/utils/league-history/franchise.mjs';
 import { ownerHistory } from '../src/utils/league-history/owner.mjs';
 import { recordBook } from '../src/utils/league-history/records.mjs';
 import { teamCareers } from '../src/utils/league-history/team-careers.mjs';
@@ -58,6 +58,17 @@ describe.each(['theleague', 'afl-fantasy', 'archies', 'gumbas'])('%s', (slug) =>
   const ix = ixOf(slug);
   const latest = ix.ds.seasons.at(-1);
   const careers = teamCareers(ix.ds).byFranchise;
+
+  // From the rollover to the first game the newest season has no teams in it.
+  it('keeps every team and its whole history before the next season starts', () => {
+    const y = latest.y + 1;
+    const offseason = { ...ix.ds, lastSeason: y, seasons: [...ix.ds.seasons, { y, done: 0, pw: null, teams: {} }] };
+    const next = recordBook(offseason).ix;
+    expect(teamCareers(offseason).byFranchise).toEqual(careers);
+    expect(franchiseList(offseason)).toEqual(franchiseList(ix.ds));
+    expect(franchiseList(offseason).some((f) => f.active)).toBe(true);
+    for (const f of Object.keys(latest.teams)) expect(teamSeasons(next, f), f).toEqual(teamSeasons(ix, f));
+  });
 
   it('shows the same seasons on the franchise page, the owner page and the all-time teams', () => {
     for (const f of Object.keys(latest.teams)) {

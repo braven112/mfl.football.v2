@@ -24,7 +24,7 @@ import { QueryError, competitionStory, dataAsOf, describeAsOf, describeConferenc
 import { describeMissingWeeks } from './ask-players.mjs';
 import { tradeDeadlineIsoDate } from '../trade-deadline.mjs';
 import { titleBuildLine } from './ask-title-builds.mjs';
-import { CATEGORIES, SCOPES, recordBook } from './records.mjs';
+import { CATEGORIES, SCOPES, recordBook, startedDataset } from './records.mjs';
 import { loadSeedingPools } from './seeding-pools';
 import { WHAT_IF_KINDS, WhatIfError, runWhatIf } from './what-if.mjs';
 import { leagueFeedPath, loadLeagueData } from '../league-data';
@@ -490,7 +490,7 @@ function careerLine(hasSalaries: boolean): string {
 
 function systemPrompt(leagueSlug: string, ds: any, players: any, moves: any, competitions: any, keepers: any = null, pickTrades: any = null, salaries: any = null, pools: any = null): string {
   const league = getLeagueBySlug(leagueSlug);
-  const latest = ds.seasons.at(-1);
+  const latest = startedDataset(ds).seasons.at(-1);
   const current = Object.values(latest?.teams ?? {})
     .map((t: any) => `${t.n} (${t.h.split('+').map((id: string) => ds.owners?.[id]?.name ?? id).join(' & ')})`)
     .join('; ');
