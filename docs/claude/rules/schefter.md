@@ -1808,6 +1808,8 @@ game and what its winner gets. The writer receives it as "HOW THEY GOT HERE".
 `pathClaimErrors` then reads the finished recap and refuses an opponent,
 result, streak, round, bracket or title run the results do not show. A recap
 still wrong after its rewrites is replaced by `plainRecap`, never published.
+`scoreClaimErrors` does the same for weekly scores ("fallen three weeks
+running"): a league with no playoff games, like Archie's, writes about those.
 
 **Anyone about to write or answer how a team got somewhere runs the lookup
 first**, Claude in a session included:

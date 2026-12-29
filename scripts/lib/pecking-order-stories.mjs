@@ -161,7 +161,7 @@ export function buildTeamStories({ rankings, teams, pairings, weeklyResults, raw
     const route = inBrackets ? playoffPath({ leagueSlug, feed, weeklyResults, week, fid }) : null;
     const nextIds = (pairings.get(week + 1) ?? []).filter((g) => g.some((x) => x.id === fid)).map((g) => g.find((x) => x.id !== fid)?.id).filter(Boolean);
     const nextId = nextIds[0];
-    const totals = [...scores].filter(([w]) => w <= week).map(([, t]) => Number(t[fid])).filter((n) => Number.isFinite(n) && n > 0);
+    const totals = [...scores].filter(([w]) => w <= week).sort((a, b) => a[0] - b[0]).map(([, t]) => Number(t[fid])).filter((n) => Number.isFinite(n) && n > 0);
     const score = Number(scores.get(week)?.[fid]);
     const lastScore = Number(scores.get(week - 1)?.[fid]);
     const place = ladder.findIndex(([id]) => id === fid);
@@ -180,6 +180,7 @@ export function buildTeamStories({ rankings, teams, pairings, weeklyResults, raw
       rankOf: (id) => before.get(id)?.rank ?? null,
       move: row.previousRank == null ? 0 : row.previousRank - row.rank,
       streak: row.factsForBlurb?.streak,
+      totals,
       isHigh: totals.length >= 6 && score === Math.max(...totals),
       isLow: totals.length >= 6 && score === Math.min(...totals),
       lineup: lineupOf(rawWeek, fid, meta),
@@ -242,7 +243,51 @@ function checkerFor(s, teams, brackets) {
     streaks: recentStreaks(s.allGames),
     brackets,
   };
-  return (text) => pathClaimErrors(text, facts);
+  return (text) => [...pathClaimErrors(text, facts), // With no game that week, a "slide" can only be the score.
+    ...(s.games.length ? [] : scoreClaimErrors(text, { totals: s.totals, week: s.week, move: s.move }))];
+}
+
+/** How many weeks in a row the score has gone down (sign -1) or up (1). */
+function scoreRun(totals, sign) {
+  let n = 0;
+  while (n < totals.length - 1 && Math.sign(totals.at(-1 - n) - totals.at(-2 - n)) === sign) n++;
+  return n;
+}
+
+const COUNTS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const N = `(\\d+|${COUNTS.slice(1).join('|')})`;
+const countOf = (w) => Number(w) || COUNTS.indexOf(w.toLowerCase());
+const DOWN = /\b(?:fall|fell|drop|slid|slip|sag|sink|sank|fad|declin|down)/i;
+const UP = /\b(?:climb|ris|rose|improv|up\b)/i;
+
+/**
+ * What a recap says about a team's weekly scores, checked against them: runs of
+ * falling or rising weeks, "since Week 12", "best in five weeks", a two-week
+ * ranking nobody computed, and leaving a cellar it is still in. Only for a week
+ * without games: elsewhere a "four-game slide" is about losses.
+ * @param {string} text
+ * @param {{ totals: number[], week: number, move: number }} facts  totals: oldest first
+ */
+export function scoreClaimErrors(text, { totals, week, move }) {
+  const why = [];
+  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+    const sign = DOWN.test(sentence) ? -1 : UP.test(sentence) ? 1 : 0;
+    const run = scoreRun(totals, sign);
+    const count = sentence.match(new RegExp(`\\b${N}[- ](?:weeks? (?:running|in a row|straight)|(?:straight|consecutive) weeks|(?:week|game) (?:[a-z]+ )?(?:slide|drift|fade|decline|drop|climb|rise))\\b`, 'i'));
+    if (sign && count && countOf(count[1]) > run) why.push(`says the score moved ${count[1]} weeks in a row; it was ${run}`);
+    if (/\b(?:sliding|falling|dropping|sinking|fading|climbing|rising)\b[^.]*\bsince\b/i.test(sentence)) {
+      const from = text.match(/\bWeek (\d+)/i);
+      if (sign && from && week - Number(from[1]) > run) why.push(`says the score has moved one way since Week ${from[1]}; it has not`);
+    }
+    const best = sentence.match(new RegExp(`\\b(best|highest|worst|lowest)\\b[^.]*\\bin ${N} weeks\\b`, 'i'));
+    if (best) {
+      const recent = totals.slice(-countOf(best[2]));
+      if (totals.at(-1) !== (/best|highest/i.test(best[1]) ? Math.max : Math.min)(...recent)) why.push(`this is not their ${best[1]} score in ${best[2]} weeks`);
+    }
+    if (/\b(?:best|worst|top|highest|lowest)\b[^.]*\b(?:last|past) two weeks\b/i.test(sentence)) why.push('ranks the last two weeks, which no fact does');
+    if (move <= 0 && /\b(?:out of|escaped?|left) the (?:cellar|basement)\b/i.test(sentence)) why.push('says they left the cellar; they did not move up');
+  }
+  return why;
 }
 
 /** Player and bracket names a recap may carry: sharing one is not a repeat. */
@@ -278,6 +323,10 @@ function factsOf(s, nameOf, angle) {
   if (s.record) out.push(`${s.hasBracket ? 'Regular-season' : 'Season'} record: ${s.record}.`);
   if (s.earlier.length) out.push(`Before that: ${s.earlier.map((g) => `Week ${g.week} ${VERB[g.result]} ${nameOf(g.opp)}, ${f2(g.mine)} to ${f2(g.theirs)}`).join('; ')}.`);
   if (!s.games.length && s.recentScores.length) out.push(`Scores, week by week: ${s.recentScores.map(([w, n]) => `Week ${w} ${f2(n)}`).join('; ')}.`);
+  if (!s.games.length) {
+    const [down, up] = [scoreRun(s.totals, -1), scoreRun(s.totals, 1)];
+    out.push(`Their score has gone ${down ? 'down' : 'up'} ${Math.max(down, up)} week(s) in a row.`);
+  }
   if (s.points != null) out.push(`${f2(s.points)} combined playoff points, number ${s.place} in the race${s.above ? `, ${f2(s.above.gap)} behind ${s.above.name}` : ''}.`);
   const l = s.lineup;
   if (l) {
