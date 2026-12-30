@@ -1,5 +1,5 @@
 /**
- * Escapes a value for an HTML string: text, or a double-quoted attribute.
+ * Escapes a value for an HTML string: text, or a quoted attribute.
  * Null and undefined become an empty string, because a raw feed record may
  * have no name and a throw here takes the whole client render down.
  *
@@ -11,5 +11,6 @@ export function escapeHtml(value) {
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }

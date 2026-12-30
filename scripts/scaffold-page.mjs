@@ -97,6 +97,7 @@ function componentSource(a) {
  * static import specifier cannot be a runtime variable.
  */
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
+import EmptyState from '../states/EmptyState.astro';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
 import { getLeagueBySlug } from '../../../config/leagues';
 import type { CanonicalLeagueSlug } from '../../../config/leagues';
@@ -122,21 +123,18 @@ const basePath = resolveLeaguePath(\`/\${leagueSlug}/${a.route}\`, Astro.locals.
     </header>
     <!-- TODO: page body. Use chooseTeamName() for team names, PlayerCell.astro for players,
          section titles uppercase + left-border, tabular-nums for numbers (docs/claude/loading-standards.md). -->
-    <p class="${a.route}__empty">Nothing to show yet.</p>
+    <EmptyState title="Nothing to show yet" />
   </main>
 </TheLeagueLayout>
 
 <style>
   /* Tokens only — a var() with no definition renders its fallback in BOTH
      themes (docs/claude/rules/theming-and-assets.md); tests/design-token-guard.test.ts
-     fails the build on one. These four exist in src/styles/tokens.css. */
+     fails the build on one. These three exist in src/styles/tokens.css. */
   .${a.route} {
     max-width: var(--container-max-width, 1100px);
     margin: 0 auto;
     padding: var(--spacing-lg, 1.5rem) var(--spacing-md, 1rem);
-  }
-  .${a.route}__empty {
-    color: var(--color-gray-500, #6b7280);
   }
 </style>
 `;

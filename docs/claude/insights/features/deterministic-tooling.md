@@ -5,6 +5,19 @@ things a script does the same way every time. Companion to
 `docs/claude/rules/README.md` ("a test is checked, prose is skimmed") and to
 CLAUDE.md "Prefer the mechanical path".
 
+## 2026-12-30 - The Pattern Catalog Is the Rule
+
+`scripts/lib/ui-patterns.mjs` lists the shared patterns and the tests are
+generated from it, so a new pattern needs no new test file
+(`docs/claude/rules/ui-patterns.md`). Learned building it:
+
+- Match a copy by shape, not name. A scan for functions called `ordinal`
+  missed the ones called something else.
+- A repo's own scaffold is a source of copies. `/new-page` wrote an
+  `__empty` paragraph, so every page it made would have failed the new rule.
+- Removing an export merges cleanly over a new importer on main. After a
+  rebase, search for the importers again.
+
 ## 2026-09-05 - Rules That Live Only as Prose Are the Non-Determinism
 
 **Context:** An audit of how work actually happens here found 4,400 lines of

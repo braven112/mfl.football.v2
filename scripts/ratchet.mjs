@@ -45,7 +45,7 @@ import {
   runAstroCheck,
   totalDesignLiterals,
 } from './lib/ratchet-measures.mjs';
-import { frozenExceptions, measureCopies, measureRepeats } from './lib/ui-pattern-measures.mjs';
+import { frozenExceptions, measureCopies, measureRepeats, REPEAT_ALLOWANCE } from './lib/ui-pattern-measures.mjs';
 
 const ROOT = process.cwd();
 const TYPECHECK_BASELINE = 'tests/fixtures/typecheck-baseline.json';
@@ -192,7 +192,7 @@ let regressions = false;
     }
   }
   if (exceptions > baseline.frozenExceptions) rose.push(`kit exceptions ${baseline.frozenExceptions} → ${exceptions}`);
-  if (lines > baseline.repeatedLines) rose.push(`repeated lines ${baseline.repeatedLines} → ${lines}`);
+  if (lines > baseline.repeatedLines + REPEAT_ALLOWANCE) rose.push(`repeated lines ${baseline.repeatedLines} → ${lines}`);
   if (exceptions < baseline.frozenExceptions || lines < baseline.repeatedLines) fell = true;
   console.log(`shared patterns: ${lines} repeated lines (baseline ${baseline.repeatedLines}), ${exceptions} kit exceptions (baseline ${baseline.frozenExceptions})`);
   if (rose.length) {
@@ -203,7 +203,7 @@ let regressions = false;
     drift = true;
     console.log(`  fell since recorded, or a new pattern (${write ? 'recording' : 'run --write to record'})`);
     if (write) {
-      writeJson(UI_PATTERN_BASELINE, { ...baseline, recordedAt: today, repeatedLines: lines, frozenExceptions: exceptions, copies });
+      writeJson(UI_PATTERN_BASELINE, { ...baseline, recordedAt: today, repeatedLines: Math.min(lines, baseline.repeatedLines), frozenExceptions: exceptions, copies });
       console.log(`  wrote ${UI_PATTERN_BASELINE}`);
     }
   } else console.log('  at baseline');

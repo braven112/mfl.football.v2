@@ -54,6 +54,12 @@ export function measureCopies(root = process.cwd()) {
 /** Consecutive meaningful lines that must match before a passage counts as repeated. */
 export const REPEAT_WINDOW = 12;
 
+/**
+ * How far the count may sit above its baseline: room to make the same small
+ * fix in two pages that already match, and never enough for a new passage.
+ */
+export const REPEAT_ALLOWANCE = REPEAT_WINDOW - 1;
+
 /** A line that says something: not blank, not lone punctuation, not a comment or an import. */
 function meaningful(line) {
   const t = line.trim();
