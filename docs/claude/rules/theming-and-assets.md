@@ -479,6 +479,18 @@ screen for ~18 seconds, so the look is a design decision, not a computed one.
   itself from ten feet. Midwestside's `#ffd400` corner lands ~`#8c7100` on
   screen, which is the intended "just a bit of gold".
 
+## Player photos have one source
+
+Read `headshot` from `getPlayerMap(year)` (`src/utils/player-map.ts`) and pass
+it to `<PlayerCell>`; in an article, use `<ArticlePlayerList>`, which does both.
+Never write a photo URL or call `getPlayerHeadshot` / `getPlayerImageUrl` in a
+page (Brandon, 2026-12-30). The map knows the ESPN id even where MFL's feed
+omits it; a page working from its own ids falls through to MFL's archive photos,
+which is how articles showed Josh Jacobs as a Raider.
+`tests/player-photo-guard.test.ts` fails on a new file that builds its own, and
+the files that already did are a shrink-only list in
+`tests/fixtures/player-photo-baseline.json`.
+
 ## Player headshots on team colors — use the shared avatar helpers
 
 A player headshot on a team-color backdrop must go through

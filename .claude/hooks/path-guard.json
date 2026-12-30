@@ -1424,6 +1424,21 @@
       ]
     },
     {
+      "name": "player-photos",
+      "paths": [
+        "src/components/**/*.astro",
+        "src/components/**/*.tsx",
+        "src/pages/**/*.astro",
+        "src/scripts/transaction-hub.ts",
+        "src/utils/*player*.ts",
+        "tests/fixtures/player-photo-baseline.json"
+      ],
+      "note": "A player's photo comes from getPlayerMap(year).headshot, drawn by PlayerCell. Never build a photo URL in a page. See docs/claude/rules/theming-and-assets.md \"Player photos have one source\".",
+      "tests": [
+        "tests/player-photo-guard.test.ts"
+      ]
+    },
+    {
       "name": "top-players",
       "rules": "docs/plans/top-players-page.md",
       "paths": [
