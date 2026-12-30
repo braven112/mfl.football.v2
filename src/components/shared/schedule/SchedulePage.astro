@@ -51,6 +51,7 @@ import {
 import { standingsRowsOf, summarizeStandings } from '../../../utils/standings-summary';
 import { resolveHeroFranchiseSkin } from '../../../utils/hero-crest';
 import '../../../styles/hero-franchise-backdrop.css';
+import TeamLogo from '../TeamLogo.astro';
 
 interface Props {
   leagueSlug: CanonicalLeagueSlug;
@@ -434,9 +435,7 @@ const heroSkin =
               <span class="sch-next__kicker">Up next · Week {nextGame.week}</span>
             </div>
             <div class="sch-next__team">
-              {iconOf(nextGame.opponentId) && (
-                <img src={iconOf(nextGame.opponentId)!} alt="" width="46" height="46" class="sch-next__crest" />
-              )}
+              <TeamLogo icon={iconOf(nextGame.opponentId)} name={nameOf(nextGame.opponentId)} size={46} />
               <div class="sch-next__names">
                 <span class="sch-next__name">{nameOf(nextGame.opponentId)}</span>
                 <span class="sch-next__sub">
@@ -530,9 +529,7 @@ const heroSkin =
                       !row.played && row.week === currentWeek ? 'is-now' : '',
                     ]}
                   >{row.played ? row.outcome : row.week === currentWeek ? '•' : ''}</span>
-                  {iconOf(row.opponentId) && (
-                    <img src={iconOf(row.opponentId)!} alt="" width="34" height="34" class="sch-row__crest" loading="lazy" />
-                  )}
+                  <TeamLogo class="sch-row__crest" icon={iconOf(row.opponentId)} name={nameOf(row.opponentId)} size={34} />
                   <div class="sch-row__team">
                     <div class="sch-row__nameline">
                       <span class="sch-row__name">{nameOf(row.opponentId)}</span>
@@ -605,7 +602,7 @@ const heroSkin =
                           <th scope="row" class:list={['sch-grid__club', { 'is-mine': mine }]}>
                             <div class="sch-grid__clubinner">
                               <span class="sch-grid__rank">{rankOf.get(id) ?? ''}</span>
-                              {team.icon && <img src={team.icon} alt="" width="26" height="26" class="sch-grid__crest" loading="lazy" />}
+                              <TeamLogo icon={team.icon} name={nameOf(id)} size={26} />
                               <span class="sch-grid__name">{nameOf(id)}</span>
                               <span class="sch-grid__record">{recordOf.get(id) ?? ''}</span>
                             </div>
@@ -949,7 +946,6 @@ const heroSkin =
     color: var(--sch-accent-ink);
   }
   .sch-next__team { display: flex; align-items: center; gap: 0.75rem; }
-  .sch-next__crest { width: 46px; height: 46px; object-fit: contain; flex-shrink: 0; }
   .sch-next__names { display: flex; flex-direction: column; min-width: 0; }
   .sch-next__name {
     font-size: 1rem;
@@ -1091,7 +1087,6 @@ const heroSkin =
   .sch-chip.is-loss { background: var(--badge-error-bg); color: var(--badge-error-text); }
   .sch-chip.is-tie { background: var(--color-gray-100, #f3f4f6); color: var(--color-gray-600, #4b5563); }
   .sch-chip.is-now { background: var(--sch-accent); color: var(--sch-on-accent); }
-  .sch-row__crest { width: 34px; height: 34px; object-fit: contain; flex-shrink: 0; }
   .sch-row__team { flex: 1; min-width: 0; }
   .sch-row__nameline { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
   .sch-row__name {
@@ -1179,7 +1174,6 @@ const heroSkin =
     font-variant-numeric: tabular-nums;
     color: var(--content-text-muted, #6b7280);
   }
-  .sch-grid__crest { width: 26px; height: 26px; object-fit: contain; flex-shrink: 0; }
   .sch-grid__name {
     flex: 1;
     min-width: 0;

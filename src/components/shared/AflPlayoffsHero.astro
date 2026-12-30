@@ -13,6 +13,7 @@ import PlayoffHeroOddsStrip from './playoffs/PlayoffHeroOdds.astro';
 import { getConferenceStandings } from '../../utils/standings';
 import { getConferenceLogo, getConferenceLogoDark, type ConferenceId } from '../../utils/afl-conference';
 import ThemeImage from './ThemeImage.astro';
+import TeamLogo from './TeamLogo.astro';
 
 interface Team {
   franchiseId: string;
@@ -110,7 +111,7 @@ function formatRecord(wlt: string): string {
             <div class="afl-playoffs-hero__matchup-label">{label}</div>
             <div class:list={['afl-playoffs-hero__team', { 'afl-playoffs-hero__team--user': home.isUser }]}>
               <span class="afl-playoffs-hero__seed">{home.seed}</span>
-              {home.icon && <img src={home.icon} alt="" class="afl-playoffs-hero__icon" loading="lazy" />}
+              <TeamLogo icon={home.icon} name={home.name} size={20} round />
               <span class="afl-playoffs-hero__name">{home.name}</span>
               <span class="afl-playoffs-hero__record">{formatRecord(home.record)}</span>
               {pairOf(home.franchiseId, away.franchiseId) && (
@@ -120,7 +121,7 @@ function formatRecord(wlt: string): string {
             <div class="afl-playoffs-hero__vs" aria-hidden="true">vs</div>
             <div class:list={['afl-playoffs-hero__team', { 'afl-playoffs-hero__team--user': away.isUser }]}>
               <span class="afl-playoffs-hero__seed">{away.seed}</span>
-              {away.icon && <img src={away.icon} alt="" class="afl-playoffs-hero__icon" loading="lazy" />}
+              <TeamLogo icon={away.icon} name={away.name} size={20} round />
               <span class="afl-playoffs-hero__name">{away.name}</span>
               <span class="afl-playoffs-hero__record">{formatRecord(away.record)}</span>
               {pairOf(home.franchiseId, away.franchiseId) && (
@@ -314,12 +315,6 @@ function formatRecord(wlt: string): string {
     color: #0f1e2e;
   }
 
-  .afl-playoffs-hero__icon {
-    width: 1.25rem;
-    height: 1.25rem;
-    border-radius: 50%;
-    object-fit: cover;
-  }
 
   .afl-playoffs-hero__name {
     color: var(--color-gray-800, #1f2937);

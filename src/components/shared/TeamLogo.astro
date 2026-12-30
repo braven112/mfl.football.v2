@@ -15,21 +15,25 @@ import { teamInitials } from '../../utils/team-initials';
 export interface Props {
   icon?: string | null;
   name: string;
-  /** Pixels, both ways. */
+  /** Both ways, in pixels at the phone's text size; it grows with the page's text. */
   size: number;
   /** The ground it sits on: the page, or a team's own color. */
   on?: 'page' | 'color';
+  /** The league's logos are circle crops, so frame them round. */
+  round?: boolean;
+  /** A CSS filter for the art on a team's color (`crestFilter`). */
+  filter?: string;
   loading?: 'lazy' | 'eager';
   class?: string;
   [attribute: string]: unknown;
 }
 
-const { icon, name, size, on = 'page', loading = 'lazy', class: className, ...rest } = Astro.props;
-const style = `--team-logo-size: ${size}px`;
+const { icon, name, size, on = 'page', round = false, filter, loading = 'lazy', class: className, ...rest } = Astro.props;
+const style = `--team-logo-size: ${size / 16}rem${icon && filter ? `; filter: ${filter}` : ''}`;
 ---
 
 {icon ? (
-  <img {...rest} class:list={['team-logo', className]} style={style} src={icon} alt="" width={size} height={size} loading={loading} />
+  <img {...rest} class:list={['team-logo', { 'team-logo--round': round }, className]} style={style} src={icon} alt="" width={size} height={size} loading={loading} />
 ) : (
   <span {...rest} class:list={['team-logo', 'team-logo--initials', `team-logo--on-${on}`, className]} style={style} aria-hidden="true">
     {teamInitials(name)}
@@ -42,6 +46,10 @@ const style = `--team-logo-size: ${size}px`;
     width: var(--team-logo-size);
     height: var(--team-logo-size);
     object-fit: contain;
+  }
+  .team-logo--round {
+    border-radius: 50%;
+    object-fit: cover;
   }
   .team-logo--initials {
     display: grid;

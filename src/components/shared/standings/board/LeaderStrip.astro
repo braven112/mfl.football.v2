@@ -7,6 +7,7 @@
 import type { SiteTheme } from '../../../../config/leagues';
 import type { BoardTeam } from '../../../../utils/standings-board';
 import TeamName from './TeamName.astro';
+import TeamLogo from '../../TeamLogo.astro';
 
 interface Props {
   theme: SiteTheme;
@@ -26,16 +27,7 @@ const primetime = theme === 'primetime';
         href={team.href}
         style={primetime ? `background:${team.gradient}` : `--stb-team:${team.accent}`}
       >
-        <img
-          class:list={{ 'stb-round': team.round }}
-          src={primetime ? team.crest : team.icon}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          width="42"
-          height="42"
-          style={primetime && team.crestFilter ? `filter:${team.crestFilter}` : undefined}
-        />
+        <TeamLogo icon={primetime ? team.crest : team.icon} name={team.name} size={42} round={team.round} on={primetime ? 'color' : 'page'} filter={primetime ? team.crestFilter : undefined} />
         <span class="stb-leader__div">{top}</span>
         <b class="stb-leader__name"><TeamName team={team} size="short" /></b>
         <span class="stb-leader__rec stb-num">{line}</span>

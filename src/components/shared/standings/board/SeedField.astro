@@ -7,6 +7,7 @@
 import type { SiteTheme } from '../../../../config/leagues';
 import { shortDivision, type SeedGroup } from '../../../../utils/standings-board';
 import TeamName from './TeamName.astro';
+import TeamLogo from '../../TeamLogo.astro';
 
 interface Props {
   theme: SiteTheme;
@@ -61,16 +62,7 @@ const phoneLine = (line: string, division: string) =>
                   href={team.href}
                   style={primetime ? `background:${team.gradient}` : painted ? `--stb-team:${team.paintStripe};background:${team.gradient}` : `--stb-team:${team.accent}`}
                 >
-                  <img
-                    class:list={{ 'stb-round': team.round }}
-                    src={painted ? team.crest : team.icon}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    width="96"
-                    height="96"
-                    style={painted && team.crestFilter ? `filter:${team.crestFilter}` : undefined}
-                  />
+                  <TeamLogo icon={painted ? team.crest : team.icon} name={team.name} size={96} round={team.round} on={painted ? 'color' : 'page'} filter={painted ? team.crestFilter : undefined} />
                   <span class="stb-tile__seed">{team.seed}</span>
                   {topSeedTag && team.seed === 1 && <span class="stb-tile__tag">{topSeedTag}</span>}
                   <span class="stb-tile__name"><TeamName team={team} size="short" /></span>
@@ -103,7 +95,7 @@ const phoneLine = (line: string, division: string) =>
             return (
               <Tag class:list={['stb-chip', { 'stb-chip--chase': g.kind === 'chase', 'stb-chip--mine': team.mine }]} href={team.href}>
                 <span class="stb-chip__crest">
-                  <img class:list={{ 'stb-round': team.round }} src={team.icon} alt="" loading="lazy" decoding="async" width="34" height="34" />
+                  <TeamLogo icon={team.icon} name={team.name} size={34} round={team.round} />
                   {g.kind === 'chips' && <i class="stb-chip__seed">{team.seed}</i>}
                 </span>
                 <span class="stb-chip__name"><TeamName team={team} size="short" /></span>

@@ -7,6 +7,7 @@
  */
 import type { HomepageSideStrip } from '../../../utils/homepage-playoffs';
 import '../../../styles/playoff-accent.css';
+import TeamLogo from '../TeamLogo.astro';
 
 interface Props {
   strip: HomepageSideStrip;
@@ -34,7 +35,7 @@ const score = (n?: number, status?: string) => (status === 'scheduled' || n == n
       <li class:list={['pss__game', { 'pss__game--mine': isMine(g) }]}>
         {[g.home, g.away].map((t) => (
           <span class="pss__team">
-            {t.icon ? <img class="pss__logo" src={t.icon} alt="" loading="lazy" /> : <span class="pss__logo" aria-hidden="true"></span>}
+            <TeamLogo icon={t.icon} name={t.name} size={18} />
             <span class="pss__tname">{t.name}</span>
             <span class="pss__score">{score(t.score, g.status)}</span>
           </span>
@@ -106,13 +107,6 @@ const score = (n?: number, status?: string) => (status === 'scheduled' || n == n
     gap: 0.35rem;
     min-width: 0;
     font-size: var(--font-size-xs, 0.75rem);
-  }
-  .pss__logo {
-    width: 1.1rem;
-    height: 1.1rem;
-    flex: none;
-    border-radius: 50%;
-    object-fit: contain;
   }
   .pss__tname {
     flex: 1;

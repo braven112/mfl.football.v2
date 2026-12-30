@@ -24,6 +24,7 @@ import {
   type AflFamilySlug,
 } from '../../utils/afl-conference';
 import type { LeagueDefinition } from '../../config/leagues';
+import TeamLogo from '../shared/TeamLogo.astro';
 
 interface Props {
   league: LeagueDefinition;
@@ -123,7 +124,7 @@ const mine = (id?: string) => !!franchiseId && id === franchiseId;
 
     {overallChampion && (
       <section class="blp__champion" aria-label="Champion">
-        {iconOf(overallChampion) && <img src={iconOf(overallChampion)} alt="" width="64" height="64" />}
+        <TeamLogo icon={iconOf(overallChampion)} name={nameOf(overallChampion)} size={64} />
         <div>
           <p class="blp__kicker">{year} {league.name} Champion</p>
           <p class="blp__champion-name">{nameOf(overallChampion)}</p>
@@ -145,7 +146,7 @@ const mine = (id?: string) => !!franchiseId && id === franchiseId;
                     {[g.home, g.away].map((s) => (
                       <div class:list={['blp__side', { 'blp__side--won': w === s.id, 'blp__side--mine': mine(s.id) }]}>
                         <span class="blp__seed">{s.seed ?? ''}</span>
-                        {iconOf(s.id) ? <img src={iconOf(s.id)} alt="" width="24" height="24" loading="lazy" /> : <span class="blp__icon-gap" />}
+                        <TeamLogo icon={iconOf(s.id)} name={nameOf(s.id)} size={24} />
                         <span class="blp__name">{nameOf(s.id)}</span>
                         <span class="blp__pts">{s.points ?? ''}</span>
                       </div>
@@ -214,7 +215,7 @@ const mine = (id?: string) => !!franchiseId && id === franchiseId;
                 {c.seeds.map((t: any) => (
                   <li class:list={['blp__seed-row', { 'blp__side--mine': mine(t.id) }]}>
                     <span class="blp__seed">{t.conferenceSeed}</span>
-                    {t.teamIcon ? <img src={t.teamIcon} alt="" width="22" height="22" loading="lazy" /> : <span class="blp__icon-gap" />}
+                    <TeamLogo icon={t.teamIcon} name={t.teamName} size={22} />
                     <a class="blp__name" href={`${prefix}/rosters?franchise=${t.id}`}>{t.teamName}</a>
                     <span class="blp__pts">{t.h2hwlt}</span>
                   </li>
@@ -360,9 +361,6 @@ const mine = (id?: string) => !!franchiseId && id === franchiseId;
     color: var(--content-text-muted);
     font-size: 0.8rem;
     text-align: right;
-  }
-  .blp__icon-gap {
-    width: 24px;
   }
   .blp__name {
     min-width: 0;

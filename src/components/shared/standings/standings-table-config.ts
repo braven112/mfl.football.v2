@@ -18,7 +18,7 @@ export type StandingsColumnKey =
   | 'playoffBadge' // <PlayoffBadge> (division / all-play)
   | 'rankCircle' // circular rank badge (tier table)
   | 'rankPlain' // plain bold '#{row position}' — MFL's own order (package-league league view)
-  | 'team' // team cell — render mode set by `teamCell`
+  | 'team' // team cell — the banner
   | 'overallRecord' // h2hwlt
   | 'overallPct' // h2hpct (3dp)
   | 'divRecord' // divwlt
@@ -53,12 +53,7 @@ export interface StandingsColumn {
   omitZeroTies?: boolean;
 }
 
-// 'chip' (color-chip + name, hero/compact) is a planned mode for the
-// out-of-scope hero/compact follow-up; the renderer implements only the two
-// shipped modes today. Add 'chip' back alongside its renderer, not before.
-export type TeamCellMode = 'banner' | 'icon';
-
-/** What the 'banner' team cell renders when the banner is missing or is the
+/** What the team cell renders when the banner is missing or is the
  *  HISTORICAL placeholder:
  *  - 'name'  → text-fallback span (TheLeague division / all-play, AFL division)
  *  - 'blank' → banner only; empty cell when missing (seeded league tables) */
@@ -98,7 +93,6 @@ export type StandingsAccent = 'league-blue' | 'afl-red' | 'conference-blue';
 export interface StandingsTableProps {
   teams: TeamStanding[];
   columns: StandingsColumn[];
-  teamCell: TeamCellMode;
   teamCellFallback?: TeamCellFallback;
   tiering?: StandingsTiering;
   /** Which playoff ladder the `playoffBadge` column reads. Independent of

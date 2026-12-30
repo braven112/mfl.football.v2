@@ -13,6 +13,7 @@
  */
 import { divisionShortName, type MadQualifierTier } from '../../../utils/mad-standings';
 import type { StandingRow } from '../../../utils/package-league';
+import TeamLogo from '../TeamLogo.astro';
 
 export type MadQualifierRow = StandingRow & { divisionName: string; href: string };
 
@@ -50,11 +51,7 @@ const totalTeams = Object.keys(rows).length;
           return (
             <li>
               <a class:list={['mad-q__tile', { 'is-mine': id === highlightFranchiseId }]} href={r.href}>
-                {r.icon ? (
-                  <img class="mad-q__crest" src={r.icon} alt="" width="128" height="128" loading="lazy" decoding="async" />
-                ) : (
-                  <span class="mad-q__crest mad-q__crest--blank" aria-hidden="true" />
-                )}
+                <TeamLogo class="mad-q__crest" icon={r.icon} name={r.name} size={96} />
                 <span class="mad-q__name">{r.name}</span>
                 <span class="mad-q__div" title={r.divisionName}>{divisionShortName(r.divisionName)}</span>
                 <span class="mad-q__vp">{r.victoryPoints ?? '—'}<span> VP</span></span>
@@ -164,7 +161,6 @@ const totalTeams = Object.keys(rows).length;
   }
 
   .mad-q__crest {
-    display: block;
     width: 100%;
     max-width: 96px;
     height: auto;
@@ -172,7 +168,6 @@ const totalTeams = Object.keys(rows).length;
     object-fit: cover;
     border-radius: 6px;
   }
-  .mad-q__crest--blank { background: var(--content-bg-muted); }
   .mad-q__name {
     max-width: 100%;
     overflow: hidden;

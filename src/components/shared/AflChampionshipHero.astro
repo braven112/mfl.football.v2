@@ -11,6 +11,7 @@ import type { PlayoffHeroOdds } from '../../utils/homepage-playoffs';
 import { formatOdds } from '../../utils/playoff-outlook';
 import PlayoffHeroOddsStrip from './playoffs/PlayoffHeroOdds.astro';
 import { getConferenceStandings } from '../../utils/standings';
+import TeamLogo from './TeamLogo.astro';
 
 interface Team {
   franchiseId: string;
@@ -95,7 +96,7 @@ function formatRecord(wlt: string): string {
     {al ? (
       <div class:list={['afl-champ-hero__side afl-champ-hero__side--al', { 'afl-champ-hero__side--user': al.isUser }]}>
         <span class="afl-champ-hero__conf">American League</span>
-        {al.icon && <img src={al.icon} alt="" class="afl-champ-hero__icon" loading="lazy" />}
+        <TeamLogo icon={al.icon} name={al.name} size={48} round />
         <span class="afl-champ-hero__name">{al.name}</span>
         <span class="afl-champ-hero__record">{formatRecord(al.record)}</span>
         {chanceOf(al.franchiseId) != null && <span class="afl-champ-hero__win">{formatOdds(chanceOf(al.franchiseId)!)} to win it all</span>}
@@ -112,7 +113,7 @@ function formatRecord(wlt: string): string {
     {nl ? (
       <div class:list={['afl-champ-hero__side afl-champ-hero__side--nl', { 'afl-champ-hero__side--user': nl.isUser }]}>
         <span class="afl-champ-hero__conf">National League</span>
-        {nl.icon && <img src={nl.icon} alt="" class="afl-champ-hero__icon" loading="lazy" />}
+        <TeamLogo icon={nl.icon} name={nl.name} size={48} round />
         <span class="afl-champ-hero__name">{nl.name}</span>
         <span class="afl-champ-hero__record">{formatRecord(nl.record)}</span>
         {chanceOf(nl.franchiseId) != null && <span class="afl-champ-hero__win">{formatOdds(chanceOf(nl.franchiseId)!)} to win it all</span>}
@@ -219,12 +220,6 @@ function formatRecord(wlt: string): string {
     color: var(--color-gray-400, #9ca3af);
   }
 
-  .afl-champ-hero__icon {
-    width: 3rem;
-    height: 3rem;
-    border-radius: 50%;
-    object-fit: cover;
-  }
 
   .afl-champ-hero__name {
     font-size: 1rem;

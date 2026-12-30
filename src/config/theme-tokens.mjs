@@ -45,7 +45,6 @@ export const THEME_TOKEN_GROUPS = [
   {
     label: 'Text',
     tokens: [
-      '--accent-content-text-color',
       '--color-text-primary',
       '--color-text-secondary',
       '--content-text-muted',
@@ -213,8 +212,6 @@ export const THEME_TOKEN_GROUPS = [
   {
     label: 'Content box tints',
     tokens: [
-      '--accent-content-bg-color',
-      '--accent-content-border-color',
       '--primary-content-boxshadow-color',
     ],
   },

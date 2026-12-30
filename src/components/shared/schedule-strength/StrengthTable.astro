@@ -5,6 +5,7 @@
  * league page's frontmatter. `variant` switches the trailing column between
  * the run-in trend and the played-weeks record.
  */
+import TeamLogo from '../TeamLogo.astro';
 export interface StrengthRow {
   rank: number;
   franchiseId: string;
@@ -59,7 +60,7 @@ function trendMeta(delta: number | null | undefined) {
             <td class="sst__rank">{row.rank}</td>
             <th scope="row" class="sst__team-cell">
               <span class="sst__team">
-                {row.icon && <img class="sst__icon" src={row.icon} alt="" loading="lazy" width="20" height="20" />}
+                <TeamLogo icon={row.icon} name={row.displayName} size={20} />
                 {row.href
                   ? <a class="sst__team-link" href={row.href}>{row.displayName}</a>
                   : row.displayName}
@@ -123,7 +124,6 @@ function trendMeta(delta: number | null | undefined) {
   }
   .sst__team-cell { font-weight: 600; }
   .sst__team { display: flex; align-items: center; gap: 0.55rem; }
-  .sst__icon { width: 1.25rem; height: 1.25rem; object-fit: contain; flex: none; }
   .sst__team-link {
     color: inherit;
     text-decoration: none;

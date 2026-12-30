@@ -9,6 +9,7 @@ import type { SiteTheme } from '../../../../config/leagues';
 import type { GroupRow } from '../../../../utils/standings-board';
 import TeamCell from './TeamCell.astro';
 import SeedMark from './SeedMark.astro';
+import TeamLogo from '../../TeamLogo.astro';
 
 interface Props {
   theme: SiteTheme;
@@ -37,7 +38,7 @@ const primetime = theme === 'primetime';
     <h3>{title}</h3>
     {champion ? (
       <span class="stb-champ" title={`${champion.name}, ${champion.year} division champion`}>
-        <img class:list={{ 'stb-round': champion.round }} src={champion.icon} data-seasonal-franchise={champion.id} alt="" loading="lazy" decoding="async" width="28" height="28" />
+        <TeamLogo icon={champion.icon} name={champion.name} size={28} round={champion.round} data-seasonal-franchise={champion.id} />
         <span><small>Defending</small> {champion.year} champ</span>
       </span>
     ) : (

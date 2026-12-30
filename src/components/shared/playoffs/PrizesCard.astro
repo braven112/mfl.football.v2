@@ -1,0 +1,136 @@
+---
+/**
+ * The Prizes tab's body: what each team has won, then each group of payouts.
+ * A league's own component decides who is paid what (TheLeaguePlayoffPrizes,
+ * AflPlayoffPrizes) and hands the lines here.
+ */
+import TeamRow from '../TeamRow.astro';
+
+export interface PrizeLine {
+  label: string;
+  amount: number;
+  /** Absent until the prize has a winner. */
+  team?: { id: string; name: string; icon?: string };
+  /** After the label, e.g. a winning score. */
+  detail?: string;
+  /** Could still change. */
+  projected?: boolean;
+}
+
+interface Props {
+  subtitle: string;
+  sections: Array<{ title: string; lines: PrizeLine[] }>;
+  /** Teams still playing for another prize: their total is projected too. */
+  stillPlaying?: string[];
+}
+
+const { subtitle, sections, stillPlaying = [] } = Astro.props;
+
+const lines = sections.flatMap((s) => s.lines);
+const sum = (of: PrizeLine[]) => of.reduce((total, line) => total + line.amount, 0);
+const byTeam = new Map<string, PrizeLine[]>();
+for (const line of lines) {
+  if (line.team) byTeam.set(line.team.id, [...(byTeam.get(line.team.id) ?? []), line]);
+}
+const totals = [...byTeam.values()].sort((a, b) => sum(b) - sum(a));
+const anyProjected = lines.some((line) => line.projected);
+---
+
+<div class="ui-card prizes">
+  <header class="prizes__head">
+    <div>
+      <h2>Prizes</h2>
+      <p>{subtitle}</p>
+      {anyProjected && <p><em>Italic</em> means it could still change.</p>}
+    </div>
+    <p class="prizes__total">Total <strong>${sum(lines)}</strong></p>
+  </header>
+
+  {totals.length === 0 ? (
+    <p>No payouts calculated yet.</p>
+  ) : (
+    <ol class="team-list">
+      {totals.map((won) => (
+        <TeamRow
+          name={won[0].team!.name}
+          icon={won[0].team!.icon ?? null}
+          logoSize={40}
+          class:list={{ prizes__projected: won.some((line) => line.projected) || stillPlaying.includes(won[0].team!.id) }}
+        >
+          <small>
+            {won.map((line, i) => <><span class:list={{ prizes__projected: line.projected }}>{line.label}</span>{i < won.length - 1 && '\u00a0· '}</>)}
+          </small>
+          <Fragment slot="stat">${sum(won)}</Fragment>
+        </TeamRow>
+      ))}
+    </ol>
+  )}
+
+  <div class="prizes__sections">
+    {sections.map((section) => (
+      <section>
+        <header class="prizes__section-head">
+          <h3>{section.title}</h3>
+          <strong>${sum(section.lines)}</strong>
+        </header>
+        <ol class="team-list">
+          {section.lines.map((line) => (
+            <TeamRow
+              name={line.team?.name ?? line.label}
+              icon={line.team && (line.team.icon ?? null)}
+              logoSize={32}
+              sub={line.team ? [line.label, line.detail].filter(Boolean).join(' · ') : 'TBD'}
+              class:list={{ prizes__projected: line.projected }}
+            >
+              <Fragment slot="stat">${line.amount}</Fragment>
+            </TeamRow>
+          ))}
+        </ol>
+      </section>
+    ))}
+  </div>
+</div>
+
+<style>
+  .prizes {
+    display: grid;
+    gap: 1.25rem;
+    padding: 1.25rem;
+  }
+  .prizes h2,
+  .prizes h3,
+  .prizes p {
+    margin: 0;
+  }
+  .prizes p {
+    color: var(--content-text-muted);
+  }
+  .prizes__head,
+  .prizes__section-head {
+    display: flex;
+    gap: 1rem;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .prizes__total strong {
+    color: var(--page-text);
+    font-size: var(--font-size-xl);
+  }
+  .prizes__sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .prizes__section-head {
+    margin-bottom: 0.5rem;
+  }
+  .prizes :global(.prizes__projected) {
+    font-style: italic;
+  }
+  @media (max-width: 768px) {
+    .prizes {
+      padding: 0.75rem;
+    }
+  }
+</style>
