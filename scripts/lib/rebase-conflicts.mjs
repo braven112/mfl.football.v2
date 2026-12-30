@@ -78,6 +78,7 @@ const RATCHET_BASELINES = new Set([
   'tests/fixtures/page-fork-baseline.json',
   'tests/fixtures/clientrouter-init-baseline.json',
   'tests/fixtures/design-literal-baseline.json',
+  'tests/fixtures/ui-pattern-baseline.json',
 ]);
 
 /**
