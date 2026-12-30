@@ -35,7 +35,26 @@ const files = (dir: string): string[] =>
     return /\.(astro|tsx?|mjs|js)$/.test(e.name) ? [p] : [];
   });
 
-const code = (f: string) => readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+/** Comment LINES only: a `/*` inside a string or a glob must not hide the code after it. */
+const code = (f: string) => {
+  let inBlock = false;
+  return readFileSync(f, 'utf8')
+    .split('\n')
+    .filter((line) => {
+      const t = line.trim();
+      if (inBlock) {
+        if (t.includes('*/')) inBlock = false;
+        return false;
+      }
+      if (t.startsWith('//')) return false;
+      if (/^\{?\/\*/.test(t)) {
+        inBlock = !t.includes('*/');
+        return false;
+      }
+      return true;
+    })
+    .join('\n');
+};
 
 function countPhotoSources(): Record<string, number> {
   const found: Record<string, number> = {};
