@@ -60,7 +60,9 @@ describe('team history for columns', () => {
     expect(line).toMatch(/In the league since 2024 \(2nd season\)/);
     expect(line).toMatch(/all-time record 2-1 \(regular season, Weeks 1-14/);
     expect(line).toMatch(/league champion 2024/);
-    expect(line).toMatch(/best week ever 150\.00 \(Week 1, 2024\), the league record/);
+    // Playoff weeks are not counted here, so the line may not claim "ever" for them.
+    expect(line).toMatch(/best regular-season week ever 150\.00 \(Week 1, 2024\), the league's regular-season record/);
+    expect(teamHistoryLine(h.teams.get('0002'), { currentYear: 2025 })).toMatch(/best week ever 150\.00 \(Week 1, 2024\), the league's record/);
     expect(teamHistoryLine(h.teams.get('0001'), { currentYear: 2025 })).toMatch(/^First season in the league \(2025\)/);
     expect(teamHistoryLine(undefined, { currentYear: 2025 })).toBeNull();
   });
