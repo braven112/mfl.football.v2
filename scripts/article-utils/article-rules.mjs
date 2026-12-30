@@ -170,8 +170,8 @@ export async function writeRules({ rules, pending, published, names, today, call
   return { rules, added };
 }
 
-/** Share of the first draft's sentences that were right, 0-100. */
-export const accuracy = (a) => (a?.sentences ? Math.round(((a.sentences - a.wrong) / a.sentences) * 1000) / 10 : null);
+/** Share of the first draft's sentences that were right, 0-100. Null when some were never fully checked. */
+export const accuracy = (a) => (a?.sentences && !a.unread ? Math.round(((a.sentences - a.wrong) / a.sentences) * 1000) / 10 : null);
 
 /** The last time this league ran this column, newest first in the ledger. */
 export const lastEdition = (ledger, { league, type, id }) => ledger.find((a) => a.league === league && a.type === type && a.id !== id) ?? null;
@@ -193,8 +193,9 @@ export function writerNotes({ rules, ledger }, { league, type, id }) {
 export function scoreLine(entry, last) {
   const now = accuracy(entry);
   const before = accuracy(last);
+  if (now == null) return `${entry.league} ${entry.type}: not scored, because the checker did not answer and ${entry.unread} of ${entry.sentences} sentences had code checks only; ${entry.wrong} caught, ${entry.cut} cut.`;
   const versus = before == null ? 'first edition scored' : now > before ? `up from ${before}%` : now < before ? `down from ${before}%` : 'same as last time';
-  return `${entry.league} ${entry.type}: ${now}% of the first draft was right (${versus}); ${entry.wrong} caught, ${entry.cut} cut, ${entry.repeats} repeated.${entry.unread ? ` ${entry.unread} of ${entry.sentences} sentences had code checks only.` : ''}`;
+  return `${entry.league} ${entry.type}: ${now}% of the first draft was right (${versus}); ${entry.wrong} caught, ${entry.cut} cut, ${entry.repeats} repeated.`;
 }
 
 /**

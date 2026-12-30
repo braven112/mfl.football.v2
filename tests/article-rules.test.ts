@@ -64,6 +64,8 @@ describe('the next column', () => {
 
   it('is scored against the last one', () => {
     expect(scoreLine({ ...entry, wrong: 1 }, entry)).toContain('97.5% of the first draft was right (up from 95%)');
+    // A checker that never answered must not score as a perfect draft.
+    expect(scoreLine({ ...entry, unread: 12 }, entry)).toContain('not scored');
   });
 
   it('saves its score, and keeps its mistakes when no rule could be written', async () => {

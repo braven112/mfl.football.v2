@@ -21,7 +21,8 @@ Every column a model writes passes `reviewDraft`
   simply fail"). `reviewDraft` and `recordReview` never throw. In order: a busy
   API is tried again, the other model answers, the check is asked in smaller
   pieces, and last the code checks run alone and cut what they can prove wrong.
-  The score line says how many sentences only code checked. The workflow also
+  That edition is not scored, and the line says how many sentences only code
+  checked. The workflow also
   runs a failed column a second time (`each_league`).
 - **A new column is checked by construction** when it goes through
   `schefter-weekly-articles.mjs`. One with its own generator calls
