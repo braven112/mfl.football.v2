@@ -94,8 +94,12 @@ const Tag = href ? 'a' : 'div';
   .team-list > .team-row:last-child {
     border-bottom: 0;
   }
-  a.team-row:hover {
+  /* Outranks the layouts' a:hover and a:focus, which underline and recolor. */
+  a.team-row:is(:hover, :focus) {
     color: var(--page-text);
+    text-decoration: none;
+  }
+  a.team-row:hover {
     background: var(--history-gold-wash);
   }
   .team-row--mine {
