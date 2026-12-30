@@ -6,6 +6,18 @@ TheLeague August 2026; ported to the AFL 2026-08-15.
 
 ---
 
+## 2026-12-30 - A Conditional Slot Counts as Filled, and a Writer Must Be Given Durations
+
+**Context:** The AFL's last Pecking Order became a Premier League / D-League finale rendered through an `issue` slot on the shared pages. Regular AFL issues came out blank, and the sample column said a 2020 title was "two years later" in 2026.
+
+**Insight:** (1) `{finale && <X slot="issue" />}` makes `Astro.slots.has('issue')` true even when finale is missing, so a `<slot>fallback</slot>` never shows. Render the slot and test the string. (2) The number check reads digits only, and a spelled-out "two" slips past it. The fact sheet now prints each team's path between competitions with its lengths and how many seasons ago a title was, and `unsupportedSpans` rejects any other stretch of years. It reads plurals only: "the 2020 season" and "four times this season" are not spans.
+
+**Recommendation:** Give a writer the elapsed time, never two dates to subtract.
+
+**Evidence:** `tests/afl-competition-finale.test.ts`.
+
+---
+
 ## 2026-12-22 - In the Playoffs, the Title Race Ranks First and the Formula Ranks Inside It
 
 **Context:** The AFL's Week 15 column ranked an eliminated-from-contention team third, above two of the four teams still playing for the title, and TheLeague's told a team knocked out that week it was "in the playoff hunt". Brandon: from the issue before the playoffs, playoff teams go first, the group shrinks as they lose, the champion ends #1, and a first-round bye starts #1.

@@ -1,0 +1,212 @@
+/*
+ * The Pecking Order's article look, shared by every issue: the regular one
+ * (PeckingOrderIssue.astro) and a league's season finale (SeasonFinale.astro).
+ * An article reuses these classes; it adds its own only for something no other
+ * article has (Brandon, 2026-12-30: reuse the same CSS, don't make up new).
+ */
+/* No container of its own: <main> in the layout is already the site's content
+   column, so this fills it and the left edge matches the rest of the site. */
+
+/* <main>'s phone gutter is 8px, which left the intro paragraph touching the
+   screen edge. Every Pecking Order route wraps its breadcrumbs and this column
+   in .pr-page, so the extra gutter goes there (styled from here, where all
+   three leagues' routes share it, rather than in six route wrappers) and the
+   breadcrumbs stay aligned with the column. Above 768px main grows its own. */
+@media (max-width: 767px) {
+  .pr-page { padding-inline: var(--spacing-sm); }
+}
+.pr-issue {
+  padding: var(--spacing-lg) 0 var(--spacing-2xl);
+  max-width: 760px;
+}
+.pr-hero { margin-bottom: var(--spacing-lg); }
+.pr-hero__kicker {
+  margin: 0 0 var(--spacing-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--content-text-muted, #6b7280);
+}
+.pr-hero__title {
+  font-size: var(--font-size-2xl);
+  line-height: 1.1;
+  margin: 0 0 var(--spacing-md);
+  color: var(--page-text, #111827);
+}
+.pr-hero__lede {
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+  color: var(--content-text-muted, #4b5563);
+  margin: 0;
+  max-width: 62ch;
+}
+
+.pr-rankings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--spacing-md);
+}
+.pr-card {
+  /* Kit: ui-card supplies the shared card surface; what follows is this card's own look. */
+  border-top: 4px solid var(--pr-accent);
+  border-radius: 12px;
+  padding: var(--spacing-md) var(--spacing-md) var(--spacing-md);
+}
+.pr-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.pr-card__rank {
+  font-family: var(--font-display);
+  font-size: var(--font-size-2xl);
+  line-height: 0.9;
+  min-width: 1.6ch;
+  color: var(--pr-accent);
+  font-variant-numeric: tabular-nums;
+}
+.pr-card__icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.pr-card__name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  /* The layout gives every h3 the condensed display face; a team name in a
+     card reads in the body face like the blurb under it. */
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.pr-card__name a { color: var(--page-text, #111827); text-decoration: none; }
+.pr-card__name a:hover { text-decoration: underline; }
+.pr-card__record {
+  margin-top: 0.15rem;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  color: var(--content-text-muted, #6b7280);
+  font-variant-numeric: tabular-nums;
+}
+.pr-card__blurb {
+  margin: var(--spacing-md) 0 0;
+  font-size: var(--font-size-base);
+  line-height: 1.55;
+  color: var(--page-text, #111827);
+}
+.pr-card__stats {
+  margin: var(--spacing-md) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs) var(--spacing-lg);
+  font-size: var(--font-size-xs);
+  color: var(--content-text-muted, #6b7280);
+}
+.pr-card__stats strong { color: var(--page-text, #111827); font-weight: 700; }
+
+/* Movement chip. 12px bold — small text, so 4.5:1 in both themes: the light
+   literals are darkened greens/reds, dark mode takes the token pair. */
+.pr-move {
+  flex: none;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pr-card .pr-move {
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: var(--content-bg-muted, #f3f4f6);
+}
+.pr-move--up { color: #15803d; }
+.pr-move--down { color: #b91c1c; }
+html.dark .pr-move--up { color: var(--color-success-dark, #6ee7b7); }
+html.dark .pr-move--down { color: var(--color-error-dark, #fca5a5); }
+.pr-move--flat { color: var(--content-text-muted, #6b7280); }
+
+/* Playoffs: who is still playing for the title, then everyone else. */
+.pr-group__title {
+  font-size: var(--font-size-lg);
+  margin: 0 0 var(--spacing-sm);
+  color: var(--page-text, #111827);
+}
+.pr-rankings + .pr-group__title { margin-top: var(--spacing-xl); }
+
+/* A top-N league's tail: every remaining team, one compact row each. */
+.pr-rest { margin-top: var(--spacing-xl); }
+.pr-rest__title {
+  font-size: var(--font-size-lg);
+  margin: 0 0 var(--spacing-sm);
+  color: var(--page-text, #111827);
+}
+.pr-rest__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--card-bg, #fff);
+  border: var(--style-card-border, 1px solid var(--content-border, #e5e7eb));
+  box-shadow: var(--style-card-shadow, none);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.pr-rest__row {
+  display: grid;
+  grid-template-columns: 3ch 1fr auto 3.5ch;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: var(--touch-target-min);
+  padding: 0 var(--spacing-md);
+  border-left: 4px solid var(--pr-accent);
+}
+.pr-rest__row + .pr-rest__row { border-top: 1px solid var(--content-border, #e5e7eb); }
+.pr-rest__rank {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pr-rest__name {
+  font-weight: 600;
+  color: var(--page-text, #111827);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pr-rest__name:hover { text-decoration: underline; }
+.pr-rest__record {
+  font-size: var(--font-size-sm);
+  color: var(--content-text-muted, #6b7280);
+  font-variant-numeric: tabular-nums;
+}
+.pr-rest__row .pr-move { text-align: right; }
+
+.pr-footnote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-xl);
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--content-border, #e5e7eb);
+  font-size: var(--font-size-sm);
+  color: var(--content-text-muted, #6b7280);
+}
+.pr-footnote__how summary { cursor: pointer; }
+.pr-footnote__how p { margin: var(--spacing-sm) 0 0; line-height: 1.5; }
+
+.pr-issue .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

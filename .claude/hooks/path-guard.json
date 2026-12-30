@@ -983,10 +983,14 @@
         "scripts/lib/await-published.mjs",
         "scripts/generate-pecking-order.mjs",
         "scripts/lib/pecking-order-*.mjs",
+        "scripts/lib/afl-competition-finale.mjs",
+        "src/components/afl-fantasy/SeasonFinale.astro",
+        "src/styles/pecking-order.css",
         "src/utils/pecking-order-playoffs.mjs",
         "src/utils/playoff-path.mjs"
       ],
       "tests": [
+        "tests/afl-competition-finale.test.ts",
         "tests/schefter-announce-pending.test.ts",
         "tests/article-player-list.test.ts",
         "tests/article-players.test.ts",

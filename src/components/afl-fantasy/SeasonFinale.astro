@@ -1,0 +1,270 @@
+---
+/**
+ * The AFL's season finale: the last Pecking Order slot, given over to the
+ * Premier League and D-League (scripts/lib/afl-competition-finale.mjs writes
+ * the data). In the owner's order (Brandon, 2026-12-29): the money winners,
+ * the D-League champion and who goes up, who goes down, then the last-place
+ * team that loses its name.
+ *
+ * AFL-only, rendered through the shared Pecking Order pages' `issue` slot.
+ * Team names and art come from the snapshot, never the live config, so this
+ * page still names the last-place team after it has been renamed.
+ */
+import '../../styles/pecking-order.css';
+import ArticlePlayerList from '../shared/ArticlePlayerList.astro';
+import ThemeImage from '../shared/ThemeImage.astro';
+import type { PeckingOrderData } from '../shared/PeckingOrderIssue.astro';
+import type { AllPlayRecord, CompetitionFinale, FinaleMoverRow } from '../../types/competition-finale';
+import { aflBadgeSvgs, aflPageSeasonId } from '../../utils/afl-badge-art';
+import { stampBadgeYear } from '../../utils/afl-badge';
+import { D_LEAGUE, PREMIER_LEAGUE, getCompetitionLogo, getCompetitionLogoDark } from '../../utils/afl-competition-logo';
+import { ordinal } from '../../utils/playoff-preview.mjs';
+import { resolveLeaguePath } from '../../utils/nav-utils';
+
+export interface Props {
+  issue: PeckingOrderData;
+  finale: CompetitionFinale;
+}
+
+const { issue, finale } = Astro.props;
+const { stories, rename, year } = finale;
+const next = year + 1;
+
+const team = (id: string) => finale.teams[id];
+const record = (r: Omit<AllPlayRecord, 'pct'>) => `${r.wins}-${r.losses}${r.ties ? `-${r.ties}` : ''}`;
+const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+const href = (id: string) => resolveLeaguePath(`/afl-fantasy/franchises/${id}`, Astro.locals.hideLeaguePrefix ?? false);
+
+const badges = aflBadgeSvgs(aflPageSeasonId(Astro.url, Astro.locals.seasonPreview));
+const premierBadge = stampBadgeYear(badges['premier-league.svg'] ?? '', year, 'finale-premier');
+const dleagueBadge = stampBadgeYear(badges['dleague-champion.svg'] ?? '', year, 'finale-dleague');
+
+const champions = finale.money.filter((r) => r.rank === 1);
+const chasers = finale.money.filter((r) => r.rank > 1);
+const HOW = { automatic: 'Automatic', playoff: 'Won the playoff', ruling: 'New owner' } as const;
+const HOW_DOWN = { ...HOW, playoff: 'Lost the playoff' } as const;
+const moves: Array<{ id: string; title: string; dir: 'up' | 'down'; rows: FinaleMoverRow[]; from: string; how: Record<FinaleMoverRow['how'], string>; story: string[] }> = [
+  { id: 'up', title: `Going up to the ${next} Premier League`, dir: 'up', rows: finale.promoted, from: D_LEAGUE, how: HOW, story: stories.up },
+  { id: 'down', title: `Going down to the ${next} D-League`, dir: 'down', rows: finale.relegated, from: PREMIER_LEAGUE, how: HOW_DOWN, story: stories.down },
+];
+
+const last = team(rename.franchiseId);
+const field = rename.high.of;
+const gap = rename.escaped.allPlay.wins - rename.allPlay.wins;
+const tiles = [
+  { label: 'All-play record', value: record(rename.allPlay), note: gap > 0 ? `${gap} win${gap === 1 ? '' : 's'} behind ${team(rename.escaped.franchiseId).name}` : `Level with ${team(rename.escaped.franchiseId).name}` },
+  rename.headToHead && { label: 'Head-to-head', value: record(rename.headToHead), note: 'Regular season' },
+  { label: 'Best week', value: rename.high.score.toFixed(2), note: `Week ${rename.high.week}, ${ordinal(rename.high.rank)} of ${field}` },
+  { label: 'Worst week', value: rename.low.score.toFixed(2), note: `Week ${rename.low.week}, ${ordinal(rename.low.rank)} of ${field}` },
+  rename.bench && { label: 'Left on the bench', value: rename.bench.total.toFixed(1), note: `${ordinal(rename.bench.rank)} most in the league` },
+  { label: 'High point', value: ordinal(rename.bestPlace.place), note: `In the D-League after Week ${rename.bestPlace.week}` },
+].filter((t) => !!t);
+
+// All-play wins per week: one team, one scale, 0 to every other team beaten.
+const W = 360;
+const TOP = 20;
+const BASE = 128;
+const slot = W / rename.weeks.length;
+const barW = Math.min(24, slot - 4);
+const barH = (wins: number) => Math.max(2, (wins / (field - 1)) * (BASE - TOP));
+const mid = BASE - (BASE - TOP) / 2;
+---
+
+<article class="pr-issue sf">
+  <header class="pr-hero">
+    <p class="pr-hero__kicker">AFL Season Finale <span aria-hidden="true">·</span> {year}</p>
+    <h1 class="pr-hero__title">{issue.headline}</h1>
+    <p class="pr-hero__lede">{issue.lede}</p>
+  </header>
+
+  <section aria-labelledby="sf-money">
+    <h2 class="pr-group__title" id="sf-money">
+      <ThemeImage src={getCompetitionLogo(PREMIER_LEAGUE)} darkSrc={getCompetitionLogoDark(PREMIER_LEAGUE)} alt="" class="sf-mark" />
+      The money winners
+    </h2>
+    <div class="ui-card pr-card">
+      <div class="sf-medal" role="img" aria-label={`${year} Premier League champion badge`} set:html={premierBadge} />
+      {champions.map((r) => (
+        <div class="pr-card__head">
+          <img src={team(r.franchiseId).icon} alt="" class="pr-card__icon" width="36" height="36" />
+          <h3 class="pr-card__name">
+            <a href={href(r.franchiseId)}>{team(r.franchiseId).name}</a>
+            <span class="pr-card__record">{r.tied ? 'Co-champion' : 'Champion'}, {record(r.allPlay)} all-play</span>
+          </h3>
+          <strong class="pr-card__rank">{money(r.prize)}</strong>
+        </div>
+      ))}
+    </div>
+    <ol class="ui-card pr-card">
+      {chasers.map((r) => (
+        <li class="pr-card__head">
+          <span class="pr-card__rank">{r.rank}</span>
+          <img src={team(r.franchiseId).icon} alt="" class="pr-card__icon" width="36" height="36" loading="lazy" />
+          <h3 class="pr-card__name">
+            <a href={href(r.franchiseId)}>{team(r.franchiseId).name}</a>
+            <span class="pr-card__record">{record(r.allPlay)} all-play</span>
+              </h3>
+          <strong class="pr-card__rank">{money(r.prize)}</strong>
+        </li>
+      ))}
+    </ol>
+    {stories.money.map((p) => <p class="pr-card__blurb">{p}</p>)}
+  </section>
+
+  <section aria-labelledby="sf-dleague">
+    <h2 class="pr-group__title" id="sf-dleague">
+      <ThemeImage src={getCompetitionLogo(D_LEAGUE)} darkSrc={getCompetitionLogoDark(D_LEAGUE)} alt="" class="sf-mark" />
+      The D-League champion
+    </h2>
+    <div class="ui-card pr-card">
+      <div class="sf-medal sf-medal--small" role="img" aria-label={`${year} D-League champion badge`} set:html={dleagueBadge} />
+      {finale.dleagueChampions.map((r) => (
+        <div class="pr-card__head">
+          <img src={team(r.franchiseId).icon} alt="" class="pr-card__icon" width="36" height="36" loading="lazy" />
+          <h3 class="pr-card__name">
+            <a href={href(r.franchiseId)}>{team(r.franchiseId).name}</a>
+            <span class="pr-card__record">{r.tied ? 'Co-champion' : 'Champion'}, {record(r.allPlay)} all-play</span>
+          </h3>
+          <strong class="pr-card__rank">{money(r.prize)}</strong>
+        </div>
+      ))}
+    </div>
+    {stories.dleague.map((p) => <p class="pr-card__blurb">{p}</p>)}
+  </section>
+
+  {moves.map((m) => (
+    <section aria-labelledby={`sf-${m.id}`}>
+      <h2 class="pr-group__title" id={`sf-${m.id}`}>
+        <span class={`pr-move pr-move--${m.dir}`} aria-hidden="true">{m.dir === 'up' ? '▲' : '▼'}</span>
+        {m.title}
+      </h2>
+      {m.rows.length > 0 && (
+        <ul class="ui-card pr-card">
+          {m.rows.map((r) => (
+            <li class="pr-card__head">
+              <img src={team(r.franchiseId).icon} alt="" class="pr-card__icon" width="36" height="36" loading="lazy" />
+              <h3 class="pr-card__name">
+                <a href={href(r.franchiseId)}>{team(r.franchiseId).name}</a>
+                <span class="pr-card__record">{ordinal(r.place)} in the {m.from}, {record(r.allPlay)}</span>
+              </h3>
+              <span class={`ui-badge ui-badge--${m.dir === 'up' ? 'success' : 'error'}`}>{m.how[r.how]}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {m.story.map((p) => <p class="pr-card__blurb">{p}</p>)}
+    </section>
+  ))}
+
+  <section class="sf-rename" aria-labelledby="sf-rename">
+    <h2 class="pr-group__title" id="sf-rename">Last place loses its name</h2>
+    <div class="ui-card pr-card sf-plate">
+      <img src={last.icon} alt="" width="96" height="96" loading="lazy" />
+      <p class="pr-hero__kicker">{ordinal(rename.place)} of {rename.place} in the D-League</p>
+      <h3 class="pr-hero__title sf-plate__name">{last.name}</h3>
+      <p class="pr-move pr-move--down">Name retired after {year}</p>
+    </div>
+    {stories.rename.map((p) => <p class="pr-card__blurb">{p}</p>)}
+
+    <figure class="ui-card pr-card sf-chart">
+      <figcaption>
+        <strong>Teams outscored each week</strong>
+        <span class="pr-card__record">Out of {field - 1}. Highlighted weeks beat more than half the league.</span>
+      </figcaption>
+      <svg viewBox={`0 0 ${W} 146`} role="img" aria-label={`Teams outscored each week: ${rename.weeks.map((w) => `Week ${w.week}, ${w.wins}`).join('; ')}`}>
+        <line class="sf-chart__base" x1="0" x2={W} y1={BASE} y2={BASE} />
+        {rename.weeks.map((w, i) => {
+          const cx = i * slot + slot / 2;
+          const h = barH(w.wins);
+          return (
+            <g>
+              <title>{`Week ${w.week}: ${w.score.toFixed(2)} points, outscored ${w.wins} of ${field - 1}`}</title>
+              <rect class="sf-chart__hit" x={(i * slot).toFixed(1)} y="0" width={slot.toFixed(1)} height={BASE} />
+              <rect class:list={['sf-chart__bar', w.wins * 2 > field - 1 && 'sf-chart__bar--good']} x={(cx - barW / 2).toFixed(1)} y={(BASE - h).toFixed(1)} width={barW.toFixed(1)} height={h.toFixed(1)} rx="2" />
+              <text class="sf-chart__val" x={cx.toFixed(1)} y={(BASE - h - 4).toFixed(1)} text-anchor="middle">{w.wins}</text>
+              <text class="sf-chart__wk" x={cx.toFixed(1)} y={BASE + 14} text-anchor="middle">{w.week}</text>
+            </g>
+          );
+        })}
+        <line class="sf-chart__mid" x1="0" x2={W} y1={mid} y2={mid} />
+      </svg>
+    </figure>
+
+    <ul class="ui-card pr-card">
+      {tiles.map((t) => (
+        <li class="pr-card__head">
+          <span class="pr-card__name">{t.label}<span class="pr-card__record">{t.note}</span></span>
+          <strong class="pr-card__rank">{t.value}</strong>
+        </li>
+      ))}
+    </ul>
+
+    {rename.leaders.length > 0 && (
+      <div class="ui-card pr-card">
+        <h3 class="pr-group__title">Who scored the points</h3>
+        <ArticlePlayerList players={rename.leaders.map((p) => ({ ...p, value: p.points.toFixed(1), note: `${p.starts} starts` }))} />
+      </div>
+    )}
+
+    {rename.pastNames.length > 0 && (
+      <div class="ui-card pr-card">
+        <h3 class="pr-group__title">Names last place has earned</h3>
+        <ol class="sf-names">
+          <li>
+            <span class="sf-names__blank pr-card__rank" aria-hidden="true">?</span>
+            <p class="sf-names__cap"><strong>To be named</strong><span class="pr-card__record">{next}</span></p>
+          </li>
+          {[...rename.pastNames].reverse().map((n) => (
+            <li>
+              {n.banner && <img src={n.banner} alt="" width="950" height="158" loading="lazy" />}
+              <p class="sf-names__cap"><strong>{n.name}</strong><span class="pr-card__record">{n.year}</span></p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
+  </section>
+
+  <footer class="pr-footnote">
+    All-play: every team plays every other team every week. Final through Week {finale.throughWeek}.
+  </footer>
+</article>
+
+<style>
+/* Everything shared with the weekly issue comes from pecking-order.css. What is
+   here exists only in a finale: the badge, the retired name, the weekly chart
+   and the banner list. */
+/* The shared player list reads the news feed's ink tokens, which this page does not load. */
+.sf { --sf-text-primary: var(--page-text); --sf-text-secondary: var(--content-text-muted); --sf-border: var(--content-border); }
+.sf { --pr-accent: var(--afl-gold-text, var(--color-primary)); display: grid; gap: var(--spacing-xl); }
+.sf > section { display: grid; gap: var(--spacing-md); min-width: 0; }
+.sf :is(ol, ul, figure) { list-style: none; margin: 0; }
+.sf ol:not(.pr-card) { padding: 0; }
+.sf .pr-hero, .sf .pr-group__title, .sf .pr-footnote, .sf section > .pr-card__blurb { margin: 0; }
+.sf .pr-group__title { display: flex; align-items: center; gap: var(--spacing-sm); }
+.sf .pr-card > .pr-group__title { margin-bottom: var(--spacing-sm); }
+.sf :global(.sf-mark) { width: 36px; height: 36px; object-fit: contain; flex: none; }
+.sf .pr-card__head + .pr-card__head { margin-top: var(--spacing-sm); padding-top: var(--spacing-sm); border-top: 1px solid var(--content-border); }
+
+.sf-medal { width: min(190px, 52vw); margin: 0 auto var(--spacing-md); }
+.sf-medal--small { width: min(140px, 40vw); }
+.sf-medal :global(svg) { display: block; width: 100%; height: auto; }
+
+.sf-plate { display: grid; justify-items: center; text-align: center; }
+.sf-plate__name { text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: var(--color-error-dark); }
+
+.sf-chart .pr-card__record { display: block; }
+.sf-chart svg { display: block; width: 100%; height: auto; margin-top: var(--spacing-sm); }
+.sf-chart__hit { fill: transparent; }
+.sf-chart__bar { fill: var(--content-text-muted); opacity: 0.55; }
+.sf-chart__bar--good { fill: var(--afl-gold-text, var(--color-primary)); opacity: 1; }
+.sf-chart__base { stroke: var(--content-border); }
+.sf-chart__mid { stroke: var(--content-text-muted); stroke-dasharray: 3 4; opacity: 0.7; }
+.sf-chart__val { font-size: var(--font-size-3xs); font-weight: 700; fill: var(--page-text); }
+.sf-chart__wk { font-size: var(--font-size-3xs); fill: var(--content-text-muted); }
+
+.sf-names { display: grid; gap: var(--spacing-lg); }
+.sf-names img { display: block; width: 100%; height: auto; }
+.sf-names__blank { display: grid; place-items: center; aspect-ratio: 950 / 158; border: 2px dashed var(--content-border); border-radius: 6px; }
+.sf-names__cap { display: flex; justify-content: space-between; margin: var(--spacing-xs) 0 0; }
+</style>

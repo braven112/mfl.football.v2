@@ -17,6 +17,7 @@ const SURFACES = [
   ...astro('src/components/shared/matchup-preview'),
   ...astro('src/components/shared/championship-preview'),
   ...astro('src/components/shared/combined-playoff'),
+  'src/components/afl-fantasy/SeasonFinale.astro',
 ];
 
 describe('article player callouts', () => {

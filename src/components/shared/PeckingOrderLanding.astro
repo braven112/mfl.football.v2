@@ -89,6 +89,11 @@ const HOW_IT_WORKS = [
         body: `${teamCount ? `All ${teamCount} teams get` : 'Every team gets'} a card with ${labels.name}'s take, their record and the two numbers behind the rank. Nothing else crowds the page.`,
       },
 ];
+
+// Rendered here, not as `<slot>fallback</slot>`: a route passing
+// `{finale && <X slot="issue" />}` counts as filling the slot even when finale
+// is missing, so the fallback never showed and the issue came out blank.
+const ownIssue = Astro.slots.has('issue') ? (await Astro.slots.render('issue')).trim() : '';
 ---
 
 {isPreview && (
@@ -145,7 +150,8 @@ const HOW_IT_WORKS = [
       </div>
     )}
     <div class={isPreview ? 'po-sample' : undefined}>
-      <PeckingOrderIssue issue={latest.data} league={league} variant={isPreview ? 'sample' : 'live'} />
+      {/* A league's own season finale fills this slot in place of the rankings. */}
+      {ownIssue ? <Fragment set:html={ownIssue} /> : <PeckingOrderIssue issue={latest.data} league={league} variant={isPreview ? 'sample' : 'live'} />}
     </div>
     {older.length > 0 && (
       <details class="pr-archive">

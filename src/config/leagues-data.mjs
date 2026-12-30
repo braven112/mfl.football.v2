@@ -17,6 +17,8 @@ export const LEAGUES = {
      * Schefter. A league that declares nothing gets the house AI beat reporter.
      */
     persona: /** @type {const} */ ('schefter'),
+    /** The last Pecking Order (champion at #1) settles Week 17 but publishes on the Tuesday Week 18 begins. */
+    week18Articles: ['pecking-order'],
     /** MFL numeric league id */
     id: '13522',
     /** Canonical slug: path segment under src/pages/ and in URLs */
@@ -533,6 +535,13 @@ export const LEAGUES = {
      * score, which can move a team up one spot at most. Never overstate it.
      */
     playoffPreview: { nit: { topFinishers: 5, draftBonusPoints: 1.5 } },
+    /**
+     * Week 18: the Pecking Order slot becomes the Premier League / D-League
+     * finale (scripts/lib/afl-competition-finale.mjs), and the Saturday
+     * preview covers the NIT's last games, which are played that week.
+     */
+    week18Articles: ['pecking-order', 'matchup-preview'],
+    seasonFinale: /** @type {const} */ ('afl-competition'),
     features: {
       contracts: false,
       salaryCap: false,
@@ -862,6 +871,8 @@ export const LEAGUES = {
      */
     // The Gauntlet (schedule-strength) is off for Archie's (Brandon, 2026-12-18).
     articleTypes: ['matchup-preview', 'playoff-wrap'],
+    /** The columns that settle Week 17 publish on the Tuesday Week 18 begins. */
+    week18Articles: ['pecking-order', 'playoff-wrap'],
     /**
      * This league's own column times, on its own clock (sync-cadence.ts
      * `leagueArticleSlots`): a type listed here replaces the default slot for

@@ -37,9 +37,14 @@ const { isCurrent, older, newer } = resolveIssuePermalink(
   { year: issue.year, week: issue.week },
   now,
 );
+
+// Rendered here, not as `<slot>fallback</slot>`: a route passing
+// `{finale && <X slot="issue" />}` counts as filling the slot even when finale
+// is missing, so the fallback never showed and the issue came out blank.
+const ownIssue = Astro.slots.has('issue') ? (await Astro.slots.render('issue')).trim() : '';
 ---
 
-{!isCurrent && (
+{!isCurrent && !issue.finale && (
   <div class="po-archive-note" role="note">
     <span class="po-archive-note__tag">Archived issue</span>
     <p class="po-archive-note__text">
@@ -49,7 +54,8 @@ const { isCurrent, older, newer } = resolveIssuePermalink(
   </div>
 )}
 
-<PeckingOrderIssue issue={issue} league={league} />
+{/* A league's own season finale fills this slot in place of the rankings. */}
+{ownIssue ? <Fragment set:html={ownIssue} /> : <PeckingOrderIssue issue={issue} league={league} />}
 
 <nav class="pr-nav" aria-label="Issue navigation">
   {older ? (

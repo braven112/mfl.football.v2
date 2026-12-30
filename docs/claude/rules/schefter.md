@@ -1775,6 +1775,28 @@ The Pecking Order and Gauntlet GroupMe posts name one hook and link the
 column; the column does the talking. Never re-tell the column in the chat
 (`tests/groupme-one-sentence-promos.test.ts`).
 
+## Week 18 is off by default; the AFL ends on its own finale (Dec 2026)
+
+Owner's rule (Brandon, 2026-12-29): from the start of NFL Week 18 no weekly
+column runs unless the league lists it in registry `week18Articles`. The gate
+is `week18Allows` (`src/utils/sync-cadence.ts`), so it stops the schedule only;
+a run started by hand still works. The Tuesday that settles Week 17 is already
+Week 18, so a league that wants its last Pecking Order must list it.
+
+A league's last Pecking Order can be its own finale (registry `seasonFinale`).
+The AFL's (`scripts/lib/afl-competition-finale.mjs`) recaps the Premier League
+and D-League from the `competition-finale` prompts and rides in the Week 17
+issue file as `finale`. It computes the movement itself, because the rollover
+job runs an hour later. It freezes team names, because the last-place team is
+renamed afterwards: never read them from the live config on that page. Any
+section with an unsupported number or a missing team falls back to plain copy.
+Guard: `tests/afl-competition-finale.test.ts`.
+
+The finale reuses the weekly issue's classes from `src/styles/pecking-order.css`
+(owner's rule, 2026-12-30: same CSS in every article, never a new look each
+time), and players render through `ArticlePlayerList`. Its own styles cover only what
+no other article has.
+
 ## Every recap is about its team (Dec 2026)
 
 Owner's rule, a core tenet of every league's column: "each short recap to be
