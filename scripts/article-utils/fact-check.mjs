@@ -82,7 +82,6 @@ async function secondOpinion({ ask, unread, ...rest }) {
 
 /** The second model's verdicts for `ask`, as sentence number → why it is wrong. */
 async function askChecker({ sentences, ask, factSheet, rules, call }) {
-  throw new Error('broken on purpose for a trial run');
   const lines = factSheet.split('\n');
   const wrong = new Map();
   let left = ask;
