@@ -3,6 +3,7 @@
  * One finalist's season: a bar per week with the season high and low marked,
  * then the highs, the lows and the players who carried it.
  */
+import ArticlePlayerList from '../ArticlePlayerList.astro';
 import { teamAccentVar } from '../../../utils/team-accent-css';
 import type { ChampionshipGame, ChampionshipReview } from '../../../types/schefter';
 import { ordinal } from '../../../utils/playoff-preview.mjs';
@@ -91,16 +92,12 @@ const y = (score: number) => BASE - (score / high.score) * (BASE - TOP);
 
     <div class="cpv-players">
       <h3 class="cpv-kind">Who carried them</h3>
-      <ol>
-        {review.leaders.map((p) => (
-          <li>
-            <span><b>{p.name}</b> {p.position}</span>
-            <span class="mpv-num">{p.points.toFixed(1)} pts in {p.starts} starts</span>
-          </li>
-        ))}
-      </ol>
+      <ArticlePlayerList players={review.leaders.map((p) => ({ ...p, id: p.playerId, value: `${p.points.toFixed(1)} pts`, note: `${p.starts} starts` }))} />
       {review.bestGame && (
-        <p>Best single game: <b>{review.bestGame.name}</b>, {review.bestGame.score.toFixed(1)} points in Week {review.bestGame.week}.</p>
+        <Fragment>
+          <h3 class="cpv-kind cpv-kind--next">Best single game</h3>
+          <ArticlePlayerList players={[{ ...review.bestGame, id: review.bestGame.playerId, value: `${review.bestGame.score.toFixed(1)} pts`, note: `Week ${review.bestGame.week}` }]} />
+        </Fragment>
       )}
     </div>
   </div>

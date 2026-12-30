@@ -2003,3 +2003,12 @@ never gate it on a week number.
 - A doubleheader week is one score and two games.
 
 Guard: `tests/championship-preview.test.ts`.
+
+### Players in an article callout: `ArticlePlayerList`
+
+A list of players on any article (who carried a team, the key NFL game, auction
+and draft acquisitions) is `src/components/shared/ArticlePlayerList.astro`, over
+the shared `PlayerCell` and one stylesheet, `src/styles/article-players.css`
+(Brandon, 2026-12-30). Never a bare name and position, never rows styled for
+one article. The snapshot stores `id`, `espnId` and `nflTeam` so the headshot
+resolves without a lookup. Guard: `tests/article-player-list.test.ts`.

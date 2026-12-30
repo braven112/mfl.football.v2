@@ -75,6 +75,7 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
       name: playerInfo?.name ?? `Player ${pick.player}`,
       position: playerInfo?.position ?? '??',
       nflTeam: playerInfo?.team ?? '??',
+      espnId: playerInfo?.espnId ?? null,
       projectedScore: projections.get(pick.player) || 0,
     });
   }
@@ -216,6 +217,9 @@ export function buildPost(aiOutput, enrichment, articleId, { league = DEFAULT_LE
       abbrev: teamInfo?.abbrev,
       color: teamInfo?.color,
       pickups: picks.map(p => ({
+        id: p.playerId,
+        espnId: p.espnId,
+        nflTeam: p.nflTeam,
         name: p.name,
         position: p.position,
         salary: `Round ${p.round}, Pick ${p.pick}`,

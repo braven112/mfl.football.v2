@@ -128,7 +128,7 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
   for (const p of data.players.players.player) {
     if (!p.id) continue;
     const position = normalizePosition(p.position);
-    players.set(String(p.id), { name: position === 'Def' ? formatDefName(p.name) : flipName(p.name), position });
+    players.set(String(p.id), { name: position === 'Def' ? formatDefName(p.name) : flipName(p.name), position, nflTeam: p.team ?? '', espnId: p.espn_id || null });
   }
   // A past playoff meeting is named from that season's own brackets.
   const feeds = new Map();

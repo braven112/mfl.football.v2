@@ -271,7 +271,8 @@ export interface AuctionGrade {
   holesFilled?: string[];
   postCapSpace?: number;
   postCapSpaceDisplay?: string;
-  pickups?: Array<{ name: string; position: string; salary: string }>;
+  /** `id`, `nflTeam` and `espnId` are absent on posts before Dec 2026. */
+  pickups?: Array<{ id?: string; nflTeam?: string; espnId?: string | null; name: string; position: string; salary: string }>;
 }
 
 /** One MFL move folded into a roster-list post. */
@@ -624,6 +625,14 @@ export interface ChampionshipWeek {
   playoff: boolean;
 }
 
+export interface ChampionshipPlayer {
+  playerId: string;
+  name: string;
+  position: string;
+  nflTeam: string;
+  espnId: string | null;
+}
+
 export interface ChampionshipReview {
   weeks: ChampionshipWeek[];
   average: number;
@@ -638,8 +647,8 @@ export interface ChampionshipReview {
   winStreak: { count: number; from: number; to: number } | null;
   losingStreak: { count: number; from: number; to: number } | null;
   /** Top starters by points scored in this team's lineup. */
-  leaders: Array<{ playerId: string; name: string; position: string; starts: number; points: number }>;
-  bestGame: { playerId: string; name: string; position: string; week: number; score: number } | null;
+  leaders: Array<ChampionshipPlayer & { starts: number; points: number }>;
+  bestGame: (ChampionshipPlayer & { week: number; score: number }) | null;
 }
 
 export interface ChampionshipTeam extends MatchupVisualsSide {
@@ -691,7 +700,8 @@ export interface MatchupKeyNflGame {
   /** Epoch seconds; 0 when the schedule had none. */
   kickoff: number;
   projTotal: number;
-  players: Array<{ franchiseId: string; name: string; position: string; nflTeam: string; proj: number }>;
+  /** `id`/`espnId` (headshots) are absent on posts before Dec 2026. */
+  players: Array<{ franchiseId: string; id?: string; espnId?: string | null; name: string; position: string; nflTeam: string; proj: number }>;
 }
 
 export interface MatchupLiveStart {
@@ -700,7 +710,7 @@ export interface MatchupLiveStart {
   a: MatchupLiveSide;
   b: MatchupLiveSide;
   /** The best finished starters across both lineups, highest first (up to four). */
-  done: Array<{ franchiseId: string; name: string; position: string; nflTeam: string; score: number }>;
+  done: Array<{ franchiseId: string; id?: string; espnId?: string | null; name: string; position: string; nflTeam: string; score: number }>;
 }
 
 export interface MatchupLiveSide {

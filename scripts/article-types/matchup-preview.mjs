@@ -383,7 +383,7 @@ export async function buildFactSheet(data, week, year, projectRoot, { league = D
         .map(pid => {
           const info = players.get(pid);
           const proj = projections.get(pid) || 0;
-          return info ? { name: info.name, position: info.position, proj, nflTeam: info.team } : null;
+          return info ? { id: pid, espnId: info.espnId ?? null, name: info.name, position: info.position, proj, nflTeam: info.team } : null;
         })
         .filter(Boolean)
         .sort((a, b) => b.proj - a.proj);
@@ -517,7 +517,7 @@ export function startersResolver(weeklyResultsRaw, week, rosterMap, projections,
   const submitted = new Map(parseStartingLineups(entry).map((l) => [l.franchiseId, l.starters]));
   const toPlayer = (pid) => {
     const info = players.get(pid);
-    return info ? { name: info.name, position: info.position, nflTeam: info.team, proj: projections.get(pid) || 0 } : null;
+    return info ? { id: pid, espnId: info.espnId ?? null, name: info.name, position: info.position, nflTeam: info.team, proj: projections.get(pid) || 0 } : null;
   };
   return (fid) => {
     const lineup = submitted.get(fid);

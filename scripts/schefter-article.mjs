@@ -115,7 +115,7 @@ async function resolveAuctionData() {
   // Build lookup maps
   const players = new Map();
   for (const p of playersRaw.players.player) {
-    if (p.id) players.set(p.id, { name: p.name, position: normalizePosition(p.position), team: p.team });
+    if (p.id) players.set(p.id, { name: p.name, position: normalizePosition(p.position), team: p.team, espnId: p.espn_id || null });
   }
   const teams = new Map();
   for (const t of configRaw.teams) {
@@ -187,6 +187,8 @@ async function resolveAuctionData() {
     const pos = normalizePosition(p?.position);
     const isDef = pos === 'Def';
     return {
+      playerId: a.player,
+      espnId: p?.espnId ?? null,
       player: isDef ? formatDefName(p.name) : flipName(p?.name),
       position: pos,
       nflTeam: p?.team ?? '??',
@@ -482,6 +484,9 @@ function enrichGrades(article, data) {
     grade.postCapSpace = d.postCapSpace;
     grade.postCapSpaceDisplay = formatSalary(d.postCapSpace);
     grade.pickups = d.auctionPickups.map(p => ({
+      id: p.playerId,
+      espnId: p.espnId,
+      nflTeam: p.nflTeam,
       name: p.player,
       position: p.position,
       salary: p.salaryDisplay,

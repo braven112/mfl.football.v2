@@ -93,16 +93,14 @@ html.dark .cpv-series .gotw__lbl {
 /* ── Meetings ── */
 .cpv-meetings,
 .cpv-finals,
-.cpv-strip,
-.cpv-players ol {
+.cpv-strip {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .cpv-meetings li,
-.cpv-finals li,
-.cpv-players li {
+.cpv-finals li {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -438,17 +436,6 @@ html.dark .cpv-series .gotw__lbl {
   border-top: 1px solid var(--sf-border, #e5e7eb);
 }
 
-.cpv-players ol {
-  display: grid;
-  gap: 0.35rem;
-}
-
-.cpv-players li > :last-child {
-  white-space: nowrap;
-}
-
-.cpv-players p {
-  margin: 0.6rem 0 0;
-  font-size: var(--font-size-sm, 0.875rem);
-  color: var(--sf-text-secondary, #4b5563);
+.cpv-kind--next {
+  margin-top: 1rem;
 }

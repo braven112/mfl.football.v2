@@ -195,7 +195,11 @@ export function yearInReview({ season, weeklyResultsRaw, fid, week, players }) {
     p.points += s.score;
     byPlayer.set(s.playerId, p);
   }
-  const named = (x) => x && { ...x, name: players.get(x.playerId)?.name ?? x.playerId, position: players.get(x.playerId)?.position ?? '' };
+  const named = (x) => {
+    if (!x) return x;
+    const { name = x.playerId, position = '', nflTeam = '', espnId = null } = players.get(x.playerId) ?? {};
+    return { ...x, name, position, nflTeam, espnId };
+  };
   const leaders = [...byPlayer.values()].sort((x, y) => y.points - x.points).slice(0, 3)
     .map((p) => named({ ...p, points: r2(p.points) }));
 
@@ -226,7 +230,7 @@ function versusPlayoffTeams(season, fid, field) {
  *
  * @param {{
  *   leagueSlug: string, feed: any, weeklyResults: any, weeklyResultsRaw: any[],
- *   ix: any, players: Map<string, { name: string, position: string }>, year: number, week: number,
+ *   ix: any, players: Map<string, { name: string, position: string, nflTeam?: string, espnId?: string | null }>, year: number, week: number,
  *   feedOf?: (year: number) => any,
  * }} args `ix` is recordBook(dataset).ix; `feedOf` gives a past season's
  *   bracket feed, so a playoff meeting can be called by its bracket's name.

@@ -71,9 +71,9 @@ export function nflWeekGames(matchups) {
  * starter plays this week (or there is no schedule).
  *
  * @param {Array<{ id: string, kickoff: number, away: string, home: string }>} games
- * @param {Array<{ franchiseId: string, players: Array<{ name: string, position?: string, nflTeam?: string, proj: number }> }>} sides
+ * @param {Array<{ franchiseId: string, players: Array<{ id?: string, espnId?: string | null, name: string, position?: string, nflTeam?: string, proj: number }> }>} sides
  * @returns {null | { away: string, home: string, kickoff: number, projTotal: number,
- *   players: Array<{ franchiseId: string, name: string, position: string, nflTeam: string, proj: number }> }}
+ *   players: Array<{ franchiseId: string, id?: string, espnId: string | null, name: string, position: string, nflTeam: string, proj: number }> }}
  */
 export function keyNflGame(games, sides) {
   let best = null;
@@ -84,7 +84,7 @@ export function keyNflGame(games, sides) {
         const team = String(p?.nflTeam ?? '').toUpperCase();
         if (team !== game.away && team !== game.home) continue;
         const proj = Number.isFinite(p.proj) ? Math.round(p.proj * 100) / 100 : 0;
-        players.push({ franchiseId: side.franchiseId, name: p.name, position: p.position ?? '', nflTeam: team, proj });
+        players.push({ franchiseId: side.franchiseId, id: p.id, espnId: p.espnId ?? null, name: p.name, position: p.position ?? '', nflTeam: team, proj });
       }
     }
     if (players.length === 0) continue;

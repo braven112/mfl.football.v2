@@ -1,0 +1,52 @@
+/* The player callout every article shares (ArticlePlayerList.astro). */
+.article-players {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.article-players li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+}
+
+.article-players li + li {
+  border-top: 1px solid var(--sf-border, #e5e7eb);
+}
+
+.article-players .player-cell {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A long name takes a second line rather than losing its end. */
+.article-players .player-cell__name {
+  white-space: normal;
+}
+
+.article-players__tag {
+  flex: none;
+  width: 2.75rem;
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: 700;
+  color: var(--sf-text-primary, #0f1419);
+}
+
+.article-players__value {
+  flex: none;
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+  text-align: right;
+  color: var(--sf-text-primary, #0f1419);
+}
+
+.article-players__value small {
+  display: block;
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: 400;
+  color: var(--sf-text-secondary, #4b5563);
+}

@@ -214,6 +214,7 @@ export async function loadPlayers(dataDir) {
       rawName: p.name,
       position: pos,
       team: p.team || '??',
+      espnId: p.espn_id || null,
       isDef,
     });
   }

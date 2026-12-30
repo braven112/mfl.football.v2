@@ -447,21 +447,27 @@ export const championshipPreview: ChampionshipPreview = {
      "starts": 14,
      "points": 323.5,
      "name": "Chuba Hubbard",
-     "position": "RB"
+     "position": "RB",
+     "nflTeam": "CAR",
+     "espnId": "4241416"
     },
     {
      "playerId": "15794",
      "starts": 15,
      "points": 287.7,
      "name": "Trey McBride",
-     "position": "TE"
+     "position": "TE",
+     "nflTeam": "ARI",
+     "espnId": "4361307"
     },
     {
      "playerId": "14782",
      "starts": 10,
      "points": 251.86,
      "name": "Jordan Love",
-     "position": "QB"
+     "position": "QB",
+     "nflTeam": "GBP",
+     "espnId": "4036378"
     }
    ],
    "bestGame": {
@@ -469,7 +475,9 @@ export const championshipPreview: ChampionshipPreview = {
     "playerId": "15261",
     "score": 44,
     "name": "Chuba Hubbard",
-    "position": "RB"
+    "position": "RB",
+    "nflTeam": "CAR",
+    "espnId": "4241416"
    }
   }
  },
@@ -903,21 +911,27 @@ export const championshipPreview: ChampionshipPreview = {
      "starts": 14,
      "points": 407.5,
      "name": "Jahmyr Gibbs",
-     "position": "RB"
+     "position": "RB",
+     "nflTeam": "DET",
+     "espnId": "4429795"
     },
     {
      "playerId": "16185",
      "starts": 15,
      "points": 381.96,
      "name": "Jaxon Smith-Njigba",
-     "position": "WR"
+     "position": "WR",
+     "nflTeam": "SEA",
+     "espnId": "4430878"
     },
     {
      "playerId": "14802",
      "starts": 15,
      "points": 252.1,
      "name": "Jonathan Taylor",
-     "position": "RB"
+     "position": "RB",
+     "nflTeam": "IND",
+     "espnId": "4242335"
     }
    ],
    "bestGame": {
@@ -925,7 +939,9 @@ export const championshipPreview: ChampionshipPreview = {
     "playerId": "16162",
     "score": 48.2,
     "name": "Jahmyr Gibbs",
-    "position": "RB"
+    "position": "RB",
+    "nflTeam": "DET",
+    "espnId": "4429795"
    }
   }
  },
