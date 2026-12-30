@@ -1,9 +1,9 @@
 {
   "$comment": "Ratchet baseline for hand-typed design values the tokens replace: literal transition durations, literal font-size, literal box-shadow, per file under src/ (src/assets/, the MFL-hosted skin, excluded). Totals per kind may only SHRINK (the per-file map is for diagnosis, so moving CSS between files is free): tests/design-polish.test.ts fails when a total rises (use --transition-*, --font-size-*, --shadow-*) and when it falls (retighten with node scripts/ratchet.mjs --write). Rule: docs/claude/rules/theming-and-assets.md, The polish layer.",
-  "recordedAt": "2026-12-22",
+  "recordedAt": "2026-12-30",
   "totals": {
     "transition": 168,
-    "fontSize": 1758,
+    "fontSize": 1756,
     "shadow": 199
   },
   "files": {
@@ -941,7 +941,7 @@
       "fontSize": 14
     },
     "src/styles/schefter-article.css": {
-      "fontSize": 12
+      "fontSize": 10
     },
     "src/styles/schefter-feed-compact.css": {
       "transition": 4,

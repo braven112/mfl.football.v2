@@ -9,13 +9,14 @@
  * The AI only adds voice/commentary — it never interprets raw data.
  *
  * Usage:
- *   node scripts/schefter-weekly-articles.mjs --type waiver-pickups [--week 3] [--year 2026] [--dry-run]
+ *   node scripts/schefter-weekly-articles.mjs --type waiver-pickups [--week 3] [--year 2026] [--dry-run | --draft]
  *
  * Article types:
  *   waiver-pickups      waiver run + FCFS pickups around it (Thursday morning)
  *   weekend-preview     Upcoming NFL weekend (Friday)
  *   matchup-preview     Fantasy matchups + broadcast guide (Saturday)
  *   cut-watch           Teams over roster limit (Sundays, Jul 15–Aug 16)
+ *   championship-preview The two finalists, in depth (title-game Thursday)
  *   championship-recap  Season champion (manual)
  *   playoff-wrap        Combined-playoff weekly wrap (Archie's, its own schedule)
  *   draft-grades        Rookie draft grade cards (manual)
@@ -74,6 +75,7 @@ const VALID_TYPES = [
   'weekend-preview',
   'matchup-preview',
   'cut-watch',
+  'championship-preview',
   'championship-recap',
   'draft-grades',
   'team-grades',
@@ -101,7 +103,7 @@ const GROUPME_BOT_ENV = {
 
 function parseArgs() {
   const args = process.argv.slice(2);
-  const opts = { type: null, week: null, year: null, dryRun: false, replace: false, league: 'theleague' };
+  const opts = { type: null, week: null, year: null, dryRun: false, draft: false, replace: false, league: 'theleague' };
 
   for (let i = 0; i < args.length; i++) {
     switch (args[i]) {
@@ -110,6 +112,8 @@ function parseArgs() {
       case '--year': opts.year = parseInt(args[++i], 10); break;
       case '--league': opts.league = args[++i]; break;
       case '--dry-run': opts.dryRun = true; break;
+      // Write the column for real, print it, publish nothing.
+      case '--draft': opts.draft = true; break;
       // Re-write a column that already published WRONG, same id, in place.
       // Only with an explicit --week: a re-run is a deliberate act on one
       // named week, never something a scheduled tick can do.
@@ -118,7 +122,7 @@ function parseArgs() {
   }
 
   if (!opts.type || !VALID_TYPES.includes(opts.type)) {
-    console.error(`Usage: node scripts/schefter-weekly-articles.mjs --type <type> [--league <league>] [--week N] [--year N] [--dry-run]`);
+    console.error(`Usage: node scripts/schefter-weekly-articles.mjs --type <type> [--league <league>] [--week N] [--year N] [--dry-run | --draft]`);
     console.error(`Valid types: ${VALID_TYPES.join(', ')}`);
     process.exit(1);
   }
@@ -331,8 +335,9 @@ async function main() {
 
   // The playoff brackets, from MFL LIVE (Dec 2026): a playoff round fills in
   // only once the one before it is final, after the roster sync may have run.
-  // Only a league with a playoff edition asks; the committed copy is the fallback.
-  if (mod.config.playoffBrackets && LEAGUES[league]?.playoffPreview) {
+  // Only a league with a playoff edition asks, unless the column needs the
+  // bracket in every league; the committed copy is the fallback.
+  if (mod.config.playoffBrackets === 'every-league' || (mod.config.playoffBrackets && LEAGUES[league]?.playoffPreview)) {
     try {
       data.playoffBrackets = await fetchLivePlayoffBrackets(league, year);
     } catch (err) {
@@ -410,17 +415,23 @@ async function main() {
   }
   // Generate → validate → build → link. Wrapped so the league-name check below
   // can run it a second time with a correction note.
-  const generate = async (prompt, { mayRetry = true } = {}) => {
-    const aiOutput = await callAnthropic(systemPrompt, prompt, mod.config.maxTokens);
+  const generate = async (prompt, { rewrites = mod.config.maxRewrites ?? 1 } = {}) => {
+    const aiOutput = await callAnthropic(systemPrompt, prompt, mod.config.maxTokens, { strong: mod.config.strong });
     console.log(`  Headline: ${aiOutput.headline}`);
 
     // A type may name a must-have the draft left out (the Matchup Preview's
-    // score in every pick, owner's call Nov 2026); the draft is rewritten ONCE
-    // with the gap named, same idiom as the league-name check below.
-    const correction = mayRetry && typeof mod.correctionFor === 'function' ? mod.correctionFor(aiOutput) : null;
+    // score in every pick, owner's call Nov 2026) or a fact it got wrong; the
+    // draft is rewritten with that named, ONCE unless the type asks for more.
+    const correction = rewrites > 0 && typeof mod.correctionFor === 'function' ? mod.correctionFor(aiOutput, { factSheet }) : null;
     if (correction) {
-      console.warn(`  [correction] ${correction} — regenerating once.`);
-      return generate(`${prompt}\n\nCORRECTION: ${correction}`, { mayRetry: false });
+      console.warn(`  [correction] ${correction} — rewriting.`);
+      return generate(
+        `${prompt}${mod.config.maxRewrites ? `\n\nYOUR LAST DRAFT:\n${JSON.stringify(aiOutput)}` : ''}\n\nCORRECTION: ${correction}`,
+        { rewrites: rewrites - 1 },
+      );
+    }
+    if (typeof mod.dropWrong === 'function') {
+      for (const cut of mod.dropWrong(aiOutput, { factSheet, enrichment })) console.warn(`  [cut] ${cut}`);
     }
 
     // Step 9: Validate
@@ -460,6 +471,13 @@ async function main() {
   }
   const scrubbed = scrubPostLeagueNames(post, league);
   if (scrubbed.length) console.warn(`  [league-name] Rewrote another league's name in: ${scrubbed.join(', ')}`);
+
+  if (opts.draft) {
+    console.log('\n--- DRAFT (nothing published) ---\n');
+    console.log(JSON.stringify(post, null, 2));
+    console.log('\n--- END DRAFT ---');
+    return;
+  }
 
   const written = opts.replace ? await replaceInFeed(feedPath, post) : await appendToFeed(feedPath, post);
   if (written) {

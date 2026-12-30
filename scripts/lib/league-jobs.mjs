@@ -94,6 +94,9 @@ export const LEAGUE_JOBS = {
    * (owner's call: one more Claude write a week per league).
    */
   'article:matchup-preview': writes('matchup-preview'),
+  /** The title-game deep dive: a league whose title is one head-to-head game, with the history to tell. */
+  'article:championship-preview': (l) =>
+    writes('championship-preview')(l) && !l.combinedPlayoff && LEAGUE_JOBS['league-history'](l),
   // Combined-playoff weekly wrap (Archie's): only leagues whose articleTypes list it.
   'article:playoff-wrap': (l) => Array.isArray(l.articleTypes) && l.articleTypes.includes('playoff-wrap') && Boolean(l.features?.schefterFeed),
   /**

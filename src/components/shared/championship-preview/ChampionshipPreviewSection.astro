@@ -1,0 +1,254 @@
+---
+/**
+ * The championship preview: a deep dive on the two finalists (Brandon,
+ * 2026-12-29). Rendered twice per article, like MatchupPreviewSection:
+ * `part="top"` is the title card above the copy, `part="sections"` is the
+ * history between them, the opponents that mattered, each team's finishes and
+ * each team's year in review. Renders nothing for any other post.
+ *
+ * Every number comes off the post's snapshot (championship-preview.mjs).
+ */
+import GameOfTheWeekPanel from '../matchup-preview/GameOfTheWeekPanel.astro';
+import YearInReview from './YearInReview.astro';
+import { canonicalRivalryPair } from '../../../utils/rivalries';
+import { teamAccentVar } from '../../../utils/team-accent-css';
+import { shortenParagraphs } from '../../../utils/article-paragraphs.mjs';
+import type { ChampionshipPreview, ChampionshipSplitSide, ChampionshipTeam } from '../../../types/schefter';
+import '../../../styles/matchup-preview.css';
+import '../../../styles/playoff-edition.css';
+import '../../../styles/championship-preview.css';
+
+interface TeamConfigEntry {
+  franchiseId: string;
+  name: string;
+  nameMedium?: string;
+  nameShort?: string;
+  abbrev?: string;
+  icon?: string;
+}
+
+export interface Props {
+  preview: ChampionshipPreview | null | undefined;
+  teams: TeamConfigEntry[];
+  /** What the winner is champion of, e.g. "AFL". */
+  leagueName: string;
+  /** Inline trophy art for the title card, when the league has it. */
+  trophy?: string;
+  rivalriesBase?: string;
+  part: 'top' | 'sections';
+}
+
+const { preview, teams, leagueName, trophy, rivalriesBase, part } = Astro.props;
+const byId = new Map(teams.map((t) => [t.franchiseId, t]));
+const teamOf = (id: string) => {
+  const t = byId.get(id);
+  return {
+    full: t?.name ?? id,
+    name: t?.nameMedium ?? t?.name ?? id,
+    short: t?.nameShort ?? t?.nameMedium ?? t?.name ?? id,
+    icon: t?.icon,
+  };
+};
+const rec = (x: { wins: number; losses: number; ties: number }) => `${x.wins}-${x.losses}${x.ties ? `-${x.ties}` : ''}`;
+const sides = preview ? [preview.a, preview.b] : [];
+const series = preview?.series && !preview.series.disputed ? preview.series : null;
+const meetings = series?.meetings ?? [];
+// A margin chart of three bars says less than the three scores listed under it.
+const CHART_FROM = 5;
+const panelSeries = series && meetings.length < CHART_FROM ? { ...series, meetings: undefined } : series;
+// The meetings worth naming: this season's, and every playoff one.
+const notable = meetings.filter((m) => m.playoff || m.year === preview?.year || meetings.length <= 3).slice().reverse();
+const stories = preview?.stories;
+const historyStory: string[] = shortenParagraphs(stories?.history ?? []);
+
+const RESULT = { W: 'Won', L: 'Lost', T: 'Tied' } as const;
+const opponents = preview?.opponents;
+const hurdles = preview && opponents
+  ? ([[preview.a, opponents.a], [preview.b, opponents.b]] as const).flatMap(([t, h]) => (h ? [{ t, h }] : []))
+  : [];
+const split = opponents?.split ?? null;
+const splitBy = (s: ChampionshipSplitSide) => `by ${Math.abs(s.margin).toFixed(1)}${s.games > 1 ? ' a game' : ''}`;
+const roundName = (r: string) => r.charAt(0).toUpperCase() + r.slice(1);
+const metThisSeason = meetings.some((m) => m.year === preview?.year);
+
+const FINISH = { champion: 'Champion', final: 'Lost the final', playoffs: 'Playoffs', missed: 'Missed the playoffs', live: 'This season' } as const;
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+// A long history labels every other season, counting back from this one.
+const yearTick = (list: ChampionshipTeam['ledger'], n: number) =>
+  list.length <= 16 || (list.length - 1 - n) % 2 === 0 ? `'${String(list[n].year).slice(2)}` : '';
+const legacy = (t: ChampionshipTeam) => {
+  const titles = t.titleGames.filter((g) => g.won).map((g) => g.year);
+  return [
+    { label: 'Titles', value: titles.length ? titles.join(', ') : 'None yet' },
+    { label: 'Title games', value: t.titleGames.length ? `${t.titleGames.length} before this one` : 'This is the first' },
+    ...(t.resume ? [{ label: 'Playoffs', value: `${plural(t.resume.trips, 'trip')} before, ${t.resume.wins}-${t.resume.losses}` }] : []),
+  ];
+};
+---
+
+{preview && part === 'top' && (
+  <section class="mpv-theme cpv-top" aria-label={`${leagueName} Championship, Week ${preview.week}`}>
+    <div class="pem-banner cpv-banner">
+      {trophy && <span class="pem-trophy" role="img" aria-label={`${leagueName} Championship trophy`} set:html={trophy} />}
+      <span class="pem-eyebrow">Week {preview.week} · {preview.year}</span>
+      <h2 class="pem-title">{leagueName} Championship</h2>
+      <div class="cpv-matchup">
+        {sides.map((t, i) => (
+          <Fragment>
+            {i === 1 && <span class="cpv-vs">vs</span>}
+            <div class="cpv-team">
+              <span class="cpv-crest">{teamOf(t.franchiseId).icon && <img src={teamOf(t.franchiseId).icon} alt="" width="72" height="72" />}</span>
+              <span class="cpv-name">{teamOf(t.franchiseId).full}</span>
+              <span class="cpv-meta">{t.seed != null && <>No. {t.seed} seed · </>}{rec(t)}</span>
+              {t.ppg != null && <span class="cpv-meta">{t.ppg.toFixed(1)} points a game</span>}
+            </div>
+          </Fragment>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+{preview && part === 'sections' && (
+  <Fragment>
+    {series && (
+      <section class="mpv-theme mpv-section">
+        <h2 class="mpv-title">When They Meet</h2>
+        {historyStory.map((p) => <p class="cpv-copy">{p}</p>)}
+        <div class="mpv-panel cpv-series">
+          <GameOfTheWeekPanel
+            a={preview.a}
+            b={preview.b}
+            series={panelSeries!}
+            teamA={teamOf(preview.a.franchiseId)}
+            teamB={teamOf(preview.b.franchiseId)}
+            rivalryHref={rivalriesBase ? `${rivalriesBase}/${canonicalRivalryPair(preview.a.franchiseId, preview.b.franchiseId)}` : undefined}
+          />
+        </div>
+        {notable.length > 0 && (
+          <ul class="mpv-panel cpv-meetings">
+            {notable.map((m) => {
+              const win = m.score >= m.opp ? preview.a : preview.b;
+              return (
+                <li>
+                  <span class="cpv-when">{m.year} · Week {m.week}{m.playoff && <b>{m.bracket ?? 'Playoffs'}</b>}</span>
+                  <span class="cpv-result">
+                    <span class="cpv-accent" style={`--cpv-team: ${teamAccentVar(win.franchiseId)}`}>{teamOf(win.franchiseId).short}</span>
+                    <span class="mpv-num">{Math.max(m.score, m.opp).toFixed(2)}–{Math.min(m.score, m.opp).toFixed(2)}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    )}
+
+    {hurdles.length > 0 && (
+      <section class="mpv-theme mpv-section">
+        <h2 class="mpv-title">Opponents That Mattered</h2>
+        {hurdles.map(({ t, h }) => (
+          <div class="mpv-panel">
+            <div class="cpv-hurdle">
+              {teamOf(h.franchiseId).icon && <img class="mpv-logo" src={teamOf(h.franchiseId).icon} alt="" width="44" height="44" loading="lazy" />}
+              <div>
+                <p class="cpv-hurdle-cap">
+                  <b>{teamOf(t.franchiseId).full}</b>
+                  {h.kind === 'avenged' ? ' lost to them, then knocked them out' : ' survived them in the playoffs'}
+                </p>
+                <h3>{teamOf(h.franchiseId).full}</h3>
+              </div>
+            </div>
+            <ul class="cpv-meetings cpv-meetings--under">
+              {h.games.map((g) => (
+                <li>
+                  <span class="cpv-when">Week {g.week}{g.round && <b>{roundName(g.round)}</b>}</span>
+                  <span class="cpv-result">
+                    <span class={`cpv-wl--${g.result}`}>{RESULT[g.result]}</span>
+                    <span class="mpv-num">{g.score.toFixed(2)}–{g.opp.toFixed(2)}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <div class="mpv-panel">
+          <div class="cpv-row cpv-row--head">
+            {sides.map((t) => <span class="cpv-total-name">{teamOf(t.franchiseId).short}</span>)}
+          </div>
+          {split && (
+            <div class="cpv-row">
+              {[split.a, split.b].map((r) => (
+                <div class="cpv-cell">
+                  <span class={`cpv-wl cpv-wl--${r.result}`}>{RESULT[r.result]}</span>
+                  <span class="cpv-avg mpv-num">{splitBy(r)}</span>
+                </div>
+              ))}
+              <div class="cpv-mid">
+                {teamOf(split.franchiseId).icon && <img class="mpv-logo" src={teamOf(split.franchiseId).icon} alt="" width="32" height="32" loading="lazy" />}
+                <span>{teamOf(split.franchiseId).full}</span>
+                <span class="cpv-avg">split them</span>
+              </div>
+            </div>
+          )}
+          <div class="cpv-row">
+            {sides.map((t) => <span class="cpv-cell cpv-wl mpv-num">{t.vsPlayoffTeams.wins}-{t.vsPlayoffTeams.losses}</span>)}
+            <span class="cpv-mid">Against playoff teams</span>
+          </div>
+          {metThisSeason && <p class="cpv-foot">Includes their games against each other.</p>}
+        </div>
+      </section>
+    )}
+
+    <section class="mpv-theme mpv-section">
+      <h2 class="mpv-title">Title History</h2>
+      {sides.map((t) => (
+        <div class="mpv-panel cpv-legacy">
+          <div class="cpv-head">
+            {teamOf(t.franchiseId).icon && <img class="mpv-logo" src={teamOf(t.franchiseId).icon} alt="" width="36" height="36" loading="lazy" />}
+            <h3 class="cpv-accent" style={`--cpv-team: ${teamAccentVar(t.franchiseId)}`}>{teamOf(t.franchiseId).full}</h3>
+          </div>
+          <dl class="cpv-stats">
+            {legacy(t).map((s) => <div><dt class="mpv-cap">{s.label}</dt><dd>{s.value}</dd></div>)}
+          </dl>
+          <ol class="cpv-strip" aria-label="Finish by season">
+            {t.ledger.map((s, n) => (
+              <li class={`cpv-yr cpv-yr--${s.finish}`} title={`${s.year}: ${s.record}, ${FINISH[s.finish]}`}>
+                <span class="cpv-dot" aria-label={FINISH[s.finish]}>{s.finish === 'champion' ? '★' : ''}</span>
+                <span class="mpv-num">{yearTick(t.ledger, n)}</span>
+              </li>
+            ))}
+          </ol>
+          {t.titleGames.length > 0 && (
+            <ul class="cpv-finals">
+              {t.titleGames.map((g) => (
+                <li>
+                  <b class="mpv-num">{g.year}</b>
+                  <span>{g.won ? 'Beat' : 'Lost to'} {g.opponent}</span>
+                  <span class="mpv-num">{g.score.toFixed(2)}–{g.opp.toFixed(2)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ))}
+      <p class="cpv-key">
+        <span><i class="cpv-key--champion"></i>Champion</span>
+        <span><i class="cpv-key--final"></i>Lost the final</span>
+        <span><i class="cpv-key--playoffs"></i>Playoffs</span>
+        <span><i class="cpv-key--missed"></i>Missed</span>
+        <span><i class="cpv-key--live"></i>This season</span>
+      </p>
+    </section>
+
+    {sides.map((t, i) => t.review && (
+      <YearInReview
+        year={preview.year}
+        review={t.review}
+        franchiseId={t.franchiseId}
+        teamOf={teamOf}
+        story={shortenParagraphs((i === 0 ? stories?.a : stories?.b) ?? [])}
+      />
+    ))}
+  </Fragment>
+)}

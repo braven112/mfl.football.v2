@@ -52,6 +52,9 @@ cross-cutting, add a line here. Keep this file short.
   shapes it did not contain. Record a corpus as a CENSUS, and widen it rather
   than trimming it to green (`docs/claude/rules/schefter.md` § "A parity test is
   only as strong as its corpus").
+- **A player's photo comes from the player map, drawn by `PlayerCell`.** Read
+  `headshot` from `getPlayerMap(year)`; never build a photo URL in a page.
+  Guard: `tests/player-photo-guard.test.ts`.
 - **Prefer the mechanical path.** Several procedures here are scripts, not
   memory: `/guard-test` (turn a rule into a scan guard), `/ratchet`
   (re-measure every baseline), `/rebase` (conflicts by class, correct

@@ -1,0 +1,441 @@
+/**
+ * The championship preview (ChampionshipPreviewSection.astro). The title card
+ * reuses the playoff edition's banner, dark in BOTH themes, so its ink is
+ * literal; everything under it rides the matchup preview's tokens.
+ */
+.cpv-top {
+  padding: 1rem 1.25rem 0.25rem;
+}
+
+.cpv-matchup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 34rem;
+  margin-top: 0.9rem;
+}
+
+.cpv-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+/* A faint light edge, so a dark mark still reads on the dark banner. */
+.cpv-crest {
+  display: grid;
+  place-items: center;
+  width: 5.25rem;
+  height: 5.25rem;
+  margin-bottom: 0.3rem;
+}
+
+.cpv-crest img {
+  filter: drop-shadow(0 0 1px rgba(248, 250, 252, 0.6));
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cpv-name {
+  font-size: var(--font-size-base, 1rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.cpv-meta {
+  font-size: var(--font-size-xs, 0.75rem);
+  color: #cbd5e1;
+}
+
+.cpv-vs {
+  align-self: center;
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: 700;
+  color: #e5c158;
+}
+
+.cpv-copy {
+  margin: 0;
+  font-size: var(--font-size-base, 1rem);
+  line-height: 1.6;
+  color: var(--sf-text-primary, #0f1419);
+}
+
+/*
+ * Team names wear the team color on a light page and are white on a dark one:
+ * the dark accents are too dim to read as words (Brandon, 2026-12-30). Bars
+ * and win counts keep the color. The chart labels set theirs inline.
+ */
+.cpv-accent {
+  color: var(--cpv-team);
+}
+
+html.dark .cpv-accent,
+html.dark .cpv-hurdle-cap b,
+html.dark .cpv-hurdle h3,
+html.dark .cpv-total-name,
+html.dark .cpv-mid,
+html.dark .cpv-series .gotw__name {
+  color: #ffffff;
+}
+
+html.dark .cpv-series .gotw__lbl {
+  fill: #ffffff !important;
+}
+
+/* ── Meetings ── */
+.cpv-meetings,
+.cpv-finals,
+.cpv-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cpv-meetings li,
+.cpv-finals li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--sf-text-primary, #0f1419);
+}
+
+.cpv-meetings li {
+  padding: 0.6rem 0.875rem;
+}
+
+.cpv-meetings li + li {
+  border-top: 1px solid var(--sf-border, #e5e7eb);
+}
+
+.cpv-when {
+  color: var(--sf-text-secondary, #4b5563);
+}
+
+.cpv-when b {
+  display: block;
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--pem-gold);
+}
+
+.cpv-result {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 0.5rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+/* ── Opponents that mattered ── */
+.cpv-hurdle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.875rem;
+  background: var(--mpv-inset);
+}
+
+.cpv-hurdle h3 {
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--font-size-base, 1rem);
+  font-weight: 800;
+  color: var(--sf-text-primary, #0f1419);
+}
+
+.cpv-hurdle-cap {
+  margin: 0 0 0.15rem;
+  font-size: var(--font-size-xs, 0.75rem);
+  line-height: 1.35;
+  color: var(--sf-text-secondary, #4b5563);
+}
+
+.cpv-hurdle-cap b,
+.cpv-total-name {
+  color: var(--sf-text-primary, #0f1419);
+}
+
+.cpv-meetings--under {
+  border-top: 1px solid var(--sf-border, #e5e7eb);
+}
+
+.cpv-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--sf-border, #e5e7eb);
+}
+
+.cpv-row > :nth-child(1) { grid-column: 1; }
+.cpv-row > :nth-child(2) { grid-column: 3; grid-row: 1; }
+.cpv-row > .cpv-mid { grid-column: 2; grid-row: 1; }
+
+.cpv-row--head {
+  border-top: 0;
+  padding: 0.875rem 0.75rem;
+  background: var(--mpv-inset);
+}
+
+.cpv-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.cpv-total-name {
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: 700;
+  text-align: center;
+}
+
+.cpv-avg {
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--sf-text-secondary, #4b5563);
+}
+
+.cpv-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  text-align: center;
+  font-size: var(--font-size-xs, 0.75rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--sf-text-primary, #0f1419);
+}
+
+.cpv-wl {
+  font-size: var(--font-size-base, 1rem);
+  font-weight: 800;
+}
+
+.cpv-wl--W { color: var(--mpv-win); }
+.cpv-wl--L { color: var(--mpv-loss); }
+.cpv-wl--T { color: var(--sf-text-secondary, #4b5563); }
+
+.cpv-foot {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  border-top: 1px solid var(--sf-border, #e5e7eb);
+  font-size: var(--font-size-xs, 0.75rem);
+  text-align: center;
+  color: var(--sf-text-secondary, #4b5563);
+}
+
+/* ── Title history ── */
+.cpv-legacy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 0.875rem;
+}
+
+.cpv-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.cpv-head h3 {
+  margin: 0;
+  font-size: var(--font-size-base, 1rem);
+  font-weight: 800;
+}
+
+.cpv-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.5rem 1rem;
+  margin: 0;
+}
+
+.cpv-stats dd {
+  margin: 0;
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: 700;
+  color: var(--sf-text-primary, #0f1419);
+}
+
+.cpv-strip {
+  display: flex;
+  gap: 2px;
+}
+
+.cpv-yr {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: var(--font-size-3xs, 0.625rem);
+  color: var(--sf-text-secondary, #4b5563);
+}
+
+.cpv-dot {
+  box-sizing: border-box;
+  width: 100%;
+  height: 1.5rem;
+  border-radius: 3px;
+  display: grid;
+  place-items: center;
+  font-size: var(--font-size-xs, 0.75rem);
+  line-height: 1;
+}
+
+.cpv-yr--champion .cpv-dot,
+.cpv-key--champion { background: #e5c158; color: #422f00; }
+.cpv-yr--final .cpv-dot,
+.cpv-key--final { background: #94a3b8; }
+.cpv-yr--playoffs .cpv-dot,
+.cpv-key--playoffs { background: color-mix(in srgb, #94a3b8 45%, transparent); }
+.cpv-yr--missed .cpv-dot,
+.cpv-key--missed { background: var(--mpv-track); }
+.cpv-yr--live .cpv-dot,
+.cpv-key--live { border: 1.5px dashed var(--pem-gold); }
+
+.cpv-finals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--sf-border, #e5e7eb);
+}
+
+.cpv-finals li > :nth-child(2) {
+  flex: 1;
+}
+
+.cpv-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  margin: 0;
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--sf-text-secondary, #4b5563);
+}
+
+.cpv-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cpv-key i {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+}
+
+/* ── Year in review ── */
+.cpv-review figure {
+  margin: 0;
+  padding: 0.875rem;
+}
+
+.cpv-review svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 0.4rem;
+}
+
+.cpv-bar { fill: color-mix(in srgb, var(--cpv-team) 50%, transparent); }
+.cpv-bar--high { fill: var(--mpv-win); }
+.cpv-bar--low { fill: var(--mpv-loss); }
+
+.cpv-val {
+  font-size: var(--font-size-xs, 12px);
+  font-weight: 800;
+}
+
+.cpv-val--high { fill: var(--mpv-win); }
+.cpv-val--low { fill: var(--mpv-loss); }
+
+.cpv-wk {
+  font-size: var(--font-size-3xs, 10px);
+  fill: var(--sf-text-secondary, #4b5563);
+}
+
+.cpv-avgline {
+  stroke: var(--sf-text-secondary, #4b5563);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.cpv-moments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  border-top: 1px solid var(--sf-border, #e5e7eb);
+}
+
+.cpv-moments > div {
+  padding: 0.875rem;
+}
+
+.cpv-moments > div:last-child {
+  background: var(--mpv-inset);
+}
+
+.cpv-kind,
+.cpv-head h3 {
+  font-family: inherit;
+}
+
+.cpv-kind {
+  margin: 0 0 0.5rem;
+  font-size: var(--font-size-sm, 0.875rem);
+  font-weight: 800;
+  color: var(--sf-text-primary, #0f1419);
+}
+
+.cpv-kind--high { color: var(--mpv-win); }
+.cpv-kind--low { color: var(--mpv-loss); }
+
+.cpv-moments dl {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+}
+
+.cpv-moments dt {
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--sf-text-secondary, #4b5563);
+}
+
+.cpv-moments dd {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: var(--font-size-sm, 0.875rem);
+  line-height: 1.4;
+  color: var(--sf-text-secondary, #4b5563);
+}
+
+.cpv-moments dd b {
+  font-size: var(--font-size-base, 1.125rem);
+  color: var(--sf-text-primary, #0f1419);
+}
+
+.cpv-players {
+  padding: 0.875rem;
+  border-top: 1px solid var(--sf-border, #e5e7eb);
+}
+
+.cpv-kind--next {
+  margin-top: 1rem;
+}

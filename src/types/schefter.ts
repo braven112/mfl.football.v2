@@ -271,7 +271,8 @@ export interface AuctionGrade {
   holesFilled?: string[];
   postCapSpace?: number;
   postCapSpaceDisplay?: string;
-  pickups?: Array<{ name: string; position: string; salary: string }>;
+  /** `id`, `nflTeam` and `espnId` are absent on posts before Dec 2026. */
+  pickups?: Array<{ id?: string; nflTeam?: string; espnId?: string | null; name: string; position: string; salary: string }>;
 }
 
 /** One MFL move folded into a roster-list post. */
@@ -333,6 +334,11 @@ export interface SchefterPost {
    * (scripts/article-editions/combined-playoff-preview.mjs).
    */
   playoffRace?: PlayoffRaceVisuals;
+  /**
+   * Championship preview: the two finalists' deep dive, snapshotted when the
+   * column was written (src/utils/championship-preview.mjs).
+   */
+  championship?: ChampionshipPreview;
   /** Featured image path relative to /assets/schefter/ (articles only) */
   image?: string;
   /** Image alt text (articles only) */
@@ -558,7 +564,11 @@ export type MatchupVisualsSeries =
       biggest?: MatchupVisualsGame;
       closest?: MatchupVisualsGame;
       /** Game of the Week only: every meeting, A's score first. */
-      meetings?: Array<{ year: number; week: number; score: number; opp: number; playoff: boolean }>;
+      meetings?: Array<{
+        year: number; week: number; score: number; opp: number; playoff: boolean;
+        /** Championship preview only: the bracket a playoff meeting belonged to. */
+        bracket?: string | null;
+      }>;
     };
 
 export interface MatchupVisuals {
@@ -595,13 +605,103 @@ export interface MatchupVisuals {
   };
 }
 
+export interface ChampionshipGame {
+  week: number;
+  franchiseId: string;
+  score: number;
+  opp: number;
+  result: 'W' | 'L' | 'T';
+}
+
+export interface ChampionshipWeek {
+  week: number;
+  score: number;
+  /** Rank among every score in the league that week. */
+  rank: number;
+  of: number;
+  /** One per game: a doubleheader week has two. */
+  results: Array<'W' | 'L' | 'T'>;
+  opponents: string[];
+  playoff: boolean;
+}
+
+export interface ChampionshipPlayer {
+  playerId: string;
+  name: string;
+  position: string;
+  nflTeam: string;
+  espnId: string | null;
+}
+
+export interface ChampionshipReview {
+  weeks: ChampionshipWeek[];
+  average: number;
+  /** `seasonRank`: where the score sits among every team's weeks this season. */
+  high: ChampionshipWeek & { seasonRank: number };
+  low: ChampionshipWeek;
+  /** Weeks this team had the league's top score. */
+  topWeeks: number;
+  biggestWin: ChampionshipGame | null;
+  closestWin: ChampionshipGame | null;
+  worstLoss: ChampionshipGame | null;
+  winStreak: { count: number; from: number; to: number } | null;
+  losingStreak: { count: number; from: number; to: number } | null;
+  /** Top starters by points scored in this team's lineup. */
+  leaders: Array<ChampionshipPlayer & { starts: number; points: number }>;
+  bestGame: (ChampionshipPlayer & { week: number; score: number }) | null;
+}
+
+export interface ChampionshipTeam extends MatchupVisualsSide {
+  seed: number | null;
+  resume: PlayoffResume | null;
+  titleGames: Array<{ year: number; won: boolean; score: number; opp: number; opponent: string }>;
+  ledger: Array<{ year: number; record: string; finish: 'live' | 'champion' | 'final' | 'playoffs' | 'missed' }>;
+  vsPlayoffTeams: { wins: number; losses: number };
+  review: ChampionshipReview | null;
+}
+
+/** The playoff opponent a finalist's route is told through (championship-preview.mjs#hurdle). */
+export interface ChampionshipHurdle {
+  franchiseId: string;
+  /** `avenged`: they had beaten the finalist earlier this season. `survived`: the closest playoff win. */
+  kind: 'avenged' | 'survived';
+  /** Every game between them this season; `round` names a playoff one. */
+  games: Array<{ week: number; score: number; opp: number; result: 'W' | 'L' | 'T'; round: string | null }>;
+}
+
+/** One finalist against the split opponent; `margin` is per game. */
+export interface ChampionshipSplitSide {
+  result: 'W' | 'L' | 'T';
+  games: number;
+  margin: number;
+}
+
+export interface ChampionshipPreview {
+  year: number;
+  week: number;
+  a: ChampionshipTeam;
+  b: ChampionshipTeam;
+  series: MatchupVisualsSeries | null;
+  opponents: {
+    a: ChampionshipHurdle | null;
+    b: ChampionshipHurdle | null;
+    /** Beat one finalist, lost to the other; null when nobody did. */
+    split: { franchiseId: string; a: ChampionshipSplitSide; b: ChampionshipSplitSide } | null;
+  };
+  /** The last back-to-back champion in league history. */
+  lastRepeat: { years: number[]; name: string } | null;
+  /** The write-ups that sit with each section, plain text. */
+  stories?: { history: string[]; a: string[]; b: string[] };
+}
+
 export interface MatchupKeyNflGame {
   away: string;
   home: string;
   /** Epoch seconds; 0 when the schedule had none. */
   kickoff: number;
   projTotal: number;
-  players: Array<{ franchiseId: string; name: string; position: string; nflTeam: string; proj: number }>;
+  /** `id`/`espnId` (headshots) are absent on posts before Dec 2026. */
+  players: Array<{ franchiseId: string; id?: string; espnId?: string | null; name: string; position: string; nflTeam: string; proj: number }>;
 }
 
 export interface MatchupLiveStart {
@@ -610,7 +710,7 @@ export interface MatchupLiveStart {
   a: MatchupLiveSide;
   b: MatchupLiveSide;
   /** The best finished starters across both lineups, highest first (up to four). */
-  done: Array<{ franchiseId: string; name: string; position: string; nflTeam: string; score: number }>;
+  done: Array<{ franchiseId: string; id?: string; espnId?: string | null; name: string; position: string; nflTeam: string; score: number }>;
 }
 
 export interface MatchupLiveSide {

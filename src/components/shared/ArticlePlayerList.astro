@@ -1,0 +1,56 @@
+---
+/**
+ * THE player callout for every article: a list of players, each the shared
+ * PlayerCell with a number and a small note on the right, and an optional
+ * team tag on the left. One component and one stylesheet
+ * (src/styles/article-players.css), so no article styles its own player rows
+ * (Brandon, 2026-12-30).
+ *
+ * Photos come from the player map, not from what the post stored
+ * (src/utils/article-players.ts), so old posts show the same current photo as
+ * the roster pages.
+ */
+import PlayerCell from './PlayerCell.astro';
+import { articlePlayerFinder } from '../../utils/article-players';
+import { getCurrentLeagueYear } from '../../utils/league-year';
+import { getGlobalPlayerMap, getPlayerMap, preloadPlayerIdentity } from '../../utils/player-map';
+import '../../styles/article-players.css';
+
+export interface ArticlePlayerRow {
+  name: string;
+  position?: string;
+  /** Team code as MFL writes it; the cell normalizes it. */
+  nflTeam?: string;
+  /** MFL player id. */
+  id?: string;
+  espnId?: string | null;
+  /** The number on the right, already formatted. */
+  value: string;
+  /** What the number is: "15 starts", "Week 2", "proj." */
+  note?: string;
+  /** Whose player he is: the team's abbreviation. */
+  tag?: string;
+}
+
+export interface Props {
+  players: ArticlePlayerRow[];
+}
+
+const { players } = Astro.props;
+const year = getCurrentLeagueYear();
+await preloadPlayerIdentity([year]).catch((err) => console.error('[article-players] player identity preload failed:', err));
+const find = articlePlayerFinder([getPlayerMap(year), getGlobalPlayerMap('theleague'), getGlobalPlayerMap('afl-fantasy')]);
+const isDef = (p: ArticlePlayerRow) => p.position?.toUpperCase() === 'DEF';
+// The columns call a defense "the Chicago Bears defense", for their prose.
+const label = (p: ArticlePlayerRow) => (isDef(p) ? p.name.replace(/^the (.+) defense$/, '$1') : p.name);
+---
+
+<ul class="article-players">
+  {players.map((p) => ({ ...p, who: isDef(p) ? undefined : find(p) })).map((p) => (
+    <li>
+      {p.tag && <span class="article-players__tag">{p.tag}</span>}
+      <PlayerCell name={label(p)} position={isDef(p) ? 'DEF' : p.position} nflTeam={p.nflTeam} headshot={p.who?.headshot} mflId={p.who?.mflId ?? p.id} espnId={p.who?.espnId ?? p.espnId ?? undefined} size="compact" />
+      <span class="article-players__value">{p.value}{p.note && <small>{p.note}</small>}</span>
+    </li>
+  ))}
+</ul>

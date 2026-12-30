@@ -207,7 +207,7 @@ describe('--week only waives the guard where the week is part of the id', () => 
   // scripts/article-types/ — carrying a name with no module behind it turns
   // the guard into a permanent red rather than a check.
   const WEEK_SCOPED = ['matchup-preview', 'schedule-strength', 'waiver-pickups', 'weekend-preview'];
-  const NOT_WEEK_SCOPED = ['championship-recap', 'cut-watch', 'draft-grades', 'schedule-release', 'team-grades'];
+  const NOT_WEEK_SCOPED = ['championship-preview', 'championship-recap', 'cut-watch', 'draft-grades', 'schedule-release', 'team-grades'];
 
   it('covers every article type — a new one must be classified here', () => {
     const types = readdirSync('scripts/article-types')

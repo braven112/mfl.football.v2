@@ -79,7 +79,7 @@ export function weekSoFar(liveScoring, { nflGames, players, projections, now, zo
         const nflTeam = String(info?.team ?? '').toUpperCase();
         const game = gameOf.get(nflTeam);
         if (!game) continue; // bye week, or a player the feed does not know
-        const base = { id: String(p.id), name: info?.name ?? String(p.id), position: info?.position ?? '', nflTeam };
+        const base = { id: String(p.id), name: info?.name ?? String(p.id), position: info?.position ?? '', nflTeam, espnId: info?.espnId ?? null };
         const proj = projections.get(String(p.id)) ?? 0;
         const secs = num(p.gameSecondsRemaining);
         if (game.kickoff > nowSec) {

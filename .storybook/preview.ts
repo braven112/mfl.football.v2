@@ -89,6 +89,9 @@ import '../src/styles/schedule-strength.css';
 // rules read, and every one of its own rules is under `.sf-*`.
 import '../src/styles/schefter-feed.css';
 import '../src/styles/matchup-preview.css';
+import '../src/styles/playoff-edition.css';
+import '../src/styles/championship-preview.css';
+import '../src/styles/article-players.css';
 
 /**
  * Theme and league are BOTH pure CSS in this codebase:

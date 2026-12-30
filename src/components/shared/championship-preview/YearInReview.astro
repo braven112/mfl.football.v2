@@ -1,0 +1,104 @@
+---
+/**
+ * One finalist's season: a bar per week with the season high and low marked,
+ * then the highs, the lows and the players who carried it.
+ */
+import ArticlePlayerList from '../ArticlePlayerList.astro';
+import { teamAccentVar } from '../../../utils/team-accent-css';
+import type { ChampionshipGame, ChampionshipReview } from '../../../types/schefter';
+import { ordinal } from '../../../utils/playoff-preview.mjs';
+
+export interface Props {
+  year: number;
+  review: ChampionshipReview;
+  franchiseId: string;
+  teamOf: (id: string) => { full: string; name: string; short: string; icon?: string };
+  story: string[];
+}
+
+const { year, review, franchiseId, teamOf, story } = Astro.props;
+const { weeks, high, low } = review;
+const team = teamOf(franchiseId);
+const f2 = (n: number) => n.toFixed(2);
+const versus = (g: ChampionshipGame) => `${f2(g.score)}–${f2(g.opp)} vs ${teamOf(g.franchiseId).full}, Week ${g.week}`;
+const span = (s: { from: number; to: number }) => (s.from === s.to ? `Week ${s.from} doubleheader` : `Weeks ${s.from}–${s.to}`);
+const outcome = (w: { results: string[] }) => {
+  const won = w.results.filter((r) => r === 'W').length;
+  if (w.results.length < 2) return won ? 'and won' : 'and lost';
+  return won === w.results.length ? 'and won twice' : won ? 'and split two' : 'and lost twice';
+};
+
+const highs = [
+  { label: 'Best week', value: f2(high.score), note: `Week ${high.week}, ${outcome(high)}. ${high.seasonRank === 1 ? 'The best score by anyone this season' : `${ordinal(high.seasonRank)} best score in the league this season`}` },
+  review.biggestWin && { label: 'Biggest win', value: `By ${f2(review.biggestWin.score - review.biggestWin.opp)}`, note: versus(review.biggestWin) },
+  review.closestWin && { label: 'Closest win', value: `By ${f2(review.closestWin.score - review.closestWin.opp)}`, note: versus(review.closestWin) },
+  review.winStreak && { label: 'Longest win streak', value: `${review.winStreak.count} games`, note: span(review.winStreak) },
+].filter((x) => !!x);
+const lows = [
+  { label: 'Worst week', value: f2(low.score), note: `Week ${low.week}, ${outcome(low)}. ${ordinal(low.rank)} of ${low.of} that week` },
+  review.worstLoss && { label: 'Worst loss', value: `By ${f2(review.worstLoss.opp - review.worstLoss.score)}`, note: versus(review.worstLoss) },
+  review.losingStreak && review.losingStreak.count > 1 && { label: 'Longest skid', value: `${review.losingStreak.count} games`, note: span(review.losingStreak) },
+].filter((x) => !!x);
+
+// ── Weekly chart: bars from zero, one scale ──
+const W = 360;
+const H = 168;
+const TOP = 22;
+const BASE = 142;
+const slot = W / weeks.length;
+const barW = slot * 0.66;
+const y = (score: number) => BASE - (score / high.score) * (BASE - TOP);
+---
+
+<section class="mpv-theme mpv-section" style={`--cpv-team: ${teamAccentVar(franchiseId)}`}>
+  <h2 class="mpv-title">{team.full}: {year} in Review</h2>
+  {story.map((p) => <p class="cpv-copy">{p}</p>)}
+  <div class="mpv-panel cpv-review">
+    <figure>
+      <figcaption class="mpv-cap">Points by week · average {review.average.toFixed(1)}</figcaption>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Weekly scores: high ${f2(high.score)} in Week ${high.week}, low ${f2(low.score)} in Week ${low.week}, average ${review.average.toFixed(1)}`}>
+        {weeks.map((w, i) => {
+          const mark = w.week === high.week ? 'high' : w.week === low.week ? 'low' : null;
+          const cx = i * slot + slot / 2;
+          return (
+            <g>
+              <rect class={`cpv-bar${mark ? ` cpv-bar--${mark}` : ''}`} x={(cx - barW / 2).toFixed(1)} y={y(w.score).toFixed(1)} width={barW.toFixed(1)} height={(BASE - y(w.score)).toFixed(1)} rx="2">
+                <title>{`Week ${w.week}: ${f2(w.score)}, ${ordinal(w.rank)} of ${w.of}`}</title>
+              </rect>
+              {mark && <text class={`cpv-val cpv-val--${mark}`} x={Math.min(W - 18, Math.max(18, cx)).toFixed(1)} y={(y(w.score) - 5).toFixed(1)} text-anchor="middle">{w.score.toFixed(1)}</text>}
+              <text class="cpv-wk" x={cx.toFixed(1)} y={BASE + 13} text-anchor="middle">{w.week}</text>
+            </g>
+          );
+        })}
+        <line class="cpv-avgline" x1="0" x2={W} y1={y(review.average).toFixed(1)} y2={y(review.average).toFixed(1)} />
+      </svg>
+    </figure>
+
+    <div class="cpv-moments">
+      {([['Highs', highs, 'high'], ['Lows', lows, 'low']] as const).map(([title, items, kind]) => (
+        <div>
+          <h3 class={`cpv-kind cpv-kind--${kind}`}>{title}</h3>
+          <dl>
+            {items.map((m) => (
+              <div>
+                <dt>{m.label}</dt>
+                <dd><b class="mpv-num">{m.value}</b><span>{m.note}</span></dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))}
+    </div>
+
+    <div class="cpv-players">
+      <h3 class="cpv-kind">Who carried them</h3>
+      <ArticlePlayerList players={review.leaders.map((p) => ({ ...p, id: p.playerId, value: `${p.points.toFixed(1)} pts`, note: `${p.starts} starts` }))} />
+      {review.bestGame && (
+        <Fragment>
+          <h3 class="cpv-kind cpv-kind--next">Best single game</h3>
+          <ArticlePlayerList players={[{ ...review.bestGame, id: review.bestGame.playerId, value: `${review.bestGame.score.toFixed(1)} pts`, note: `Week ${review.bestGame.week}` }]} />
+        </Fragment>
+      )}
+    </div>
+  </div>
+</section>

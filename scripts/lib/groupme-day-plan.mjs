@@ -57,7 +57,8 @@ export const GROUPME_DAY_PLAN = {
   1: ['schedule-release'],
   2: ['schedule-release', 'pecking-order'],
   3: ['schedule-release', 'schedule-strength'],
-  4: ['schedule-release'],
+  // The championship preview posts one Thursday a year, title-game week.
+  4: ['schedule-release', 'championship-preview'],
   // Friday's Weekend Preview was folded into Saturday's Matchup Preview (Nov 2026).
   5: ['schedule-release'],
   6: ['schedule-release', 'matchup-preview'],

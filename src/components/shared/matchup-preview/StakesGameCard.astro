@@ -12,6 +12,7 @@ import { teamAccentVar } from '../../../utils/team-accent-css';
 import type { MatchupTeam } from './MatchupPreviewSection.astro';
 import { shortenParagraphs } from '../../../utils/article-paragraphs.mjs';
 import { normalizeTeamCode } from '../../../utils/nfl-logo';
+import ArticlePlayerList from '../ArticlePlayerList.astro';
 import MatchupMiniMap from './MatchupMiniMap.astro';
 import type { StoredHometown } from '../../../utils/owner-hometowns';
 import '../../../styles/playoff-race.css';
@@ -46,10 +47,9 @@ const keyGame = m.keyGame && m.keyGame.players.length > 0 ? m.keyGame : null;
 // the week's early NFL games. Absent before the first kickoff.
 const live = m.live ?? null;
 const left = (n: number) => `${n} starter${n === 1 ? '' : 's'} left`;
+// Whose player a callout row is.
+const tagOf = (fid: string) => tag(fid === a ? teamA : teamB);
 const nfl = (code: string) => normalizeTeamCode(code);
-// A defense's name is already "the Chicago Bears defense": no position prefix.
-const playerLabel = (p: { position: string; name: string }) =>
-  p.position === 'Def' ? p.name.replace(/^the /, '') : `${p.position} ${p.name}`;
 const record = (s: { wins: number; losses: number; ties: number }) => `${s.wins}-${s.losses}${s.ties ? `-${s.ties}` : ''}`;
 const pct = (x: number) => (x >= 0.995 && x < 1 ? '>99%' : x > 0 && x < 0.005 ? '<1%' : `${Math.round(x * 100)}%`);
 const fmt = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(0));
@@ -156,15 +156,7 @@ const ordinal = (n: number) => {
         ))}
       </p>
       {live.done.length > 0 && (
-        <ul class="sgc-keyp">
-          {live.done.map((p) => (
-            <li>
-              <span class="sgc-lbl" style={`color: ${p.franchiseId === a ? 'var(--sgc-a)' : 'var(--sgc-b)'}`}>{tag(p.franchiseId === a ? teamA : teamB)}</span>
-              <span class="sgc-keyname">{playerLabel(p)} <span class="sgc-keyteam">{nfl(p.nflTeam)} · final</span></span>
-              <span class="sgc-num">{p.score.toFixed(1)}</span>
-            </li>
-          ))}
-        </ul>
+        <ArticlePlayerList players={live.done.map((p) => ({ ...p, value: p.score.toFixed(1), note: 'final', tag: tagOf(p.franchiseId) }))} />
       )}
     </div>
   )}
@@ -179,15 +171,7 @@ const ordinal = (n: number) => {
     <div class="sgc-sec sgc-key">
       <h4>Key NFL game{live ? ' still to play' : ''}: {nfl(keyGame.away)} at {nfl(keyGame.home)}</h4>
       <p class="sgc-swing"><b class="sgc-num">{keyGame.projTotal.toFixed(1)}</b> projected points from these two lineups.</p>
-      <ul class="sgc-keyp">
-        {keyGame.players.map((p) => (
-          <li>
-            <span class="sgc-lbl" style={`color: ${p.franchiseId === a ? 'var(--sgc-a)' : 'var(--sgc-b)'}`}>{tag(p.franchiseId === a ? teamA : teamB)}</span>
-            <span class="sgc-keyname">{playerLabel(p)} <span class="sgc-keyteam">{nfl(p.nflTeam)}</span></span>
-            <span class="sgc-num">{p.proj.toFixed(1)}</span>
-          </li>
-        ))}
-      </ul>
+      <ArticlePlayerList players={keyGame.players.map((p) => ({ ...p, value: p.proj.toFixed(1), note: 'proj.', tag: tagOf(p.franchiseId) }))} />
     </div>
   )}
 

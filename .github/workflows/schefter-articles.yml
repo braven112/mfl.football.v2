@@ -19,6 +19,7 @@ on:
           - weekend-preview
           - matchup-preview
           - cut-watch
+          - championship-preview
           - championship-recap
           - draft-grades
           - team-grades
@@ -41,7 +42,7 @@ on:
         type: boolean
         default: false
       dry_run:
-        description: "Pecking Order only: print the column to the log. Nothing is committed or announced"
+        description: "Pecking Order and Championship Preview only: print the column to the log. Nothing is committed or announced"
         required: false
         type: boolean
         default: false
@@ -104,9 +105,9 @@ jobs:
           INPUT_TYPE: ${{ github.event.inputs.type }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: |
-          # Only the Pecking Order can run without publishing.
-          if [ "$DRY_RUN" = "true" ] && [ "$INPUT_TYPE" != "pecking-order" ]; then
-            echo "::error::dry_run is only for pecking-order"
+          # Only these two can run without publishing.
+          if [ "$DRY_RUN" = "true" ] && [ "$INPUT_TYPE" != "pecking-order" ] && [ "$INPUT_TYPE" != "championship-preview" ]; then
+            echo "::error::dry_run is only for pecking-order and championship-preview"
             exit 1
           fi
           # Every run is a dispatch (Vercel's bridge or a human), so the type
@@ -303,6 +304,12 @@ jobs:
             # Odds page the preview links to.
             node scripts/compute-playoff-odds.mjs || echo "::warning::playoff odds compute failed (non-fatal)"
             each_league article:matchup-preview node scripts/schefter-weekly-articles.mjs --type "$ARTICLE_TYPE" $WEEK_ARG $REPLACE_ARG
+          elif [ "$ARTICLE_TYPE" = "championship-preview" ]; then
+            # The two finalists in depth. Self-skips every week but the title game's.
+            # "dry_run" writes the column and only prints it.
+            DRAFT_ARG=""
+            if [ "$DRY_RUN" = "true" ]; then DRAFT_ARG="--draft"; fi
+            each_league article:championship-preview node scripts/schefter-weekly-articles.mjs --type "$ARTICLE_TYPE" $REPLACE_ARG $WEEK_ARG $DRAFT_ARG
           elif [ "$ARTICLE_TYPE" = "playoff-wrap" ]; then
             # Combined-playoff weekly wrap (Archie's), on that league's own
             # schedule. Self-skips outside its playoff/Skins weeks.
@@ -347,6 +354,8 @@ jobs:
             FILES="$(jobfiles article:waiver-wire '{schefterFeedPath}')"
           elif [ "$ARTICLE_TYPE" = "matchup-preview" ]; then
             FILES="$(jobfiles article:matchup-preview '{schefterFeedPath}'),$(jobfiles article:matchup-preview '{dataPath}/derived')"
+          elif [ "$ARTICLE_TYPE" = "championship-preview" ]; then
+            FILES="$(jobfiles article:championship-preview '{schefterFeedPath}')"
           elif [ "$ARTICLE_TYPE" = "playoff-wrap" ]; then
             FILES="$(jobfiles article:playoff-wrap '{schefterFeedPath}')"
           elif [ "$ARTICLE_TYPE" = "pecking-order" ]; then

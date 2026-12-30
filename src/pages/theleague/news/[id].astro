@@ -21,7 +21,9 @@ import type { SchefterFeed, SchefterPost, AuctionGrade } from '../../../types/sc
 import '../../../styles/schefter-feed.css';
 import '../../../styles/schefter-article.css';
 import GauntletArticleSection from '../../../components/shared/schedule-strength/GauntletArticleSection.astro';
+import ArticlePlayerList from '../../../components/shared/ArticlePlayerList.astro';
 import MatchupPreviewSection from '../../../components/shared/matchup-preview/MatchupPreviewSection.astro';
+import ChampionshipPreviewSection from '../../../components/shared/championship-preview/ChampionshipPreviewSection.astro';
 import OwnerMapArticleLink from '../../../components/shared/owner-map/OwnerMapArticleLink.astro';
 import type { GauntletDerived } from '../../../utils/schedule-strength';
 import leagueConfig from '../../../data/theleague.config.json';
@@ -154,6 +156,14 @@ function gradeColor(grade: string): string {
         part="chart"
       />
 
+      <!-- Championship preview: the title card leads the copy -->
+      <ChampionshipPreviewSection
+        preview={post.championship}
+        teams={leagueConfig.teams}
+        leagueName="The League"
+        part="top"
+      />
+
       <!-- Matchup Preview: the Game of the Week rivalry panel leads the copy -->
       <MatchupPreviewSection
         visuals={post.matchupVisuals}
@@ -208,15 +218,7 @@ function gradeColor(grade: string): string {
               {g.pickups && g.pickups.length > 0 && (
                 <div class="sf-grade-card__pickups">
                   <span class="sf-grade-card__pickups-title">Acquisitions</span>
-                  <div class="sf-grade-card__pickups-list">
-                    {g.pickups.map(p => (
-                      <div class="sf-grade-card__pickup">
-                        <span class="sf-grade-card__pickup-pos">{p.position}</span>
-                        <span class="sf-grade-card__pickup-name">{p.name}</span>
-                        <span class="sf-grade-card__pickup-salary">{p.salary}</span>
-                      </div>
-                    ))}
-                  </div>
+                  <ArticlePlayerList players={g.pickups.map((p) => ({ ...p, value: p.salary }))} />
                 </div>
               )}
 
@@ -237,6 +239,15 @@ function gradeColor(grade: string): string {
           ))}
         </div>
       )}
+
+      <!-- Championship preview: the finalists' history, common opponents and years in review -->
+      <ChampionshipPreviewSection
+        preview={post.championship}
+        teams={leagueConfig.teams}
+        leagueName="The League"
+        rivalriesBase={r('/theleague/rivalries')}
+        part="sections"
+      />
 
       <!-- Matchup Preview: a tale-of-the-tape card for every matchup, under the copy -->
       <MatchupPreviewSection
