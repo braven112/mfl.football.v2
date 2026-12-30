@@ -4,13 +4,13 @@
  * season the original Computer Jocks video was cut from, so the numbers
  * here are the ones that video showed.
  */
+import { ordinal } from '../src/utils/ordinal.mjs';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
 	formatRecord,
 	fromMflExports,
-	ordinal,
 	defaultSeasonStage,
 	pickVideoKind,
 	pointsRankOf,

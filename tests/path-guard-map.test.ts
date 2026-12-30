@@ -154,7 +154,7 @@ describe('path-guard matching', () => {
   it('a file that belongs to no domain matches nothing (the hook must stay silent there)', () => {
     expect(matchDomains('README.md', map)).toEqual([]);
     expect(matchDomains('docs/plans/some-plan.md', map)).toEqual([]);
-    expect(matchDomains('src/utils/zzz-unmapped-helper.ts', map)).toEqual([]);
+    expect(matchDomains('src/types/zzz-unmapped-helper.ts', map)).toEqual([]);
   });
 
   it('every .astro component and page is covered by the ClientRouter init ratchet', () => {

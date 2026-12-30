@@ -20,7 +20,8 @@
  */
 import { lookOf, type ChampionStyle, type LastPlaceTheme, type SeasonFacts, type SeasonGame, type SeasonStage, type SeasonVideoKind, type VideoLook } from './season';
 import { busiest, recapCards, weekTrades, type Award, type LeagueFacts, type LeagueMoves } from './league-recap';
-import { formatPoints, formatRecord, formatScore, ordinal, positionLabel, seasonAllPlay, type StarterLine, type WeekLine } from './season';
+import { ordinal } from '../ordinal.mjs';
+import { formatPoints, formatRecord, formatScore, positionLabel, seasonAllPlay, type StarterLine, type WeekLine } from './season';
 
 export const MAX_STORY_SECONDS = 50;
 

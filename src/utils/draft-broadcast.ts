@@ -6,6 +6,7 @@
  * animation and layout; everything here is data → data.
  */
 
+import { ordinal } from './ordinal.mjs';
 import type { CSSProperties } from 'react';
 import type { DraftRoomPick, DraftRoomTeam } from '../types/draft-room';
 import type { BroadcastPlayer, RosterHolding } from '../types/draft-broadcast';
@@ -57,22 +58,6 @@ export function bestAvailableAt(
     if (p.boardRank < self.boardRank) better += 1;
   }
   return better + 1;
-}
-
-/** English ordinal — 1st, 2nd, 3rd, 11th, 21st. */
-function ordinal(n: number): string {
-  const rem100 = n % 100;
-  if (rem100 >= 11 && rem100 <= 13) return `${n}th`;
-  switch (n % 10) {
-    case 1:
-      return `${n}st`;
-    case 2:
-      return `${n}nd`;
-    case 3:
-      return `${n}rd`;
-    default:
-      return `${n}th`;
-  }
 }
 
 /** Room-facing copy. Short — it is read from ten feet away. */

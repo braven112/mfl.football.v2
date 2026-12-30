@@ -30,6 +30,7 @@
  * the team-color gradient via the row onError).
  */
 
+import { ordinal } from '../utils/ordinal.mjs';
 import { getPlayer, preloadPlayerIdentity } from '../utils/player-map';
 import { leagueFeedPath, listLeagueData, preloadLeagueData, readLeagueDataSync } from '../utils/league-data';
 import { normalizeTeamCode } from '../utils/nfl-logo';
@@ -158,8 +159,6 @@ function hashStr(s: string): number {
   }
   return h >>> 0;
 }
-
-const ordinal = (q: number): string => (['', '1st', '2nd', '3rd', '4th'][q] ?? `${q}th`);
 
 /** "Q3 8:20" for an in-progress game; "Final" once the clock hits 0. */
 function clockForSec(sec: number): string {

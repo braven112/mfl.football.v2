@@ -323,7 +323,9 @@ Standings / Playoffs / Draft icon tiles are their own component, neither.
   league or one page wants is a FORK: its own class, registered in
   `tests/fixtures/component-kit-forks.json` with the reason. A fork can be a
   whole league's or one page's. It is theirs to change, and it gives up kit
-  fixes — the registry is how anyone finds who to tell.
+  fixes — the registry is how anyone finds who to tell. A new entry anywhere
+  but a league folder, a route or a `…Page` component fails
+  `tests/ui-patterns.test.ts` (`docs/claude/rules/ui-patterns.md`).
 - **Moving a page onto the Badge or Card kit is pixel-identical** (Modal,
   Tabs and Table were unified to one look instead, approved from before/after
   screenshots, so a modal's own class carries NO surface: no background,

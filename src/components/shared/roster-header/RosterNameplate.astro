@@ -28,6 +28,7 @@
  * gradient's two ends went with it: the wash, the pill's measured fill, and
  * `accentPanel`. One surface, one ink.
  */
+import { ordinal } from '../../../utils/ordinal.mjs';
 import GamedayBar from './GamedayBar.astro';
 import { resolveRosterHeaderSkin, ROSTER_PLATE_INK } from '../../../utils/roster-header-skin';
 import type { BuildFranchiseBandBrandsOptions } from '../../../utils/franchise-band-brand';
@@ -169,12 +170,6 @@ const featureShotEspnId = featuredPlayer?.headshot?.match(
 const featureShotOnerror = featureShotEspnId
   ? `this.onerror=function(){this.onerror=null;this.style.visibility='hidden'};this.src='https://a.espncdn.com/i/headshots/college-football/players/full/${featureShotEspnId}.png'`
   : "this.onerror=null;this.style.visibility='hidden'";
-
-const ordinal = (n: number) => {
-  const rest = n % 100;
-  if (rest >= 11 && rest <= 13) return `${n}th`;
-  return `${n}${['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
-};
 
 // Record / rank / points-for, then whatever the league adds. Each entry is
 // omitted rather than rendered blank when the feed has no number for it.

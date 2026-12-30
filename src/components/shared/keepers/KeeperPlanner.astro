@@ -22,6 +22,7 @@
  * gates inclusion on isOwner, so unauthorized owners never see this UI.
  */
 
+import { ordinal } from '../../../utils/ordinal.mjs';
 import { getLeagueBySlug } from '../../../config/leagues';
 import { leagueFeedPath, loadLeagueData } from '../../../utils/league-data';
 import PlayerCell from '../PlayerCell.astro';
@@ -135,14 +136,7 @@ const cardsData = sortedRoster.map((player) => ({ player, trend: adpTrendFor(pla
 // Round labels (1st / 2nd / 3rd / 4th / Nth)
 const roundLabel = (round: string) => {
   const n = parseInt(round, 10);
-  if (!Number.isFinite(n)) return round;
-  const tens = n % 100;
-  if (tens >= 11 && tens <= 13) return `${n}th`;
-  const ones = n % 10;
-  if (ones === 1) return `${n}st`;
-  if (ones === 2) return `${n}nd`;
-  if (ones === 3) return `${n}rd`;
-  return `${n}th`;
+  return Number.isFinite(n) ? ordinal(n) : round;
 };
 
 // Finalize window: [new season starts, keeper deadline). Saving the plan

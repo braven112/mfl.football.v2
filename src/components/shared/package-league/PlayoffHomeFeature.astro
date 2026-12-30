@@ -10,6 +10,7 @@
  * (utils/combined-playoff-load.ts), so the two never disagree. No client
  * script: nothing here re-inits under the ClientRouter.
  */
+import { ordinal } from '../../../utils/ordinal.mjs';
 import type { CombinedPlayoffView, PlayoffWeekState } from '../../../utils/combined-playoff';
 
 interface TeamInfo {
@@ -107,7 +108,7 @@ const paid = view?.paidPlaces ?? prizes.length;
       <ol class="phf__prizes" aria-label="Prizes">
         {contest.prizes.map((p, i) => (
           <li>
-            <span class="phf__place">{['1st', '2nd', '3rd', '4th'][i] ?? `${i + 1}th`}</span>
+            <span class="phf__place">{ordinal(i + 1)}</span>
             <span class="phf__amount">{money(p)}</span>
           </li>
         ))}

@@ -41,6 +41,7 @@
  * is why `components/shared/YearSelector.astro` is NOT used here: it
  * drives navigation from an inline `onchange`, so it dead-ends without script.
  */
+import { ordinal } from '../../../utils/ordinal.mjs';
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
 import MetricCard from '../MetricCard.astro';
@@ -80,13 +81,6 @@ const hideLeaguePrefix = Astro.locals.hideLeaguePrefix ?? false;
 const r = (path: string) => resolveLeaguePath(`/${league.slug}${path}`, hideLeaguePrefix);
 
 const BASE = '/division-strength';
-
-/** "1st" / "2nd" / "3rd" / "4th" — 11-13 take "th". */
-const ordinal = (n: number): string => {
-  const rem100 = n % 100;
-  if (rem100 >= 11 && rem100 <= 13) return `${n}th`;
-  return `${n}${['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
-};
 
 const isSeason = view.kind === 'season';
 const season: DivisionStrengthYear | null = isSeason

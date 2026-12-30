@@ -22,6 +22,7 @@
  * value first, ties sharing the better rank — the same rule as `rankBy` in
  * scripts/lib/pecking-order-ai.mjs.
  */
+import { ordinal } from './ordinal.mjs';
 
 /** The stats a blurb can claim a rank in. `value` reads a rankings row. */
 const STATS = [
@@ -75,13 +76,8 @@ const ORD_WORDS = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', '
 const ORD_WORD_RE = 'first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth';
 const ORD_RE = String.raw`(?:${ORD_WORD_RE}|\d{1,3}(?:st|nd|rd|th))`;
 
-function numericOrdinal(n) {
-  const mod100 = n % 100;
-  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
-  return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] ?? 'th'}`;
-}
 /** "second", "third" … "tenth", then "11th". */
-const ordinalWord = (n) => ORD_WORDS[n] || numericOrdinal(n);
+const ordinalWord = (n) => ORD_WORDS[n] || ordinal(n);
 function parseOrdinal(s) {
   if (!s) return null;
   const lower = s.toLowerCase();
@@ -212,7 +208,7 @@ const SHAPES = [
       if (dir === 'high' && n <= 1) return `${g.verb} the league`;
       const v = g.verb.toLowerCase();
       const rank = /s$/.test(v) ? 'ranks' : /ing$/.test(v) ? 'ranking' : v === 'led' ? 'ranked' : 'rank';
-      return `${rank} ${dir === 'high' ? numericOrdinal(n) : `${ordinalWord(n)}-to-last`} in the league`;
+      return `${rank} ${dir === 'high' ? ordinal(n) : `${ordinalWord(n)}-to-last`} in the league`;
     },
   },
   // "ranks 11th", "ranks dead last", "ranked third in the league", "sits 20th in the league"
@@ -222,7 +218,7 @@ const SHAPES = [
     claim: (g) => (/last/i.test(g.pos) ? { dir: 'low', rank: 1 } : { dir: 'high', rank: parseOrdinal(g.pos) }),
     test: (g) => /^rank/i.test(g.verb) || Boolean(g.tail),
     // A place is always given counted from the top, unless it truly is last.
-    write: (g, _dir, _n, truth) => `${g.verb} ${truth.fromBottom === 1 && /last/i.test(g.pos) ? g.pos : numericOrdinal(truth.rank)}${g.tail || ''}`,
+    write: (g, _dir, _n, truth) => `${g.verb} ${truth.fromBottom === 1 && /last/i.test(g.pos) ? g.pos : ordinal(truth.rank)}${g.tail || ''}`,
   },
 ];
 

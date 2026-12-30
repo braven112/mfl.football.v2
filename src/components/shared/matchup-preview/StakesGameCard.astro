@@ -7,6 +7,7 @@
  *
  * Owner's rule: the last-five-meetings scores stay on ONE line on a phone.
  */
+import { ordinal } from '../../../utils/ordinal.mjs';
 import type { MatchupVisualsMatchup, MatchupStakesSide, GauntletStrip, LastFiveWeek, PlayoffResume } from '../../../types/schefter';
 import { teamAccentVar } from '../../../utils/team-accent-css';
 import type { MatchupTeam } from './MatchupPreviewSection.astro';
@@ -107,11 +108,6 @@ const sinceNote = (() => {
   const ys = [po?.resumeA?.since, po?.resumeB?.since].filter((y): y is number => y != null);
   return ys.length ? 'Under the current owners.' : '';
 })();
-const ordinal = (n: number) => {
-  const s = ['th', 'st', 'nd', 'rd'];
-  const v = n % 100;
-  return `${n}${s[(v - 20) % 10] ?? s[v] ?? s[0]}`;
-};
 ---
 
 <article class={`sgc${po ? ` sgc--po sgc--po-${po.section}` : ''}`} style={`--sgc-a: ${teamAccentVar(a)}; --sgc-b: ${teamAccentVar(b)}; --mpv-a: var(--sgc-a); --mpv-b: var(--sgc-b)`}>

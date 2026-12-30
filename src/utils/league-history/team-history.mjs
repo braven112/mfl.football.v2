@@ -19,6 +19,7 @@
  * already drops those games; the filter keeps a dataset built before that
  * honest too.
  */
+import { ordinal } from '../ordinal.mjs';
 
 const round2 = (n) => Math.round(Number(n) * 100) / 100;
 
@@ -188,11 +189,6 @@ export function teamHistories(ds, { lastWeek = null } = {}) {
 }
 
 const fmtRecord = (r) => `${r.wins}-${r.losses}${r.ties ? `-${r.ties}` : ''}`;
-const ord = (n) => {
-  const s = ['th', 'st', 'nd', 'rd'];
-  const v = n % 100;
-  return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
-};
 
 /**
  * One fact-sheet line for a team's history, or null when there is nothing a
@@ -204,7 +200,7 @@ const ord = (n) => {
 export function teamHistoryLine(h, { currentYear, realThroughWeek = null } = /** @type {any} */ ({})) {
   if (!h) return null;
   const parts = [];
-  parts.push(h.seasons <= 1 ? `First season in the league (${currentYear})` : `In the league since ${h.since} (${ord(h.seasons)} season)`);
+  parts.push(h.seasons <= 1 ? `First season in the league (${currentYear})` : `In the league since ${h.since} (${ordinal(h.seasons)} season)`);
   if (h.seasons > 1) {
     parts.push(`all-time record ${fmtRecord(h.record)}${realThroughWeek ? ` (regular season, Weeks 1-${realThroughWeek}, this season included)` : ' (this season included)'}`);
   }
@@ -215,8 +211,8 @@ export function teamHistoryLine(h, { currentYear, realThroughWeek = null } = /**
   if (h.pastSeasons.length) {
     const best = [...h.pastSeasons].filter((s) => s.pointsRank).sort((a, b) => a.pointsRank - b.pointsRank)[0];
     const last = h.pastSeasons[h.pastSeasons.length - 1];
-    if (best) parts.push(`best past season ${best.year}: ${fmtRecord(best)}, ${ord(best.pointsRank)} of ${best.teamsThatYear} in points${best.name ? ` (as ${best.name})` : ''}`);
-    if (last && last !== best) parts.push(`last season (${last.year}): ${fmtRecord(last)}${last.pointsRank ? `, ${ord(last.pointsRank)} of ${last.teamsThatYear} in points` : ''}`);
+    if (best) parts.push(`best past season ${best.year}: ${fmtRecord(best)}, ${ordinal(best.pointsRank)} of ${best.teamsThatYear} in points${best.name ? ` (as ${best.name})` : ''}`);
+    if (last && last !== best) parts.push(`last season (${last.year}): ${fmtRecord(last)}${last.pointsRank ? `, ${ordinal(last.pointsRank)} of ${last.teamsThatYear} in points` : ''}`);
   }
   if (h.bestWeek) {
     parts.push(`best week ever ${h.bestWeek.points.toFixed(2)} (Week ${h.bestWeek.week}, ${h.bestWeek.year})${h.holdsLeagueRecord ? ', the league record' : ''}`);

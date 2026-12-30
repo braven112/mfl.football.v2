@@ -7,6 +7,7 @@
  * around it (so the unit tests don't need an API key).
  */
 
+import { ordinal } from '../../src/utils/ordinal.mjs';
 import { buildCachedSystem } from '../article-utils/ai-client.mjs';
 import { articlePrompt } from '../article-utils/article-prompts.mjs';
 import { isDefaultPersona } from '../../src/utils/persona.mjs';
@@ -269,12 +270,6 @@ export function rankBy(rows, metric) {
     out.set(x.fid, i > 0 && x.v === vals[i - 1].v ? out.get(vals[i - 1].fid) : i + 1);
   });
   return out;
-}
-
-export function ordinal(n) {
-  const mod100 = n % 100;
-  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
-  return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] ?? 'th'}`;
 }
 
 // ─── Prompts ───────────────────────────────────────────────────────

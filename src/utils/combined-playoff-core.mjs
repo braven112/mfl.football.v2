@@ -4,6 +4,7 @@
  * Standings page share ONE copy of the math; the typed surface and the rules
  * it follows are documented in ./combined-playoff.ts, which wraps this.
  */
+import { ordinal } from './ordinal.mjs';
 import { madSeeds } from './mad-seeds.mjs';
 
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -119,14 +120,6 @@ export function playoffWeekStates(weeks, now, weekStart) {
     else out[w] = 'upcoming';
   }
   return out;
-}
-
-/** "1st", "2nd", "11th", "23rd". */
-/** @param {number} n */
-export function ordinal(n) {
-  const v = n % 100;
-  const s = ['th', 'st', 'nd', 'rd'];
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
 
 /**

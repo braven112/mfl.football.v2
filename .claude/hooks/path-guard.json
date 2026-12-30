@@ -1155,6 +1155,26 @@
       ]
     },
     {
+      "name": "ui-patterns",
+      "rules": "docs/claude/rules/ui-patterns.md",
+      "paths": [
+        "src/components/**",
+        "src/pages/**",
+        "src/layouts/**",
+        "src/scripts/**",
+        "src/styles/**",
+        "src/utils/**",
+        "scripts/lib/ui-pattern*.mjs",
+        "scripts/ui-patterns.mjs",
+        "tests/fixtures/component-kit-forks.json"
+      ],
+      "note": "Before writing any UI or formatting helper, run `node scripts/ui-patterns.mjs`: it lists what already exists. A new copy fails these tests.",
+      "tests": [
+        "tests/component-kit.test.ts",
+        "tests/ui-patterns.test.ts"
+      ]
+    },
+    {
       "name": "theming-and-assets",
       "rules": "docs/claude/rules/theming-and-assets.md",
       "paths": [

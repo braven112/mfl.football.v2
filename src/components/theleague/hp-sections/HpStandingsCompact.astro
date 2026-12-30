@@ -3,6 +3,7 @@
  * HpStandingsCompact — All 16 teams in a compact standings table with cap space.
  * During the offseason (no games played), shows cap space rankings instead.
  */
+import { ordinal } from '../../../utils/ordinal.mjs';
 import { chooseTeamName } from '../../../utils/team-names';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
 import { formatCompactNumber, formatPoints } from '../../../utils/formatters';
@@ -144,28 +145,18 @@ const userRow = userFranchiseId ? rows.find((row) => row.id === userFranchiseId)
 const teamAbove = userRow && userRow.rank > 1 ? rows[userRow.rank - 2] : undefined;
 const teamBelow = userRow && userRow.rank < rows.length ? rows[userRow.rank] : undefined;
 
-function formatOrdinal(value: number): string {
-  const mod100 = value % 100;
-  if (mod100 >= 11 && mod100 <= 13) return `${value}th`;
-  const mod10 = value % 10;
-  if (mod10 === 1) return `${value}st`;
-  if (mod10 === 2) return `${value}nd`;
-  if (mod10 === 3) return `${value}rd`;
-  return `${value}th`;
-}
-
 const subtitle = userRow
   ? hasGamesPlayed
     ? teamAbove && teamBelow
-      ? `You are ${formatOrdinal(userRow.rank)} of ${rows.length}, between ${teamAbove.name} and ${teamBelow.name}.`
+      ? `You are ${ordinal(userRow.rank)} of ${rows.length}, between ${teamAbove.name} and ${teamBelow.name}.`
       : userRow.rank === 1
-        ? `You are ${formatOrdinal(userRow.rank)} of ${rows.length} and currently leading the league.`
-        : `You are ${formatOrdinal(userRow.rank)} of ${rows.length} with one team directly above you.`
+        ? `You are ${ordinal(userRow.rank)} of ${rows.length} and currently leading the league.`
+        : `You are ${ordinal(userRow.rank)} of ${rows.length} with one team directly above you.`
     : teamAbove && teamBelow
-      ? `You are ${formatOrdinal(userRow.rank)} of ${rows.length} in cap space, between ${teamAbove.name} and ${teamBelow.name}.`
+      ? `You are ${ordinal(userRow.rank)} of ${rows.length} in cap space, between ${teamAbove.name} and ${teamBelow.name}.`
       : userRow.rank === 1
         ? `You currently lead the league in cap space.`
-        : `You are ${formatOrdinal(userRow.rank)} of ${rows.length} in cap space.`
+        : `You are ${ordinal(userRow.rank)} of ${rows.length} in cap space.`
   : hasGamesPlayed
     ? 'Showing the teams nearest the top of the current race.'
     : 'Showing the current cap-space leaders.';

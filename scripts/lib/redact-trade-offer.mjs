@@ -54,6 +54,7 @@
  * for dry-run logging.
  */
 
+import { ordinal } from '../../src/utils/ordinal.mjs';
 import {
   assetShapeOf,
   buildAskChangedBeat,
@@ -66,11 +67,6 @@ import {
   planBeats,
   plannedPlayerCount,
 } from './schefter-offer-beats.mjs';
-
-const ROUND_ORDINALS = {
-  1: '1st', 2: '2nd', 3: '3rd', 4: '4th', 5: '5th',
-  6: '6th', 7: '7th',
-};
 
 const CURRENT_PICK_REGEX = /^DP_(\d{1,2})_(\d{1,2})$/;
 const FUTURE_PICK_REGEX = /^FP_(\d{4})_(\d{4})_(\d+)$/;
@@ -380,14 +376,14 @@ function classifyAsset(token, playerMap, currentYear) {
   if (m1) {
     const year = m1[2];
     const round = parseInt(m1[3], 10);
-    const ord = ROUND_ORDINALS[round] ?? `${round}th`;
+    const ord = ordinal(round);
     return { kind: 'pick', label: `${year} ${ord}` };
   }
   const m2 = token.match(CURRENT_PICK_REGEX);
   if (m2) {
     // DP_{round-1}_{slot-1} → round is 0-indexed, strip slot
     const round = parseInt(m2[1], 10) + 1;
-    const ord = ROUND_ORDINALS[round] ?? `${round}th`;
+    const ord = ordinal(round);
     return { kind: 'pick', label: `${currentYear} ${ord}` };
   }
   if (/^BB_/.test(token)) {

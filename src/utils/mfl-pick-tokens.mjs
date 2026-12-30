@@ -20,6 +20,7 @@
  * `schefter-scan.mjs` used to match only `FP_`: every `DP_` fell through to
  * the player-id branch and rendered as "Player DP_0_11" in a published post.
  */
+import { ordinal } from './ordinal.mjs';
 
 /**
  * 1 → "1st", 2 → "2nd", 21 → "21st".
@@ -31,12 +32,7 @@
  */
 export function roundOrdinal(round) {
   const n = Number(round);
-  if (!Number.isFinite(n)) return String(round);
-  const mod100 = Math.abs(n) % 100;
-  // 11, 12 and 13 take "th" despite ending in 1, 2, 3.
-  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
-  const suffix = { 1: 'st', 2: 'nd', 3: 'rd' }[Math.abs(n) % 10] ?? 'th';
-  return `${n}${suffix}`;
+  return Number.isFinite(n) ? ordinal(n) : String(round);
 }
 
 /**
