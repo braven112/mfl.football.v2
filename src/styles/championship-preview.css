@@ -68,6 +68,28 @@
   color: var(--sf-text-primary, #0f1419);
 }
 
+/*
+ * Team names wear the team color on a light page and are white on a dark one:
+ * the dark accents are too dim to read as words (Brandon, 2026-12-30). Bars
+ * and win counts keep the color. The chart labels set theirs inline.
+ */
+.cpv-accent {
+  color: var(--cpv-team);
+}
+
+html.dark .cpv-accent,
+html.dark .cpv-hurdle-cap b,
+html.dark .cpv-hurdle h3,
+html.dark .cpv-total-name,
+html.dark .cpv-mid,
+html.dark .cpv-series .gotw__name {
+  color: #ffffff;
+}
+
+html.dark .cpv-series .gotw__lbl {
+  fill: #ffffff !important;
+}
+
 /* ── Meetings ── */
 .cpv-meetings,
 .cpv-finals,

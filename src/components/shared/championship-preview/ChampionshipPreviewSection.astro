@@ -115,7 +115,7 @@ const legacy = (t: ChampionshipTeam) => {
       <section class="mpv-theme mpv-section">
         <h2 class="mpv-title">When They Meet</h2>
         {historyStory.map((p) => <p class="cpv-copy">{p}</p>)}
-        <div class="mpv-panel">
+        <div class="mpv-panel cpv-series">
           <GameOfTheWeekPanel
             a={preview.a}
             b={preview.b}
@@ -133,7 +133,7 @@ const legacy = (t: ChampionshipTeam) => {
                 <li>
                   <span class="cpv-when">{m.year} · Week {m.week}{m.playoff && <b>{m.bracket ?? 'Playoffs'}</b>}</span>
                   <span class="cpv-result">
-                    <span style={`color: ${teamAccentVar(win.franchiseId)}`}>{teamOf(win.franchiseId).short}</span>
+                    <span class="cpv-accent" style={`--cpv-team: ${teamAccentVar(win.franchiseId)}`}>{teamOf(win.franchiseId).short}</span>
                     <span class="mpv-num">{Math.max(m.score, m.opp).toFixed(2)}–{Math.min(m.score, m.opp).toFixed(2)}</span>
                   </span>
                 </li>
@@ -206,7 +206,7 @@ const legacy = (t: ChampionshipTeam) => {
         <div class="mpv-panel cpv-legacy">
           <div class="cpv-head">
             {teamOf(t.franchiseId).icon && <img class="mpv-logo" src={teamOf(t.franchiseId).icon} alt="" width="36" height="36" loading="lazy" />}
-            <h3 style={`color: ${teamAccentVar(t.franchiseId)}`}>{teamOf(t.franchiseId).full}</h3>
+            <h3 class="cpv-accent" style={`--cpv-team: ${teamAccentVar(t.franchiseId)}`}>{teamOf(t.franchiseId).full}</h3>
           </div>
           <dl class="cpv-stats">
             {legacy(t).map((s) => <div><dt class="mpv-cap">{s.label}</dt><dd>{s.value}</dd></div>)}
