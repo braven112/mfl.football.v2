@@ -517,11 +517,12 @@ export function mergeFinaleCopy(ai, problems, finale) {
 
 /**
  * Write the column. `call(system, user)` is the model; a failed call or a
- * missing private prompt leaves the plain copy, never a blank page.
+ * missing private prompt leaves the plain copy, never a blank page. `review`
+ * is the fact check every column passes (scripts/article-utils/fact-check.mjs).
  *
  * @returns {Promise<{ headline: string, lede: string, stories: Record<string, string[]>, voiced: boolean }>}
  */
-export async function writeFinale({ finale, league, persona, call }) {
+export async function writeFinale({ finale, league, persona, call, review = null }) {
   const plain = { ...plainFinale(finale), voiced: false };
   if (!call) return plain;
   const factSheet = finaleFacts(finale, league.name);
@@ -536,6 +537,10 @@ export async function writeFinale({ finale, league, persona, call }) {
       const again = await call(system, `${user}\n\nYour last draft had these problems. Fix them and return the whole JSON again:\n${notes}\n\nLAST DRAFT:\n${JSON.stringify(draft)}`).catch(() => null);
       const left = again ? finaleProblems(again, finale, factSheet) : null;
       if (left && left.size <= problems.size) [draft, problems] = [again, left];
+    }
+    if (review) {
+      draft = await review(draft, factSheet, system);
+      problems = finaleProblems(draft, finale, factSheet);
     }
     for (const [part, why] of problems) console.warn(`  [warn] finale "${part}" uses the plain copy: ${why.join('; ')}`);
     return { ...mergeFinaleCopy(draft, problems, finale), voiced: problems.size < FINALE_SECTIONS.length + 2 };

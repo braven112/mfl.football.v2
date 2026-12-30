@@ -262,6 +262,13 @@ describe('commits whose data is already live', () => {
     expect(seen.map((a) => a.at(-1))).toEqual(['abc123..HEAD', 'abc123..HEAD']);
   });
 
+  it('skips a commit that only adds the columns\' own records, and builds when a page file comes with it', async () => {
+    const RECORD = 'data/article-facts/ledger.json';
+    const run = (files: string[]) => decide({ VERCEL_ENV: 'production' }, stubFetch([]), fakeGit(['chore: schefter article'], files));
+    expect((await run([RECORD])).code).toBe(SKIP);
+    expect((await run([RECORD, 'data/theleague/pecking-order/2026-17.json'])).code).toBe(BUILD);
+  });
+
   it('builds when any commit in range is not marked — a code commit in the same push', async () => {
     const res = await decide(
       { VERCEL_ENV: 'production' },

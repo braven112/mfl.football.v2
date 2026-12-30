@@ -67,26 +67,66 @@ function repairJSON(text) {
   return json;
 }
 
+/** Seconds to wait before each new try when the API is busy or unreachable. */
+const BUSY_WAITS = [5, 20, 60];
+const busy = (status) => status === 408 || status === 409 || status === 429 || status >= 500;
+const sleep = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
+
+/** One request, tried again while the API is busy or the connection drops. */
+async function post(request, waits) {
+  for (let tries = 0; ; tries++) {
+    let problem;
+    try {
+      const res = await fetch(API_URL, request);
+      if (res.ok) return await res.json();
+      problem = new Error(`Anthropic API ${res.status}: ${await res.text()}`);
+      if (!busy(res.status)) throw Object.assign(problem, { final: true });
+    } catch (err) {
+      if (err?.final) throw err;
+      problem = err;
+    }
+    // `down` tells the caller that asking differently will not help.
+    if (tries >= waits.length) throw Object.assign(problem, { down: true });
+    console.warn(`  [retry] ${problem.message.slice(0, 200)}; trying again in ${waits[tries]}s`);
+    await sleep(waits[tries]);
+  }
+}
+
 /**
  * Call the Anthropic API and return the parsed JSON from the response.
- * Retries once on JSON parse failure with a repair attempt.
+ * Repairs itself before it gives up: a busy API is tried again, malformed JSON
+ * is repaired or asked for again, and when the stronger model cannot answer the
+ * other one does (Brandon, 2026-12-30: fix itself and publish, never just fail).
  *
  * @param {string | Array<{type:'text',text:string,cache_control?:object}>} systemPrompt
  *   System prompt — either a plain string or an array of content blocks (for prompt caching).
  * @param {string} userPrompt - User prompt (fact sheet + output instructions)
  * @param {number} maxTokens - Max tokens for response
- * @param {{ strong?: boolean }} [options] - strong: Sonnet instead of Haiku.
- *   Sonnet always thinks and thinking spends maxTokens, so leave it room.
- * @returns {object} Parsed JSON from the AI response
+ * @param {{ strong?: boolean, waits?: number[] }} [options] - strong: Sonnet
+ *   instead of Haiku. Sonnet always thinks and thinking spends maxTokens, so
+ *   leave it room. waits: seconds before each retry of a busy API.
+ * @returns {Promise<any>} Parsed JSON from the AI response
  */
-export async function callAnthropic(systemPrompt, userPrompt, maxTokens = 4000, { strong = false } = {}) {
+export async function callAnthropic(systemPrompt, userPrompt, maxTokens = 4000, { strong = false, waits = BUSY_WAITS } = {}) {
+  if (strong) {
+    try {
+      return await askModel(systemPrompt, userPrompt, maxTokens, true, waits);
+    } catch (err) {
+      if (!process.env.ANTHROPIC_API_KEY) throw err;
+      console.warn(`::warning::The stronger model did not answer (${String(err.message).slice(0, 200)}); using the other one.`);
+    }
+  }
+  return askModel(systemPrompt, userPrompt, maxTokens, false, waits);
+}
+
+async function askModel(systemPrompt, userPrompt, maxTokens, strong, waits) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     throw new Error('ANTHROPIC_API_KEY environment variable required');
   }
 
   for (let attempt = 1; attempt <= 2; attempt++) {
-    const res = await fetch(API_URL, {
+    const resData = await post({
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -99,14 +139,7 @@ export async function callAnthropic(systemPrompt, userPrompt, maxTokens = 4000, 
         system: systemPrompt,
         messages: [{ role: 'user', content: userPrompt }],
       }),
-    });
-
-    if (!res.ok) {
-      const err = await res.text();
-      throw new Error(`Anthropic API ${res.status}: ${err}`);
-    }
-
-    const resData = await res.json();
+    }, waits);
     const text = responseText(resData);
 
     const jsonMatch = text.match(/\{[\s\S]*\}/);
@@ -237,7 +270,7 @@ ${beatExamplesBlock(examples)}${openersText}`;
 export const BASE_SYSTEM_PROMPT = `You are Claude Schefter, beat reporter and league insider for the fantasy football league named below.
 
 VOICE: Channel Adam Schefter's high-energy breaking news style.
-- Use "I'm told...", "League sources tell me...", "Boom!", "Money is nice, but championships are better"
+- "Boom!", "Money is nice, but championships are better"
 - Be opinionated. Be bold. Call out underperformers and praise elite moves.
 - Never break character. Never hedge with "it appears" or "I'm an AI."
 - Write short paragraphs: one or two sentences each, never three, under about 200 characters. Owners read on a phone. Give a punchline or a bold call its own one-sentence paragraph. When the instructions ask for a number of paragraphs, treat each as a beat and break it into these short paragraphs.
@@ -251,6 +284,8 @@ never "click here". The fact sheet lists the exact anchors you may use; copy
 their hrefs byte for byte and never invent one.
 
 CRITICAL RULE: You may ONLY reference facts from the FACT SHEET below. Do NOT invent, guess, or infer any stats, scores, or player names. Every name and number you mention must come from the fact sheet.
+
+NO INVENTED SOURCES: Everything here comes from the league's own data. Never write "I'm told", "sources say", "league sources" or anything like them, even when the voice above uses those lines.
 
 FORMATTING RULE: Respond with ONLY valid JSON. No markdown fences. Escape all special characters in strings. Use straight double quotes.`;
 

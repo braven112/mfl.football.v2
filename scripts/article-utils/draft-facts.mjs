@@ -18,7 +18,8 @@ export function weekSpans(s) {
 export function unprintedFacts(paragraph, sheet) {
   const body = text(paragraph);
   const bare = body.replace(WEEKS, ' ');
-  const known = new Set(sheet.match(/\d+(?:\.\d+)?/g) ?? []);
+  // "133.2" is how a sheet's 133.24 is said out loud.
+  const known = new Set((sheet.match(/\d+(?:\.\d+)?/g) ?? []).flatMap((n) => [n, String(Number(n)), Number(n).toFixed(1)]));
   const records = new Set(sheet.replace(WEEKS, ' ').match(/\b\d+-\d+(?:-\d+)?\b/g) ?? []);
   const weeks = new Set(weekSpans(sheet).flatMap((w) => Array.from({ length: Math.max(1, w.to - w.from + 1) }, (_, i) => w.from + i)));
   const days = new Set((sheet.match(DAYS) ?? []).map((d) => d.toLowerCase()));
@@ -44,5 +45,55 @@ export function outOfOrder(paragraphs) {
       else latest = Math.max(latest, w.from);
     }
   });
+  return out;
+}
+
+/**
+ * Names a sentence may not use: a real player or a league team the sheet never
+ * mentions, and a player given a position he does not play.
+ *
+ * @param {string} sentence
+ * @param {string} sheet
+ * @param {{ players?: Map<string, Set<string>>, teams?: string[][] }} known
+ *   players: "First Last" → his positions; teams: every name each team goes by
+ */
+export function unprintedNames(sentence, sheet, { players = new Map(), teams = [] } = {}) {
+  const body = text(sentence).replace(/\s+/g, ' ');
+  const out = [];
+  for (const run of body.match(/[A-Z][\w.'-]*(?: [A-Z][\w.'-]*)+/g) ?? []) {
+const words = run.replace(/'s\b/g, '').split(' ');
+    words.push(words.pop().replace(/(?<!\b(?:Jr|Sr))\.$/, ''));
+    for (let i = 0; i < words.length; i++) {
+      for (const size of [4, 3, 2]) {
+        const name = words.slice(i, i + size).join(' ');
+        if (words.length < i + size || !players.has(name)) continue;
+        if (!sheet.includes(name)) out.push(`${name} is not on the fact sheet`);
+        i += size - 1;
+        break;
+      }
+    }
+  }
+  for (const [, position, name] of body.matchAll(/\b(QB|RB|WR|TE|PK|K),? ((?:[A-Z][\w.'-]*\s?){2,4})/g)) {
+    const words = name.trim().split(' ');
+    const known = [4, 3, 2].map((n) => words.slice(0, n).join(' ').replace(/(?:'s|[,.])$/, '')).find((n) => players.has(n));
+    const plays = known && players.get(known);
+    if (plays && !plays.has(position === 'K' ? 'PK' : position)) out.push(`${known} plays ${[...plays].join('/')}, not ${position}`);
+  }
+  for (const names of teams) {
+    const said = names.find((n) => n && new RegExp(`(?<![\\w])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w])`).test(body));
+    if (said && !names.some((n) => n && sheet.includes(n))) out.push(`${said} is not on the fact sheet`);
+  }
+  return out;
+}
+
+/** `players` for unprintedNames, from MFL's players.json. */
+export function playerPositions(playersJson) {
+  const out = new Map();
+  for (const p of [playersJson?.players?.player ?? []].flat()) {
+    if (!['QB', 'RB', 'WR', 'TE', 'PK'].includes(p?.position)) continue;
+    const name = String(p.name ?? '').split(', ').reverse().join(' ').trim();
+    if (!name.includes(' ')) continue;
+    out.set(name, (out.get(name) ?? new Set()).add(p.position));
+  }
   return out;
 }

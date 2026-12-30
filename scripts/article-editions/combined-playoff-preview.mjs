@@ -325,7 +325,7 @@ export async function buildRaceFactSheet(data, week, year, projectRoot, { league
 
   if (history?.leagueRecordWeek) {
     const rw = history.leagueRecordWeek;
-    lines.push(`LEAGUE HISTORY: records go back to ${history.firstSeason}${realThrough ? ` and count regular-season Weeks 1-${realThrough} only` : ''}. The highest single-week score in league history is ${pts(rw.points)} by ${rw.name} (Week ${rw.week}, ${rw.year}).${realThrough ? ' A playoff-week score does not count toward it, but one that tops it is worth a line.' : ' A score that beats it is a new league record; one that comes close is worth a line.'}${history.titlesOnRecord ? '' : ' Past champions are not on record yet: say nothing about titles, won or unwon.'}`);
+    lines.push(`LEAGUE HISTORY: records go back to ${history.firstSeason}${realThrough ? ` and count regular-season Weeks 1-${realThrough} only` : ''}. The highest ${realThrough ? 'regular-season week' : 'single-week score'} in league history is ${pts(rw.points)} by ${rw.name} (Week ${rw.week}, ${rw.year}).${realThrough ? ' A playoff-week score does not count toward it, but one that tops it is worth a line.' : ' A score that beats it is a new league record; one that comes close is worth a line.'}${history.titlesOnRecord ? '' : ' Past champions are not on record yet: say nothing about titles, won or unwon.'}`);
     lines.push('');
   }
 

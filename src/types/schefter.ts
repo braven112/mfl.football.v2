@@ -568,6 +568,9 @@ export type MatchupVisualsSeries =
         year: number; week: number; score: number; opp: number; playoff: boolean;
         /** Championship preview only: the bracket a playoff meeting belonged to. */
         bracket?: string | null;
+        /** Which round of that bracket, of how many. */
+        round?: number;
+        rounds?: number;
       }>;
     };
 

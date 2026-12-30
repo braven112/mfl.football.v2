@@ -215,7 +215,10 @@ export function teamHistoryLine(h, { currentYear, realThroughWeek = null } = /**
     if (last && last !== best) parts.push(`last season (${last.year}): ${fmtRecord(last)}${last.pointsRank ? `, ${ordinal(last.pointsRank)} of ${last.teamsThatYear} in points` : ''}`);
   }
   if (h.bestWeek) {
-    parts.push(`best week ever ${h.bestWeek.points.toFixed(2)} (Week ${h.bestWeek.week}, ${h.bestWeek.year})${h.holdsLeagueRecord ? ', the league record' : ''}`);
+    // Where only the regular season is counted, say so: "best week ever" told
+    // the column a team's Week 15 of 199.92 never happened (Archie's, 2026).
+    const scope = realThroughWeek ? 'regular-season ' : '';
+    parts.push(`best ${scope}week ever ${h.bestWeek.points.toFixed(2)} (Week ${h.bestWeek.week}, ${h.bestWeek.year})${h.holdsLeagueRecord ? `, the league's ${scope}record` : ''}`);
   }
   return `${parts.join('; ')}.`;
 }

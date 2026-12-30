@@ -71,6 +71,12 @@ it('calls a title-week game that was not the final a placement game', () => {
   expect(p.a.titleGames).toEqual([]);
 });
 
+it('says which round an earlier playoff meeting was, so nobody reads it as the title game', () => {
+  const feedOf = (y: number) => read(`${(LEAGUES as any)[THELEAGUE].dataPath}/mfl-feeds/${y}/playoff-brackets.json`);
+  const p: any = buildChampionshipPreview({ ...inputs(THELEAGUE, 17), feedOf });
+  expect(p.series.meetings.find((m: any) => m.year === 2025 && m.playoff)).toMatchObject({ round: 1, rounds: 3 });
+});
+
 const game = (oppId: string, week: number, score: number, opp: number) => ({ oppId, week, score, opp, result: score > opp ? 'W' : 'L' });
 
 it('falls back to the closest playoff win when no playoff opponent had beaten them', () => {
