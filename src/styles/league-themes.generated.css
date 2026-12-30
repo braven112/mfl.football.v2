@@ -18,7 +18,6 @@ html[data-league="keeper"] {
   --table-row-bg: var(--color-white);
   --table-row-bg-alt: #ececec;
   --table-row-bg-hover: var(--color-gray-50);
-  --accent-content-text-color: var(--color-white);
   --content-text-muted: var(--color-gray-500);
   --input-placeholder: var(--color-gray-400);
   --input-text: var(--color-gray-900);
@@ -106,8 +105,6 @@ html[data-league="keeper"] {
   --nav-verify-text: var(--color-primary, #1c497c);
   --badge-info-bg: var(--color-info-light);
   --badge-info-text: var(--color-info-dark);
-  --accent-content-bg-color: #66abea;
-  --accent-content-border-color: #d6e3f0;
   --primary-content-boxshadow-color: #1c497c28;
   --afl-gold: #d97706; /* Amber accent for championship hero tints and borders. Not the badge gold - use --afl-trophy-gold to match award art. */
   --afl-gold-text: #b45309; /* Gold as FOREGROUND. --afl-gold is 3.2:1 on a white card and --afl-trophy-gold 2.4:1, both under AA; this is 5.0:1. Dark flips to the metallic badge gold (6.3:1 on the navy card). */
@@ -134,7 +131,6 @@ html.dark[data-league="keeper"] {
   --table-row-bg: #16283c;
   --table-row-bg-alt: #182b40;
   --table-row-bg-hover: #1d3349;
-  --accent-content-text-color: #e0e0e0;
   --color-text-primary: #dbe4ec;
   --color-text-secondary: #8fa0b3;
   --content-text-muted: #8fa0b3;
@@ -231,8 +227,6 @@ html.dark[data-league="keeper"] {
   --nav-verify-text: #2563eb;
   --badge-info-bg: rgba(59, 130, 246, 0.15);
   --badge-info-text: #93bbfd;
-  --accent-content-bg-color: #1d3349;
-  --accent-content-border-color: #2e4560;
   --primary-content-boxshadow-color: rgba(0, 0, 0, 0.25);
   --afl-gold: #d97706;
   --afl-gold-text: var(--afl-trophy-gold, #c9a44c);
@@ -258,7 +252,6 @@ html[data-league="gumbas"] {
   --table-row-bg: var(--color-white);
   --table-row-bg-alt: #ececec;
   --table-row-bg-hover: var(--color-gray-50);
-  --accent-content-text-color: var(--league-palette-on-accent);
   --content-text-muted: var(--league-palette-text-muted);
   --input-placeholder: var(--color-gray-400);
   --input-text: var(--color-gray-900);
@@ -348,8 +341,6 @@ html[data-league="gumbas"] {
   --nav-verify-text: var(--league-palette-ink);
   --badge-info-bg: color-mix(in srgb, var(--league-palette-accent) 22%, transparent);
   --badge-info-text: var(--league-palette-ink);
-  --accent-content-bg-color: var(--league-palette-accent);
-  --accent-content-border-color: color-mix(in srgb, var(--league-palette-accent) 35%, transparent);
   --primary-content-boxshadow-color: color-mix(in srgb, var(--league-palette-accent) 16%, transparent);
   --league-phase-regular-season: var(--league-palette-ink);
   --league-stat-fill: var(--league-palette-ink);
@@ -382,7 +373,6 @@ html.dark[data-league="gumbas"] {
   --table-row-bg: #1e1e1e;
   --table-row-bg-alt: #232323;
   --table-row-bg-hover: #2a2a2a;
-  --accent-content-text-color: #e0e0e0;
   --color-text-primary: #e0e0e0;
   --color-text-secondary: #9a9a9a;
   --content-text-muted: var(--league-palette-text-muted);
@@ -480,8 +470,6 @@ html.dark[data-league="gumbas"] {
   --nav-verify-text: var(--league-palette-accent);
   --badge-info-bg: rgba(59, 130, 246, 0.15);
   --badge-info-text: #93bbfd;
-  --accent-content-bg-color: var(--color-surface-3);
-  --accent-content-border-color: #3a3a3a;
   --primary-content-boxshadow-color: rgba(0, 0, 0, 0.25);
   --league-mini-hero-surface: var(--league-palette-ink);
   --league-phase-regular-season: var(--league-palette-accent);
@@ -516,7 +504,6 @@ html[data-league="bb1"] {
   --table-row-bg: var(--color-white);
   --table-row-bg-alt: #ececec;
   --table-row-bg-hover: var(--color-gray-50);
-  --accent-content-text-color: var(--color-white);
   --content-text-muted: var(--color-gray-500);
   --input-placeholder: var(--color-gray-400);
   --input-text: var(--color-gray-900);
@@ -604,8 +591,6 @@ html[data-league="bb1"] {
   --nav-verify-text: var(--color-primary, #1c497c);
   --badge-info-bg: var(--color-info-light);
   --badge-info-text: var(--color-info-dark);
-  --accent-content-bg-color: #66abea;
-  --accent-content-border-color: #d6e3f0;
   --primary-content-boxshadow-color: #1c497c28;
   --bb-green: #0b3d2e;
 }
@@ -627,7 +612,6 @@ html.dark[data-league="bb1"] {
   --table-row-bg: #1e1e1e;
   --table-row-bg-alt: #232323;
   --table-row-bg-hover: #2a2a2a;
-  --accent-content-text-color: #e0e0e0;
   --color-text-primary: #e0e0e0;
   --color-text-secondary: #9a9a9a;
   --content-text-muted: #9a9a9a;
@@ -724,8 +708,6 @@ html.dark[data-league="bb1"] {
   --nav-verify-text: #2563eb;
   --badge-info-bg: rgba(59, 130, 246, 0.15);
   --badge-info-text: #93bbfd;
-  --accent-content-bg-color: var(--color-surface-3);
-  --accent-content-border-color: #3a3a3a;
   --primary-content-boxshadow-color: rgba(0, 0, 0, 0.25);
   --bb-green: #0b3d2e;
 }
@@ -747,7 +729,6 @@ html[data-league="mfl"] {
   --table-row-bg: var(--color-white);
   --table-row-bg-alt: #ececec;
   --table-row-bg-hover: var(--color-gray-50);
-  --accent-content-text-color: var(--color-white);
   --color-text-primary: #111827; /* Defined in light too (the theleague theme leaves it unset there): mfl-live.css reads it with no fallback, and undefined, colour inherits and the board loses its text hierarchy. */
   --color-text-secondary: #646b76;
   --content-text-muted: var(--color-gray-500);
@@ -839,8 +820,6 @@ html[data-league="mfl"] {
   --nav-verify-text: var(--color-primary, #1c497c);
   --badge-info-bg: var(--color-info-light);
   --badge-info-text: var(--color-info-dark);
-  --accent-content-bg-color: #66abea;
-  --accent-content-border-color: #d6e3f0;
   --primary-content-boxshadow-color: #c41e3a28;
   --afl-gold: #d97706;
   --afl-gold-text: #b45309;
@@ -867,7 +846,6 @@ html.dark[data-league="mfl"] {
   --table-row-bg: #1e2126;
   --table-row-bg-alt: #212429;
   --table-row-bg-hover: #282c33;
-  --accent-content-text-color: #e0e0e0;
   --color-text-primary: #e2e5e9;
   --color-text-secondary: #9aa0a9;
   --content-text-muted: #9aa0a9;
@@ -963,8 +941,6 @@ html.dark[data-league="mfl"] {
   --nav-verify-text: #ef5350;
   --badge-info-bg: rgba(59, 130, 246, 0.15);
   --badge-info-text: #93bbfd;
-  --accent-content-bg-color: #282c33;
-  --accent-content-border-color: #3a3f47;
   --primary-content-boxshadow-color: rgba(0, 0, 0, 0.25);
   --afl-gold: #d97706;
   --afl-gold-text: var(--afl-trophy-gold, #c9a44c);
@@ -990,7 +966,6 @@ html[data-league="sandbox"] {
   --table-row-bg: var(--color-white);
   --table-row-bg-alt: #ececec;
   --table-row-bg-hover: var(--color-gray-50);
-  --accent-content-text-color: var(--league-palette-on-accent);
   --content-text-muted: var(--league-palette-text-muted);
   --input-placeholder: var(--color-gray-400);
   --input-text: var(--color-gray-900);
@@ -1080,8 +1055,6 @@ html[data-league="sandbox"] {
   --nav-verify-text: var(--league-palette-ink);
   --badge-info-bg: color-mix(in srgb, var(--league-palette-accent) 22%, transparent);
   --badge-info-text: var(--league-palette-ink);
-  --accent-content-bg-color: var(--league-palette-accent);
-  --accent-content-border-color: color-mix(in srgb, var(--league-palette-accent) 35%, transparent);
   --primary-content-boxshadow-color: color-mix(in srgb, var(--league-palette-accent) 16%, transparent);
   --league-phase-regular-season: var(--league-palette-ink);
   --league-stat-fill: var(--league-palette-ink);
@@ -1113,7 +1086,6 @@ html.dark[data-league="sandbox"] {
   --table-row-bg: #1e1e1e;
   --table-row-bg-alt: #232323;
   --table-row-bg-hover: #2a2a2a;
-  --accent-content-text-color: #e0e0e0;
   --color-text-primary: #e0e0e0;
   --color-text-secondary: #9a9a9a;
   --content-text-muted: var(--league-palette-text-muted);
@@ -1211,8 +1183,6 @@ html.dark[data-league="sandbox"] {
   --nav-verify-text: var(--league-palette-accent);
   --badge-info-bg: rgba(59, 130, 246, 0.15);
   --badge-info-text: #93bbfd;
-  --accent-content-bg-color: var(--color-surface-3);
-  --accent-content-border-color: #3a3a3a;
   --primary-content-boxshadow-color: rgba(0, 0, 0, 0.25);
   --league-mini-hero-surface: var(--league-palette-ink);
   --league-phase-regular-season: var(--league-palette-accent);
@@ -1248,7 +1218,6 @@ html:not([data-league]) {
   --table-row-bg: var(--color-white);
   --table-row-bg-alt: #ececec;
   --table-row-bg-hover: var(--color-gray-50);
-  --accent-content-text-color: var(--color-white);
   --content-text-muted: var(--color-gray-500);
   --input-placeholder: var(--color-gray-400);
   --input-text: var(--color-gray-900);
@@ -1325,8 +1294,6 @@ html:not([data-league]) {
   --nav-verify-text: var(--color-primary, #1c497c);
   --badge-info-bg: var(--color-info-light);
   --badge-info-text: var(--color-info-dark);
-  --accent-content-bg-color: #66abea;
-  --accent-content-border-color: #d6e3f0;
   --primary-content-boxshadow-color: #1c497c28;
 }
 html.dark[data-league="theleague"],
@@ -1348,7 +1315,6 @@ html.dark:not([data-league]) {
   --table-row-bg: #1e1e1e;
   --table-row-bg-alt: #232323;
   --table-row-bg-hover: #2a2a2a;
-  --accent-content-text-color: #e0e0e0;
   --color-text-primary: #e0e0e0;
   --color-text-secondary: #9a9a9a;
   --content-text-muted: #9a9a9a;
@@ -1442,8 +1408,6 @@ html.dark:not([data-league]) {
   --nav-verify-text: #9ab6d9;
   --badge-info-bg: rgba(59, 130, 246, 0.15);
   --badge-info-text: #93bbfd;
-  --accent-content-bg-color: var(--color-surface-3);
-  --accent-content-border-color: #3a3a3a;
   --primary-content-boxshadow-color: rgba(0, 0, 0, 0.25);
   --league-phase-regular-season: #456c9c;
 }
@@ -1466,7 +1430,6 @@ html[data-league="theleague"][data-season="christmas"] {
   --table-row-bg: #fffdf8;
   --table-row-bg-alt: #faf5ea;
   --table-row-bg-hover: #f4ead3;
-  --accent-content-text-color: #133426;
   --content-text-muted: #58655c;
   --input-placeholder: #5e675b;
   --input-text: #133426;
@@ -1556,8 +1519,6 @@ html[data-league="theleague"][data-season="christmas"] {
   --nav-verify-text: #b42232;
   --badge-info-bg: #e8efe6;
   --badge-info-text: #1f5a3d;
-  --accent-content-bg-color: #f4ead3;
-  --accent-content-border-color: #e8dcc0;
   --primary-content-boxshadow-color: rgba(19, 52, 38, 0.12);
 }
 html.dark[data-league="afl"][data-season="christmas"],
@@ -1580,7 +1541,6 @@ html.dark[data-league="theleague"][data-season="christmas"] {
   --table-row-bg: #13372a;
   --table-row-bg-alt: #163d2e;
   --table-row-bg-hover: #1a4434;
-  --accent-content-text-color: #f4eee1;
   --color-text-primary: #f4eee1;
   --color-text-secondary: #b7c2b4;
   --content-text-muted: #b7c2b4;
@@ -1682,8 +1642,6 @@ html.dark[data-league="theleague"][data-season="christmas"] {
   --nav-verify-text: #e6c987;
   --badge-info-bg: rgba(212, 178, 106, 0.14);
   --badge-info-text: #e6c987;
-  --accent-content-bg-color: #1a4434;
-  --accent-content-border-color: #2a5040;
   --primary-content-boxshadow-color: rgba(0, 0, 0, 0.4);
 }
 
@@ -1705,7 +1663,6 @@ html[data-league="theleague"][data-season="halloween"] {
   --table-row-bg: var(--color-white);
   --table-row-bg-alt: #ececec;
   --table-row-bg-hover: var(--color-gray-50);
-  --accent-content-text-color: var(--color-white);
   --content-text-muted: var(--color-gray-500);
   --input-placeholder: var(--color-gray-400);
   --input-text: var(--color-gray-900);
@@ -1782,8 +1739,6 @@ html[data-league="theleague"][data-season="halloween"] {
   --nav-verify-text: var(--color-primary, #c2410c);
   --badge-info-bg: var(--color-info-light);
   --badge-info-text: var(--color-info-dark);
-  --accent-content-bg-color: #f6d9c4;
-  --accent-content-border-color: #efd2bd;
   --primary-content-boxshadow-color: #c2410c28;
 }
 html.dark[data-league="afl"][data-season="halloween"],
@@ -1806,7 +1761,6 @@ html.dark[data-league="theleague"][data-season="halloween"] {
   --table-row-bg: #151517;
   --table-row-bg-alt: #19191c;
   --table-row-bg-hover: #222226;
-  --accent-content-text-color: #f3f1ec;
   --color-text-primary: #f3f1ec;
   --color-text-secondary: #a3a09a;
   --content-text-muted: #a3a09a;
@@ -1899,7 +1853,5 @@ html.dark[data-league="theleague"][data-season="halloween"] {
   --nav-verify-text: #ff8f3f;
   --badge-info-bg: rgba(255, 122, 26, 0.15);
   --badge-info-text: #ffb27a;
-  --accent-content-bg-color: var(--color-surface-3);
-  --accent-content-border-color: #2b2b30;
   --primary-content-boxshadow-color: rgba(0, 0, 0, 0.4);
 }
