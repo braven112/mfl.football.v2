@@ -430,7 +430,9 @@ async function main() {
         { rewrites: rewrites - 1 },
       );
     }
-    for (const cut of mod.dropWrong?.(aiOutput, { factSheet, enrichment }) ?? []) console.warn(`  [cut] ${cut}`);
+    if (typeof mod.dropWrong === 'function') {
+      for (const cut of mod.dropWrong(aiOutput, { factSheet, enrichment })) console.warn(`  [cut] ${cut}`);
+    }
 
     // Step 9: Validate
     const errors = mod.validate(aiOutput);
