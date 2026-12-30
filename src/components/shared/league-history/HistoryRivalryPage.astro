@@ -26,6 +26,7 @@ import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
 import HistoryTabs from './HistoryTabs.astro';
 import EmptyState from '../states/EmptyState.astro';
+import TeamLogo from '../TeamLogo.astro';
 import { getLeagueBySlug } from '../../../config/leagues';
 import type { CanonicalLeagueSlug } from '../../../config/leagues';
 import type { LeagueSlug } from '../../../types/nav';
@@ -206,14 +207,6 @@ const earlierOwners = (m: Meeting) =>
   ]
     .filter((e): e is Entity => !!e && hasOwner(e))
     .map((e) => e.name);
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('');
-
 // The margin chart: one column per counted meeting, A's wins up and B's down.
 const counted = rv.meetings.filter((m) => m.kind !== 'consolation');
 const maxMargin = Math.max(1, ...counted.map(margin));
@@ -241,11 +234,7 @@ const title = `${rv.a.name} vs ${rv.b.name}`;
     <header class="hrv-hero">
       {[rv.a, rv.b].map((side, i) => (
         <a class:list={['hrv-side', `hrv-side--${i ? 'b' : 'a'}`]} href={r(`/franchises/${side.franchiseId}${viewQuery}`)}>
-          {side.icon ? (
-            <img class="hrv-side__logo" src={side.icon} alt="" width="64" height="64" />
-          ) : (
-            <span class="hrv-side__logo hrv-side__logo--blank" aria-hidden="true">{initials(side.name)}</span>
-          )}
+          <TeamLogo icon={side.icon} name={side.name} size={64} on="color" loading="eager" class="hrv-side__logo" />
           <span class="hrv-side__name">{side.name}</span>
           {hasOwner(side.owner) && <span class="hrv-side__owner">{side.owner.name}</span>}
           {viewerSide === (i ? 'B' : 'A') && <span class="hrv-side__you">Your team</span>}
@@ -581,19 +570,6 @@ const title = `${rv.a.name} vs ${rv.b.name}`;
   }
   .hrv-side:hover .hrv-side__name {
     text-decoration: underline;
-  }
-  .hrv-side__logo {
-    width: 64px;
-    height: 64px;
-    object-fit: contain;
-  }
-  .hrv-side__logo--blank {
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--color-white) 18%, transparent);
-    font-weight: var(--font-weight-bold);
-    font-size: var(--font-size-lg);
   }
   .hrv-side__name {
     font-family: var(--font-display);

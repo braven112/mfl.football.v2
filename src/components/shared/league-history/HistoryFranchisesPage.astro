@@ -8,6 +8,7 @@
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
 import HistoryTabs from './HistoryTabs.astro';
+import TeamLogo from '../TeamLogo.astro';
 import { getLeagueBySlug } from '../../../config/leagues';
 import type { CanonicalLeagueSlug } from '../../../config/leagues';
 import type { LeagueSlug } from '../../../types/nav';
@@ -63,13 +64,6 @@ const cardStyle = (f: string) => {
   return `--hc-a: ${pair.primary}; --hc-b: ${pair.secondary}`;
 };
 const pct = (n: number) => n.toFixed(3).replace(/^0(?=\.)/, '');
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('');
 ---
 
 <TheLeagueLayout title={`Franchises · History · ${league.name}`}>
@@ -97,11 +91,7 @@ const initials = (name: string) =>
             href={r(`/franchises/${c.franchiseId}`)}
             style={cardStyle(c.franchiseId)}
           >
-            {c.icon ? (
-              <img class="hc-team__logo" src={c.icon} alt="" width="48" height="48" loading="lazy" />
-            ) : (
-              <span class="hc-team__logo hc-team__logo--blank" aria-hidden="true">{initials(c.name)}</span>
-            )}
+            <TeamLogo icon={c.icon} name={c.name} size={48} on="color" />
             <span class="hc-team__body">
               <span class="hc-team__name">{c.name}</span>
               <span class="hc-team__line">
@@ -129,11 +119,7 @@ const initials = (name: string) =>
           {former.map((c) => (
             <li>
               <a class="hc-team" href={r(`/franchises/${c.franchiseId}`)} style={cardStyle(c.franchiseId)}>
-                {c.icon ? (
-                  <img class="hc-team__logo" src={c.icon} alt="" width="48" height="48" loading="lazy" />
-                ) : (
-                  <span class="hc-team__logo hc-team__logo--blank" aria-hidden="true">{initials(c.name)}</span>
-                )}
+                <TeamLogo icon={c.icon} name={c.name} size={48} on="color" />
                 <span class="hc-team__body">
                   <span class="hc-team__name">{c.name}</span>
                   <span class="hc-team__line">
@@ -200,19 +186,6 @@ const initials = (name: string) =>
   .hc-team--mine {
     outline: 2px solid var(--history-gold);
     outline-offset: 2px;
-  }
-  .hc-team__logo {
-    flex: none;
-    width: 48px;
-    height: 48px;
-    object-fit: contain;
-  }
-  .hc-team__logo--blank {
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--color-white) 18%, transparent);
-    font-weight: var(--font-weight-bold);
   }
   .hc-team__body {
     display: flex;

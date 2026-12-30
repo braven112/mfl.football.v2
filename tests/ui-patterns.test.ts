@@ -50,6 +50,8 @@ const PLANTED: Record<string, string[]> = {
     "const MAP = { '&': '&amp;', '<': '&lt;' };",
   ],
   dollars: ["new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })"],
+  'team-logo': ['<img class="x-row__logo" src={t.icon} alt="" width="28" />\n<span class="x-row__name">{t.name}</span>'],
+  'team-initials': ["name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]?.toUpperCase()).join('')"],
   'empty-state': ['<p class="news-list__empty">No news yet.</p>', '<div className="picks-empty muted">'],
 };
 

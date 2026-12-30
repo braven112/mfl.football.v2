@@ -36,6 +36,8 @@ import { canonicalRivalryPair } from '../../../utils/rivalries';
 import { recordBook, resultLabel } from '../../../utils/league-history/records.mjs';
 import { franchiseHistory } from '../../../utils/league-history/franchise.mjs';
 import HistoryAllTimeTeam from './HistoryAllTimeTeam.astro';
+import TeamLogo from '../TeamLogo.astro';
+import TeamRow from '../TeamRow.astro';
 import { countedSeasons } from '../../../utils/league-history/all-time-board.mjs';
 import { allTimeTeam } from '../../../utils/league-history/all-time-team.mjs';
 import { loadAllTimeData } from '../../../utils/league-history/all-time-data';
@@ -186,7 +188,7 @@ const pair = toBroadcastPair(getTeamColorPrimary(franchiseId, navSlug), getTeamC
 const heroStyle = `--hf-a: ${pair.primary}; --hf-b: ${pair.secondary}`;
 const pairStyle = (f: string) => {
   const p = toBroadcastPair(getTeamColorPrimary(f, navSlug), getTeamColorSecondary(f, navSlug));
-  return `--hf-a: ${p.primary}; --hf-b: ${p.secondary}`;
+  return `--team-a: ${p.primary}; --team-b: ${p.secondary}`;
 };
 
 const ownerName = (key: string) => {
@@ -239,14 +241,6 @@ const ownerHref = (e: Entity) => (e.ownerSlug ? r(`/owners/${e.ownerSlug}`) : nu
 // The rivalry page has the same two views, so the all-owners view opens its every-game view.
 const rivalryHref = (opp: string | null) =>
   rivalriesPage && opp && opp !== franchiseId ? r(`/rivalries/${canonicalRivalryPair(franchiseId, opp)}${ownerOnly ? '' : '?view=all'}`) : null;
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('');
-
 // The season chart: one bar per season, its height the win share.
 const yearLabelEvery = h.seasons.length > 14 ? 4 : 2;
 const share = (s: Season) => {
@@ -280,11 +274,7 @@ const priorNames = [
     />
 
     <header class="hf-hero" style={heroStyle}>
-      {h.icon ? (
-        <img class="hf-hero__logo" src={h.icon} alt="" width="96" height="96" />
-      ) : (
-        <span class="hf-hero__logo hf-hero__logo--blank" aria-hidden="true">{initials(h.name)}</span>
-      )}
+      <TeamLogo icon={h.icon} name={h.name} size={96} on="color" loading="eager" class="hf-hero__logo" />
       <div class="hf-hero__body">
         <p class="hf-hero__kicker">
           {[h.division && `${h.division} Division`, `since ${h.firstYear}`].filter(Boolean).join(' · ')}
@@ -425,12 +415,12 @@ const priorNames = [
       </div>
       <details class="hf-details">
         <summary>Every season ({h.seasons.length})</summary>
-        <ol class="hf-seasons">
+        <ol class="team-list">
           {h.seasons
             .slice()
             .reverse()
             .map((s) => (
-              <li class:list={['hf-season', { 'hf-season--title': s.r === 'C' }]}>
+              <li class:list={['team-row', 'hf-season', { 'hf-season--title': s.r === 'C' }]}>
                 <span class="hf-season__year">{s.y}</span>
                 <span class="hf-season__body">
                   <span class="hf-season__record">
@@ -493,30 +483,21 @@ const priorNames = [
       <section class="hf-section" aria-labelledby="hf-owners">
         <p class="hf-section__kicker">Who ran it</p>
         <h2 class="hf-section__title" id="hf-owners">{h.owners.length === 1 ? 'The owner' : 'The owners'}</h2>
-        <ol class="hf-list">
+        <ol class="team-list">
           {h.owners
             .slice()
             .reverse()
             .map((o) => (
-              <li class="hf-row">
-                <span class="hf-row__body">
-                  <span class="hf-row__name">
-                    {o.entity.key.startsWith('slot:')
-                      ? 'Owner not on record'
-                      : ownerHref(o.entity)
-                        ? <a href={ownerHref(o.entity)}>{o.entity.name}</a>
-                        : o.entity.name}
-                  </span>
-                  <span class="hf-row__sub">
-                    {o.from === o.to ? o.from : `${o.from}–${o.current ? 'now' : o.to}`} · {o.seasons}{' '}
-                    {o.seasons === 1 ? 'season' : 'seasons'}
-                  </span>
-                </span>
-                <span class="hf-row__stat">
+              <TeamRow
+                name={o.entity.key.startsWith('slot:') ? 'Owner not on record' : o.entity.name}
+                nameHref={o.entity.key.startsWith('slot:') ? null : ownerHref(o.entity)}
+                sub={`${o.from === o.to ? o.from : `${o.from}–${o.current ? 'now' : o.to}`} · ${o.seasons} ${o.seasons === 1 ? 'season' : 'seasons'}`}
+              >
+                <Fragment slot="stat">
                   {o.record}
-                  {o.titles > 0 && <span class="hf-row__titles">{o.titles}× champ</span>}
-                </span>
-              </li>
+                  {o.titles > 0 && <small class="team-row__gold">{o.titles}× champ</small>}
+                </Fragment>
+              </TeamRow>
             ))}
         </ol>
       </section>
@@ -526,48 +507,35 @@ const priorNames = [
       <section class="hf-section" aria-labelledby="hf-h2h">
         <p class="hf-section__kicker">Head to head</p>
         <h2 class="hf-section__title" id="hf-h2h">Against the league</h2>
-        <ol class="hf-list">
-          {opponents.map((o) => {
-            const href = rivalryHref(o.opponentId);
-            const Tag = href ? 'a' : 'div';
-            return (
-              <li>
-                <Tag class:list={['hf-row', 'hf-vs', { 'hf-row--mine': o.opponentId === viewerFranchise }]} href={href ?? undefined}>
-                  {o.icon ? (
-                    <img class="hf-row__logo" src={o.icon} alt="" width="28" height="28" loading="lazy" />
-                  ) : (
-                    <span class="hf-row__logo hf-row__logo--blank" aria-hidden="true">{initials(o.name)}</span>
-                  )}
-                  <span class="hf-row__body">
-                    <span class="hf-row__name">{o.name}</span>
-                    <span class="hf-vs__bar" style={pairStyle(o.opponentId)} aria-hidden="true">
-                      <span style={`width: ${(o.pct * 100).toFixed(1)}%`}></span>
-                    </span>
-                  </span>
-                  <span class="hf-row__stat">
-                    {o.record}
-                    <span class="hf-row__sub">{o.games} games</span>
-                    {o.playoffGames > 0 && <span class="hf-row__sub">{o.playoffGames} in playoffs</span>}
-                  </span>
-                </Tag>
-              </li>
-            );
-          })}
+        <ol class="team-list">
+          {opponents.map((o) => (
+            <TeamRow
+              name={o.name}
+              icon={o.icon ?? null}
+              href={rivalryHref(o.opponentId)}
+              mine={o.opponentId === viewerFranchise}
+              share={o.pct}
+              style={pairStyle(o.opponentId)}
+            >
+              <Fragment slot="stat">
+                {o.record}
+                <small>{o.games} games</small>
+                {o.playoffGames > 0 && <small>{o.playoffGames} in playoffs</small>}
+              </Fragment>
+            </TeamRow>
+          ))}
         </ol>
         {formerOpponents.length > 0 && (
           <details class="hf-details">
             <summary>Former franchises ({formerOpponents.length})</summary>
-            <ol class="hf-list">
+            <ol class="team-list">
               {formerOpponents.map((o) => (
-                <li class="hf-row">
-                  <span class="hf-row__body">
-                    <span class="hf-row__name">{o.name}</span>
-                  </span>
-                  <span class="hf-row__stat">
+                <TeamRow name={o.name}>
+                  <Fragment slot="stat">
                     {o.record}
-                    <span class="hf-row__sub">{o.games} games</span>
-                  </span>
-                </li>
+                    <small>{o.games} games</small>
+                  </Fragment>
+                </TeamRow>
               ))}
             </ol>
           </details>
@@ -631,14 +599,6 @@ const priorNames = [
     width: 72px;
     height: 72px;
     object-fit: contain;
-  }
-  .hf-hero__logo--blank {
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--color-white) 18%, transparent);
-    font-weight: var(--font-weight-bold);
-    font-size: var(--font-size-xl);
   }
   .hf-hero__body {
     min-width: 0;
@@ -907,35 +867,6 @@ const priorNames = [
     font-size: var(--font-size-sm);
     cursor: pointer;
   }
-  .hf-seasons,
-  .hf-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    background: var(--card-bg);
-    border: var(--style-card-border, 1px solid var(--content-border));
-    border-radius: var(--radius-lg, 16px);
-    box-shadow: var(--style-card-shadow, none);
-    overflow: hidden;
-  }
-  .hf-season,
-  .hf-row {
-    display: flex;
-    gap: 0.75rem;
-    align-items: center;
-    padding: 0.625rem 0.875rem;
-    color: var(--page-text);
-    text-decoration: none;
-    border-bottom: 1px solid var(--content-border);
-  }
-  .hf-list > li:last-child,
-  .hf-list > li:last-child > .hf-row,
-  .hf-season:last-child {
-    border-bottom: 0;
-  }
-  .hf-list > li > .hf-row {
-    border-bottom: 1px solid var(--content-border);
-  }
   .hf-season--title {
     background: var(--history-gold-wash);
   }
@@ -945,8 +876,7 @@ const priorNames = [
     font-family: var(--font-display);
     font-size: var(--font-size-lg);
   }
-  .hf-season__body,
-  .hf-row__body {
+  .hf-season__body {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -958,8 +888,7 @@ const priorNames = [
   }
   .hf-season__rank,
   .hf-season__name,
-  .hf-season__pf,
-  .hf-row__sub {
+  .hf-season__pf {
     color: var(--content-text-muted);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-normal);
@@ -983,71 +912,6 @@ const priorNames = [
     border-color: var(--history-gold);
   }
 
-  /* ── Owners and head to head ──────────────────────────────────────────── */
-  .hf-row__name {
-    overflow: hidden;
-    font-weight: var(--font-weight-semibold);
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .hf-row__name a,
-  .hf-row__name a:hover {
-    color: inherit;
-  }
-  .hf-row__stat {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    align-items: flex-end;
-    font-weight: var(--font-weight-semibold);
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-  }
-  .hf-row__titles {
-    color: var(--history-gold);
-    font-size: var(--font-size-xs);
-  }
-  .hf-row__logo {
-    flex: none;
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
-  }
-  .hf-row__logo--blank {
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--history-gold-wash);
-    font-size: var(--font-size-2xs);
-    font-weight: var(--font-weight-bold);
-  }
-  a.hf-row:hover {
-    color: var(--page-text);
-    background: var(--history-gold-wash);
-  }
-  .hf-row--mine {
-    background: var(--history-gold-wash);
-  }
-  /* One width for every record column, so every bar beside it is the same length. */
-  .hf-vs .hf-row__stat {
-    width: 6.5rem;
-  }
-  /* This franchise's win share against the opponent, over the opponent's colors. */
-  .hf-vs__bar {
-    position: relative;
-    display: block;
-    height: 6px;
-    margin-top: 0.3125rem;
-    overflow: hidden;
-    border-radius: 3px;
-    background: linear-gradient(90deg, var(--hf-a), var(--hf-b));
-  }
-  .hf-vs__bar span {
-    position: absolute;
-    inset: 0 auto 0 0;
-    background: var(--history-gold);
-    border-right: 2px solid var(--card-bg);
-  }
 
 
   @media (min-width: 640px) {

@@ -35,6 +35,7 @@
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
 import HistoryTabs from './HistoryTabs.astro';
+import TeamLogo from '../TeamLogo.astro';
 import { getLeagueBySlug } from '../../../config/leagues';
 import type { CanonicalLeagueSlug } from '../../../config/leagues';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
@@ -237,13 +238,6 @@ const barWidth = (value: number) =>
 const ownerHref = (row: Row) => (row.entity.ownerSlug ? r(`/owners/${row.entity.ownerSlug}`) : null);
 const accent = (row: Row) =>
   row.entity.franchiseId ? teamAccentVar(row.entity.franchiseId, 'var(--history-gold)') : 'var(--history-gold)';
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('');
 const sub = (row: Row) => [row.owner, row.context].filter(Boolean).join(' · ');
 const unit = (row: Row) => (row.unit ? ` ${row.unit}` : '');
 
@@ -457,11 +451,7 @@ const span = facts.firstSeason && facts.lastSeason ? `${facts.firstSeason} to ${
                 <th scope="row" class="rb-table__who">
                   <span class="rb-table__whobox">
                   <span class="rb-table__phone-rank" aria-hidden="true">{row.rank}</span>
-                  {row.icon ? (
-                    <img class="rb-table__logo" src={row.icon} alt="" width="28" height="28" loading="lazy" />
-                  ) : (
-                    <span class="rb-table__logo rb-row__logo--blank" aria-hidden="true">{initials(row.name)}</span>
-                  )}
+                  <TeamLogo icon={row.icon} name={row.name} size={28} />
                   <span class="rb-table__names">
                     <span class="rb-table__name">
                       {row.entity.ownerSlug ? <a href={r(`/owners/${row.entity.ownerSlug}`)}>{row.name}</a> : row.name}
@@ -511,11 +501,7 @@ const span = facts.firstSeason && facts.lastSeason ? `${facts.firstSeason} to ${
           <article class:list={['rb-plaque', { 'rb-mine': mine(leader.entity.key) }]} style={`--rb-team: ${accent(leader)}`}>
             <p class="rb-plaque__label">{tiedAtTop > 1 ? `Record · shared by ${tiedAtTop}` : 'The record'}</p>
             {leader.isNew && <p class="rb-new rb-new--record rb-plaque__new">{leader.isNewRecord ? 'New record' : 'New'}</p>}
-            {leader.icon ? (
-              <img class="rb-plaque__logo" src={leader.icon} alt="" width="88" height="88" loading="eager" />
-            ) : (
-              <span class="rb-plaque__logo rb-plaque__logo--blank" aria-hidden="true">{initials(leader.name)}</span>
-            )}
+            <TeamLogo icon={leader.icon} name={leader.name} size={88} loading="eager" class="rb-plaque__logo" />
             <p class="rb-plaque__value">
               {leader.display}
               {leader.unit && <span class="rb-plaque__unit">{leader.unit}</span>}
@@ -576,11 +562,7 @@ const span = facts.firstSeason && facts.lastSeason ? `${facts.firstSeason} to ${
               {chasers.map((row) => (
                 <li class:list={['rb-tile', { 'rb-mine': mine(row.entity.key) }]} style={`--rb-team: ${accent(row)}`}>
                   <span class="rb-tile__rank">{row.rank}</span>
-                  {row.icon ? (
-                    <img class="rb-tile__logo" src={row.icon} alt="" width="40" height="40" loading="lazy" />
-                  ) : (
-                    <span class="rb-tile__logo rb-tile__logo--blank" aria-hidden="true">{initials(row.name)}</span>
-                  )}
+                  <TeamLogo icon={row.icon} name={row.name} size={40} />
                   <span class="rb-tile__value">{row.display}<span class="visually-hidden">{unit(row)}</span></span>
                   <span class="rb-tile__name">
                     {ownerHref(row) ? <a href={ownerHref(row)}>{row.name}</a> : row.name}
@@ -600,11 +582,7 @@ const span = facts.firstSeason && facts.lastSeason ? `${facts.firstSeason} to ${
                   style={`--rb-team: ${accent(row)}; --rb-bar: ${barWidth(row.value)}%`}
                 >
                   <span class="rb-row__rank">{row.rank}</span>
-                  {row.icon ? (
-                    <img class="rb-row__logo" src={row.icon} alt="" width="28" height="28" loading="lazy" />
-                  ) : (
-                    <span class="rb-row__logo rb-row__logo--blank" aria-hidden="true">{initials(row.name)}</span>
-                  )}
+                  <TeamLogo icon={row.icon} name={row.name} size={28} />
                   <span class="rb-row__body">
                     <span class="rb-row__name">
                       {ownerHref(row) ? <a href={ownerHref(row)}>{row.name}</a> : row.name}
@@ -974,10 +952,7 @@ const span = facts.firstSeason && facts.lastSeason ? `${facts.firstSeason} to ${
   }
   .rb-plaque__logo {
     display: block;
-    width: 88px;
-    height: 88px;
     margin: 0.5rem auto 0.375rem;
-    object-fit: contain;
   }
   .rb-plaque__value {
     font-family: var(--font-display);
@@ -1050,11 +1025,6 @@ const span = facts.firstSeason && facts.lastSeason ? `${facts.firstSeason} to ${
     font-family: var(--font-display);
     font-size: var(--font-size-lg);
   }
-  .rb-tile__logo {
-    width: 40px;
-    height: 40px;
-    object-fit: contain;
-  }
   .rb-tile__value {
     font-family: var(--font-display);
     font-size: var(--font-size-xl);
@@ -1102,11 +1072,6 @@ const span = facts.firstSeason && facts.lastSeason ? `${facts.firstSeason} to ${
     font-variant-numeric: tabular-nums;
     text-align: right;
   }
-  .rb-row__logo {
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
-  }
   .rb-row__body {
     display: flex;
     flex-direction: column;
@@ -1134,23 +1099,11 @@ const span = facts.firstSeason && facts.lastSeason ? `${facts.firstSeason} to ${
     font-variant-numeric: tabular-nums;
   }
 
-  /* Initials where a season has no logo. */
-  .rb-plaque__logo--blank,
-  .rb-tile__logo--blank,
-  .rb-row__logo--blank {
+  /* Initials where a season has no logo, on the team's own color. */
+  .rb-board :global(.team-logo--initials) {
     display: grid;
-    place-items: center;
-    border-radius: 50%;
     background: var(--rb-team);
     color: var(--color-white);
-    font-weight: var(--font-weight-bold);
-  }
-  .rb-plaque__logo--blank {
-    font-size: var(--font-size-2xl);
-  }
-  .rb-tile__logo--blank,
-  .rb-row__logo--blank {
-    font-size: var(--font-size-xs);
   }
 
   .rb-board a:not(.cta),
@@ -1305,12 +1258,6 @@ const span = facts.firstSeason && facts.lastSeason ? `${facts.firstSeason} to ${
     align-items: center;
     gap: 0.5rem;
     min-width: 12rem;
-  }
-  .rb-table__logo {
-    flex: none;
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
   }
   .rb-table__names {
     display: flex;

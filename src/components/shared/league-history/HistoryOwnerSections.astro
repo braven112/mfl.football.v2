@@ -13,6 +13,7 @@
  */
 import HistoryRafters from './HistoryRafters.astro';
 import type { RafterBanner, RafterHonor } from './HistoryRafters.astro';
+import TeamRow from '../TeamRow.astro';
 import { groupRows } from '../../../utils/league-history/rafter-rows';
 import { getLeagueBySlug } from '../../../config/leagues';
 import type { CanonicalLeagueSlug } from '../../../config/leagues';
@@ -134,9 +135,9 @@ const h = (ownerId ? ownerHistory(ix, ownerId) : null) as OwnerHistory | null;
 const latestYear: number | undefined = ix.ds.seasons.at(-1)?.y;
 const viewerKey = viewerFranchise && latestYear ? ix.entityOf(latestYear, viewerFranchise) : null;
 
-const pairStyle = (f: string, prefix = 'ho') => {
+const pairStyle = (f: string) => {
   const p = toBroadcastPair(getTeamColorPrimary(f, navSlug), getTeamColorSecondary(f, navSlug));
-  return `--${prefix}-a: ${p.primary}; --${prefix}-b: ${p.secondary}`;
+  return `--team-a: ${p.primary}; --team-b: ${p.secondary}`;
 };
 const banner = (s: Season, kind: RafterBanner['kind'], label?: string): RafterBanner => ({
   year: s.y,
@@ -176,13 +177,6 @@ const divisionBanners = h ? h.divisionTitles.map((s) => banner(s, 'D')).reverse(
 const pct = (n: number) => n.toFixed(3).replace(/^0(?=\.)/, '');
 const fmt2 = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmt1 = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('');
 const games = (n: number) => `${n} ${n === 1 ? 'game' : 'games'}`;
 const yy = (y: number) => `’${String(y).slice(2)}`;
 const rivalryHref = (f: string, of: string, all: boolean) =>
@@ -306,12 +300,12 @@ const span = h ? (h.firstYear === h.lastYear ? String(h.firstYear) : `${h.firstY
       </div>
       <details class="ho-details">
         <summary>Every season ({seasons.length})</summary>
-        <ol class="ho-seasons">
+        <ol class="team-list">
           {seasons
             .slice()
             .reverse()
             .map((s) => (
-              <li class:list={['ho-season', { 'ho-season--title': s.r === 'C' }]}>
+              <li class:list={['team-row', 'ho-season', { 'ho-season--title': s.r === 'C' }]}>
                 <span class="ho-season__year">{s.y}</span>
                 <span class="ho-season__body">
                   <span class="ho-season__record">
@@ -334,32 +328,28 @@ const span = h ? (h.firstYear === h.lastYear ? String(h.firstYear) : `${h.firstY
     <section class="ho-section" aria-labelledby="ho-teams">
       <p class="ho-section__kicker">Where they played</p>
       <h2 class="ho-section__title" id="ho-teams">{h.teams.length === 1 ? 'The team' : 'The teams'}</h2>
-      <ol class="ho-list">
+      <ol class="team-list">
         {h.teams.map((t) => (
-          <li>
-            <a class="ho-row ho-team" href={r(`/franchises/${t.franchiseId}`)} style={pairStyle(t.franchiseId)}>
-              {t.icon ? (
-                <img class="ho-row__logo" src={t.icon} alt="" width="36" height="36" loading="lazy" data-earned-mark />
-              ) : (
-                <span class="ho-row__logo ho-row__logo--blank" aria-hidden="true">{initials(t.name)}</span>
-              )}
-              <span class="ho-row__body">
-                <span class="ho-row__name">{t.name}</span>
-                <span class="ho-row__sub">
-                  {t.from === t.to ? t.from : `${t.from}–${t.current ? 'now' : t.to}`} · {t.seasons}{' '}
-                  {t.seasons === 1 ? 'season' : 'seasons'}
-                  {t.names.length > 1 && ` · also ${t.names.filter((n) => n !== t.name).join(', ')}`}
-                </span>
-                {t.coOwners.length > 0 && (
-                  <span class="ho-row__sub">Co-owned with {t.coOwners.map((c) => c.name).join(' & ')}</span>
-                )}
-              </span>
-              <span class="ho-row__stat">
-                {t.record}
-                {t.titles > 0 && <span class="ho-row__titles">{t.titles}× champ</span>}
-              </span>
-            </a>
-          </li>
+          <TeamRow
+            name={t.name}
+            icon={t.icon ?? null}
+            logoSize={36}
+            earnedMark
+            href={r(`/franchises/${t.franchiseId}`)}
+            class="ho-team"
+            style={pairStyle(t.franchiseId)}
+            sub={[
+              t.from === t.to ? t.from : `${t.from}–${t.current ? 'now' : t.to}`,
+              `${t.seasons} ${t.seasons === 1 ? 'season' : 'seasons'}`,
+              t.names.length > 1 && `also ${t.names.filter((n) => n !== t.name).join(', ')}`,
+            ].filter(Boolean).join(' · ')}
+          >
+            {t.coOwners.length > 0 && <small>Co-owned with {t.coOwners.map((c) => c.name).join(' & ')}</small>}
+            <Fragment slot="stat">
+              {t.record}
+              {t.titles > 0 && <small class="team-row__gold">{t.titles}× champ</small>}
+            </Fragment>
+          </TeamRow>
         ))}
       </ol>
     </section>
@@ -406,51 +396,36 @@ const span = h ? (h.firstYear === h.lastYear ? String(h.firstYear) : `${h.firstY
       <section class="ho-section" aria-labelledby="ho-h2h">
         <p class="ho-section__kicker">Head to head</p>
         <h2 class="ho-section__title" id="ho-h2h">Against every owner</h2>
-        <ol class="ho-list">
+        <ol class="team-list">
           {opponents.map((o) => (
-            <li>
-              <a
-                class:list={['ho-row', 'ho-vs', { 'ho-row--mine': o.key === viewerKey }]}
-                href={rivalryHref(o.last.f, o.last.of, !o.lastPairCurrent)}
-              >
-                {o.icon ? (
-                  <img class="ho-row__logo" src={o.icon} alt="" width="28" height="28" loading="lazy" />
-                ) : (
-                  <span class="ho-row__logo ho-row__logo--blank" aria-hidden="true">{initials(o.name)}</span>
-                )}
-                <span class="ho-row__body">
-                  <span class="ho-row__name">{o.name}</span>
-                  <span class="ho-row__sub ho-row__team">{o.team}</span>
-                  <span class="ho-vs__bar" style={o.franchiseId ? pairStyle(o.franchiseId) : undefined} aria-hidden="true">
-                    <span style={`width: ${(o.pct * 100).toFixed(1)}%`}></span>
-                  </span>
-                </span>
-                <span class="ho-row__stat">
-                  {o.record}
-                  <span class="ho-row__sub">{games(o.games)}</span>
-                  {o.playoffGames > 0 && <span class="ho-row__sub">{o.playoffGames} in playoffs</span>}
-                </span>
-              </a>
-            </li>
+            <TeamRow
+              name={o.name}
+              icon={o.icon ?? null}
+              sub={o.team}
+              href={rivalryHref(o.last.f, o.last.of, !o.lastPairCurrent)}
+              mine={o.key === viewerKey}
+              share={o.pct}
+              style={o.franchiseId ? pairStyle(o.franchiseId) : undefined}
+            >
+              <Fragment slot="stat">
+                {o.record}
+                <small>{games(o.games)}</small>
+                {o.playoffGames > 0 && <small>{o.playoffGames} in playoffs</small>}
+              </Fragment>
+            </TeamRow>
           ))}
         </ol>
         {formerOpponents.length > 0 && (
           <details class="ho-details">
             <summary>Former owners ({formerOpponents.length})</summary>
-            <ol class="ho-list">
+            <ol class="team-list">
               {formerOpponents.map((o) => (
-                <li>
-                  <a class="ho-row" href={rivalryHref(o.last.f, o.last.of, true)}>
-                    <span class="ho-row__body">
-                      <span class="ho-row__name">{o.name}</span>
-                      <span class="ho-row__sub ho-row__team">{o.team}</span>
-                    </span>
-                    <span class="ho-row__stat">
-                      {o.record}
-                      <span class="ho-row__sub">{games(o.games)}</span>
-                    </span>
-                  </a>
-                </li>
+                <TeamRow name={o.name} sub={o.team} href={rivalryHref(o.last.f, o.last.of, true)}>
+                  <Fragment slot="stat">
+                    {o.record}
+                    <small>{games(o.games)}</small>
+                  </Fragment>
+                </TeamRow>
               ))}
             </ol>
           </details>
@@ -571,7 +546,7 @@ const span = h ? (h.firstYear === h.lastYear ? String(h.firstYear) : `${h.firstY
     border-radius: 2px;
   }
   .ho-swatch--team {
-    background: linear-gradient(90deg, var(--ho-a) 50%, var(--ho-b) 50%);
+    background: linear-gradient(90deg, var(--team-a) 50%, var(--team-b) 50%);
   }
   .ho-chart {
     padding: 0.75rem;
@@ -643,7 +618,7 @@ const span = h ? (h.firstYear === h.lastYear ? String(h.firstYear) : `${h.firstY
   .ho-chart__teams span {
     height: 5px;
     border-radius: 1px;
-    background: linear-gradient(90deg, var(--ho-a) 50%, var(--ho-b) 50%);
+    background: linear-gradient(90deg, var(--team-a) 50%, var(--team-b) 50%);
   }
   .ho-chart__years span {
     color: var(--content-text-muted);
@@ -661,31 +636,6 @@ const span = h ? (h.firstYear === h.lastYear ? String(h.firstYear) : `${h.firstY
     font-size: var(--font-size-sm);
     cursor: pointer;
   }
-  .ho-seasons,
-  .ho-list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    background: var(--card-bg);
-    border: var(--style-card-border, 1px solid var(--content-border));
-    border-radius: var(--radius-lg, 16px);
-    box-shadow: var(--style-card-shadow, none);
-    overflow: hidden;
-  }
-  .ho-season,
-  .ho-row {
-    display: flex;
-    gap: 0.75rem;
-    align-items: center;
-    padding: 0.625rem 0.875rem;
-    color: var(--page-text);
-    text-decoration: none;
-    border-bottom: 1px solid var(--content-border);
-  }
-  .ho-season:last-child,
-  .ho-list > li:last-child > .ho-row {
-    border-bottom: 0;
-  }
   .ho-season--title {
     background: var(--history-gold-wash);
   }
@@ -695,8 +645,7 @@ const span = h ? (h.firstYear === h.lastYear ? String(h.firstYear) : `${h.firstY
     font-family: var(--font-display);
     font-size: var(--font-size-lg);
   }
-  .ho-season__body,
-  .ho-row__body {
+  .ho-season__body {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -708,8 +657,7 @@ const span = h ? (h.firstYear === h.lastYear ? String(h.firstYear) : `${h.firstY
   }
   .ho-season__rank,
   .ho-season__name,
-  .ho-season__pf,
-  .ho-row__sub {
+  .ho-season__pf {
     color: var(--content-text-muted);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-normal);
@@ -734,76 +682,9 @@ const span = h ? (h.firstYear === h.lastYear ? String(h.firstYear) : `${h.firstY
   }
 
   /* ── Teams and head to head ───────────────────────────────────────────── */
-  .ho-row__name,
-  .ho-row__team {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .ho-row__name {
-    font-weight: var(--font-weight-semibold);
-  }
-  .ho-row__stat {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    align-items: flex-end;
-    font-weight: var(--font-weight-semibold);
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-  }
-  .ho-row__titles {
-    color: var(--history-gold);
-    font-size: var(--font-size-xs);
-  }
-  .ho-row__logo {
-    flex: none;
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
-  }
-  .ho-team .ho-row__logo {
-    width: 36px;
-    height: 36px;
-  }
-  .ho-row__logo--blank {
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--history-gold-wash);
-    font-size: var(--font-size-2xs);
-    font-weight: var(--font-weight-bold);
-  }
   /* A team row carries its club's colors as a left stripe. */
   .ho-team {
-    border-left: 4px solid var(--ho-a);
-  }
-  a.ho-row:hover {
-    color: var(--page-text);
-    background: var(--history-gold-wash);
-  }
-  .ho-row--mine {
-    background: var(--history-gold-wash);
-  }
-  /* This owner's win share against the opponent, over the opponent's colors. */
-  /* One width for every record column, so every bar beside it is the same length. */
-  .ho-vs .ho-row__stat {
-    width: 6.5rem;
-  }
-  .ho-vs__bar {
-    position: relative;
-    display: block;
-    height: 6px;
-    margin-top: 0.3125rem;
-    overflow: hidden;
-    border-radius: 3px;
-    background: linear-gradient(90deg, var(--ho-a, var(--content-border)), var(--ho-b, var(--content-border)));
-  }
-  .ho-vs__bar span {
-    position: absolute;
-    inset: 0 auto 0 0;
-    background: var(--history-gold);
-    border-right: 2px solid var(--card-bg);
+    border-left: 4px solid var(--team-a);
   }
 
   @media (min-width: 768px) {

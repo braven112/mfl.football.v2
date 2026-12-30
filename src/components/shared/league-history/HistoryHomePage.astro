@@ -29,6 +29,7 @@ import HistoryAsk from './HistoryAsk.astro';
 import { leagueIsAsking } from '../../../utils/league-history/ask-store';
 import { getTeamEraColors } from '../../../utils/team-colors';
 import type { RafterBanner } from './HistoryRafters.astro';
+import TeamLogo from '../TeamLogo.astro';
 import { recordBook, resultLabel } from '../../../utils/league-history/records.mjs';
 import { champions, dynasties, seasonGrid } from '../../../utils/league-history/home.mjs';
 
@@ -112,14 +113,6 @@ const rafters: RafterBanner[] = banners.map((b) => ({
 }));
 const ownerHref = (e: Entity) =>
   e.ownerSlug ? r(`/owners/${e.ownerSlug}`) : e.franchiseId ? r(`/franchises/${e.franchiseId}`) : null;
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('');
-
 const yearLabelEvery = grid.years.length > 16 ? 5 : 2;
 const cellTitle = (y: number, c: Cell) =>
   `${y} · ${c.name} · ${c.record}${c.r ? ` · ${resultLabel(c.r)}` : y === grid.live ? ' · in progress' : ''}`;
@@ -161,11 +154,7 @@ const span = facts.firstSeason && facts.lastSeason ? `${facts.firstSeason} to ${
           {dynastyRows.map((d, i) => (
             <li class:list={['hh-dynasty', { 'hh-dynasty--mine': mine(d.entity.key) }]}>
               <span class="hh-dynasty__rank">{i + 1}</span>
-              {d.entity.icon ? (
-                <img class="hh-dynasty__logo" src={d.entity.icon} alt="" width="32" height="32" loading="lazy" />
-              ) : (
-                <span class="hh-dynasty__logo hh-dynasty__logo--blank" aria-hidden="true">{initials(d.entity.name)}</span>
-              )}
+              <TeamLogo icon={d.entity.icon} name={d.entity.name} size={32} />
               <span class="hh-dynasty__body">
                 <span class="hh-dynasty__name">
                   {ownerHref(d.entity) ? <a href={ownerHref(d.entity)}>{d.entity.name}</a> : d.entity.name}
@@ -327,19 +316,6 @@ const span = facts.firstSeason && facts.lastSeason ? `${facts.firstSeason} to ${
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-semibold);
     text-align: right;
-  }
-  .hh-dynasty__logo {
-    width: 32px;
-    height: 32px;
-    object-fit: contain;
-  }
-  .hh-dynasty__logo--blank {
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--history-gold-wash);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-bold);
   }
   .hh-dynasty__body {
     display: flex;
