@@ -7,6 +7,7 @@
  * never the picture. The leader's card is raised; on a phone it comes first.
  */
 import type { RaceEntry } from './types';
+import TeamLogo from '../TeamLogo.astro';
 
 interface Props {
   title: string;
@@ -29,16 +30,7 @@ const order = (place: number) => (place === 1 ? 2 : place === 2 ? 1 : 3);
           style={`background:${e.team.gradient};--fp-order:${order(e.place)}`}
         >
           <a class="fp-race__link" href={e.team.href}>
-            {e.team.crest && (
-              <img
-                class:list={['fp-race__crest', { 'fp-race__crest--round': e.team.round }]}
-                src={e.team.crest}
-                style={e.team.crestFilter ? `filter:${e.team.crestFilter}` : undefined}
-                alt=""
-                loading="lazy"
-                decoding="async"
-              />
-            )}
+            <TeamLogo class="fp-race__crest" icon={e.team.crest} name={e.team.name} size={96} round={e.team.round} on="color" filter={e.team.crestFilter} />
             <span class="fp-race__text">
               <span class="fp-race__place">{e.place}</span>
               <span class="fp-race__name">{e.team.name}</span>
@@ -87,8 +79,7 @@ const order = (place: number) => (place === 1 ? 2 : place === 2 ? 1 : 3);
   .fp-race__link { position: absolute; inset: 0; color: inherit; text-decoration: none; }
   .fp-race__link:hover { color: inherit; text-decoration: none; }
   /* The crest IS the card's art: as tall as the card allows, on the right. */
-  .fp-race__crest { position: absolute; top: 50%; right: 0.9rem; transform: translateY(-50%); height: 76%; width: auto; max-width: 52%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.35)); }
-  .fp-race__crest--round { border-radius: var(--radius-full); object-fit: cover; }
+  .fp-race__crest { position: absolute; top: 50%; right: 0.9rem; transform: translateY(-50%); height: 76%; width: auto; max-width: 52%; aspect-ratio: 1; filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.35)); }
   .fp-race__text { position: absolute; left: 0.9rem; bottom: 0.9rem; right: 52%; display: grid; gap: 0.15rem; z-index: 1; }
   .fp-race__place { font-family: var(--font-display); font-size: var(--font-size-3xl); line-height: 0.85; font-style: italic; }
   .fp-race__name { font-family: var(--font-display); font-size: var(--font-size-lg); line-height: 1; text-transform: uppercase; }

@@ -9,6 +9,7 @@
  * gets the full team × schedule grid, one per pool (AFL: per conference).
  * Every team's list is server-rendered; the picker only toggles `hidden`.
  */
+import TeamLogo from '../TeamLogo.astro';
 export interface SwapRow {
   /** Whose schedule */
   franchiseId: string;
@@ -88,7 +89,7 @@ const grids = pools.map(pool => {
   {teams.map(team => (
     <div class="swap__panel" data-swap-panel={team.franchiseId} hidden={team.franchiseId !== selected}>
       <p class="swap__actual">
-        {team.icon && <img class="swap__icon" src={team.icon} alt="" loading="lazy" width="20" height="20" />}
+        <TeamLogo icon={team.icon} name={team.displayName} size={20} />
         <span>{possessive(team.displayName)} actual record</span>
         <strong class="swap__rec">{team.actual}</strong>
       </p>
@@ -101,7 +102,7 @@ const grids = pools.map(pool => {
         {team.rows.map(row => (
           <li class="swap__row">
             <span class="swap__name">
-              {row.icon && <img class="swap__icon" src={row.icon} alt="" loading="lazy" width="20" height="20" />}
+              <TeamLogo icon={row.icon} name={row.displayName} size={20} />
               <span class="swap__name-text">{row.displayName}</span>
             </span>
             <span class="swap__rec">{row.record}</span>
@@ -233,7 +234,6 @@ const grids = pools.map(pool => {
   .swap__name { display: flex; align-items: center; gap: 0.55rem; min-width: 0; font-weight: 600; }
   .swap__row--head .swap__name { font-weight: 700; }
   .swap__name-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .swap__icon { width: 1.25rem; height: 1.25rem; object-fit: contain; flex: none; }
   .swap__rec, .swap__delta { text-align: right; font-variant-numeric: tabular-nums; }
   .swap__rec { font-weight: 700; }
   .swap__delta { font-weight: 700; }

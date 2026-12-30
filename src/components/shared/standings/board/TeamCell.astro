@@ -6,6 +6,7 @@
  */
 import type { BoardTeam } from '../../../../utils/standings-board';
 import TeamName from './TeamName.astro';
+import TeamLogo from '../../TeamLogo.astro';
 
 interface Props {
   team: BoardTeam;
@@ -15,22 +16,10 @@ interface Props {
 
 const { team, size = 'medium', painted = false } = Astro.props;
 const Tag = team.href ? 'a' : 'span';
-const src = painted ? team.crest : team.icon;
 ---
 
 <Tag class="stb-team" href={team.href}>
-  {src && (
-    <img
-      class:list={['stb-crest', { 'stb-round': team.round }]}
-      src={src}
-      alt=""
-      loading="lazy"
-      decoding="async"
-      width="28"
-      height="28"
-      style={painted && team.crestFilter ? `filter:${team.crestFilter}` : undefined}
-    />
-  )}
+  <TeamLogo class="stb-crest" icon={painted ? team.crest : team.icon} name={team.name} size={28} round={team.round} on={painted ? 'color' : 'page'} filter={painted ? team.crestFilter : undefined} />
   <div>
     <b><TeamName team={team} size={size} /><slot name="after-name" /></b>
     <slot />

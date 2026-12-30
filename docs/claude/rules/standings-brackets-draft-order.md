@@ -212,7 +212,8 @@ The AFL's playoffs page is the shared one (Oct 2026): the bracket engine is
 TheLeague's page stays its own by the owner's call. What a league hands in is
 its SEEDING (a `TeamResolver`) and its tabs; everything below about the AFL —
 bracket kinds, the NIT, reconstructed seasons — stays in the AFL's route, and
-its Prizes tab is its own component (`AflPlayoffPrizes`). Moved with the SSR
+its Prizes tab is its own component (`AflPlayoffPrizes`), which decides who is
+paid what and hands the lines to the shared `PrizesCard`, as TheLeague's does. Moved with the SSR
 output identical for six seasons × three tabs and pixel-identical screenshots.
 A package league's page is gated on real MFL brackets
 (docs/claude/rules/package-leagues.md § "Playoffs").

@@ -8,6 +8,7 @@
  * only to a title a team has WON (championship-mark rule).
  */
 import { formatOdds } from '../../../utils/playoff-outlook';
+import TeamLogo from '../TeamLogo.astro';
 
 interface TeamInfo { name: string; icon?: string }
 
@@ -43,11 +44,7 @@ const top = rows[0]?.[1] ?? 1;
           class:list={['pto__row', { 'pto__row--mine': id === myTeamId, 'pto__row--more': i >= limit }]}
           data-odds-team={id}
         >
-          {teams[id].icon ? (
-            <img class="pto__logo" src={teams[id].icon} alt="" loading="lazy" />
-          ) : (
-            <span class="pto__logo pto__logo--blank" aria-hidden="true"></span>
-          )}
+          <TeamLogo class="pto__logo" icon={teams[id].icon} name={teams[id].name} size={28} />
           <span class="pto__name">{teams[id].name}</span>
           <span class="pto__pct" data-odds-pct>{formatOdds(p)}</span>
           <span class="pto__bar" aria-hidden="true">
@@ -119,13 +116,6 @@ const top = rows[0]?.[1] ?? 1;
   }
   .pto__logo {
     grid-row: 1 / span 2;
-    width: 1.75rem;
-    height: 1.75rem;
-    object-fit: contain;
-  }
-  .pto__logo--blank {
-    border-radius: 50%;
-    background: var(--playoff-track);
   }
   .pto__name {
     font-weight: 700;

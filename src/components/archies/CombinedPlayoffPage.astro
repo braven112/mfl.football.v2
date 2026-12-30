@@ -16,6 +16,7 @@
  */
 import type { CombinedPlayoffView, PlayoffWeekState } from '../../utils/combined-playoff';
 import { ordinal } from '../../utils/ordinal.mjs';
+import TeamLogo from '../shared/TeamLogo.astro';
 
 interface TeamInfo {
   name: string;
@@ -113,7 +114,7 @@ const meMessage = (() => {
   {me && (
     <section class="cp-me" aria-label="My playoff">
       <div class="cp-me__top">
-        {teams[me.id]?.icon ? <img class="cp-logo cp-logo--lg" src={teams[me.id].icon} alt="" width="56" height="56" /> : <span class="cp-logo cp-logo--lg" aria-hidden="true" />}
+        <TeamLogo icon={teams[me.id]?.icon} name={nameOf(me.id)} size={56} round />
         <div class="cp-me__id">
           <span class="cp-me__eyebrow">Your team · {TIER[me.tier]} · seed {me.seed}</span>
           <span class="cp-me__name">{nameOf(me.id)}</span>
@@ -180,7 +181,7 @@ const meMessage = (() => {
                 </span>
               )}
             </span>
-            {teams[r.id]?.icon ? <img class="cp-logo" src={teams[r.id].icon} alt="" width="32" height="32" loading="lazy" decoding="async" /> : <span class="cp-logo" aria-hidden="true" />}
+            <TeamLogo class="cp-logo" icon={teams[r.id]?.icon} name={nameOf(r.id)} size={32} round />
             <span class="cp-team">
               <span class="cp-team__name">{nameOf(r.id)}</span>
               <span class="cp-team__meta">
@@ -434,15 +435,6 @@ const meMessage = (() => {
   .cp-move.is-up { color: var(--cp-up); }
   .cp-move.is-down { color: var(--cp-down); }
   .cp-move.is-flat { color: var(--content-text-muted); }
-  .cp-logo {
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    object-fit: cover;
-    background: var(--content-bg-muted);
-    flex: none;
-  }
-  .cp-logo--lg { width: 3.5rem; height: 3.5rem; }
   .cp-team { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
   .cp-team__name { font-weight: 700; font-size: var(--font-size-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cp-team__meta, .cp-team__weeks { font-size: var(--font-size-2xs); color: var(--content-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

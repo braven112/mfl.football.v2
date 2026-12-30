@@ -34,6 +34,7 @@ import { buckNote, playoffMeetings, playoffResume } from '../../../utils/playoff
 import PlayoffTitleOdds from './PlayoffTitleOdds.astro';
 import PlayoffOutlookLive from './PlayoffOutlookLive.astro';
 import '../../../styles/playoff-accent.css';
+import TeamLogo from '../TeamLogo.astro';
 
 export interface PlayoffTab {
   view: string;
@@ -274,6 +275,77 @@ const isMine = (game: MatchupView) =>
           const folded = Boolean(tabLayout) && bracket.id !== tabLayout!.leadBracketId;
           const firstFolded = folded && brackets.findIndex((b) => b.id !== tabLayout!.leadBracketId) === bracketIdx;
           const Wrap = folded ? 'details' : 'div';
+          const gameCard = (game: MatchupView) => (
+            <a
+              {...matchupLink(game)}
+              class="matchup-card-link"
+            >
+              <div class="ui-card matchup-card" data-status={game.status} data-game-key={`${bracket.id}-${game.id}`} data-mine={isMine(game) ? '' : undefined}>
+                {isMine(game) && <span class="mine-tag">Your game</span>}
+                {[
+                  { side: game.home, score: game.scores.home, against: game.scores.away },
+                  { side: game.away, score: game.scores.away, against: game.scores.home },
+                ].map(({ side, score, against }) => (
+                  <div class="matchup-team">
+                    <div class="team-info">
+                      <span class="ui-badge seed-badge">{side.seedLabel || '—'}</span>
+                      <TeamLogo icon={side.icon} name={side.team ? side.label : ''} size={32} />
+                      <div class="team-text">
+                        <div class="team-name">{side.label}</div>
+                        {side.record && <div class="team-record">{side.record}</div>}
+                      </div>
+                    </div>
+                    <div
+                      class:list={['score', { 'score-losing': game.status === 'final' && score != null && against != null && score < against }]}
+                      data-live-week={game.week}
+                      data-live-team={side.team?.id || ''}
+                    >
+                      {typeof score === 'number' ? score.toFixed(2) : '—'}
+                    </div>
+                  </div>
+                ))}
+
+                <div class="matchup-status">
+                  <div class="status-left">
+                    <span class={`status-pill status-${game.status}`}>
+                      {game.status === 'live' && 'Live'}
+                      {game.status === 'final' && 'Final'}
+                      {game.status === 'scheduled' && 'Scheduled'}
+                    </span>
+                    <div class="matchup-refresh-progress">
+                      <div class="refresh-progress-container">
+                        <div class="refresh-progress-bar" data-week={game.week}></div>
+                      </div>
+                    </div>
+                  </div>
+                  {game.winnerId && (
+                    <span class="winner-flag">
+                      Winner:{' '}
+                      {game.winnerId === game.home.team?.id
+                        ? game.home.label
+                        : game.away.label}
+                    </span>
+                  )}
+                </div>
+                {gameOutlook(bracket.id, game) && (
+                  <PlayoffWinChance
+                    gameKey={`${bracket.id}-${game.id}`}
+                    homeWin={gameOutlook(bracket.id, game)!.homeWin}
+                    homeLabel={game.home.label}
+                    awayLabel={game.away.label}
+                    homeIcon={game.home.icon}
+                    awayIcon={game.away.icon}
+                  />
+                )}
+                {buckFor(game) && (
+                  <span class="buck-line" role="link" tabindex="0" data-buck-href={buckFor(game)!.href} aria-label={`Ask Buck: ${buckFor(game)!.note}`}>
+                    <img class="buck-line__av" src="/assets/buck-archives-avatar.webp" alt="" width="22" height="22" loading="lazy" />
+                    <span class="buck-line__text">{buckFor(game)!.note}</span>
+                  </span>
+                )}
+              </div>
+            </a>
+          );
           return (
           <>
           {firstFolded && <h2 class="placement-head">Placement games</h2>}
@@ -316,110 +388,7 @@ const isMine = (game: MatchupView) =>
                         <span class="round-label__name">{roundName(bracket, roundIdx)}</span>
                         <span class="round-label__week">{roundWhen(bracket, roundIdx)}</span>
                       </p>
-                      {round.map(game => {
-                      return (
-                      <a
-                        {...matchupLink(game)}
-                        class="matchup-card-link"
-                      >
-                        <div class="ui-card matchup-card" data-status={game.status} data-game-key={`${bracket.id}-${game.id}`} data-mine={isMine(game) ? '' : undefined}>
-                          {isMine(game) && <span class="mine-tag">Your game</span>}
-                        <div class="team-row">
-                          <div class="team-info">
-                            <span class="ui-badge seed-badge">{game.home.seedLabel || '—'}</span>
-                            {game.home.icon ? (
-                              <img
-                                src={game.home.icon}
-                                alt={`${game.home.label} logo`}
-                                class="team-icon"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <div class="team-icon team-icon--placeholder" aria-hidden="true"></div>
-                            )}
-                            <div class="team-text">
-                              <div class="team-name">{game.home.label}</div>
-                              {game.home.record && <div class="team-record">{game.home.record}</div>}
-                            </div>
-                          </div>
-                          <div
-                            class="score"
-                            data-live-week={game.week}
-                            data-live-team={game.home.team?.id || ''}
-                          >
-                            {typeof game.scores.home === 'number' ? game.scores.home.toFixed(2) : '—'}
-                          </div>
-                        </div>
-
-                        <div class="team-row">
-                          <div class="team-info">
-                            <span class="ui-badge seed-badge">{game.away.seedLabel || '—'}</span>
-                            {game.away.icon ? (
-                              <img
-                                src={game.away.icon}
-                                alt={`${game.away.label} logo`}
-                                class="team-icon"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <div class="team-icon team-icon--placeholder" aria-hidden="true"></div>
-                            )}
-                            <div class="team-text">
-                              <div class="team-name">{game.away.label}</div>
-                              {game.away.record && <div class="team-record">{game.away.record}</div>}
-                            </div>
-                          </div>
-                          <div
-                            class="score"
-                            data-live-week={game.week}
-                            data-live-team={game.away.team?.id || ''}
-                          >
-                            {typeof game.scores.away === 'number' ? game.scores.away.toFixed(2) : '—'}
-                          </div>
-                        </div>
-
-                        <div class="matchup-status">
-                          <div class="status-left">
-                            <span class={`status-pill status-${game.status}`}>
-                              {game.status === 'live' && 'Live'}
-                              {game.status === 'final' && 'Final'}
-                              {game.status === 'scheduled' && 'Scheduled'}
-                            </span>
-                            <div class="matchup-refresh-progress">
-                              <div class="refresh-progress-container">
-                                <div class="refresh-progress-bar" data-week={game.week}></div>
-                              </div>
-                            </div>
-                          </div>
-                          {game.winnerId && (
-                            <span class="winner-flag">
-                              Winner:{' '}
-                              {game.winnerId === game.home.team?.id
-                                ? game.home.label
-                                : game.away.label}
-                            </span>
-                          )}
-                        </div>
-                        {gameOutlook(bracket.id, game) && (
-                          <PlayoffWinChance
-                            gameKey={`${bracket.id}-${game.id}`}
-                            homeWin={gameOutlook(bracket.id, game)!.homeWin}
-                            homeLabel={game.home.label}
-                            awayLabel={game.away.label}
-                            homeIcon={game.home.icon}
-                            awayIcon={game.away.icon}
-                          />
-                        )}
-                        {buckFor(game) && (
-                          <span class="buck-line" role="link" tabindex="0" data-buck-href={buckFor(game)!.href} aria-label={`Ask Buck: ${buckFor(game)!.note}`}>
-                            <img class="buck-line__av" src="/assets/buck-archives-avatar.webp" alt="" width="22" height="22" loading="lazy" />
-                            <span class="buck-line__text">{buckFor(game)!.note}</span>
-                          </span>
-                        )}
-                      </div>
-                      </a>
-                      );
-                    })}
+                      {round.map(gameCard)}
                   </div>
                 ))}
               </div>
@@ -450,110 +419,7 @@ const isMine = (game: MatchupView) =>
                     <span class="round-label__week">{roundWhen(bracket, bracket.rounds.length - 1)}</span>
                   </p>
                   <div class="championship-game">
-                    {bracket.roundsView[bracket.roundsView.length - 1].map(game => {
-                      return (
-                      <a
-                        {...matchupLink(game)}
-                        class="matchup-card-link"
-                      >
-                        <div class="ui-card matchup-card" data-status={game.status} data-game-key={`${bracket.id}-${game.id}`} data-mine={isMine(game) ? '' : undefined}>
-                          {isMine(game) && <span class="mine-tag">Your game</span>}
-                          <div class="team-row">
-                          <div class="team-info">
-                            <span class="ui-badge seed-badge">{game.home.seedLabel || '—'}</span>
-                            {game.home.icon ? (
-                              <img
-                                src={game.home.icon}
-                                alt={`${game.home.label} logo`}
-                                class="team-icon"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <div class="team-icon team-icon--placeholder" aria-hidden="true"></div>
-                            )}
-                            <div class="team-text">
-                              <div class="team-name">{game.home.label}</div>
-                              {game.home.record && <div class="team-record">{game.home.record}</div>}
-                            </div>
-                          </div>
-                          <div
-                            class={`score ${game.status === 'final' && typeof game.scores.home === 'number' && typeof game.scores.away === 'number' && game.scores.home < game.scores.away ? 'score-losing' : ''}`}
-                            data-live-week={game.week}
-                            data-live-team={game.home.team?.id || ''}
-                          >
-                            {typeof game.scores.home === 'number' ? game.scores.home.toFixed(2) : '—'}
-                          </div>
-                        </div>
-
-                        <div class="team-row">
-                          <div class="team-info">
-                            <span class="ui-badge seed-badge">{game.away.seedLabel || '—'}</span>
-                            {game.away.icon ? (
-                              <img
-                                src={game.away.icon}
-                                alt={`${game.away.label} logo`}
-                                class="team-icon"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <div class="team-icon team-icon--placeholder" aria-hidden="true"></div>
-                            )}
-                            <div class="team-text">
-                              <div class="team-name">{game.away.label}</div>
-                              {game.away.record && <div class="team-record">{game.away.record}</div>}
-                            </div>
-                          </div>
-                          <div
-                            class={`score ${game.status === 'final' && typeof game.scores.home === 'number' && typeof game.scores.away === 'number' && game.scores.away < game.scores.home ? 'score-losing' : ''}`}
-                            data-live-week={game.week}
-                            data-live-team={game.away.team?.id || ''}
-                          >
-                            {typeof game.scores.away === 'number' ? game.scores.away.toFixed(2) : '—'}
-                          </div>
-                        </div>
-
-                        <div class="matchup-status">
-                          <div class="status-left">
-                            <span class={`status-pill status-${game.status}`}>
-                              {game.status === 'live' && 'Live'}
-                              {game.status === 'final' && 'Final'}
-                              {game.status === 'scheduled' && 'Scheduled'}
-                            </span>
-                            <div class="matchup-refresh-progress">
-                              <div class="refresh-progress-container">
-                                <div class="refresh-progress-bar" data-week={game.week}></div>
-                              </div>
-                            </div>
-                          </div>
-                          {game.winnerId && (
-                            <span class="winner-flag">
-                              Winner:{' '}
-                              {game.winnerId === game.home.team?.id
-                                ? game.home.label
-                                : game.away.label}
-                            </span>
-                          )}
-                        </div>
-                        {gameOutlook(bracket.id, game) && (
-                          <PlayoffWinChance
-                            gameKey={`${bracket.id}-${game.id}`}
-                            homeWin={gameOutlook(bracket.id, game)!.homeWin}
-                            homeLabel={game.home.label}
-                            awayLabel={game.away.label}
-                            homeIcon={game.home.icon}
-                            awayIcon={game.away.icon}
-                          />
-                        )}
-                        {buckFor(game) && (
-                          <span class="buck-line" role="link" tabindex="0" data-buck-href={buckFor(game)!.href} aria-label={`Ask Buck: ${buckFor(game)!.note}`}>
-                            <img class="buck-line__av" src="/assets/buck-archives-avatar.webp" alt="" width="22" height="22" loading="lazy" />
-                            <span class="buck-line__text">{buckFor(game)!.note}</span>
-                          </span>
-                        )}
-                      </div>
-                      </a>
-                      );
-                    })}
+                    {bracket.roundsView[bracket.roundsView.length - 1].map(gameCard)}
                   </div>
                 </div>
               )}
@@ -1062,7 +928,7 @@ const isMine = (game: MatchupView) =>
     border-style: dashed;
   }
 
-  .team-row {
+  .matchup-team {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -1096,16 +962,11 @@ const isMine = (game: MatchupView) =>
     color: var(--content-text-muted, #475569);
   }
 
-  .team-icon {
-    width: 2rem;
-    height: 2rem;
-    object-fit: contain;
-  }
 
-  .team-icon--placeholder {
-    background: var(--content-bg-accent, #e2e8f0);
-    border-radius: 10px;
-    border: 1px solid var(--content-border, #e2e8f0);
+
+  /* A slot whose team is not decided yet. */
+  .matchup-team .team-logo--initials {
+    background: var(--content-bg-accent);
   }
 
   .seed-badge {
@@ -1374,7 +1235,7 @@ const isMine = (game: MatchupView) =>
   /* Matchup card mobile adjustments - 768px */
   @media (max-width: 768px) {
 
-    .team-row {
+    .matchup-team {
       gap: 0.5rem;
     }
 
@@ -1382,7 +1243,7 @@ const isMine = (game: MatchupView) =>
       gap: 0.4rem;
     }
 
-    .team-icon {
+    .matchup-team .team-logo {
       width: 1.5rem;
       height: 1.5rem;
     }

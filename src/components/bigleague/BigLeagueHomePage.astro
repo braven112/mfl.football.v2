@@ -19,6 +19,7 @@ import { extractSeasonStructure, applySeasonStructure } from '../../utils/afl-st
 import { getConferenceLogo, getConferenceLogoDark, getConferenceName, leagueConferenceIds, type AflFamilySlug } from '../../utils/afl-conference';
 import { getCompetitionLogo, getCompetitionLogoDark } from '../../utils/afl-competition-logo';
 import type { LeagueDefinition } from '../../config/leagues';
+import TeamLogo from '../shared/TeamLogo.astro';
 
 interface Props {
   league: LeagueDefinition;
@@ -90,7 +91,7 @@ const tools = [
 
     {team && (
       <section class="blh__team" aria-label="Your team">
-        <img class="blh__crest" src={team.icon} alt="" width="56" height="56" />
+        <TeamLogo icon={team.icon} name={team.name} size={56} />
         <div class="blh__team-text">
           <h2 class="blh__team-name">{team.name}</h2>
           <p class="blh__team-line">
@@ -122,7 +123,6 @@ const tools = [
         <UnifiedStandingsTable
           teams={ladder.allTeams}
           columns={COLUMNS.conferenceSeeded}
-          teamCell="banner"
           teamCellFallback="blank"
           tiering={TIERING.conferenceSeed(ladder.divisionWinners.length)}
           accent="afl-red"

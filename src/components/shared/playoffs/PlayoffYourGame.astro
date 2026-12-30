@@ -9,6 +9,7 @@
 import PlayoffWinChance from './PlayoffWinChance.astro';
 import { formatOdds } from '../../../utils/playoff-outlook';
 import type { MatchupView } from '../../../utils/playoff-bracket-views';
+import TeamLogo from '../TeamLogo.astro';
 
 interface Props {
   game: MatchupView;
@@ -44,11 +45,7 @@ const sides = [
     {sides.map(({ side, score }) => (
       <div class:list={['pyg__team', { 'pyg__team--mine': side.team?.id === myTeamId }]}>
         <span class="ui-badge pyg__seed">{side.seedLabel || '—'}</span>
-        {side.icon ? (
-          <img class="pyg__logo" src={side.icon} alt="" loading="lazy" />
-        ) : (
-          <span class="pyg__logo" aria-hidden="true"></span>
-        )}
+        <TeamLogo icon={side.icon} name={side.team ? side.label : ''} size={32} />
         <span class="pyg__name">{side.label}</span>
         <span class="pyg__score" data-live-week={game.week} data-live-team={side.team?.id || ''}>
           {typeof score === 'number' && score > 0 ? score.toFixed(2) : '—'}
@@ -108,11 +105,6 @@ const sides = [
   .pyg__seed {
     min-width: 1.9rem;
     justify-content: center;
-  }
-  .pyg__logo {
-    width: 2rem;
-    height: 2rem;
-    object-fit: contain;
   }
   .pyg__name {
     font-weight: 700;

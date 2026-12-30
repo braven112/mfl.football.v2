@@ -12,6 +12,7 @@
  */
 import type { CombinedPlayoffView } from '../../../utils/combined-playoff';
 import type { FrontTeamArt } from './types';
+import TeamLogo from '../TeamLogo.astro';
 
 interface Props {
   view: CombinedPlayoffView;
@@ -46,17 +47,7 @@ const fmt = (n: number) => n.toFixed(1);
           <li class:list={['pr-strip__row', { 'pr-strip__row--paid': r.rank <= view.paidPlaces, 'pr-strip__row--mine': r.id === mine, 'pr-strip__row--line': afterMoney }]}>
             <a class="pr-strip__team" href={href ?? t?.href}>
               <span class="pr-strip__rank">{r.rank}</span>
-              {t?.icon || t?.crest ? (
-                <img
-                  class:list={['pr-strip__crest', { 'pr-strip__crest--round': t.round }]}
-                  src={t.icon || t.crest}
-                  alt=""
-                  width="20"
-                  height="20"
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : <span class="pr-strip__crest" />}
+              <TeamLogo icon={t?.icon || t?.crest} name={t?.name ?? ''} size={20} round={t?.round} />
               <span class="pr-strip__name">{t?.name ?? r.id}</span>
               <span class="pr-strip__total">{view.started ? fmt(r.total) : `#${r.seed}`}</span>
             </a>
@@ -139,8 +130,6 @@ const fmt = (n: number) => n.toFixed(1);
     min-width: 1.1rem;
     text-align: right;
   }
-  .pr-strip__crest { width: 1.25rem; height: 1.25rem; object-fit: contain; }
-  .pr-strip__crest--round { border-radius: var(--radius-full); object-fit: cover; }
   .pr-strip__name { white-space: nowrap; max-width: 7rem; overflow: hidden; text-overflow: ellipsis; }
   .pr-strip__total {
     font-family: var(--font-numeric);

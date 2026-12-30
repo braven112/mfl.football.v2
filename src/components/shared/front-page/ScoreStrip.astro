@@ -10,6 +10,7 @@
  */
 import type { ScoreStrip as Strip } from '../../../utils/front-page';
 import type { FrontTeamArt } from './types';
+import TeamLogo from '../TeamLogo.astro';
 
 interface Props {
   strip: Strip;
@@ -41,17 +42,7 @@ const scopeLabel = strip.scope === 'division' ? 'Your division' : 'Top games';
               const t = teams[s.franchiseId];
               return (
                 <a class:list={['fp-strip__side', { 'fp-strip__side--lead': i === leader, 'fp-strip__side--trail': leader !== -1 && i !== leader }]} href={t?.href}>
-                  {t?.icon || t?.crest ? (
-                    <img
-                      class:list={['fp-strip__crest', { 'fp-strip__crest--round': t.round }]}
-                      src={t.icon || t.crest}
-                      alt=""
-                      width="20"
-                      height="20"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : <span class="fp-strip__crest" />}
+                  <TeamLogo icon={t?.icon || t?.crest} name={t?.name ?? ''} size={20} round={t?.round} />
                   <span class="fp-strip__name">{t?.name ?? s.franchiseId}</span>
                   <span class="fp-strip__score">{scored ? fmt(s.score) : t?.record ?? ''}</span>
                 </a>
@@ -135,8 +126,6 @@ const scopeLabel = strip.scope === 'division' ? 'Your division' : 'Top games';
   .fp-strip__side:hover { color: var(--page-text); text-decoration: none; }
   .fp-strip__side--lead { font-weight: var(--font-weight-bold); }
   .fp-strip__side--trail { color: var(--content-text-muted); }
-  .fp-strip__crest { width: 1.25rem; height: 1.25rem; object-fit: contain; }
-  .fp-strip__crest--round { border-radius: var(--radius-full); object-fit: cover; }
   .fp-strip__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 7rem; }
   .fp-strip__score { font-family: var(--font-numeric); font-variant-numeric: tabular-nums; }
   .fp-strip__all {

@@ -9,6 +9,7 @@
  * dark-surface cuts and its ink is white. Signed out, it is a sign-in prompt.
  */
 import type { TeamBandModel } from './types';
+import TeamLogo from '../TeamLogo.astro';
 
 interface Props {
   band: TeamBandModel | null;
@@ -22,16 +23,7 @@ const { band, signInHref, leagueName } = Astro.props;
 {band ? (
   <section class="fp-band" style={`background:${band.team.gradient}`} aria-label={`${band.team.name}, your team`}>
     <div class="fp-band__team">
-      {band.team.crest && (
-        <img
-          class:list={['fp-band__crest', { 'fp-band__crest--round': band.team.round }]}
-          src={band.team.crest}
-          style={band.team.crestFilter ? `filter:${band.team.crestFilter}` : undefined}
-          alt=""
-          width="64"
-          height="64"
-        />
-      )}
+      <TeamLogo icon={band.team.crest} name={band.team.name} size={64} round={band.team.round} on="color" filter={band.team.crestFilter} />
       <div class="fp-band__id">
         <span class="fp-band__eyebrow">Your team</span>
         <a class="fp-band__name" href={band.team.href}>{band.team.name}</a>
@@ -46,16 +38,7 @@ const { band, signInHref, leagueName } = Astro.props;
           {band.opponents.map((o) => (
             <li>
               <a href={o.href}>
-                {o.crest && (
-                  <img
-                    class:list={['fp-band__opp-crest', { 'fp-band__crest--round': o.round }]}
-                    src={o.crest}
-                    style={o.crestFilter ? `filter:${o.crestFilter}` : undefined}
-                    alt=""
-                    width="32"
-                    height="32"
-                  />
-                )}
+                <TeamLogo icon={o.crest} name={o.name} size={32} round={o.round} on="color" filter={o.crestFilter} />
                 <span>vs {o.name}</span>
                 {o.record && <small>{o.record}</small>}
               </a>
@@ -95,8 +78,6 @@ const { band, signInHref, leagueName } = Astro.props;
   }
   .fp-band--guest p { margin: 0; color: var(--content-text-muted); }
   .fp-band__team { display: flex; align-items: center; gap: 0.85rem; min-width: 0; }
-  .fp-band__crest { width: 4rem; height: 4rem; object-fit: contain; flex: none; }
-  .fp-band__crest--round { border-radius: var(--radius-full); object-fit: cover; }
   .fp-band__id { display: grid; gap: 0.1rem; min-width: 0; }
   .fp-band__eyebrow {
     font-size: var(--font-size-3xs);
@@ -127,7 +108,6 @@ const { band, signInHref, leagueName } = Astro.props;
     line-height: 1;
   }
   .fp-band__opps small { font-family: var(--font-family-base); font-size: var(--font-size-xs); opacity: 0.8; text-transform: none; }
-  .fp-band__opp-crest { width: 2rem; height: 2rem; object-fit: contain; }
   .fp-band__links { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-end; }
   .fp-band__chip {
     display: inline-flex;
