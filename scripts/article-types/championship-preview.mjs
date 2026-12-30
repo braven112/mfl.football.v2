@@ -52,13 +52,19 @@ const rec = (x) => `${x.wins}-${x.losses}${x.ties ? `-${x.ties}` : ''}`;
 const f2 = (n) => n.toFixed(2);
 const span = (s) => (s.from === s.to ? `both games of Week ${s.from}` : `Weeks ${s.from}-${s.to}`);
 
+/** A past playoff meeting's name. An early round says it was not the title game. */
+function meetingRound(m) {
+  if (!m.rounds) return m.bracket ?? 'playoffs';
+  return m.round < m.rounds ? `${m.bracket} bracket, round ${m.round} of ${m.rounds}, NOT the title game` : `${m.bracket} bracket, last round`;
+}
+
 function teamFacts(t, name, nameOf, label) {
   const r = t.review;
   const game = (g) => `${f2(g.score)}-${f2(g.opp)} against ${nameOf(g.franchiseId)} in Week ${g.week}`;
   const lines = [`=== TEAM ${label}: ${name} ===`];
   lines.push(`${t.seed != null ? `No. ${t.seed} seed, ` : ''}${rec(t)} this season including playoffs, ${rec(t.vsPlayoffTeams)} against teams that made the playoffs.`);
   lines.push('ROAD TO THE FINAL:');
-  for (const s of t.road) lines.push(`  Week ${s.week}, ${s.bracket}: beat ${nameOf(s.franchiseId)} ${f2(s.score)}-${f2(s.opp)}`);
+  for (const s of t.road) lines.push(`  Week ${s.week}, ${s.bracket} bracket${s.stage ? `, ${s.stage}` : ''}: beat ${nameOf(s.franchiseId)} ${f2(s.score)}-${f2(s.opp)}`);
   lines.push('PLAYOFF HISTORY (before this season, under the team\'s current ownership; do not mention ownership):');
   if (t.resume) lines.push(`  ${t.resume.seasons} seasons since ${t.resume.since}, ${t.resume.trips} playoff trips, ${t.resume.wins}-${t.resume.losses} in playoff games.`);
   if (!t.titleGames.length) lines.push('  This is their first title game.');
@@ -98,7 +104,7 @@ export function championshipFacts(p, nameOf, leagueName) {
     const named = s.meetings.filter((m) => m.playoff || m.year === p.year || s.meetings.length <= 3);
     for (const m of named) {
       const [w, l] = m.score >= m.opp ? [A, B] : [B, A];
-      lines.push(`  ${m.year} Week ${m.week}${m.playoff ? ` (${m.bracket ?? 'playoffs'})` : ''}: ${w} beat ${l} ${f2(Math.max(m.score, m.opp))}-${f2(Math.min(m.score, m.opp))}`);
+      lines.push(`  ${m.year} Week ${m.week}${m.playoff ? ` (${meetingRound(m)})` : ''}: ${w} beat ${l} ${f2(Math.max(m.score, m.opp))}-${f2(Math.min(m.score, m.opp))}`);
     }
     if (!s.meetings.some((m) => m.year === p.year)) lines.push('They have NOT met this season.');
   } else {

@@ -250,7 +250,10 @@ export function buildChampionshipPreview({ leagueSlug, feed, weeklyResults, week
   for (const m of series?.meetings ?? []) {
     if (!m.playoff) continue;
     const past = m.year === year ? feed : feedOf(m.year);
-    m.bracket = (past && bracketGamesFor(past, a).find((g) => g.week === m.week && g.opp === b)?.name)
+    const game = past && bracketGamesFor(past, a).find((g) => g.week === m.week && g.opp === b);
+    // Which round of that bracket: "League Championship" alone read as the title game.
+    if (game?.rounds > 1) [m.round, m.rounds] = [game.round, game.rounds];
+    m.bracket = game?.name
       || (titleWeek.get(m.year) === m.week && !titleGames(ix, a).some((t) => t.year === m.year) ? 'Placement game' : null);
   }
 
