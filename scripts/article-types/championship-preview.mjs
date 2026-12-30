@@ -19,6 +19,7 @@ import { buildCachedSystem } from '../article-utils/ai-client.mjs';
 import { articlePrompt } from '../article-utils/article-prompts.mjs';
 import { isRegularSeasonOrPlayoffs } from '../article-utils/season-guards.mjs';
 import { primaryLink, articleLink, featureLink, linkList } from '../article-utils/article-links.mjs';
+import { unprintedFacts, outOfOrder } from '../article-utils/draft-facts.mjs';
 import { LEAGUES, DEFAULT_LEAGUE_SLUG, leagueUrl } from '../../src/config/leagues-data.mjs';
 import { recordBook } from '../../src/utils/league-history/records.mjs';
 import { buildChampionshipPreview } from '../../src/utils/championship-preview.mjs';
@@ -36,7 +37,11 @@ export const config = {
   playoffBrackets: 'every-league',
   postType: 'article',
   tier: 'standard',
-  maxTokens: 4000,
+  maxTokens: 10000,
+  // Once a year and all about getting two seasons right: the stronger model,
+  // and as many rewrites as the fact check needs.
+  strong: true,
+  maxRewrites: 3,
 };
 
 export function guardSeason(_week, _year, _now, { currentWeek } = {}) {
@@ -62,15 +67,20 @@ function teamFacts(t, name, nameOf, label) {
   if (r) {
     lines.push('YEAR IN REVIEW (the page charts every week and lists these; tell the story, do not recite the list):');
     lines.push(`  Averaged ${r.average.toFixed(1)} points. Top score in the league ${r.topWeeks} time${r.topWeeks === 1 ? '' : 's'}.`);
-    lines.push(`  SEASON HIGH: ${f2(r.high.score)} in Week ${r.high.week}, ${r.high.seasonRank === 1 ? 'the best' : `the ${ordinal(r.high.seasonRank)} best`} score by any team this season.`);
-    lines.push(`  SEASON LOW: ${f2(r.low.score)} in Week ${r.low.week}, ${ordinal(r.low.rank)} of ${r.low.of} teams that week (${r.low.results.map((x) => (x === 'W' ? 'won' : 'lost')).join(' and ')}).`);
-    if (r.biggestWin) lines.push(`  Biggest win: ${game(r.biggestWin)}.`);
-    if (r.closestWin) lines.push(`  Closest win: ${game(r.closestWin)}.`);
-    if (r.worstLoss) lines.push(`  Worst loss: ${game(r.worstLoss)}.`);
-    if (r.winStreak) lines.push(`  Longest win streak: ${r.winStreak.count} games, ${span(r.winStreak)}.`);
-    if (r.losingStreak) lines.push(`  Longest losing streak: ${r.losingStreak.count} game${r.losingStreak.count === 1 ? '' : 's'}${r.losingStreak.count > 1 ? `, ${span(r.losingStreak)}` : ''}.`);
+    const told = [
+      [r.high.week, `SEASON HIGH: ${f2(r.high.score)} in Week ${r.high.week}, ${r.high.seasonRank === 1 ? 'the best' : `the ${ordinal(r.high.seasonRank)} best`} score by any team this season.`],
+      [r.low.week, `SEASON LOW: ${f2(r.low.score)} in Week ${r.low.week}, ${ordinal(r.low.rank)} of ${r.low.of} teams that week (${r.low.results.map((x) => (x === 'W' ? 'won' : 'lost')).join(' and ')}).`],
+      r.biggestWin && [r.biggestWin.week, `Biggest win: ${game(r.biggestWin)}.`],
+      r.closestWin && [r.closestWin.week, `Closest win: ${game(r.closestWin)}.`],
+      r.worstLoss && [r.worstLoss.week, `Worst loss: ${game(r.worstLoss)}.`],
+      r.winStreak && [r.winStreak.from, `Longest win streak: ${r.winStreak.count} games, ${span(r.winStreak)}.`],
+      r.losingStreak?.count > 1 && [r.losingStreak.from, `Longest losing streak: ${r.losingStreak.count} games, ${span(r.losingStreak)}.`],
+      r.bestGame && [r.bestGame.week, `Best single game: ${r.bestGame.name}, ${r.bestGame.score.toFixed(1)} in Week ${r.bestGame.week}.`],
+    ].filter(Boolean).sort((x, y) => x[0] - y[0]);
+    lines.push('  IN THE ORDER IT HAPPENED:');
+    for (const [, line] of told) lines.push(`    ${line}`);
+    if (r.losingStreak?.count === 1) lines.push('  Never lost two in a row.');
     lines.push(`  Top starters by points in this lineup: ${r.leaders.map((p) => `${p.position} ${p.name} (${p.points.toFixed(1)} in ${p.starts} starts)`).join(', ')}.`);
-    if (r.bestGame) lines.push(`  Best single game: ${r.bestGame.name}, ${r.bestGame.score.toFixed(1)} in Week ${r.bestGame.week}.`);
   }
   lines.push('');
   return lines;
@@ -102,6 +112,8 @@ export function championshipFacts(p, nameOf, leagueName) {
     lines.push(h.kind === 'avenged' ? `${opp} beat ${name} earlier this season, and ${name} then knocked them out of the playoffs:` : `The closest playoff win for ${name} came against ${opp}:`);
     for (const g of h.games) lines.push(`  Week ${g.week}${g.round ? ` (${g.round})` : ''}: ${name} ${g.result === 'W' ? 'won' : g.result === 'L' ? 'lost' : 'tied'} ${f2(g.score)}-${f2(g.opp)}`);
   }
+  const [ha, hb] = [p.opponents.a, p.opponents.b];
+  if (ha && hb && ha.franchiseId !== hb.franchiseId) lines.push(`${nameOf(ha.franchiseId)} and ${nameOf(hb.franchiseId)} are two different teams, one for each finalist.`);
   if (p.opponents.split) {
     const { franchiseId, a, b } = p.opponents.split;
     const did = (name, x) => `${name} ${x.result === 'W' ? 'beat them' : 'lost to them'} by ${Math.abs(x.margin).toFixed(1)}${x.games > 1 ? ' a game' : ''}`;
@@ -171,10 +183,44 @@ export function getUserPrompt(factSheet) {
 const SECTIONS = ['history', 'a', 'b'];
 const missingSections = (ai) => SECTIONS.filter((k) => !Array.isArray(ai?.[k]) || !ai[k].length);
 
-/** The runner's one rewrite: a section the draft left out. */
-export function correctionFor(aiOutput) {
+/** Every paragraph that says something the sheet does not, or tells a season out of order. */
+function factProblems(ai, sheet) {
+  const out = [];
+  for (const key of ['headline', 'excerpt']) {
+    const bad = unprintedFacts(ai?.[key], sheet);
+    if (bad.length) out.push({ key, why: `${key} says ${bad.join(', ')}, which the fact sheet does not` });
+  }
+  for (const key of ['content', ...SECTIONS]) {
+    const list = Array.isArray(ai?.[key]) ? ai[key] : [];
+    list.forEach((p, index) => {
+      const bad = unprintedFacts(p, sheet);
+      if (bad.length) out.push({ key, index, why: `"${key}" paragraph ${index + 1} says ${bad.join(', ')}, which the fact sheet does not` });
+    });
+    if (key !== 'a' && key !== 'b') continue;
+    for (const o of outOfOrder(list)) out.push({ key, index: o.index, why: `"${key}" paragraph ${o.index + 1} goes back to ${o.said} after Week ${o.after}: tell that season in week order` });
+  }
+  return out;
+}
+
+/** What the runner sends back for a rewrite: a missing section, or a wrong fact. */
+export function correctionFor(aiOutput, { factSheet } = {}) {
   const missing = missingSections(aiOutput);
-  return missing.length ? `the draft has no ${missing.map((k) => `"${k}"`).join(' or ')} paragraphs. Every one of "history", "a" and "b" is required.` : null;
+  if (missing.length) return `the draft has no ${missing.map((k) => `"${k}"`).join(' or ')} paragraphs. Every one of "history", "a" and "b" is required.`;
+  const problems = factSheet ? factProblems(aiOutput, factSheet) : [];
+  return problems.length ? `${problems.map((p) => p.why).join('. ')}. Fix only that and keep the rest.` : null;
+}
+
+/** Out of rewrites: a paragraph still wrong is cut (the page's charts carry its section), a wrong headline or teaser is replaced. */
+export function dropWrong(aiOutput, { factSheet, enrichment }) {
+  const problems = factProblems(aiOutput, factSheet);
+  const { preview, names } = enrichment;
+  const plain = `${names[preview.a.franchiseId]} vs ${names[preview.b.franchiseId]} for the title`;
+  for (const key of new Set(problems.map((p) => p.key))) {
+    const bad = new Set(problems.filter((p) => p.key === key).map((p) => p.index));
+    aiOutput[key] = Array.isArray(aiOutput[key]) ? aiOutput[key].filter((_, i) => !bad.has(i)) : plain;
+  }
+  if (!aiOutput.content?.length) aiOutput.content = [`<p>${plain}.</p>`];
+  return problems.map((p) => p.why);
 }
 
 export function validate(aiOutput) {

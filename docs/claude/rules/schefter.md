@@ -2001,6 +2001,12 @@ never gate it on a week number.
 - It makes no pick. Saturday's Matchup Preview does, and two columns must not
   disagree.
 - A doubleheader week is one score and two games.
+- The draft is checked against its fact sheet (`scripts/article-utils/draft-facts.mjs`):
+  every score, record, week and day must be printed there, and each season is
+  told in week order. The first real draft had right scores and still had a team
+  "bounce back" from a Week 13 low with a streak in Weeks 3-9. It gets three
+  rewrites, then a paragraph still wrong is cut.
+- `dry_run` on `schefter-articles.yml` writes a draft and publishes nothing.
 
 Guard: `tests/championship-preview.test.ts`.
 

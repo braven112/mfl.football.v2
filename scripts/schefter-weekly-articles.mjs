@@ -415,18 +415,22 @@ async function main() {
   }
   // Generate → validate → build → link. Wrapped so the league-name check below
   // can run it a second time with a correction note.
-  const generate = async (prompt, { mayRetry = true } = {}) => {
-    const aiOutput = await callAnthropic(systemPrompt, prompt, mod.config.maxTokens);
+  const generate = async (prompt, { rewrites = mod.config.maxRewrites ?? 1 } = {}) => {
+    const aiOutput = await callAnthropic(systemPrompt, prompt, mod.config.maxTokens, { strong: mod.config.strong });
     console.log(`  Headline: ${aiOutput.headline}`);
 
     // A type may name a must-have the draft left out (the Matchup Preview's
-    // score in every pick, owner's call Nov 2026); the draft is rewritten ONCE
-    // with the gap named, same idiom as the league-name check below.
-    const correction = mayRetry && typeof mod.correctionFor === 'function' ? mod.correctionFor(aiOutput) : null;
+    // score in every pick, owner's call Nov 2026) or a fact it got wrong; the
+    // draft is rewritten with that named, ONCE unless the type asks for more.
+    const correction = rewrites > 0 && typeof mod.correctionFor === 'function' ? mod.correctionFor(aiOutput, { factSheet }) : null;
     if (correction) {
-      console.warn(`  [correction] ${correction} — regenerating once.`);
-      return generate(`${prompt}\n\nCORRECTION: ${correction}`, { mayRetry: false });
+      console.warn(`  [correction] ${correction} — rewriting.`);
+      return generate(
+        `${prompt}${mod.config.maxRewrites ? `\n\nYOUR LAST DRAFT:\n${JSON.stringify(aiOutput)}` : ''}\n\nCORRECTION: ${correction}`,
+        { rewrites: rewrites - 1 },
+      );
     }
+    for (const cut of mod.dropWrong?.(aiOutput, { factSheet, enrichment }) ?? []) console.warn(`  [cut] ${cut}`);
 
     // Step 9: Validate
     const errors = mod.validate(aiOutput);

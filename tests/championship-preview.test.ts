@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { recordBook } from '../src/utils/league-history/records.mjs';
 import { buildChampionshipPreview, hurdle, splitOpponent, titleGame } from '../src/utils/championship-preview.mjs';
-import { correctionFor, buildPost, buildGroupMePromo } from '../scripts/article-types/championship-preview.mjs';
+import { correctionFor, dropWrong, buildPost, buildGroupMePromo } from '../scripts/article-types/championship-preview.mjs';
 import { findForeignLeagueNamesInPost } from '../src/utils/league-name-guard.mjs';
 import { leaguesFor } from '../scripts/lib/league-jobs.mjs';
 import { LEAGUES } from '../src/config/leagues-data.mjs';
@@ -117,5 +117,36 @@ describe('the post', () => {
   it('ends the chat line with the bare link', () => {
     const post = buildPost(draft, enrichment, 'sf_x', { league: AFL });
     expect(buildGroupMePromo(post, enrichment, { league: AFL })).toMatch(/\/news\/sf_x$/);
+  });
+});
+
+describe('the draft against its fact sheet', () => {
+  // The first real draft, 2026-12-30: right scores, season told backwards.
+  const factSheet = 'Week 17\nWeek 3 lost 104.96-114.64\nWeek 2 146.37\nSEASON LOW: 82.18 in Week 13\nWeeks 3-9\n16-4 this season';
+  const good = { headline: 'h', excerpt: 'e', content: ['<p>x</p>'], history: ['Won 16-4.'], a: ['Hit 146.37 in Week 2, then won from Week 3 to Week 9.', 'Fell to 82.18 in Week 13.'], b: ['Two.'] };
+  const enrichment = { preview: { a: { franchiseId: '1' }, b: { franchiseId: '2' } }, names: { 1: 'Ones', 2: 'Twos' } };
+
+  it('passes a season told in week order from printed facts', () => {
+    expect(correctionFor(good, { factSheet })).toBeNull();
+    expect(correctionFor({ ...good, a: ['146.37 in Week 2 opened it.', 'Low of 82.18 in Week 13.'] }, { factSheet })).toBeNull();
+    // A streak that contains the week just told is not a step back.
+    expect(correctionFor({ ...good, b: ['Lost in Week 3, inside a run from Weeks 2-9.'] }, { factSheet })).toBeNull();
+  });
+
+  it('sends back a recovery that came before the low', () => {
+    const wrong = { ...good, a: ['Fell to 82.18 in Week 13.', 'Bounced back with a streak from Week 3 to Week 9.'] };
+    expect(correctionFor(wrong, { factSheet })).toContain('week order');
+  });
+
+  it('sends back a score, record, week or day the sheet does not print', () => {
+    for (const bad of ['Won by 16.17.', 'Went 12-8.', 'Lost in Week 7 of 20, then Week 14.', 'Kickoff is Saturday.']) {
+      expect(correctionFor({ ...good, history: [bad] }, { factSheet }), bad).not.toBeNull();
+    }
+  });
+
+  it('cuts what is still wrong after the last rewrite', () => {
+    const wrong = { ...good, headline: 'See you Saturday', content: ['<p>9.99</p>'], a: ['Low in Week 13.', 'Then Weeks 3-9.'] };
+    dropWrong(wrong, { factSheet, enrichment });
+    expect(wrong).toMatchObject({ headline: 'Ones vs Twos for the title', content: ['<p>Ones vs Twos for the title.</p>'], a: ['Low in Week 13.'] });
   });
 });
