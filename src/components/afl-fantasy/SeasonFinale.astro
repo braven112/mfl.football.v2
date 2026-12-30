@@ -11,7 +11,7 @@
  * page still names the last-place team after it has been renamed.
  */
 import '../../styles/pecking-order.css';
-import PlayerCell from '../shared/PlayerCell.astro';
+import ArticlePlayerList from '../shared/ArticlePlayerList.astro';
 import ThemeImage from '../shared/ThemeImage.astro';
 import type { PeckingOrderData } from '../shared/PeckingOrderIssue.astro';
 import type { AllPlayRecord, CompetitionFinale, FinaleMoverRow } from '../../types/competition-finale';
@@ -202,14 +202,7 @@ const mid = BASE - (BASE - TOP) / 2;
     {rename.leaders.length > 0 && (
       <div class="ui-card pr-card">
         <h3 class="pr-group__title">Who scored the points</h3>
-        <ol>
-          {rename.leaders.map((p) => (
-            <li class="pr-card__head sf-spread">
-              <PlayerCell name={p.name} position={p.position} nflTeam={p.nflTeam} mflId={p.id} espnId={p.espnId} size="compact" />
-              <span class="pr-card__record">{p.points.toFixed(1)} pts in {p.starts} starts</span>
-            </li>
-          ))}
-        </ol>
+        <ArticlePlayerList players={rename.leaders.map((p) => ({ ...p, value: p.points.toFixed(1), note: `${p.starts} starts` }))} />
       </div>
     )}
 
@@ -241,6 +234,8 @@ const mid = BASE - (BASE - TOP) / 2;
 /* Everything shared with the weekly issue comes from pecking-order.css. What is
    here exists only in a finale: the badge, the retired name, the weekly chart
    and the banner list. */
+/* The shared player list reads the news feed's ink tokens, which this page does not load. */
+.sf { --sf-text-primary: var(--page-text); --sf-text-secondary: var(--content-text-muted); --sf-border: var(--content-border); }
 .sf { --pr-accent: var(--afl-gold-text, var(--color-primary)); display: grid; gap: var(--spacing-xl); }
 .sf > section { display: grid; gap: var(--spacing-md); min-width: 0; }
 .sf :is(ol, ul, figure) { list-style: none; margin: 0; }
@@ -250,7 +245,6 @@ const mid = BASE - (BASE - TOP) / 2;
 .sf .pr-card > .pr-group__title { margin-bottom: var(--spacing-sm); }
 .sf :global(.sf-mark) { width: 36px; height: 36px; object-fit: contain; flex: none; }
 .sf .pr-card__head + .pr-card__head { margin-top: var(--spacing-sm); padding-top: var(--spacing-sm); border-top: 1px solid var(--content-border); }
-.sf-spread { justify-content: space-between; }
 
 .sf-medal { width: min(190px, 52vw); margin: 0 auto var(--spacing-md); }
 .sf-medal--small { width: min(140px, 40vw); }

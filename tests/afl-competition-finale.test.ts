@@ -180,10 +180,10 @@ describe('a regular issue still renders on a page that can show a finale', () =>
 });
 
 // Brandon, 2026-12-30: player callouts in every article use the player cell.
-it('player callouts render through PlayerCell', () => {
+it('player callouts render through the shared article player list', () => {
   const page = readFileSync(new URL('../src/components/afl-fantasy/SeasonFinale.astro', import.meta.url), 'utf8');
-  expect(page).toMatch(/rename\.leaders\.map\([\s\S]{0,80}<PlayerCell name=/);
-  expect(page).not.toMatch(/\{p\.label\}/);
+  expect(page).toContain('<ArticlePlayerList players={rename.leaders.map(');
+  expect(page).not.toMatch(/<PlayerCell\b|\{p\.label\}/);
 });
 
 // Brandon, 2026-12-30: articles reuse the same CSS instead of making up new.

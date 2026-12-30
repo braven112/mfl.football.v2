@@ -1794,7 +1794,7 @@ Guard: `tests/afl-competition-finale.test.ts`.
 
 The finale reuses the weekly issue's classes from `src/styles/pecking-order.css`
 (owner's rule, 2026-12-30: same CSS in every article, never a new look each
-time), and players render through `PlayerCell`. Its own styles cover only what
+time), and players render through `ArticlePlayerList`. Its own styles cover only what
 no other article has.
 
 ## Every recap is about its team (Dec 2026)
