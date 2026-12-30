@@ -109,6 +109,7 @@ describe('the finale copy', () => {
     expect(unsupportedSpans('Won it in 2020. Two bad years later, they are last.', sheet)).toEqual(['Two bad years later']);
     expect(unsupportedSpans('Six years ago they won it, then spent six seasons up there.', sheet)).toEqual([]);
     expect(unsupportedSpans('Four years running.', sheet)).toEqual(['Four years']);
+    expect(unsupportedSpans('In the 2020 season they led four times this season.', sheet)).toEqual([]);
   });
 
   it('prints how long ago a title was and every move between competitions', () => {

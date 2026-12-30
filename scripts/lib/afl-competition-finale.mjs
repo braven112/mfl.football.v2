@@ -441,12 +441,13 @@ export function unsupportedNumbers(text, factSheet) {
 }
 
 const COUNT_WORDS = ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
-const SPAN = new RegExp(`\\b(\\d+|${COUNT_WORDS.join('|')})((?:[ -][a-z]+){0,2}?)[ -](?:years?|seasons?)\\b(?: (ago|later|earlier|after|since|removed|before))?`, 'gi');
+const SPAN = new RegExp(`\\b(\\d{1,2}|${COUNT_WORDS.join('|')})((?:[ -][a-z]+){0,2}?)[ -](?:years|seasons)\\b(?: (ago|later|earlier|after|since|removed|before))?`, 'gi');
 
 /**
  * Stretches of years ("two bad years later", "four seasons running") that the
  * part's own facts do not print. The number check cannot see these: the count
- * is spelled out, and a 2 is always somewhere on the sheet.
+ * is spelled out, and a 2 is always somewhere on the sheet. Plurals only, so
+ * "the 2020 season" and "four times this season" are left alone.
  */
 export function unsupportedSpans(text, facts) {
   const printed = [...facts.matchAll(/(\d+) seasons?( ago)?/g)];
