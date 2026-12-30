@@ -1,0 +1,57 @@
+---
+/**
+ * TeamLogo — a team's logo, or its initials in a circle when it has none.
+ * The one copy: tests/ui-patterns.test.ts fails on a file that builds its own.
+ *
+ * Decorative by default (`alt=""`), because the team's name sits beside it.
+ * Where the logo is the row's ONLY name, use TeamIconCell.
+ *
+ * Every other attribute lands on the element, so a page can pass a `class` for
+ * layout, or for a size that changes with the screen (its rule wins over the
+ * size here).
+ */
+import { teamInitials } from '../../utils/team-initials';
+
+export interface Props {
+  icon?: string | null;
+  name: string;
+  /** Pixels, both ways. */
+  size: number;
+  /** The ground it sits on: the page, or a team's own color. */
+  on?: 'page' | 'color';
+  loading?: 'lazy' | 'eager';
+  class?: string;
+  [attribute: string]: unknown;
+}
+
+const { icon, name, size, on = 'page', loading = 'lazy', class: className, ...rest } = Astro.props;
+const style = `--team-logo-size: ${size}px`;
+---
+
+{icon ? (
+  <img {...rest} class:list={['team-logo', className]} style={style} src={icon} alt="" width={size} height={size} loading={loading} />
+) : (
+  <span {...rest} class:list={['team-logo', 'team-logo--initials', `team-logo--on-${on}`, className]} style={style} aria-hidden="true">
+    {teamInitials(name)}
+  </span>
+)}
+
+<style is:global>
+  .team-logo {
+    flex: none;
+    width: var(--team-logo-size);
+    height: var(--team-logo-size);
+    object-fit: contain;
+  }
+  .team-logo--initials {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--history-gold-wash);
+    font-size: max(var(--font-size-2xs), calc(var(--team-logo-size) * 0.32));
+    font-weight: var(--font-weight-bold);
+  }
+  .team-logo--on-color {
+    background: color-mix(in srgb, var(--color-white) 18%, transparent);
+  }
+</style>

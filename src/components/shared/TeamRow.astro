@@ -1,0 +1,160 @@
+---
+/**
+ * TeamRow — one team (or owner) in a list: logo, name, a line under it, and a
+ * figure on the right. Put the rows in `<ol class="team-list">`.
+ *
+ *   <ol class="team-list">
+ *     <TeamRow name={t.name} icon={t.icon} href={…} sub="2019–now · 7 seasons">
+ *       <Fragment slot="stat">{t.record}<small>14 games</small></Fragment>
+ *     </TeamRow>
+ *   </ol>
+ *
+ * The default slot goes under the name.
+ */
+import TeamLogo from './TeamLogo.astro';
+
+export interface Props {
+  name: string;
+  /** Leave out for a row with no logo; null draws the team's initials. */
+  icon?: string | null;
+  logoSize?: number;
+  /** Links the whole row. */
+  href?: string | null;
+  /** Links only the name. */
+  nameHref?: string | null;
+  sub?: string | null;
+  /** The signed-in viewer's own row. */
+  mine?: boolean;
+  /** Keep the logo's own art in a seasonal theme (seasonal-mark-css.ts). */
+  earnedMark?: boolean;
+  /** 0 to 1: a win-share bar under the name, over `--team-a` and `--team-b`. */
+  share?: number;
+  class?: string;
+  style?: string;
+}
+
+const {
+  name,
+  icon,
+  logoSize = 28,
+  href,
+  nameHref,
+  sub,
+  mine = false,
+  earnedMark = false,
+  share,
+  class: className,
+  ...rest
+} = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+
+<li>
+  <Tag
+    {...rest}
+    class:list={['team-row', { 'team-row--mine': mine, 'team-row--share': share !== undefined }, className]}
+    href={href || undefined}
+  >
+    {icon !== undefined && (
+      <TeamLogo icon={icon} name={name} size={logoSize} data-earned-mark={earnedMark || undefined} />
+    )}
+    <span class="team-row__body">
+      <span class="team-row__name">{nameHref ? <a href={nameHref}>{name}</a> : name}</span>
+      {sub && <small>{sub}</small>}
+      <slot />
+      {share !== undefined && (
+        <span class="team-row__bar" aria-hidden="true"><span style={`width: ${(share * 100).toFixed(1)}%`}></span></span>
+      )}
+    </span>
+    <span class="team-row__stat"><slot name="stat" /></span>
+  </Tag>
+</li>
+
+<style is:global>
+  .team-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--card-bg);
+    border: var(--style-card-border, 1px solid var(--content-border));
+    border-radius: var(--radius-lg, 16px);
+    box-shadow: var(--style-card-shadow, none);
+    overflow: hidden;
+  }
+  .team-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    padding: 0.625rem 0.875rem;
+    color: var(--page-text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--content-border);
+  }
+  .team-list > li:last-child > .team-row,
+  .team-list > .team-row:last-child {
+    border-bottom: 0;
+  }
+  /* Outranks the layouts' a:hover and a:focus, which underline and recolor. */
+  a.team-row:is(:hover, :focus) {
+    color: var(--page-text);
+    text-decoration: none;
+  }
+  a.team-row:hover {
+    background: var(--history-gold-wash);
+  }
+  .team-row--mine {
+    background: var(--history-gold-wash);
+  }
+  .team-row__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .team-row__name {
+    overflow: hidden;
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .team-row__name a,
+  .team-row__name a:hover {
+    color: inherit;
+  }
+  .team-row small {
+    color: var(--content-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-normal);
+  }
+  .team-row__stat {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: flex-end;
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .team-row small.team-row__gold {
+    color: var(--history-gold);
+    font-weight: inherit;
+  }
+  /* One width for every figure, so every bar beside it is the same length. */
+  .team-row--share .team-row__stat {
+    width: 6.5rem;
+  }
+  .team-row__bar {
+    position: relative;
+    height: 6px;
+    margin-top: 0.3125rem;
+    overflow: hidden;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--team-a, var(--content-border)), var(--team-b, var(--content-border)));
+  }
+  .team-row__bar span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--history-gold);
+    border-right: 2px solid var(--card-bg);
+  }
+</style>

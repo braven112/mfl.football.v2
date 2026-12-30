@@ -12,6 +12,7 @@
  * Each banner shows the logo the club won it under, and `data-earned-mark`
  * keeps a seasonal theme from repainting it (seasonal-mark-css.ts).
  */
+import TeamLogo from '../TeamLogo.astro';
 import { getTeamColorPrimary, getTeamColorSecondary } from '../../../utils/team-colors';
 import { toBroadcastPair } from '../../../utils/draft-broadcast';
 import type { LeagueSlug } from '../../../types/nav';
@@ -65,13 +66,6 @@ const bannerStyle = (b: RafterBanner) => {
     : toBroadcastPair(getTeamColorPrimary(f, navSlug), getTeamColorSecondary(f, navSlug));
   return `--hb-a: ${pair.primary}; --hb-b: ${pair.secondary}`;
 };
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('');
 ---
 
 <ol class="hr">
@@ -86,11 +80,7 @@ const initials = (name: string) =>
           title={b.title}
         >
           <span class="hr-banner__year">{b.year}</span>
-          {b.icon ? (
-            <img class="hr-banner__logo" src={b.icon} alt="" width="44" height="44" loading="lazy" data-earned-mark />
-          ) : (
-            <span class="hr-banner__logo hr-banner__logo--blank" aria-hidden="true">{initials(b.name)}</span>
-          )}
+          <TeamLogo icon={b.icon} name={b.name} size={44} on="color" data-earned-mark class="hr-banner__logo" />
           <span class="hr-banner__name">{b.name}</span>
           {b.caption && <span class="hr-banner__caption">{b.caption}</span>}
         </Tag>
@@ -160,19 +150,6 @@ const initials = (name: string) =>
     line-height: 1;
     /* White, not gold: a gold year vanishes on a gold or yellow club. */
     color: var(--color-white);
-  }
-  .hr-banner__logo {
-    width: 44px;
-    height: 44px;
-    object-fit: contain;
-  }
-  .hr-banner__logo--blank {
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--color-white) 18%, transparent);
-    font-weight: var(--font-weight-bold);
-    font-size: var(--font-size-sm);
   }
   .hr-banner__name {
     font-size: var(--font-size-xs);

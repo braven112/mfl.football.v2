@@ -13,6 +13,7 @@ import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
 import PlayerCell from '../PlayerCell.astro';
 import HistoryTabs from './HistoryTabs.astro';
+import TeamLogo from '../TeamLogo.astro';
 import { getLeagueBySlug } from '../../../config/leagues';
 import type { CanonicalLeagueSlug } from '../../../config/leagues';
 import type { LeagueSlug } from '../../../types/nav';
@@ -74,13 +75,6 @@ const teamStyle = (f: string) => {
   return `--ab-a: ${pair.primary}; --ab-b: ${pair.secondary}`;
 };
 const span = (p: any) => (p.firstYear === p.lastYear ? `${p.firstYear}` : `${p.firstYear}–${p.lastYear}`);
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('');
 const anyWhole = rows.some((t) => t.wholeFranchise);
 ---
 
@@ -132,11 +126,7 @@ const anyWhole = rows.some((t) => t.wholeFranchise);
               >
                 <summary class="ab-team__row">
                   <span class="ab-team__rank">{t.rank ?? '–'}</span>
-                  {t.icon ? (
-                    <img class="ab-team__logo" src={t.icon} alt="" width="40" height="40" loading="lazy" />
-                  ) : (
-                    <span class="ab-team__logo ab-team__logo--blank" aria-hidden="true">{initials(t.name)}</span>
-                  )}
+                  <TeamLogo icon={t.icon} name={t.name} size={40} />
                   <span class="ab-team__body">
                     <span class="ab-team__name">{t.name}</span>
                     <span class="ab-team__sub">
@@ -313,19 +303,6 @@ const anyWhole = rows.some((t) => t.wholeFranchise);
     line-height: 1;
     text-align: center;
     font-variant-numeric: tabular-nums;
-  }
-  .ab-team__logo {
-    width: 40px;
-    height: 40px;
-    object-fit: contain;
-  }
-  .ab-team__logo--blank {
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--history-gold-wash);
-    font-size: var(--font-size-xs);
-    font-weight: var(--font-weight-bold);
   }
   .ab-team__body {
     display: flex;
