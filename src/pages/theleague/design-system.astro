@@ -8,20 +8,21 @@ import ThinkingDots from '../../components/shared/loading/ThinkingDots.astro';
 import BrandedLoader from '../../components/shared/loading/BrandedLoader.astro';
 import EmptyState from '../../components/shared/states/EmptyState.astro';
 import ErrorState from '../../components/shared/states/ErrorState.astro';
+import { resolveCutoutUrl } from '../../utils/player-photo';
 import '../../styles/player-cell.css';
 
 export const prerender = false;
 
 // Sample players for the lockup demos
 const samplePlayers = [
-  { name: 'Patrick Mahomes', position: 'QB', nflTeam: 'KC', headshot: 'https://a.espncdn.com/i/headshots/nfl/players/full/3139477.png', espnId: '3139477', id: '13116' },
-  { name: "Ja'Marr Chase", position: 'WR', nflTeam: 'CIN', headshot: 'https://a.espncdn.com/i/headshots/nfl/players/full/4362628.png', espnId: '4362628', id: '15281' },
-  { name: 'Justin Jefferson', position: 'WR', nflTeam: 'MIN', headshot: 'https://a.espncdn.com/i/headshots/nfl/players/full/4262921.png', espnId: '4262921', id: '14836' },
-  { name: 'Travis Kelce', position: 'TE', nflTeam: 'KC', headshot: 'https://a.espncdn.com/i/headshots/nfl/players/full/15847.png', espnId: '15847', id: '11244' },
-  { name: 'Christian McCaffrey', position: 'RB', nflTeam: 'SF', headshot: 'https://a.espncdn.com/i/headshots/nfl/players/full/3117251.png', espnId: '3117251', id: '13128' },
+  { name: 'Patrick Mahomes', position: 'QB', nflTeam: 'KC', espnId: '3139477', id: '13116' },
+  { name: "Ja'Marr Chase", position: 'WR', nflTeam: 'CIN', espnId: '4362628', id: '15281' },
+  { name: 'Justin Jefferson', position: 'WR', nflTeam: 'MIN', espnId: '4262921', id: '14836' },
+  { name: 'Travis Kelce', position: 'TE', nflTeam: 'KC', espnId: '15847', id: '11244' },
+  { name: 'Christian McCaffrey', position: 'RB', nflTeam: 'SF', espnId: '3117251', id: '13128' },
 ];
 
-const defPlayer = { name: 'Bills, Buffalo', position: 'DEF', nflTeam: 'BUF', headshot: '', id: '0151' };
+const defPlayer = { name: 'Bills, Buffalo', nflTeam: 'BUF', id: '0151' };
 ---
 
 <TheLeagueLayout title="Design System | The League">
@@ -382,7 +383,7 @@ const defPlayer = { name: 'Bills, Buffalo', position: 'DEF', nflTeam: 'BUF', hea
             <div class="ds-player-list__item">
               <PlayerCell
                 name={player.name}
-                headshot={player.headshot}
+                espnId={player.espnId}
                 position={player.position}
                 nflTeam={player.nflTeam}
               />
@@ -400,7 +401,7 @@ const defPlayer = { name: 'Bills, Buffalo', position: 'DEF', nflTeam: 'BUF', hea
             <div class="ds-player-list__item">
               <PlayerCell
                 name={player.name}
-                headshot={player.headshot}
+                espnId={player.espnId}
                 position={player.position}
                 nflTeam={player.nflTeam}
                 size="compact"
@@ -418,8 +419,7 @@ const defPlayer = { name: 'Bills, Buffalo', position: 'DEF', nflTeam: 'BUF', hea
           <div class="ds-player-list__item">
             <PlayerCell
               name={defPlayer.name}
-              headshot={defPlayer.headshot}
-              position={defPlayer.position}
+              position="DEF"
               nflTeam={defPlayer.nflTeam}
             />
           </div>
@@ -450,7 +450,7 @@ const defPlayer = { name: 'Bills, Buffalo', position: 'DEF', nflTeam: 'BUF', hea
             <tbody>
               <tr>
                 <td>
-                  <PlayerCell name="Patrick Mahomes" headshot="https://a.espncdn.com/i/headshots/nfl/players/full/3139477.png" position="QB" nflTeam="KC" size="compact" />
+                  <PlayerCell name="Patrick Mahomes" espnId="3139477" position="QB" nflTeam="KC" size="compact" />
                 </td>
                 <td>QB</td>
                 <td class="ds-tabular">$5,082,000</td>
@@ -460,7 +460,7 @@ const defPlayer = { name: 'Bills, Buffalo', position: 'DEF', nflTeam: 'BUF', hea
               </tr>
               <tr>
                 <td>
-                  <PlayerCell name="Ja'Marr Chase" headshot="https://a.espncdn.com/i/headshots/nfl/players/full/4362628.png" position="WR" nflTeam="CIN" size="compact" />
+                  <PlayerCell name="Ja'Marr Chase" espnId="4362628" position="WR" nflTeam="CIN" size="compact" />
                 </td>
                 <td>WR</td>
                 <td class="ds-tabular">$3,850,000</td>
@@ -470,7 +470,7 @@ const defPlayer = { name: 'Bills, Buffalo', position: 'DEF', nflTeam: 'BUF', hea
               </tr>
               <tr>
                 <td>
-                  <PlayerCell name="Justin Jefferson" headshot="https://a.espncdn.com/i/headshots/nfl/players/full/4262921.png" position="WR" nflTeam="MIN" size="compact" />
+                  <PlayerCell name="Justin Jefferson" espnId="4262921" position="WR" nflTeam="MIN" size="compact" />
                 </td>
                 <td>WR</td>
                 <td class="ds-tabular">$4,100,000</td>
@@ -480,7 +480,7 @@ const defPlayer = { name: 'Bills, Buffalo', position: 'DEF', nflTeam: 'BUF', hea
               </tr>
               <tr>
                 <td>
-                  <PlayerCell name="Travis Kelce" headshot="https://a.espncdn.com/i/headshots/nfl/players/full/15847.png" position="TE" nflTeam="KC" size="compact" />
+                  <PlayerCell name="Travis Kelce" espnId="15847" position="TE" nflTeam="KC" size="compact" />
                 </td>
                 <td>TE</td>
                 <td class="ds-tabular">$2,200,000</td>
@@ -490,7 +490,7 @@ const defPlayer = { name: 'Bills, Buffalo', position: 'DEF', nflTeam: 'BUF', hea
               </tr>
               <tr>
                 <td>
-                  <PlayerCell name="Christian McCaffrey" headshot="https://a.espncdn.com/i/headshots/nfl/players/full/3117251.png" position="RB" nflTeam="SF" size="compact" />
+                  <PlayerCell name="Christian McCaffrey" espnId="3117251" position="RB" nflTeam="SF" size="compact" />
                 </td>
                 <td>RB</td>
                 <td class="ds-tabular">$3,600,000</td>
@@ -874,7 +874,7 @@ const defPlayer = { name: 'Bills, Buffalo', position: 'DEF', nflTeam: 'BUF', hea
         <div class="ui-card ds-profile-card">
           <div class="ds-profile-hero">
             <div class="ds-profile-avatar">
-              <img src="https://a.espncdn.com/i/headshots/nfl/players/full/3139477.png" alt="Patrick Mahomes headshot" />
+              <img src={resolveCutoutUrl(samplePlayers[0])!} alt="Patrick Mahomes headshot" />
             </div>
             <div class="ds-profile-identity">
               <div class="ds-profile-name-row">

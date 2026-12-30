@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { getCollegeHeadshot } from '../../../constants/roster-constants';
+import { collegeCutout } from '../../../utils/player-photo';
 import {
   isSplashCutoutEligible,
   resolveSplashColors,
@@ -72,12 +72,7 @@ function SplashCard({ item, onDone }: { item: PickSplashItem; onDone: (id: strin
 
   // 404 cascade stays inside espncdn: NFL cutout → college cutout → no cutout.
   // Never falls to the MFL JPG — baked backgrounds break the composite.
-  const handleCutoutError = useCallback(() => {
-    setCutoutSrc((current) => {
-      const college = player?.espnId ? getCollegeHeadshot(player.espnId) : null;
-      return college && college !== current ? college : null;
-    });
-  }, [player]);
+  const handleCutoutError = useCallback(() => setCutoutSrc(collegeCutout), []);
 
   const hideCrest = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
     e.currentTarget.style.display = 'none';

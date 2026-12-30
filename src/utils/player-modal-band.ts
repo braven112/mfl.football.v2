@@ -42,7 +42,7 @@ import { getNflTeamColors, getNflTeamNickname, hexToRgba, mixHex } from './nfl-t
 import { normalizeTeamCode } from './nfl-logo';
 import type { FranchiseBandBrand, FranchiseBandBrandMap } from './franchise-band-brand';
 import { pickBrandHue } from './franchise-hue';
-import { isEspnCdnUrl } from './espn-cdn';
+import { resolveCutoutUrl } from './player-photo';
 
 /** Element id of the JSON island written by `FranchiseBandBrands.astro`. */
 export const FRANCHISE_BAND_BRANDS_ID = 'franchise-band-brands';
@@ -62,25 +62,6 @@ export interface BandOptions {
   accent?: string;
   /** Override the ghost wordmark (defaults to "POS NICKNAME") */
   ghost?: string;
-}
-
-/**
- * Resolve the transparent-cutout URL for a player, or null when the band
- * must stay gradient-only (DEF, or no ESPN source available).
- */
-export function resolveCutoutUrl(player: BandPlayer): string | null {
-  if ((player.position || '').toUpperCase() === 'DEF') return null;
-  const shot = player.headshot || '';
-  if (shot) {
-    // A caller-resolved headshot is authoritative: when it isn't an ESPN CDN
-    // URL (e.g. the roster avatar already fell back to the MFL JPG after an
-    // ESPN 404), don't re-derive the known-bad ESPN URL from espnId.
-    return isEspnCdnUrl(shot) ? shot : null;
-  }
-  if (player.espnId) {
-    return `https://a.espncdn.com/i/headshots/nfl/players/full/${player.espnId}.png`;
-  }
-  return null;
 }
 
 /**

@@ -27,10 +27,9 @@ import {
 import { getCurrentLeagueYear } from '../../../utils/league-year';
 import { chooseTeamName } from '../../../utils/team-names';
 import { calculatePlayerCapHitByYear } from '../../../utils/trade-calculations';
-import { getPlayerHeadshot, getNflLogoUrl } from '../../../constants/roster-constants';
+import { getNflLogoUrl } from '../../../constants/roster-constants';
 import { normalizeTeamCode } from '../../../utils/nfl-logo';
 import { getPlayerMap } from '../../../utils/player-map';
-import espnCollegeIds from '../../../../data/theleague/espn-college-ids.json';
 import { getAuthUser, isCommissionerOrAdmin, franchiseIdForLeague } from '../../../utils/auth';
 import { getLeagueBySlug } from '../../../config/leagues';
 import { listLeagueData, loadLeagueData } from '../../../utils/league-data';
@@ -318,7 +317,7 @@ const teams = franchises.map((franchise: any) => {
       status,
       normalizedStatus: norm,
       nflTeam,
-      headshot: identity?.headshot ?? getPlayerHeadshot(rp.id, pData?.espn_id || (espnCollegeIds as any).players?.[rp.id]?.espnCollegeId),
+      headshot: identity?.headshot ?? '',
       nflLogo: getNflLogoUrl(nflTeam),
       isRookie: contractInfo.startsWith('R'),
       isFranchiseTagged: contractInfo === 'F',

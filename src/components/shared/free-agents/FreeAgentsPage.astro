@@ -33,9 +33,12 @@ import PlayerDetailsModal from '../PlayerDetailsModal.astro';
 import { loadWeeklyPlayerResults, preloadWeeklyPlayerResults } from '../../../utils/weekly-player-results-feed';
 import { listLeagueData, loadLeagueData } from '../../../utils/league-data';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
+import PlayerPhotoClient from '../PlayerPhotoClient.astro';
+import { buildCutoutOnerror, resolveCutoutUrl } from '../../../utils/player-photo';
+import { getPlayerMap } from '../../../utils/player-map';
 import { getLeagueBySlug, leagueClock, type CanonicalLeagueSlug } from '../../../config/leagues';
 import { NFL_LOGO_ONERROR, NFL_LOGO_ONLOAD, COLLEGE_LOGO_ONERROR, COLLEGE_LOGO_ONLOAD, positionOrder } from '../../../constants/roster-constants';
-import { NO_HEADSHOT_SILHOUETTE, getPlayerAvatarBackground, getPlayerAvatarBorder, getPlayerAvatarRing, getPlayerAvatarRingDark, getPlayerAvatarStyleMaps } from '../../../utils/nfl-team-colors';
+import { getPlayerAvatarBackground, getPlayerAvatarBorder, getPlayerAvatarRing, getPlayerAvatarRingDark, getPlayerAvatarStyleMaps } from '../../../utils/nfl-team-colors';
 import '../../../styles/player-cell.css';
 import '../../../styles/ranking-columns.css';
 import '../../../styles/snap-columns.css';
@@ -52,7 +55,7 @@ import { claimVerb as claimVerbFor } from '../../../utils/claim-context';
 import { readWaiverSortOrder } from '../../../utils/waiver-order';
 import { resolveWaiverWindow, describeWaiverWindow, waiverWindowShortLabel } from '../../../utils/waiver-window';
 import { readViewerClock } from '../../../utils/viewer-preferences-page';
-import { getLeagueYearForSlug, getTestDateFromSearchParams } from '../../../utils/league-year';
+import { getCurrentLeagueYear, getLeagueYearForSlug, getTestDateFromSearchParams } from '../../../utils/league-year';
 import { resolveSnapCounts } from '../../../utils/snap-count-season.mjs';
 import WaiverClaimsPanel from '../../../components/shared/WaiverClaimsPanel.astro';
 import WaiverPriorityModal from '../../../components/shared/WaiverPriorityModal.astro';
@@ -145,7 +148,6 @@ const {
 // League registry entry — single lookup serves the MFL photo host and the
 // league id; never hardcode either (CLAUDE.md league-constants rule).
 const league = getLeagueBySlug(leagueSlug)!;
-const mflHost = league.mflHost;
 const freeAgentsData = snapshotProp as FaSnapshot & Record<string, any>;
 
 // ── Derived free-agent snapshot ──
@@ -219,14 +221,17 @@ const faWeekContext = await loadFreeAgentWeekContext(getTestDateFromSearchParams
 // `lockedConfs` lists the conferences in which MFL has this player locked. It
 // is per conference because availability is: locked in the AL can mean held
 // in the NL. Only set when non-empty, so ~800 unlocked rows ship nothing extra.
-const players = lockedPlayers
-  ? liveView.players.map((p) => {
-      const lockedConfs = Object.entries(lockedPlayers)
-        .filter(([, ids]) => ids.has(p.id))
-        .map(([conf]) => conf);
-      return lockedConfs.length ? { ...p, lockedConfs } : p;
-    })
-  : liveView.players;
+const playerMap = getPlayerMap(getCurrentLeagueYear());
+const players = liveView.players.map((p) => {
+  const lockedConfs = Object.entries(lockedPlayers ?? {})
+    .filter(([, ids]) => ids.has(p.id))
+    .map(([conf]) => conf);
+  return {
+    ...p,
+    espnId: playerMap.get(p.id)?.espnId ?? p.espnId,
+    ...(lockedConfs.length ? { lockedConfs } : {}),
+  };
+});
 const nflTeamsList = freeAgentsData.nflTeamsList as string[];
 const hasProjected = freeAgentsData.hasProjected;
 const hasSeasonPts = freeAgentsData.hasSeasonPts;
@@ -412,28 +417,13 @@ const topFaLogo = topFa && topFa.team && topFa.team.indexOf('FA') !== 0
 // (offensive player with no espnId, or an unmapped DEF) we hide the foreground
 // headshot rather than falling back to an MFL photo. Falls back to the logo
 // (already loaded as the watermark) rather than '' so we never emit <img src="">.
-const topFaHasHeadshot = topFa
-  ? (topFaIsDef ? !!topFaDefStar?.espnId : !!topFa.espnId)
-  : false;
-const topFaHead = topFa
-  ? (topFaIsDef
-      ? (topFaDefStar
-          ? `https://a.espncdn.com/i/headshots/nfl/players/full/${topFaDefStar.espnId}.png`
-          : topFaLogo)
-      : (topFa.espnId
-          ? `https://a.espncdn.com/i/headshots/nfl/players/full/${topFa.espnId}.png`
-          : topFaLogo))
-  : topFaLogo;
-// Initial (pre-hydration) error handler for the eager hero headshot: the image
-// starts fetching before client JS attaches its handler, so mirror the client's
-// hero-only fallback here — try the ESPN college headshot, then hide — so an ESPN
-// 404 never flashes a broken image in the first viewport. Only emitted when we're
-// showing an ESPN headshot (topFaHasHeadshot). espnId is a numeric MFL/ESPN id.
-const topFaHeadEspnIdRaw = topFaHasHeadshot ? (topFaIsDef ? topFaDefStar?.espnId : topFa?.espnId) : null;
-const topFaHeadEspnId = topFaHeadEspnIdRaw && /^\d+$/.test(String(topFaHeadEspnIdRaw)) ? String(topFaHeadEspnIdRaw) : null;
-const topFaHeadOnerror = topFaHeadEspnId
-  ? `this.onerror=function(){this.onerror=null;this.style.visibility='hidden'};this.src='https://a.espncdn.com/i/headshots/college-football/players/full/${topFaHeadEspnId}.png'`
-  : undefined;
+const topFaCutout = topFaIsDef
+  ? resolveCutoutUrl({ espnId: topFaDefStar?.espnId })
+  : resolveCutoutUrl(topFa && playerMap.get(topFa.id));
+const topFaHasHeadshot = !!topFaCutout;
+const topFaHead = topFaCutout ?? topFaLogo;
+// The eager hero photo can 404 before the client script attaches its handler.
+const topFaHeadOnerror = topFaCutout ? buildCutoutOnerror(topFaCutout) : undefined;
 
 // Snap counts ride along on the row the client builder renders. The row's own
 // `games` is a DIFFERENT number — fantasy games, counted once per conference,
@@ -473,13 +463,6 @@ const nflAvatarBgJson = JSON.stringify(nflAvatarBg);
 const nflAvatarBorderJson = JSON.stringify(nflAvatarBorder);
 const nflAvatarRingJson = JSON.stringify(nflAvatarRing);
 const nflAvatarRingDarkJson = JSON.stringify(nflAvatarRingDark);
-// No-headshot fallback for the client row renderer, replacing MFL's white-disc
-// "no photo available" image. The SILHOUETTE variant, not the baked-in one:
-// every row here paints --player-avatar-bg on its own chip (getAvatarBg below),
-// so the gradient is already there and one shared string does the job — the
-// team-keyed map inlined 42 KB of data URIs into this page for no visible
-// difference. See NO_HEADSHOT_SILHOUETTE in utils/nfl-team-colors.
-const noHeadshot = NO_HEADSHOT_SILHOUETTE;
 
 // The league's own fantasy positions (the snapshot derives them from
 // league.starters), in the shared display order; a snapshot from before the
@@ -978,7 +961,8 @@ const spriteUrl = spriteUrlFor(Astro.url);
   ></script>
 </TheLeagueLayout>
 
-<script define:vars={{ snapSeasonLabel, byeWeeksJson, playerDataJson, hasProjected, hasSeasonPts, hasAdp, hasSnapCounts, defaultSort, defaultDir, mflHost, defSpotlightJson, conferenceMetaJson, activeConfIdJson, nflAvatarBgJson, nflAvatarBorderJson, nflAvatarBgFallback, nflAvatarBorderFallback, nflAvatarRingJson, nflAvatarRingFallback, nflAvatarRingDarkJson, nflAvatarRingDarkFallback, noHeadshot, logoOnerror: NFL_LOGO_ONERROR, collegeLogoOnerror: COLLEGE_LOGO_ONERROR, collegeLogoOnload: COLLEGE_LOGO_ONLOAD, viewModeKey, claimPoolJson, leagueSlugForGate, primetimeJson }}>
+<PlayerPhotoClient />
+<script define:vars={{ snapSeasonLabel, byeWeeksJson, playerDataJson, hasProjected, hasSeasonPts, hasAdp, hasSnapCounts, defaultSort, defaultDir, defSpotlightJson, conferenceMetaJson, activeConfIdJson, nflAvatarBgJson, nflAvatarBorderJson, nflAvatarBgFallback, nflAvatarBorderFallback, nflAvatarRingJson, nflAvatarRingFallback, nflAvatarRingDarkJson, nflAvatarRingDarkFallback, logoOnerror: NFL_LOGO_ONERROR, collegeLogoOnerror: COLLEGE_LOGO_ONERROR, collegeLogoOnload: COLLEGE_LOGO_ONLOAD, viewModeKey, claimPoolJson, leagueSlugForGate, primetimeJson }}>
   const players = JSON.parse(playerDataJson);
   // Primetime's extra columns (null under Editorial): next game by team,
   // league-wide adds in the last week by player id, and the pool count.
@@ -1068,42 +1052,12 @@ const spriteUrl = spriteUrlFor(Astro.url);
   let filtersOpen = false;
 
   // ── Helpers ──
-  function getHeadshotUrl(playerId, espnId) {
-    if (espnId) return `https://a.espncdn.com/i/headshots/nfl/players/full/${espnId}.png`;
-    return `https://${mflHost}/player_photos_big_2014/${playerId}_thumb.jpg`;
-  }
   function getNflLogo(team) {
     // 'FA' / 'FA*' (conditional free agent) have no crest — use the shield.
     if (!team || team.indexOf('FA') === 0) return '/assets/nfl-logos/NFL.svg';
     return `/assets/nfl-logos/${team}.svg`;
   }
 
-  function buildOnerror(mflId, espnId) {
-    const defaultHeadshot = noHeadshot;
-    const college = espnId ? `https://a.espncdn.com/i/headshots/college-football/players/full/${espnId}.png` : null;
-    const mfl = mflId ? `https://${mflHost}/player_photos_big_2014/${mflId}_thumb.jpg` : null;
-    if (college && mfl) {
-      return `this.onerror=function(){this.onerror=function(){this.onerror=null;this.src='${defaultHeadshot}'};this.src='${mfl}'};this.src='${college}'`;
-    }
-    if (college) {
-      return `this.onerror=function(){this.onerror=null;this.src='${defaultHeadshot}'};this.src='${college}'`;
-    }
-    return `this.onerror=null;this.src='${defaultHeadshot}'`;
-  }
-  // Hero-only onerror: the spotlight shows ESPN images exclusively. If the NFL
-  // headshot 404s we try the ESPN college headshot (still an ESPN image), then
-  // HIDE the foreground rather than falling back to the MFL photo / "no photo"
-  // placeholder the table rows use.
-  function buildHeroOnerror(espnId) {
-    // espnId is a numeric MFL/ESPN id; enforce that before splicing it into the
-    // inline handler string so nothing unexpected can break out of the literal.
-    const safe = /^\d+$/.test(String(espnId)) ? String(espnId) : null;
-    const college = safe ? `https://a.espncdn.com/i/headshots/college-football/players/full/${safe}.png` : null;
-    if (college) {
-      return `this.onerror=function(){this.onerror=null;this.style.visibility='hidden'};this.src='${college}'`;
-    }
-    return `this.onerror=null;this.style.visibility='hidden'`;
-  }
   function escapeAttr(s) {
     return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
@@ -1189,8 +1143,8 @@ const spriteUrl = spriteUrlFor(Astro.url);
     if (spotlightHeadEl) {
       spotlightHeadEl.onerror = null;
       spotlightHeadEl.style.visibility = '';
-      spotlightHeadEl.setAttribute('onerror', buildHeroOnerror(player.espnId));
-      spotlightHeadEl.src = getHeadshotUrl(null, player.espnId);
+      spotlightHeadEl.setAttribute('onerror', window.playerPhoto.cutoutOnerror(null, player.espnId));
+      spotlightHeadEl.src = window.playerPhoto.src(null, player.espnId);
       spotlightHeadEl.style.animation = 'none';
       // eslint-disable-next-line no-unused-expressions
       spotlightHeadEl.offsetHeight; // force reflow so the animation restarts
@@ -1275,8 +1229,8 @@ const spriteUrl = spriteUrlFor(Astro.url);
         // Offensive player with an ESPN headshot → show it (hero-only onerror
         // hides the foreground if the ESPN image 404s, never falls back to MFL).
         spotlightHeadEl.style.visibility = '';
-        spotlightHeadEl.setAttribute('onerror', buildHeroOnerror(p.espnId));
-        spotlightHeadEl.src = `https://a.espncdn.com/i/headshots/nfl/players/full/${p.espnId}.png`;
+        spotlightHeadEl.setAttribute('onerror', window.playerPhoto.cutoutOnerror(null, p.espnId));
+        spotlightHeadEl.src = window.playerPhoto.src(p.id, p.espnId);
       } else {
         // No ESPN image → keep the spotlight headshot hidden (no MFL/placeholder).
         spotlightHeadEl.removeAttribute('onerror');
@@ -1596,7 +1550,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
       const p = pageData[i];
       const rank = i + 1;
       const isDef = p.position === 'DEF';
-      const headshot = isDef ? getNflLogo(p.team) : getHeadshotUrl(p.id, p.espnId);
+      const headshot = isDef ? getNflLogo(p.team) : window.playerPhoto.src(p.id, p.espnId);
       const logo = getNflLogo(p.team);
       const posLabel = p.position === 'PK' ? 'K' : p.position;
       const rosteredForView = isRosteredForView(p);
@@ -1653,7 +1607,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
         <td class="cell-player">
           <div class="player-cell">
             <div class="player-cell__avatar${isDef ? ' player-cell__avatar--def' : ''}"${isDef ? '' : getAvatarStyle(p.team)}>
-              <img src="${headshot}" alt="" loading="lazy" decoding="async" onerror="${isDef ? escapeAttr(logoOnerror) : escapeAttr(buildOnerror(p.id, p.espnId))}" />
+              <img src="${headshot}" alt="" loading="lazy" decoding="async" onerror="${isDef ? escapeAttr(logoOnerror) : escapeAttr(window.playerPhoto.onerror(p.id, p.espnId))}" />
             </div>
             <div class="player-cell__info">
               <strong class="player-cell__name player-cell__name--clickable" data-player-modal="${modalJson}" tabindex="0" role="button">${escapeAttr(p.name)}${lockMark}${rosteredDot}${watchMark}</strong>

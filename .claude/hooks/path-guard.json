@@ -1476,7 +1476,8 @@
       ],
       "note": "A player's photo comes from getPlayerMap(year).headshot, drawn by PlayerCell. Never build a photo URL in a page. See docs/claude/rules/theming-and-assets.md \"Player photos have one source\".",
       "tests": [
-        "tests/player-photo-guard.test.ts"
+        "tests/player-photo-guard.test.ts",
+        "tests/player-photo.test.ts"
       ]
     },
     {

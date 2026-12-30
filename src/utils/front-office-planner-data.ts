@@ -34,7 +34,7 @@ import collegeLogos from '../data/college-logos.json';
 import espnCollegeIds from '../../data/theleague/espn-college-ids.json';
 import { getPlayerMap, preloadPlayerIdentity } from './player-map';
 import { leagueFeedPath, loadLeagueData } from './league-data';
-import { getPlayerHeadshot, divisionOrder } from '../constants/roster-constants';
+import { divisionOrder } from '../constants/roster-constants';
 import { getCachedRosters } from './mfl-roster-cache';
 import { getCachedRecentTransactions, mergeTransactionRows } from './mfl-transactions-cache';
 import { getLeagueBySlug } from '../config/leagues';
@@ -317,10 +317,8 @@ export async function buildFrontOfficePlannerData(selectedTeamId: string): Promi
     // leaving it out would look identical and mean nothing.
     ytdPointsByPlayer: new Map<string, number>(),
     espnCollegeIds,
-    // buildSeasonPayloadShared's JSDoc-inferred context type wants a
-    // 2-arg (mflId, espnId) shape; the real getPlayerHeadshot also takes an
-    // optional teamCode third arg. Adapt rather than widen the shared type.
-    getPlayerHeadshot: (mflId?: string, espnId?: string | null) => getPlayerHeadshot(mflId, espnId ?? undefined),
+    // Every rosterable player is in the identity map above, which has his photo.
+    getPlayerHeadshot: () => '',
     getCollegeAssets,
     mflInjuryData: {},
     recordsBySeason: {},
@@ -510,9 +508,7 @@ export async function buildFrontOfficePlannerData(selectedTeamId: string): Promi
       for (const fa of need.topFreeAgents) {
         const faIdentity = faPlayerIdentityMap.get(fa.id);
         const feedPlayer = faPlayerFeed[fa.id];
-        fa.headshot =
-          faIdentity?.headshot ??
-          getPlayerHeadshot(fa.id, feedPlayer?.espn_id || (espnCollegeIds as any).players?.[fa.id]?.espnCollegeId);
+        fa.headshot = faIdentity?.headshot ?? '';
         if (feedPlayer?.birthdate) fa.birthdate = Number(feedPlayer.birthdate);
       }
     }

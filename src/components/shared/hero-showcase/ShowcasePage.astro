@@ -25,6 +25,7 @@ import CompositePanelBoard from '../CompositePanelBoard.astro';
 import { resolveHeroCrest, resolveHeroFranchiseSkin } from '../../../utils/hero-crest';
 import { getLeagueTeamBrands } from '../../../utils/league-team-brands';
 import { getNflTeamColors } from '../../../utils/nfl-team-colors';
+import { resolveCutoutUrl } from '../../../utils/player-photo';
 import type { HeroModel } from '../../../utils/hero-casting';
 import type { ShowcaseContent, ShowcaseBlock, ShowcaseGalleryCard } from '../../../types/hero-showcase';
 import '../../../styles/hero-showcase.css';
@@ -46,16 +47,13 @@ const paletteVars = [
   `--hcp-card-glow-dark: ${p.cardGlowDark}`,
 ].join('; ');
 
-const headshot = (espnId: string) =>
-  `https://a.espncdn.com/i/headshots/nfl/players/full/${espnId}.png`;
-
 /** A gallery model in the shape the live shell consumes. */
 const toModel = (m: NonNullable<ShowcaseGalleryCard['model']>): HeroModel => ({
   mflId: m.espnId,
   name: m.name,
   position: m.pos,
   nflTeam: m.code,
-  headshot: headshot(m.espnId),
+  headshot: resolveCutoutUrl(m)!,
   descriptor: m.descriptor,
 });
 
@@ -92,7 +90,7 @@ const toPanels = (g: ShowcaseGalleryCard) =>
       name: panel.name,
       position: panel.position,
       nflTeam: panel.nflTeam,
-      headshot: headshot(panel.espnId),
+      headshot: resolveCutoutUrl(panel)!,
       descriptor: panel.badge,
     } satisfies HeroModel,
     badge: panel.badge,

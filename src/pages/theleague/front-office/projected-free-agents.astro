@@ -23,9 +23,10 @@ import { parsePlayerWeekScores } from '../../../utils/player-week-scores.mjs';
 import { resolveStatsSeasonYear, parseYtdPlayerScores } from '../../../utils/stats-season.mjs';
 import { getCachedRosters } from '../../../utils/mfl-roster-cache';
 import { chooseTeamName } from '../../../utils/team-names';
-import { NO_HEADSHOT_SILHOUETTE, getPlayerAvatarBackground, getPlayerAvatarBorder, getPlayerAvatarRing, getPlayerAvatarRingDark, getPlayerAvatarStyleMaps } from '../../../utils/nfl-team-colors';
+import { getPlayerAvatarBackground, getPlayerAvatarBorder, getPlayerAvatarRing, getPlayerAvatarRingDark, getPlayerAvatarStyleMaps } from '../../../utils/nfl-team-colors';
 import '../../../styles/player-cell.css';
 import leagueConfig from '../../../data/theleague.config.json';
+import PlayerPhotoClient from '../../../components/shared/PlayerPhotoClient.astro';
 import { getLeagueBySlug } from '../../../config/leagues';
 import { loadLeagueData } from '../../../utils/league-data';
 
@@ -35,7 +36,6 @@ const currentYear = getCurrentLeagueYear();
 // games played until kickoff. This turns over on the league's start day, NFL
 // week 1 — same rule, same function, as the two Free Agents pages.
 const statsSeasonYear = resolveStatsSeasonYear();
-const mflHost = getLeagueBySlug('theleague')!.mflHost;
 
 // ── Load MFL data feeds ──
 // Read through the league-data loader (never bundled into the function), and
@@ -239,16 +239,12 @@ function buildPlayerRow(
 
   const fInfo = franchiseMap.get(franchiseId);
 
-  const headshot = identity?.headshot ?? (info.espn_id
-    ? `https://a.espncdn.com/i/headshots/nfl/players/full/${info.espn_id}.png`
-    : `https://${mflHost}/player_photos_big_2014/${playerId}_thumb.jpg`);
-
   return {
     id: playerId,
     name: displayName,
     position: pos,
     nflTeam: team,
-    headshot,
+    headshot: identity?.headshot ?? '',
     espnId: identity?.espnId ?? info.espn_id ?? null,
     franchiseId,
     franchiseName: fInfo?.nameShort || franchiseId,
@@ -378,13 +374,6 @@ const nflAvatarBgJson = JSON.stringify(nflAvatarBg);
 const nflAvatarBorderJson = JSON.stringify(nflAvatarBorder);
 const nflAvatarRingJson = JSON.stringify(nflAvatarRing);
 const nflAvatarRingDarkJson = JSON.stringify(nflAvatarRingDark);
-// No-headshot fallback for the client row renderer, replacing MFL's white-disc
-// "no photo available" image. The SILHOUETTE variant, not the baked-in one:
-// every row here paints --player-avatar-bg on its own chip (getAvatarBg below),
-// so the gradient is already there and one shared string does the job — the
-// team-keyed map inlined 42 KB of data URIs into this page for no visible
-// difference. See NO_HEADSHOT_SILHOUETTE in utils/nfl-team-colors.
-const noHeadshot = NO_HEADSHOT_SILHOUETTE;
 const franchiseListJson = JSON.stringify(franchiseEntries);
 
 function formatSalary(salary: number): string {
@@ -540,7 +529,8 @@ const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
   ></script>
 </TheLeagueLayout>
 
-<script define:vars={{ playerDataJson, posCountsJson, franchiseListJson, mflHost, nflAvatarBgJson, nflAvatarBorderJson, nflAvatarBgFallback, nflAvatarBorderFallback, nflAvatarRingJson, nflAvatarRingFallback, nflAvatarRingDarkJson, nflAvatarRingDarkFallback, noHeadshot, logoOnerror: NFL_LOGO_ONERROR }}>
+<PlayerPhotoClient />
+<script define:vars={{ playerDataJson, posCountsJson, franchiseListJson, nflAvatarBgJson, nflAvatarBorderJson, nflAvatarBgFallback, nflAvatarBorderFallback, nflAvatarRingJson, nflAvatarRingFallback, nflAvatarRingDarkJson, nflAvatarRingDarkFallback, logoOnerror: NFL_LOGO_ONERROR }}>
   // All data is server-rendered from MFL feeds — not user input.
   // escapeAttr() is applied to all interpolated values for safety.
   const players = JSON.parse(playerDataJson);
@@ -577,18 +567,6 @@ const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
 
 
 
-  function buildOnerror(mflId, espnId) {
-    const defaultHeadshot = noHeadshot;
-    const college = espnId ? 'https://a.espncdn.com/i/headshots/college-football/players/full/' + espnId + '.png' : null;
-    const mfl = mflId ? 'https://' + mflHost + '/player_photos_big_2014/' + mflId + '_thumb.jpg' : null;
-    if (college && mfl) {
-      return "this.onerror=function(){this.onerror=function(){this.onerror=null;this.src='" + defaultHeadshot + "'};this.src='" + mfl + "'};this.src='" + college + "'";
-    }
-    if (college) {
-      return "this.onerror=function(){this.onerror=null;this.src='" + defaultHeadshot + "'};this.src='" + college + "'";
-    }
-    return "this.onerror=null;this.src='" + defaultHeadshot + "'";
-  }
 
   function escapeAttr(s) {
     return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -689,7 +667,7 @@ const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
       + '<td class="cell-player">'
         + '<div class="player-cell">'
           + '<div class="player-cell__avatar' + avatarClass + '"' + (isDef ? '' : getAvatarStyle(p.nflTeam)) + '>'
-            + '<img src="' + escapeAttr(avatarSrc) + '" alt="' + escapeAttr(p.name) + '" loading="lazy" decoding="async" onerror="' + (isDef ? escapeAttr(logoOnerror) : escapeAttr(buildOnerror(p.id, p.espnId))) + '" />'
+            + '<img src="' + escapeAttr(avatarSrc) + '" alt="' + escapeAttr(p.name) + '" loading="lazy" decoding="async" onerror="' + (isDef ? escapeAttr(logoOnerror) : escapeAttr(window.playerPhoto.onerror(p.id, p.espnId))) + '" />'
           + '</div>'
           + '<div class="player-cell__info">'
             + '<strong class="player-cell__name player-cell__name--clickable" data-player-modal="' + modalData + '" title="View player details" tabindex="0" role="button">' + escapeAttr(p.name) + '</strong>'

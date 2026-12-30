@@ -32,7 +32,7 @@ import { ensureContrastOn, ensureFieldOn } from './team-color-contrast';
 import { resolveBroadcastGradient } from './draft-broadcast';
 import { getPlayerMap } from './player-map';
 import { getDefSpotlightPlayers } from '../data/theleague/def-spotlight-players';
-import { getPlayerHeadshot } from '../constants/roster-constants';
+import { resolveCutoutUrl } from './player-photo';
 import { isEspnCdnUrl } from './espn-cdn';
 import { toBroadcastPair } from './draft-broadcast';
 
@@ -162,7 +162,7 @@ export function buildBroadcastDefenseFaces(
       .map((d) => ({
         name: d.name,
         position: d.position ?? '',
-        headshot: getPlayerHeadshot(undefined, d.espnId),
+        headshot: resolveCutoutUrl(d) ?? '',
       }))
       // A cutout or nothing: the figure collapses rather than show a silhouette
       // where a person should be.

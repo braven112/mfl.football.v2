@@ -3,11 +3,17 @@ import TheLeagueLayout from '../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../../components/shared/Breadcrumbs.astro';
 import RelatedReports from '../../components/theleague/RelatedReports.astro';
 import leagueConfig from '../../data/theleague.config.json';
-import { NFL_LOGO_ONERROR, NFL_LOGO_ONLOAD, getNflLogoUrl, getPlayerImageUrl, resolveHeadshotSrc } from '../../constants/roster-constants';
-import { buildNoHeadshotPlaceholder } from '../../utils/nfl-team-colors';
+import { NFL_LOGO_ONERROR, NFL_LOGO_ONLOAD, getNflLogoUrl } from '../../constants/roster-constants';
+import { headshotAttrs } from '../../utils/player-photo';
+import { getGlobalPlayerMap } from '../../utils/player-map';
 import { getCurrentSeasonYear } from '../../utils/league-year';
 import { getTeamIdentityForYear, chooseTeamName } from '../../utils/team-names';
 import { listLeagueData, loadLeagueData } from '../../utils/league-data';
+
+// The all-seasons map: MVPs go back to players no current feed lists.
+const allPlayers = getGlobalPlayerMap();
+const photo = (p: { id: string; team: string }) =>
+  headshotAttrs({ ...allPlayers.get(p.id), mflId: p.id, nflTeam: p.team });
 
 // Every season is read: the MVP table spans the league's whole history.
 const playerModules: Record<string, unknown> = Object.fromEntries(
@@ -78,7 +84,6 @@ for (const [path, mod] of Object.entries(playerModules)) {
         efficiency: points / salary,
         franchiseId: player.franchiseId,
         team: player.team ?? '',
-        headshot: player.headshot ?? getPlayerImageUrl(player.id),
         contractYears,
       };
     })
@@ -193,7 +198,6 @@ for (const [path, mod] of Object.entries(playerModules)) {
         efficiency: points / salary,
         franchiseId: player.franchiseId,
         team: player.team ?? '',
-        headshot: player.headshot ?? getPlayerImageUrl(player.id),
         contractYears,
         positionLabel: positionLabelMap.get(player.position) ?? player.position,
       };
@@ -331,11 +335,10 @@ const getNflLogo = (team: string) => getNflLogoUrl(team);
                               </div>
                               <div class="player-info">
                                 <img
-                                  src={resolveHeadshotSrc(player.headshot, player.team)}
+                                  {...photo(player)}
                                   alt={`${player.name} headshot`}
                                   class="player-headshot"
                                   loading="lazy"
-                                  onerror={`this.onerror=null;this.src='${buildNoHeadshotPlaceholder(player.team)}';`}
                                 />
                                 <div>
                                   <h2 class="player-info__headline">{player.name}</h2>
@@ -402,11 +405,10 @@ const getNflLogo = (team: string) => getNflLogoUrl(team);
                             </div>
                             <div class="player-info">
                               <img
-                                src={resolveHeadshotSrc(player.headshot, player.team)}
+                                {...photo(player)}
                                 alt={`${player.name} headshot`}
                                 class="player-headshot"
                                 loading="lazy"
-                                onerror={`this.onerror=null;this.src='${buildNoHeadshotPlaceholder(player.team)}';`}
                               />
                               <div>
                                 <h2>{player.name}</h2>
@@ -459,11 +461,10 @@ const getNflLogo = (team: string) => getNflLogoUrl(team);
                 </div>
                 <div class="player-info">
                   <img
-                    src={resolveHeadshotSrc(player.headshot, player.team)}
+                    {...photo(player)}
                     alt={`${player.name} headshot`}
                     class="player-headshot"
                     loading="lazy"
-                    onerror={`this.onerror=null;this.src='${buildNoHeadshotPlaceholder(player.team)}';`}
                   />
                   <div>
                     <h2>{player.name}</h2>
@@ -540,11 +541,10 @@ const getNflLogo = (team: string) => getNflLogoUrl(team);
                         </div>
                         <div class="player-info">
                           <img
-                            src={resolveHeadshotSrc(player.headshot, player.team)}
+                            {...photo(player)}
                             alt={`${player.name} headshot`}
                             class="player-headshot"
                             loading="lazy"
-                            onerror={`this.onerror=null;this.src='${buildNoHeadshotPlaceholder(player.team)}';`}
                           />
                           <div>
                             <h2>{player.name}</h2>

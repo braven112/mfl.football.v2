@@ -1,0 +1,23 @@
+---
+/**
+ * `window.playerPhoto` for the pages whose rows are built by a `define:vars`
+ * script, which cannot import. Render it before that script. The strings come
+ * from the same builders the server uses, so there is no second copy.
+ */
+import { TEMPLATE_IDS, clientPhotoTemplates } from '../../utils/player-photo';
+import { NO_HEADSHOT_SILHOUETTE } from '../../utils/nfl-team-colors';
+
+const templates = clientPhotoTemplates(NO_HEADSHOT_SILHOUETTE);
+---
+
+<script define:vars={{ templates, ids: TEMPLATE_IDS }}>
+  const fill = (key) => (mflId, espnId) =>
+    (/^\d+$/.test(String(espnId)) ? templates.espn : templates.mfl)[key]
+      .replaceAll(ids.mfl, String(mflId))
+      .replaceAll(ids.espn, String(espnId));
+  window.playerPhoto = {
+    src: fill('src'),
+    onerror: fill('onerror'),
+    cutoutOnerror: fill('cutoutOnerror'),
+  };
+</script>

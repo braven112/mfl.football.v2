@@ -32,7 +32,7 @@ import type { DraftRoomTeam } from '../types/draft-room';
 import type { BroadcastDefenseFace, BroadcastPlayer } from '../types/draft-broadcast';
 import { isSplashCutoutEligible } from './pick-reveal';
 import { resolveOrigin } from './draft-broadcast';
-import { getCollegeHeadshot, getPlayerHeadshot } from '../constants/roster-constants';
+import { collegeCutout, resolveCutoutUrl } from './player-photo';
 
 /**
  * How many players deep the plan reaches by default.
@@ -140,8 +140,8 @@ export function planBroadcastImages({
       // Rookies only, deliberately. Warming a college fallback for every
       // veteran would roughly double the plan to insure a 404 that does not
       // happen to them; a rookie's NFL headshot missing is the ordinary case.
-      if (player.isRookie && player.espnId) {
-        push(getCollegeHeadshot(player.espnId), () => (cutouts += 1));
+      if (player.isRookie) {
+        push(collegeCutout(player.headshot), () => (cutouts += 1));
       }
     }
     push(resolveOrigin(player).logo, () => (logos += 1));
@@ -153,7 +153,7 @@ export function planBroadcastImages({
   // There are at most 32 pools, which is why the whole thing is affordable.
   for (const pool of Object.values(defenseFaces ?? {})) {
     for (const face of pool) {
-      push(getPlayerHeadshot(undefined, face.espnId), () => (faces += 1));
+      push(resolveCutoutUrl(face), () => (faces += 1));
     }
   }
 

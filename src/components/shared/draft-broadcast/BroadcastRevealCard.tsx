@@ -48,7 +48,7 @@ import {
   resolveBroadcastGradient,
   resolveOrigin,
 } from '../../../utils/draft-broadcast';
-import { getCollegeHeadshot, getPlayerHeadshot } from '../../../constants/roster-constants';
+import { collegeCutout, resolveCutoutUrl } from '../../../utils/player-photo';
 
 interface Props {
   pick: DraftRoomPick;
@@ -108,12 +108,7 @@ export function BroadcastRevealCard({
 
   // 404 cascade stays inside espncdn: NFL cutout → college cutout → no cutout.
   // Never the MFL JPG — its baked-in background ruins the composite.
-  const handleCutoutError = useCallback(() => {
-    setCutoutSrc((current) => {
-      const college = player?.espnId ? getCollegeHeadshot(player.espnId) : null;
-      return college && college !== current ? college : null;
-    });
-  }, [player]);
+  const handleCutoutError = useCallback(() => setCutoutSrc(collegeCutout), []);
 
   const hideOnError = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
     e.currentTarget.style.display = 'none';
@@ -288,7 +283,7 @@ export function BroadcastRevealCard({
             <img
               key={face.espnId}
               className="dbc-reveal__model dbc-reveal__model--def"
-              src={getPlayerHeadshot(undefined, face.espnId)}
+              src={resolveCutoutUrl({ espnId: face.espnId })!}
               alt=""
               decoding="async"
               onError={() => handleFaceError(face.espnId)}

@@ -1954,7 +1954,7 @@ describe('the panels are wired to real data, not decoration', () => {
     }
     // ...and only the shared module builds the cascade.
     const owners = ['BroadcastFace.tsx', 'OnTheClock.tsx', 'BroadcastPanel.tsx'].filter((f) =>
-      /getCollegeHeadshot\s*\(/.test(read(`components/shared/draft-broadcast/${f}`))
+      /headshotChain\s*\(/.test(read(`components/shared/draft-broadcast/${f}`))
     );
     expect(owners).toEqual(['BroadcastFace.tsx']);
   });
