@@ -131,7 +131,7 @@ const legacy = (t: ChampionshipTeam) => {
               const win = m.score >= m.opp ? preview.a : preview.b;
               return (
                 <li>
-                  <span class="cpv-when">{m.year} · Week {m.week}{m.playoff && <b>{m.bracket ?? 'Playoffs'}</b>}</span>
+                  <span class="cpv-when">{m.year} · Week {m.week}{m.playoff && <b>{m.bracket ?? 'Playoffs'}{m.round && m.rounds && m.round < m.rounds ? `, round ${m.round}` : ''}</b>}</span>
                   <span class="cpv-result">
                     <span class="cpv-accent" style={`--cpv-team: ${teamAccentVar(win.franchiseId)}`}>{teamOf(win.franchiseId).short}</span>
                     <span class="mpv-num">{Math.max(m.score, m.opp).toFixed(2)}–{Math.min(m.score, m.opp).toFixed(2)}</span>
