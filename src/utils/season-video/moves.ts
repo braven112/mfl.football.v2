@@ -18,15 +18,11 @@
  *
  * Server only (the week boundaries carry the NFL schedule).
  */
+import { ordinal } from '../ordinal.mjs';
 import { asArray } from '../league-history/mfl-champions';
 import { nflWeekFor } from '../nfl-week-starts.mjs';
 import type { LeagueMoves, LeagueTrade } from './league-recap';
 
-const ordinal = (n: number) => {
-	const s = ['th', 'st', 'nd', 'rd'];
-	const v = n % 100;
-	return n + (s[(v - 20) % 10] || s[v] || s[0]);
-};
 const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 
 function tally(byTeam: LeagueMoves['byTeam'], id: string, kind: 'trades' | 'moves') {

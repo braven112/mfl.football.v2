@@ -107,7 +107,7 @@ describe('buildPhoneLineSpans', () => {
   });
 
   it('carries each value in its own kind of span', () => {
-    expect(html).toContain(`class="rr-ph rr-ph--thru" data-t="thru '28"`);
+    expect(html).toContain(`class="rr-ph rr-ph--thru" data-t="thru &#39;28"`);
     expect(html).toContain('class="rr-ph rr-ph--desig" data-t="RC"');
     expect(html).toContain('class="rr-ph rr-ph--kick" data-t="Sun 10:00 AM PT"');
     expect(html).toContain('class="rr-ph rr-ph--opp" data-t="CLE"');

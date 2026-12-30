@@ -25,17 +25,12 @@
  *   - Every stakes line comes from the bracket feed's own wiring (who the
  *     winner and loser of a game play next), never from a guessed format.
  */
+import { ordinal } from './ordinal.mjs';
 import { bracketKindFromName, isTitleBracket, placementFromName } from './afl-bracket-kind.mjs';
 import { franchiseHistory } from './league-history/franchise.mjs';
 import { headToHeadMeetings } from './league-history/rivalry.mjs';
 
 const arr = (x) => (Array.isArray(x) ? x : x == null ? [] : [x]);
-
-export const ordinal = (n) => {
-  const v = n % 100;
-  const suffix = v >= 11 && v <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th');
-  return `${n}${suffix}`;
-};
 
 /** The section a game belongs to on the page. */
 export const SECTION = /** @type {const} */ ({ title: 'title', pride: 'pride', nit: 'nit' });

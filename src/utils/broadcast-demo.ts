@@ -24,6 +24,7 @@
  *    numbers are fabricated.
  */
 
+import { ordinal } from './ordinal.mjs';
 import type {
   BroadcastLeaguePanel,
   BroadcastLeagueScore,
@@ -264,7 +265,7 @@ export function demoPollAt(input: DemoPollInput): BroadcastPollResponse {
     state: 'in' as const,
     period: Math.min(4, 1 + Math.floor(elapsed / 150_000)),
     clock: '07:31',
-    shortDetail: `07:31 - ${['1st', '2nd', '3rd', '4th'][Math.min(3, Math.floor(elapsed / 150_000))]}`,
+    shortDetail: `07:31 - ${ordinal(Math.min(4, 1 + Math.floor(elapsed / 150_000)))}`,
     situation: inDrive && i === 0
       ? { isRedZone: true, possession: g.home.code, downDistanceText: '1st & Goal at 6', shortDownDistanceText: '1st & Goal', lastPlay: '' }
       : null,

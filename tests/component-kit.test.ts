@@ -19,6 +19,8 @@
  *   3. every element whose class names the component also carries the kit
  *      class, or is a registered fork — a NEW one-off fails here;
  *   4. every registered fork still exists (the registry only shrinks).
+ *
+ * The kits themselves are entries in scripts/lib/ui-patterns.mjs.
  */
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -26,102 +28,19 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { walkFiles } from './helpers/scan-guard';
 import forksJson from './fixtures/component-kit-forks.json';
+import { KITS } from '../scripts/lib/ui-patterns.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p: string) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
 /** Fork registry, keyed by kit: `<file>::<class>` → why it is not on the kit. */
-const forks: Record<Kit['name'], Record<string, string>> = forksJson;
+const forks: Record<(typeof KITS)[number]['name'], Record<string, string>> = forksJson;
 
 const LAYOUTS = [
   'src/layouts/TheLeagueLayout.astro',
   'src/layouts/LoginLayout.astro',
   'src/layouts/SplashLayout.astro',
   'src/layouts/MflAppLayout.astro',
-];
-
-interface Kit {
-  /** Key in component-kit-forks.json. */
-  name: 'badge' | 'card' | 'modal' | 'tabs' | 'tab' | 'table' | 'pill';
-  stylesheet: string;
-  cls: string;
-  /** Kit classes besides `cls` the stylesheet may define (the modal's scrim, the tab bar's tab). */
-  extra?: string[];
-  /** A class name that IS this component (block, or block__element). */
-  pattern: RegExp;
-  /**
-   * Found by what the element IS as well as what it is named: a <dialog>, a
-   * role="tab". Its own first class names it in the fork registry.
-   */
-  isInstance?: (name: string, tag: string) => boolean;
-  /**
-   * Elements that can be this component. A <button> or <a> named `…-pill` is
-   * a control (a filter chip), an <img> named `…__badge` is a crest, a table
-   * cell named `…__badge` is a column — none of them is the kit's badge.
-   */
-  tags: Set<string>;
-}
-
-const KITS: Kit[] = [
-  {
-    name: 'badge',
-    stylesheet: 'src/styles/badge.css',
-    cls: 'ui-badge',
-    pattern: /^[a-z0-9-]+(?:__[a-z0-9-]+)?(?:__|-)(?:badge|pill)$/,
-    tags: new Set(['span', 'div', 'p', 'li', 'strong', 'small', 'em', 'b', 'i', 'abbr', 'time', 'mark']),
-  },
-  {
-    name: 'card',
-    stylesheet: 'src/styles/card.css',
-    cls: 'ui-card',
-    pattern: /^(?:[a-z0-9-]+(?:__[a-z0-9-]+)?(?:__|-))?card$/,
-    tags: new Set(['div', 'article', 'section', 'aside', 'li', 'a', 'figure', 'details']),
-  },
-  {
-    name: 'modal',
-    stylesheet: 'src/styles/modal.css',
-    cls: 'ui-modal',
-    extra: ['ui-scrim'],
-    pattern: /(?!)/,
-    tags: new Set(['dialog', 'div', 'section', 'aside', 'form']),
-    isInstance: (name, tag) =>
-      name === 'dialog' || /\brole=["'{]+(?:alert)?dialog\b/.test(tag) || /\baria-modal=["'{]+true\b/.test(tag),
-  },
-  {
-    name: 'tabs',
-    stylesheet: 'src/styles/tabs.css',
-    cls: 'ui-tabs',
-    extra: ['ui-tab'],
-    pattern: /^[a-z0-9-]+(?:__[a-z0-9-]+)?(?:__|-)(?:tabs|tab-bar|tabbar)$/,
-    tags: new Set(['div', 'nav', 'ul', 'section', 'header']),
-    isInstance: (_name, tag) => /\brole=["'{]+tablist\b/.test(tag),
-  },
-  {
-    name: 'tab',
-    stylesheet: 'src/styles/tabs.css',
-    cls: 'ui-tab',
-    extra: ['ui-tabs'],
-    pattern: /^[a-z0-9-]+(?:__[a-z0-9-]+)?(?:__|-)(?:tab|tab-btn)$/,
-    tags: new Set(['button', 'a', 'li', 'div', 'span']),
-    isInstance: (_name, tag) => /\brole=["'{]+tab["'}\s]/.test(tag),
-  },
-  {
-    name: 'table',
-    stylesheet: 'src/styles/table.css',
-    cls: 'ui-table',
-    pattern: /(?!)/,
-    tags: new Set(['table']),
-    isInstance: () => true,
-  },
-  {
-    name: 'pill',
-    stylesheet: 'src/styles/pill.css',
-    cls: 'ui-pill',
-    extra: ['ui-pills'],
-    // A pill filters or sorts one view (a tab switches between unrelated ones).
-    pattern: /^[a-z0-9-]+(?:__[a-z0-9-]+)?(?:__|-)(?:chip|pill)$/,
-    tags: new Set(['button', 'a']),
-  },
 ];
 
 /** An element wearing ANY kit's class is that kit's instance (a segmented control named `…-tabs`). */
@@ -246,8 +165,8 @@ describe.each(KITS)('component kit: $name', (kit) => {
     expect(
       offenders,
       `Add \`${kit.cls}\` (${kit.stylesheet}) and keep only what differs in your own class — or, if ` +
-        'this one is deliberately its own thing, register it as a fork in ' +
-        'tests/fixtures/component-kit-forks.json with the reason.',
+        "this is one league's or one page's own version, keep it in that league's folder or that page and " +
+        'register it as "Fork: <reason>" in tests/fixtures/component-kit-forks.json.',
     ).toEqual([]);
   });
 

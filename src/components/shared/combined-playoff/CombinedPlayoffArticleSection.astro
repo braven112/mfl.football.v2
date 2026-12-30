@@ -14,6 +14,7 @@
  * renames or places in Team Branding shows the new details on every preview.
  * Phone first: nothing here scrolls sideways.
  */
+import { ordinal } from '../../../utils/ordinal.mjs';
 import type { CanonicalLeagueSlug } from '../../../config/leagues';
 import type { PlayoffRaceVisuals } from '../../../types/schefter';
 import { readHometowns } from '../../../utils/owner-hometowns';
@@ -49,11 +50,6 @@ const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
 /** A Skins split is paid to the cent ($2,000 / 21 = $95.24), never rounded to dollars. */
 const cents = (n: number) => (Number.isInteger(Math.round(n * 100) / 100) ? money(n) : `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 const pts = (n: number) => n.toFixed(2);
-const ordinal = (n: number) => {
-  const v = n % 100;
-  const s = ['th', 'st', 'nd', 'rd'];
-  return n + (s[(v - 20) % 10] || s[v] || s[0]);
-};
 const tierLabel = { leader: 'Division champion', runnerUp: 'Division runner-up', wildCard: 'Wild card' } as const;
 
 const rows = race?.rows ?? [];

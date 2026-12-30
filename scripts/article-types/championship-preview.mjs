@@ -23,7 +23,7 @@ import { unprintedFacts, outOfOrder } from '../article-utils/draft-facts.mjs';
 import { LEAGUES, DEFAULT_LEAGUE_SLUG, leagueUrl } from '../../src/config/leagues-data.mjs';
 import { recordBook } from '../../src/utils/league-history/records.mjs';
 import { buildChampionshipPreview } from '../../src/utils/championship-preview.mjs';
-import { ordinal } from '../../src/utils/playoff-preview.mjs';
+import { ordinal } from '../../src/utils/ordinal.mjs';
 import { plainText } from '../../src/utils/article-paragraphs.mjs';
 
 const MAX_PARAGRAPHS = 2;

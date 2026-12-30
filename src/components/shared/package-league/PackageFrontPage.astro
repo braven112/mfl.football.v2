@@ -15,6 +15,7 @@
  *   recap         the week in the books
  *   transaction   the latest moves, each linking its official record
  */
+import { ordinal } from '../../../utils/ordinal.mjs';
 import FrontHomePage from '../front-page/FrontHomePage.astro';
 import { getLeaguePersona } from '../../../utils/persona-server';
 import { personaLabels } from '../../../utils/persona.mjs';
@@ -113,11 +114,6 @@ const storyAllowed = (page: string) => !league.navLinks || hasPage(page);
 // ── Standings rows by team (MFL order inside each division) ────────────────
 const rowOf = new Map(groups.flatMap((g) => g.rows.map((row) => [row.franchiseId, { row, division: g.division }] as const)));
 const recordOf = (id: string) => rowOf.get(id)?.row.record;
-const ordinal = (n: number) => {
-  const s = ['th', 'st', 'nd', 'rd'];
-  const v = n % 100;
-  return `${n}${s[(v - 20) % 10] ?? s[v] ?? s[0]}`;
-};
 
 // ── The schedule ────────────────────────────────────────────────────────────
 const weeks = parseWeeklySchedule(scheduleFeed) as ParsedWeek[];

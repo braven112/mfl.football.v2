@@ -18,6 +18,7 @@
  * ```
  */
 
+import { escapeHtml } from './escape-html.mjs';
 import type { PlayerModalData } from './player-modal-trigger';
 import { NFL_LOGO_ONERROR, NFL_LOGO_ONLOAD, buildHeadshotOnerror, getNflLogoUrl, getPlayerHeadshot, isPlaceholderHeadshot } from '../constants/roster-constants';
 import { normalizeTeamCode } from './nfl-logo';
@@ -56,29 +57,9 @@ export interface PlayerCellOptions {
   isLogoAvatar?: boolean;
 }
 
-/**
- * Escape a value for interpolation into HTML text or a double-quoted attribute.
- *
- * Exported because this exact body had been re-typed privately in four other
- * `src/utils/*` modules by Sept 2026, and a fifth was about to land with
- * `lineup-bench.ts` — there was no exported one to reach for, which is why
- * there were five. See docs/claude/followups/2026-09-15-html-escape-duplication.md
- * for collapsing the rest; this is the home they should collapse into.
- */
-export function escapeHtml(str: string | null | undefined): string {
-  // Some callers build this from a raw feed player record (e.g. the Cutdown
-  // Plan panel's findAutocutPlayer lookup) where `name` isn't guaranteed —
-  // str.replace on undefined/null used to throw and, with no try/catch above
-  // it in the client render chain, take the whole roster page down with it.
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
 /** Internal alias — this module's ~20 call sites read better as `esc`. */
 const esc = escapeHtml;
+export { escapeHtml };
 
 export function buildPlayerCellHTML(opts: PlayerCellOptions): string {
   const {

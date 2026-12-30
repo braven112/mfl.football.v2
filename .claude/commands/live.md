@@ -169,6 +169,9 @@ scope note), and it cannot be the safety net for work this step skipped.
 Run `/simplify`'s lens over the diff — reuse, simplification, efficiency,
 altitude. Four things worth pointing it at explicitly in this repo:
 
+- **Net lines.** Put `git diff --shortstat origin/main...HEAD` in the PR summary.
+  The owner's goal is the least code; say why when a release adds more than it
+  removes. `node scripts/ui-patterns.mjs` lists what already exists.
 - **Reuse against `src/utils/`.** 247 utils exist and nobody remembers them all.
   Before accepting any new helper, search for the thing it might already be.
 - **The collapsed boundaries.** `buildAttributor` (owner tenures),

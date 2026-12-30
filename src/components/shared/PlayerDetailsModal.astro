@@ -1810,7 +1810,8 @@ const spriteUrl = spriteUrlFor(Astro.url);
   // The repo's one exported HTML escaper (src/utils/player-cell-html.ts) —
   // franchise names come straight from MFL and land in innerHTML here.
   import { escapeHtml } from '../../utils/player-cell-html';
-  import { matchupTier, ordinal, pointsTier, seasonAverage } from '../../utils/season-results-cells';
+  import { ordinal } from '../../utils/ordinal.mjs';
+  import { matchupTier, pointsTier, seasonAverage } from '../../utils/season-results-cells';
   import { isWatched, loadWatchList, toggleWatch, getWatchListAuth, onWatchListChange } from '../../utils/watch-list-client';
   import { requestSignIn } from '../../utils/player-actions';
   import { rememberPendingClaim } from '../../utils/claim-resume';

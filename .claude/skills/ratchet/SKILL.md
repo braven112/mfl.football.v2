@@ -1,11 +1,11 @@
 ---
 name: ratchet
-description: Re-measure and retighten the repo's ratchet baselines (astro check type-error total, forked sibling pages, ClientRouter init offenders, hand-typed design literals) in one command. Use after a rebase, after unforking a page, after a type-cleanup pass, or whenever tests/typecheck-baseline.typecheck.ts or tests/page-fork-ratchet.test.ts fails saying the count DROPPED. Trigger on /ratchet, "retighten the baseline", "baseline is stale", "typecheck baseline moved".
+description: Re-measure and retighten the repo's ratchet baselines (astro check type-error total, forked sibling pages, ClientRouter init offenders, hand-typed design literals, copies of shared patterns) in one command. Use after a rebase, after unforking a page, after a type-cleanup pass, or whenever tests/typecheck-baseline.typecheck.ts or tests/page-fork-ratchet.test.ts fails saying the count DROPPED. Trigger on /ratchet, "retighten the baseline", "baseline is stale", "typecheck baseline moved".
 ---
 
 # /ratchet — re-measure the baselines
 
-Three counts in this repo may only go down, and their tests fail in BOTH
+These counts may only go down, and their tests fail in BOTH
 directions so progress gets recorded instead of leaving slack:
 
 | Baseline | Test | Measures |
@@ -14,8 +14,9 @@ directions so progress gets recorded instead of leaving slack:
 | `tests/fixtures/page-fork-baseline.json` | `tests/page-fork-ratchet.test.ts` | sibling routes over 80 lines |
 | `tests/fixtures/clientrouter-init-baseline.json` | `tests/clientrouter-init-ratchet.test.ts` | client scripts that init only on DOMContentLoaded |
 | `tests/fixtures/design-literal-baseline.json` | `tests/design-polish.test.ts` | literal transition / font-size / box-shadow values, per file |
+| `tests/fixtures/ui-pattern-baseline.json` | `tests/ui-patterns.test.ts` | private copies of shared patterns, kit exceptions, repeated lines |
 
-`scripts/ratchet.mjs` measures all four with the SAME code the tests use.
+`scripts/ratchet.mjs` measures all of them with the SAME code the tests use.
 
 ## Procedure
 

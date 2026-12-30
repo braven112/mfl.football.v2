@@ -1,7 +1,7 @@
+import { ordinal } from '../src/utils/ordinal.mjs';
 import { describe, expect, it } from 'vitest';
 import {
   matchupTier,
-  ordinal,
   pointsTier,
   seasonAverage,
 } from '../src/utils/season-results-cells';

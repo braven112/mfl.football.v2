@@ -17,6 +17,7 @@
  * Pure: tests/season-video.test.ts drives it with TheLeague's recorded 2025
  * feeds, the season the original Computer Jocks video was cut from.
  */
+import { ordinal } from '../ordinal.mjs';
 import { asArray, pickChampionshipBracketId } from '../league-history/mfl-champions';
 
 /**
@@ -409,13 +410,6 @@ export function isPaperTiger(f: Partial<Pick<SeasonFacts, 'wins' | 'losses' | 'p
 export function pointsRankOf(points: number, league: readonly number[]): number | null {
 	if (!league.length) return null;
 	return 1 + league.filter((p) => p > points).length;
-}
-
-/** 1st, 2nd, 3rd, 4th … 11th, 12th, 13th, 21st. */
-export function ordinal(n: number): string {
-	const mod100 = n % 100;
-	if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
-	return `${n}${['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 }
 
 /** "13–5" or "8–9–1". */

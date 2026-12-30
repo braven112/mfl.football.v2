@@ -22,6 +22,7 @@
  *   slot instead (a commissioner override, not yet wired to a setting).
  */
 
+import { ordinal } from '../ordinal.mjs';
 import { allPlayWeek } from '../game-results.mjs';
 import { keeperBoards } from './keepers.mjs';
 import { pickBoards } from './pick-trades.mjs';
@@ -143,12 +144,6 @@ function playoffRounds(ds, games, team) {
   }
   return out;
 }
-
-const ordinal = (n) => {
-  const v = n % 100;
-  const suffix = v >= 11 && v <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th');
-  return `${n}${suffix}`;
-};
 
 /**
  * How a finished season ended for one team, the way a record row says it:

@@ -15,6 +15,7 @@
  * Pure functions, unit-tested in tests/season-results-cells.test.ts, so the
  * thresholds are pinned in one place and the modal's script stays the DOM's.
  */
+import { ordinal } from './ordinal.mjs';
 
 /** Opponent rank vs the position: 1 allows the MOST points, so 1 is easiest. */
 export type MatchupTier = 'easy' | 'hard' | 'mid';
@@ -28,18 +29,6 @@ export function matchupTier(rank: number | null | undefined): MatchupTier | null
   if (rank <= EASY_MAX_RANK) return 'easy';
   if (rank >= HARD_MIN_RANK) return 'hard';
   return 'mid';
-}
-
-/** 1 → "1st", 22 → "22nd", 13 → "13th". */
-export function ordinal(n: number): string {
-  const mod100 = n % 100;
-  if (mod100 >= 11 && mod100 <= 13) return `${n}th`;
-  switch (n % 10) {
-    case 1: return `${n}st`;
-    case 2: return `${n}nd`;
-    case 3: return `${n}rd`;
-    default: return `${n}th`;
-  }
 }
 
 export type PointsTier = 'better' | 'typical' | 'worse';

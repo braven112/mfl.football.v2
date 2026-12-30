@@ -1,3 +1,4 @@
+import { ordinal } from '../../../utils/ordinal.mjs';
 import React, { useState } from 'react';
 import type { TradeBuilderDraftPick, DraftPickKey } from '../../../types/trade-builder';
 
@@ -61,11 +62,7 @@ export default function DraftPickSelector({
     if (pickInRound != null) {
       return `${round}.${String(pickInRound).padStart(2, '0')}`;
     }
-    const num = parseInt(round, 10);
-    if (num === 1) return '1st';
-    if (num === 2) return '2nd';
-    if (num === 3) return '3rd';
-    return `${num}th`;
+    return ordinal(parseInt(round, 10));
   };
 
   // Group picks by year for organized display

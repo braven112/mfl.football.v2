@@ -21,6 +21,7 @@
  *   owner-only read. Rendering another owner's board would draw an empty
  *   planner backed by a 403.
  */
+import { ordinal } from './ordinal.mjs';
 import { getAllTeams, type AflFamilySlug } from './afl-conference';
 import { getLeagueBySlug } from '../config/leagues';
 import { getLeagueYearForSlug } from './league-year';
@@ -284,14 +285,7 @@ function toDraftPicks(
  *  order, so a chip names its round rather than a pick position. */
 const roundLabel = (round: string): string => {
   const n = parseInt(round, 10);
-  if (!Number.isFinite(n)) return round;
-  const tens = n % 100;
-  if (tens >= 11 && tens <= 13) return `${n}th`;
-  const ones = n % 10;
-  if (ones === 1) return `${n}st`;
-  if (ones === 2) return `${n}nd`;
-  if (ones === 3) return `${n}rd`;
-  return `${n}th`;
+  return Number.isFinite(n) ? ordinal(n) : round;
 };
 
 function toDraftChipGroups(picks: KeeperPlannerDraftPick[]): FrontOfficeDraftChipGroup[] {

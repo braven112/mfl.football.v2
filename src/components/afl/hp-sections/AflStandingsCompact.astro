@@ -10,6 +10,7 @@
  * If no user is selected, falls back to the cutline neighborhood of
  * Premier League.
  */
+import { ordinal } from '../../../utils/ordinal.mjs';
 import { chooseTeamName } from '../../../utils/team-names';
 import { getCompetitionLogo, getCompetitionLogoDark } from '../../../utils/afl-competition-logo';
 import { getTeamCompetition } from '../../../utils/afl-competition';
@@ -140,15 +141,6 @@ const windowRows = tierRows.slice(startIdx, endIdx).map((row) => ({
 }));
 
 // Subtitle: user's position + clearance to/from the cutline
-function ordinal(n: number): string {
-  const m100 = n % 100;
-  if (m100 >= 11 && m100 <= 13) return `${n}th`;
-  const m10 = n % 10;
-  if (m10 === 1) return `${n}st`;
-  if (m10 === 2) return `${n}nd`;
-  if (m10 === 3) return `${n}rd`;
-  return `${n}th`;
-}
 
 let subtitle = '';
 if (userRow) {

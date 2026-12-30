@@ -10,6 +10,7 @@
  * The footer says "League History" and nothing more until the product has a
  * name (an open question in the business plan); it must not lead with "MFL".
  */
+import { ordinal } from '../ordinal.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import satori from 'satori';
@@ -60,11 +61,6 @@ const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0
 export function buildChampionCardTree(input: ChampionCardInput): Node {
 	const name = clip(input.champion, 34);
 	const nameSize = name.length > 24 ? 76 : name.length > 16 ? 96 : 116;
-	const ordinal = (n: number) => {
-		const s = ['th', 'st', 'nd', 'rd'];
-		const v = n % 100;
-		return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
-	};
 	const titleLine =
 		input.titleNumber > 1 ? `${ordinal(input.titleNumber)} league title` : 'First league title';
 

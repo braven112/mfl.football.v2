@@ -26,6 +26,7 @@
  * Thursday after Labor Day" (2026 opened on a Wednesday) and the bracket is
  * not a literal 15/16/17.
  */
+import { ordinal } from '../../../utils/ordinal.mjs';
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
 import { getLeagueBySlug } from '../../../config/leagues';
@@ -244,11 +245,6 @@ const myRank = viewerTeamIdForYear ? rankOf.get(viewerTeamIdForYear) ?? null : n
 // the same club. One number, one source.
 const myRecord = viewerTeamIdForYear ? recordOf.get(viewerTeamIdForYear) ?? null : null;
 const myPointsFor = viewerTeamIdForYear ? pointsForOf.get(viewerTeamIdForYear) ?? null : null;
-const ordinal = (n: number) => {
-  const mod = n % 100;
-  if (mod >= 11 && mod <= 13) return `${n}th`;
-  return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
-};
 
 /** One row per GAME, so a doubleheader week contributes two. */
 const myRows = mySchedule.flatMap(({ week, games }) =>

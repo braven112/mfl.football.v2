@@ -7,6 +7,7 @@
  *
  * Semantic tokens only, so it follows the league's palette.
  */
+import { ordinal } from '../../../utils/ordinal.mjs';
 import type { TeamSnapshot } from '../../../utils/package-league-home';
 import { gameResultLine } from '../../../utils/package-league-home';
 import type { PackageTeam } from '../../../utils/package-league';
@@ -25,11 +26,6 @@ interface Props {
 
 const { snapshot, teams, teamHref, rosterHref, standingsHref, signInHref, isAuthenticated, rosterSize } = Astro.props;
 const name = (id: string) => teams[id]?.name ?? `Team ${id}`;
-const ordinal = (n: number) => {
-  const s = ['th', 'st', 'nd', 'rd'];
-  const v = n % 100;
-  return `${n}${s[(v - 20) % 10] ?? s[v] ?? s[0]}`;
-};
 const team = snapshot ? teams[snapshot.franchiseId] : null;
 ---
 

@@ -32,6 +32,7 @@
  *
  * @typedef {'al' | 'nl' | 'nit' | 'cup' | 'championship'} BracketKind
  */
+import { ordinal } from './ordinal.mjs';
 
 /** Modern-era ids, used only when a bracket arrives with no name at all. */
 function kindFromId(id) {
@@ -123,15 +124,5 @@ export function isTitleBracket(name) {
 
 /** "3rd Place Game" — the round label for a placement bracket's final. */
 export function placementLabel(n) {
-  const suffix =
-    n % 100 >= 11 && n % 100 <= 13
-      ? 'th'
-      : n % 10 === 1
-        ? 'st'
-        : n % 10 === 2
-          ? 'nd'
-          : n % 10 === 3
-            ? 'rd'
-            : 'th';
-  return `${n}${suffix} Place Game`;
+  return `${ordinal(n)} Place Game`;
 }

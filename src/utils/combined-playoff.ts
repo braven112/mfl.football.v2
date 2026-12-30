@@ -15,6 +15,7 @@
  *  - Projections are labelled as projections: this week's live projection
  *    plus the team's own regular-season average for every week not yet played.
  */
+import { ordinal } from './ordinal.mjs';
 import type { MadSeeding, MadTier } from './mad-standings';
 // The math lives in plain JS so the article scripts share it (one implementation).
 import * as core from './combined-playoff-core.mjs';
@@ -98,7 +99,3 @@ export function playoffWeekStates(
   return core.playoffWeekStates(weeks, now, weekStart);
 }
 
-/** "1st", "2nd", "11th", "23rd". */
-export function ordinal(n: number): string {
-  return core.ordinal(n);
-}

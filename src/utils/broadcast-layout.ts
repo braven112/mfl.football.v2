@@ -8,6 +8,7 @@
  * survivors keep their size.
  */
 
+import { ordinal } from './ordinal.mjs';
 import type { BroadcastLeaguePanel, BroadcastTeamScore } from '../types/live-broadcast';
 import type { LivePlayerRow, NflGame, PlayerMeta } from '../types/live-scoring';
 import type { MomentSide } from './broadcast-moments';
@@ -472,11 +473,6 @@ export function gameSecondsLeft(game: NflGame): number {
   return Math.max(1, quartersAfter * QUARTER_SECONDS + inQuarter);
 }
 
-/** "1st" … "4th". */
-function ordinal(quarter: number): string {
-  return ['1st', '2nd', '3rd', '4th'][Math.min(3, Math.max(0, quarter - 1))];
-}
-
 /**
  * A fraction of one game still to play, printed as a position on ONE game clock.
  *
@@ -499,7 +495,7 @@ export function progressClockLabel(fractionLeft: number): string {
   const inQuarter = secs - (4 - quarter) * QUARTER_SECONDS;
   const mm = Math.floor(inQuarter / 60);
   const ss = String(inQuarter % 60).padStart(2, '0');
-  return `${ordinal(quarter)} ${mm}:${ss} left`;
+  return `${ordinal(Math.min(4, Math.max(1, quarter)))} ${mm}:${ss} left`;
 }
 
 /**

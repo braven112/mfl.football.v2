@@ -11,6 +11,7 @@
  * and what each pick turned into); the Record Book ranks the picks that moved
  * the most and counts picks traded per season.
  */
+import { ordinal } from '../ordinal.mjs';
 import { teamSeasons } from './team-seasons.mjs';
 
 /**
@@ -19,11 +20,6 @@ import { teamSeasons } from './team-seasons.mjs';
  * @typedef {{ ts: number, season: number, partner: { id: string, name: string }, gave: TradeItem[], got: TradeItem[] }} PickTrade
  * @typedef {{ trades: PickTrade[], sent: number, received: number }} FranchisePickTrades
  */
-
-const ordinal = (n) => {
-  if (n % 100 >= 11 && n % 100 <= 13) return `${n}th`;
-  return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] ?? 'th'}`;
-};
 
 /** A team's name in season `y`, or its nearest season when `y` is outside the record (a future pick). */
 function teamName(ix, y, franchiseId) {

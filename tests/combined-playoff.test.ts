@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildCombinedPlayoff, ordinal, playoffWeekStates, type FrozenField } from '../src/utils/combined-playoff';
+import { ordinal } from '../src/utils/ordinal.mjs';
+import { buildCombinedPlayoff, playoffWeekStates, type FrozenField } from '../src/utils/combined-playoff';
 
 // Two divisions of four: 2 leaders + 2 runners-up + 2 wild cards = 6 in.
 const field: FrozenField = {

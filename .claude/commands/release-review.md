@@ -80,10 +80,14 @@ Run in parallel:
 # Twins for every changed file, and whether the change reached them.
 node scripts/sibling-drift.mjs --base <base> --json
 
+# The longest repeated passages and old copies: propose the next shared pattern.
+node scripts/ui-patterns.mjs --scan
+
 # Did any ratchet move, and which direction?
 git diff <base>...<head> -- tests/fixtures/page-fork-baseline.json \
                              tests/fixtures/typecheck-baseline.json \
-                             tests/fixtures/clientrouter-init-baseline.json
+                             tests/fixtures/clientrouter-init-baseline.json \
+                             tests/fixtures/ui-pattern-baseline.json
 
 # New files, which is where duplication hides.
 git diff --diff-filter=A --name-only <base>...<head>

@@ -2,11 +2,12 @@
 /**
  * Re-measure every ratchet baseline and, with --write, retighten it.
  *
- * The repo pins three counts that may only go DOWN:
+ * The repo pins these counts, which may only go DOWN:
  *   - tests/fixtures/typecheck-baseline.json         (`astro check` error total)
  *   - tests/fixtures/page-fork-baseline.json         (forked sibling routes)
  *   - tests/fixtures/clientrouter-init-baseline.json (DOMContentLoaded-only client init)
  *   - tests/fixtures/design-literal-baseline.json    (hand-typed transitions / font sizes / shadows, per file)
+ *   - tests/fixtures/ui-pattern-baseline.json        (private copies of shared patterns, kit exceptions, repeated lines)
  *
  * Each has a test that fails when the count moves in EITHER direction, so
  * that progress retightens the baseline instead of leaving slack. Until now
@@ -44,12 +45,15 @@ import {
   runAstroCheck,
   totalDesignLiterals,
 } from './lib/ratchet-measures.mjs';
+import { frozenExceptions, measureCopies, measureRepeats, REPEAT_ALLOWANCE } from './lib/ui-pattern-measures.mjs';
 
 const ROOT = process.cwd();
 const TYPECHECK_BASELINE = 'tests/fixtures/typecheck-baseline.json';
 const FORK_BASELINE = 'tests/fixtures/page-fork-baseline.json';
 const CLIENTROUTER_BASELINE = 'tests/fixtures/clientrouter-init-baseline.json';
 const DESIGN_LITERAL_BASELINE = 'tests/fixtures/design-literal-baseline.json';
+
+const UI_PATTERN_BASELINE = 'tests/fixtures/ui-pattern-baseline.json';
 
 const args = new Set(process.argv.slice(2));
 const write = args.has('--write');
@@ -165,6 +169,44 @@ let regressions = false;
     }
   }
   if (!rose.length && !fell.length) console.log('  at baseline');
+}
+
+// ---------------------------------------------------------------------------
+// Shared patterns (scripts/lib/ui-patterns.mjs)
+// ---------------------------------------------------------------------------
+{
+  const baseline = readJson(UI_PATTERN_BASELINE);
+  const copies = measureCopies(ROOT);
+  const { lines } = measureRepeats(ROOT);
+  const exceptions = frozenExceptions(readJson('tests/fixtures/component-kit-forks.json')).length;
+  const rose = [];
+  let fell = false;
+  for (const [id, files] of Object.entries(copies)) {
+    // A pattern just added to the catalog: today's copies are its starting list.
+    const was = baseline.copies[id];
+    if (!was) fell = true;
+    for (const file of was ? new Set([...Object.keys(files), ...Object.keys(was)]) : []) {
+      const [a, b] = [was[file] ?? 0, files[file] ?? 0];
+      if (b > a) rose.push(`${id}: ${file} ${a} → ${b}`);
+      if (b < a) fell = true;
+    }
+  }
+  if (exceptions > baseline.frozenExceptions) rose.push(`kit exceptions ${baseline.frozenExceptions} → ${exceptions}`);
+  if (lines > baseline.repeatedLines + REPEAT_ALLOWANCE) rose.push(`repeated lines ${baseline.repeatedLines} → ${lines}`);
+  if (exceptions < baseline.frozenExceptions || lines < baseline.repeatedLines) fell = true;
+  console.log(`shared patterns: ${lines} repeated lines (baseline ${baseline.repeatedLines}), ${exceptions} kit exceptions (baseline ${baseline.frozenExceptions})`);
+  if (rose.length) {
+    regressions = true;
+    console.log('  ROSE (a regression — use the shared version: node scripts/ui-patterns.mjs):');
+    for (const r of rose) console.log(`    ${r}`);
+  } else if (fell) {
+    drift = true;
+    console.log(`  fell since recorded, or a new pattern (${write ? 'recording' : 'run --write to record'})`);
+    if (write) {
+      writeJson(UI_PATTERN_BASELINE, { ...baseline, recordedAt: today, repeatedLines: Math.min(lines, baseline.repeatedLines), frozenExceptions: exceptions, copies });
+      console.log(`  wrote ${UI_PATTERN_BASELINE}`);
+    }
+  } else console.log('  at baseline');
 }
 
 // ---------------------------------------------------------------------------

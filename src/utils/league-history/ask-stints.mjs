@@ -18,15 +18,12 @@
  * follows the OWNER, never the franchise id: a stint splits when its franchise
  * changes hands, and a team filter matches an owner's team under every name.
  */
+import { ordinal } from '../ordinal.mjs';
 import { ENDED, HOW, buildStints, stintTotals } from './stints.mjs';
 import { buildPickChains } from './pick-chains.mjs';
 import { NFL_DRAFT_FIELDS, NFL_PATH_DESC, NFL_TEAM_DESC, nflTeamPath } from './ask-players.mjs';
 
 const r2 = (n) => Math.round(n * 100) / 100;
-const ordinal = (n) => {
-  if (n % 100 >= 11 && n % 100 <= 13) return `${n}th`;
-  return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] ?? 'th'}`;
-};
 
 const POINTS = 'starter points, regular season and playoffs';
 const ACQUIRED_DESC = `how this team got him: ${Object.values(HOW).join(' | ')} ("unknown" = before the transaction record, or no move on record; "came with the franchise" = on the roster when this owner took the team over)`;
