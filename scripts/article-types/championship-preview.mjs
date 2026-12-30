@@ -123,7 +123,7 @@ export function championshipFacts(p, nameOf, leagueName) {
   // The defending champion's angle, only when one is playing.
   const defending = [p.a, p.b].find((t) => t.titleGames.some((g) => g.won && g.year === p.year - 1));
   if (defending) {
-    lines.push(`DEFENDING CHAMPION: ${nameOf(defending.franchiseId)} won last year. ${p.lastRepeat ? `The last team to win back-to-back titles: ${p.lastRepeat.name}, ${p.lastRepeat.years.join(' and ')}.` : 'No team has ever won back-to-back titles.'}`);
+    lines.push(`DEFENDING CHAMPION: ${nameOf(defending.franchiseId)} won last year. ${p.lastRepeat ? `The last team to win back-to-back titles: ${p.lastRepeat.name}, ${p.lastRepeat.years.join(' and ')} (the most recent, not necessarily the only one).` : 'No team has ever won back-to-back titles.'}`);
     lines.push('');
   }
   return [...lines, ...teamFacts(p.a, A, nameOf, 'A'), ...teamFacts(p.b, B, nameOf, 'B')].join('\n');
