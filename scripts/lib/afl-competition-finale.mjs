@@ -484,7 +484,7 @@ export function finaleProblems(ai, finale, factSheet) {
     checkText(part, text);
   }
   const mustName = {
-    money: finale.money,
+    money: finale.money.filter((r) => r.rank === 1), // the prompt asks for the champion and one more; the page lists all four
     dleague: finale.dleagueChampions,
     up: finale.promoted,
     down: finale.relegated,
@@ -530,7 +530,7 @@ export async function writeFinale({ finale, league, persona, call }) {
   const factSheet = finaleFacts(finale, league.name);
   try {
     const system = buildCachedSystem(articlePrompt('competition-finale', 'system'), { league: league.slug, persona });
-    const user = articlePrompt('competition-finale', 'user', { FACT_SHEET: factSheet });
+    const user = `${articlePrompt('competition-finale', 'user', { FACT_SHEET: factSheet })}\n\nThis page prints plain text, so the house rule about <p> tags does not apply: no tags at all.`;
     let draft = await call(system, user);
     let problems = finaleProblems(draft, finale, factSheet);
     if (problems.size) {

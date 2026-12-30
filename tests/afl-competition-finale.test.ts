@@ -104,6 +104,13 @@ describe('the finale copy', () => {
     expect(merged.stories.up).toEqual(plain.stories.up);
   });
 
+  it('lets the money story name the champion alone, since the page lists all four', () => {
+    const built = build();
+    const ai = plainFinale(built);
+    ai.stories.money = [`${built.teams[built.money[0].franchiseId].name} won it.`];
+    expect(finaleProblems(ai, built, finaleFacts(built, 'AFL')).has('money')).toBe(false);
+  });
+
   it('rejects a stretch of years the facts do not print', () => {
     const sheet = 'earlier Premier League titles: 2020 (most recent 6 seasons ago); competition by season: D-League 2018 to 2019 (2 seasons), then Premier League 2020 to 2025 (6 seasons)';
     expect(unsupportedSpans('Won it in 2020. Two bad years later, they are last.', sheet)).toEqual(['Two bad years later']);
