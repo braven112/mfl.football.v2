@@ -73,6 +73,13 @@ const GITHUB_API = 'https://api.github.com';
  */
 export const SKIP_LIVE_DATA_COMMITS = true;
 
+/**
+ * What the columns' fact check writes for the next column (its rules and
+ * scores, scripts/article-utils/article-rules.mjs). No page reads it, and it is
+ * committed after every column, so on its own it is never worth a build.
+ */
+export const COLUMN_RECORDS = 'data/article-facts/';
+
 /** `git` in the build's checkout. Throws on any failure; callers fail open. */
 const realGit = (args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 
@@ -94,12 +101,13 @@ export async function liveDataOnly(env = process.env, git = realGit) {
     // file copied out of the repo on its own).
     const { isSyncPublishedStoreFile, parseLeagueDataMarker } = await import('./lib/sync-published.mjs');
     const range = env.VERCEL_GIT_PREVIOUS_SHA ? `${env.VERCEL_GIT_PREVIOUS_SHA}..HEAD` : 'HEAD^1..HEAD';
+    const files = git(['diff', '--name-only', range]).split('\n').map((f) => f.trim()).filter(Boolean);
+    if (files.length && files.every((f) => f.startsWith(COLUMN_RECORDS))) return `${files.length} column record file(s), which no page reads`;
     const bodies = git(['log', '--no-merges', '--format=%B%x00', range])
       .split('\0')
       .map((b) => b.trim())
       .filter(Boolean);
     if (!bodies.length || !bodies.every((b) => parseLeagueDataMarker(b))) return null;
-    const files = git(['diff', '--name-only', range]).split('\n').map((f) => f.trim()).filter(Boolean);
     if (!files.length || !files.every((f) => isSyncPublishedStoreFile(f))) return null;
     return `${bodies.length} sync commit(s), ${files.length} file(s), all live through the league-data pointer`;
   } catch {

@@ -42,7 +42,7 @@ on:
         type: boolean
         default: false
       dry_run:
-        description: "Pecking Order and Championship Preview only: print the column to the log. Nothing is committed or announced"
+        description: "Write the column and print it to the log. Nothing is committed or announced. Not for waiver-pickups or history-notebook, which no model writes"
         required: false
         type: boolean
         default: false
@@ -105,9 +105,9 @@ jobs:
           INPUT_TYPE: ${{ github.event.inputs.type }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
         run: |
-          # Only these two can run without publishing.
-          if [ "$DRY_RUN" = "true" ] && [ "$INPUT_TYPE" != "pecking-order" ] && [ "$INPUT_TYPE" != "championship-preview" ]; then
-            echo "::error::dry_run is only for pecking-order and championship-preview"
+          # Written by code, with no print-only mode.
+          if [ "$DRY_RUN" = "true" ] && { [ "$INPUT_TYPE" = "waiver-pickups" ] || [ "$INPUT_TYPE" = "history-notebook" ]; }; then
+            echo "::error::dry_run is not for $INPUT_TYPE"
             exit 1
           fi
           # Every run is a dispatch (Vercel's bridge or a human), so the type
@@ -126,11 +126,11 @@ jobs:
       # The lineup check reaches @upstash/redis; every other script in this
       # job is dependency-free, so only the preview run pays for the install.
       - name: Install dependencies (Saturday roll call)
-        if: steps.resolve.outputs.type == 'matchup-preview' && github.event.inputs.week == ''
+        if: steps.resolve.outputs.type == 'matchup-preview' && github.event.inputs.week == '' && github.event.inputs.dry_run != 'true'
         uses: ./.github/actions/setup
 
       - name: Saturday lineup roll call
-        if: steps.resolve.outputs.type == 'matchup-preview' && github.event.inputs.week == ''
+        if: steps.resolve.outputs.type == 'matchup-preview' && github.event.inputs.week == '' && github.event.inputs.dry_run != 'true'
         continue-on-error: true
         env:
           ONLY_LEAGUES: ${{ github.event.inputs.leagues }}
@@ -196,6 +196,9 @@ jobs:
           if [ "$REPLACE" = "true" ] && [ -n "$WEEK_OVERRIDE" ]; then
             REPLACE_ARG="--replace"
           fi
+          # Write the column for real, print it, publish nothing.
+          DRAFT_ARG=""
+          if [ "$DRY_RUN" = "true" ]; then DRAFT_ARG="--draft"; fi
           echo "Generating: $ARTICLE_TYPE"
           # Runs `$@ --league <slug>` for every league a job lists
           # (scripts/lib/league-jobs.mjs — the registry, by checkbox). The
@@ -267,7 +270,7 @@ jobs:
             # Every league whose feed is on and whose articleTypes allow it
             # (Archie's: The Gauntlet only; its chat is Slack, and the
             # announce step routes it there).
-            each_league article:schedule-strength node scripts/schefter-weekly-articles.mjs --type "$ARTICLE_TYPE" $WEEK_ARG
+            each_league article:schedule-strength node scripts/schefter-weekly-articles.mjs --type "$ARTICLE_TYPE" $WEEK_ARG $DRAFT_ARG
           elif [ "$ARTICLE_TYPE" = "history-notebook" ]; then
             # Buck's Notebook: Tuesday history facts about the coming week,
             # drawn by code from each league's League History dataset (no
@@ -285,7 +288,7 @@ jobs:
             # paste is live in MFL and matches it, so this daily cron is a
             # no-op on every other day of the year. Each league announces when
             # ITS paste lands — there is no second date to keep in sync.
-            each_league article:schedule-release node scripts/schefter-weekly-articles.mjs --type "$ARTICLE_TYPE"
+            each_league article:schedule-release node scripts/schefter-weekly-articles.mjs --type "$ARTICLE_TYPE" $DRAFT_ARG
           elif [ "$ARTICLE_TYPE" = "waiver-pickups" ]; then
             # Not an article any more: one code-written post per league with
             # Wednesday night's waiver claims and the FCFS adds after them,
@@ -303,19 +306,16 @@ jobs:
             # stakes read the derived file this writes, as does the Playoff
             # Odds page the preview links to.
             node scripts/compute-playoff-odds.mjs || echo "::warning::playoff odds compute failed (non-fatal)"
-            each_league article:matchup-preview node scripts/schefter-weekly-articles.mjs --type "$ARTICLE_TYPE" $WEEK_ARG $REPLACE_ARG
+            each_league article:matchup-preview node scripts/schefter-weekly-articles.mjs --type "$ARTICLE_TYPE" $WEEK_ARG $REPLACE_ARG $DRAFT_ARG
           elif [ "$ARTICLE_TYPE" = "championship-preview" ]; then
             # The two finalists in depth. Self-skips every week but the title game's.
-            # "dry_run" writes the column and only prints it.
-            DRAFT_ARG=""
-            if [ "$DRY_RUN" = "true" ]; then DRAFT_ARG="--draft"; fi
             each_league article:championship-preview node scripts/schefter-weekly-articles.mjs --type "$ARTICLE_TYPE" $REPLACE_ARG $WEEK_ARG $DRAFT_ARG
           elif [ "$ARTICLE_TYPE" = "playoff-wrap" ]; then
             # Combined-playoff weekly wrap (Archie's), on that league's own
             # schedule. Self-skips outside its playoff/Skins weeks.
-            each_league article:playoff-wrap node scripts/schefter-weekly-articles.mjs --type "$ARTICLE_TYPE" $WEEK_ARG $REPLACE_ARG
+            each_league article:playoff-wrap node scripts/schefter-weekly-articles.mjs --type "$ARTICLE_TYPE" $WEEK_ARG $REPLACE_ARG $DRAFT_ARG
           else
-            node scripts/schefter-weekly-articles.mjs --type "$ARTICLE_TYPE" $WEEK_ARG $REPLACE_ARG
+            node scripts/schefter-weekly-articles.mjs --type "$ARTICLE_TYPE" $WEEK_ARG $REPLACE_ARG $DRAFT_ARG
           fi
 
       # Stamp playerIds onto the new article (prose names → MFL ids) so My
@@ -363,6 +363,8 @@ jobs:
           else
             FILES="$(jobfiles article:weekly '{schefterFeedPath}')"
           fi
+          # Every column's score and the rules its mistakes became.
+          FILES="$FILES,data/article-facts"
           node scripts/commit-feed-and-push.mjs \
             --branch main \
             --message "chore: schefter article — $ARTICLE_TYPE" \

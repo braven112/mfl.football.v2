@@ -46,6 +46,10 @@ import { callbackLinks, lanesForNews, pickBeatExamples, recentPersonaOpeners } f
 import { VALID_LEAGUES, leagueWritesType } from './lib/article-leagues.mjs';
 import { withLinkDirective, applyArticleLinks } from './article-utils/article-links.mjs';
 import { MissingPromptError } from './article-utils/article-prompts.mjs';
+import { reviewDraft } from './article-utils/fact-check.mjs';
+import { loadArticleRules, publishedSentences, recordReview, writerNotes } from './article-utils/article-rules.mjs';
+import { playerPositions } from './article-utils/draft-facts.mjs';
+import { plain } from './article-utils/draft-sentences.mjs';
 
 const projectRoot = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -60,14 +64,22 @@ async function readFeedPosts(feedPath) {
   }
 }
 
-/** Every team name in the league's config, to mask out of the openers memory. */
-async function leagueTeamNames(league) {
+/** Every name each team in the league's config goes by. */
+async function leagueTeams(league) {
   try {
     const raw = JSON.parse(await fs.readFile(path.join(projectRoot, LEAGUES[league].configPath), 'utf8'));
-    return (raw.teams ?? []).map((t) => t.name).filter(Boolean);
+    return (raw.teams ?? []).map((t) => [t.name, t.nameMedium].filter(Boolean)).filter((n) => n.length);
   } catch {
     return [];
   }
+}
+
+/** This column's previous edition: the newest other post whose id differs only in its numbers. */
+function previousEdition(posts, articleId) {
+  const shape = (id) => String(id).replace(/\d+/g, '#');
+  return posts
+    .filter((p) => p.id !== articleId && shape(p.id) === shape(articleId))
+    .sort((a, b) => String(b.timestamp).localeCompare(String(a.timestamp)))[0] ?? null;
 }
 
 const VALID_TYPES = [
@@ -185,6 +197,14 @@ const TYPE_MODULES = {
   'playoff-wrap': './article-editions/combined-playoff-wrap.mjs',
 };
 
+/** A headline, teaser or opener the fact check cut gets plain words, never a blank. */
+function fillCut(ai, title) {
+  if (!plain(ai.headline)) ai.headline = title;
+  const body = [ai.content, ai.intro].find((v) => Array.isArray(v) && v.length);
+  if (!plain(ai.excerpt)) ai.excerpt = body ? plain(body[0]) : `${title}.`;
+  if (Array.isArray(ai.content) && !ai.content.length) ai.content = [`<p>${plain(ai.excerpt)}</p>`];
+}
+
 // ── Main Pipeline ──
 
 async function main() {
@@ -285,7 +305,7 @@ async function main() {
   }
   if (opts.replace) {
     console.log(`  [replace] Re-writing ${articleId} in place.`);
-  } else if (await isDuplicate(feedPath, articleId)) {
+  } else if (!opts.draft && await isDuplicate(feedPath, articleId)) {
     console.log(`  [skip] Article ${articleId} already exists in feed. Exiting.`);
     return;
   }
@@ -392,22 +412,32 @@ async function main() {
   // byte-for-byte) also gets delivery examples picked by the article type,
   // the openers of its last posts, and its own recent columns to call back to.
   const ownVoice = !isDefaultPersona(persona);
-  const feedPosts = ownVoice ? await readFeedPosts(feedPath) : [];
+  const feedPosts = await readFeedPosts(feedPath);
+  const teamNames = await leagueTeams(league);
   const promptPersona = ownVoice
     ? {
       ...persona,
       examples: pickBeatExamples({ lanes: lanesForNews(type), count: 3 }),
-      recentOpeners: recentPersonaOpeners(feedPosts, await leagueTeamNames(league)),
+      recentOpeners: recentPersonaOpeners(feedPosts, teamNames.map(([name]) => name)),
     }
     : persona;
   if (ownVoice) links.push(...callbackLinks(feedPosts, { excludeId: articleId }));
   // The column's text lives in the private beat-reporter pack; without it the
   // column is skipped rather than written without its rules (article-prompts.mjs).
+  // What earlier columns got wrong, for the writer and for the fact check.
+  const learned = await loadArticleRules(projectRoot);
+  const known = {
+    players: playerPositions(data.players ?? await tryLoadJSON(path.join(dataDir, 'players.json'))),
+    teams: teamNames,
+  };
+  const previous = previousEdition(feedPosts, articleId);
+  let review = null;
   let systemPrompt;
   let userPrompt;
   try {
     systemPrompt = mod.getSystemPrompt({ league, persona: promptPersona });
-    userPrompt = mod.getUserPrompt(withLinkDirective(factSheet, links));
+    userPrompt = mod.getUserPrompt(withLinkDirective(factSheet, links))
+      + writerNotes(learned, { league, type, id: articleId });
   } catch (err) {
     if (!(err instanceof MissingPromptError)) throw err;
     console.warn(`  [skip] ${err.message} — not writing ${type} without it. Exiting cleanly.`);
@@ -434,7 +464,20 @@ async function main() {
       for (const cut of mod.dropWrong(aiOutput, { factSheet, enrichment })) console.warn(`  [cut] ${cut}`);
     }
 
-    // Step 9: Validate
+    // Step 9: check every sentence against the fact sheet. A wrong one is
+    // rewritten or cut, and a check that cannot run stops the column
+    // (article-utils/fact-check.mjs).
+    review = await reviewDraft({
+      draft: aiOutput,
+      factSheet: withLinkDirective(factSheet, links),
+      system: systemPrompt,
+      strong: mod.config.strong,
+      rules: learned.rules,
+      known,
+      previous: previous ? publishedSentences({ posts: [previous] }).join(' ') : '',
+    });
+    fillCut(aiOutput, `Week ${week} ${type.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')}`);
+
     const errors = mod.validate(aiOutput);
     if (errors.length > 0) {
       console.warn('  Validation warnings:', errors);
@@ -472,7 +515,18 @@ async function main() {
   const scrubbed = scrubPostLeagueNames(post, league);
   if (scrubbed.length) console.warn(`  [league-name] Rewrote another league's name in: ${scrubbed.join(', ')}`);
 
+  const learn = (dryRun) => recordReview(projectRoot, {
+    id: articleId,
+    league,
+    type,
+    review,
+    published: publishedSentences({ posts: feedPosts }),
+    names: teamNames.flat(),
+    dryRun,
+  });
+
   if (opts.draft) {
+    await learn(true);
     console.log('\n--- DRAFT (nothing published) ---\n');
     console.log(JSON.stringify(post, null, 2));
     console.log('\n--- END DRAFT ---');
@@ -482,6 +536,7 @@ async function main() {
   const written = opts.replace ? await replaceInFeed(feedPath, post) : await appendToFeed(feedPath, post);
   if (written) {
     console.log(`\n✅ Article "${post.headline}" appended to feed.`);
+    await learn(false);
   }
 
   // Step 11: ENQUEUE the announcement — do not send it here.

@@ -50,6 +50,9 @@ import {
   recapProblems,
   getRewritePrompt,
 } from './lib/pecking-order-ai.mjs';
+import { reviewDraft } from './article-utils/fact-check.mjs';
+import { loadArticleRules, publishedSentences, recordReview, writerNotes } from './article-utils/article-rules.mjs';
+import { playerPositions } from './article-utils/draft-facts.mjs';
 import { FACT, buildTeamStories, plainRecap } from './lib/pecking-order-stories.mjs';
 import {
   computePeckingOrder,
@@ -270,7 +273,7 @@ export function rollingRecord(pairings, weeklyResults, franchiseId, throughWeek,
 async function loadPreviousRankings(league, year, week) {
   for (let w = week - 1; w >= 1; w--) {
     const prior = await tryLoadJSON(issueFilePath(league, year, w));
-    if (prior?.rankings?.length) return { week: w, rankings: prior.rankings };
+    if (prior?.rankings?.length) return { week: w, headline: prior.headline, lede: prior.lede, rankings: prior.rankings };
   }
   return null;
 }
@@ -582,14 +585,24 @@ async function applySeasonFinale(issue, { league, year, week, dir, weeklyResults
   });
   if (!finale) throw new Error(`${league.name} ${year} has no recorded competition makeup; cannot write the season finale`);
   const persona = useAI ? await loadLeaguePersona(league.slug) : null;
+  let review = null;
+  const learned = useAI ? await loadArticleRules(projectRoot) : null;
   const { headline, lede, stories, voiced } = await writeFinale({
     finale,
     league,
     persona,
+    review: useAI
+      ? async (draft, factSheet, system) => {
+        review = await reviewDraft({ draft, factSheet, system, strong: true, rules: learned.rules, known: { players: playerPositions(players), teams: teamNamesOf(cfg.teams) } });
+        return draft;
+      }
+      : null,
     call: useAI ? (system, user) => callAnthropic(system, user, MAX_TOKENS, { strong: true }) : null,
   });
-  return { ...issue, headline, lede, voiceMode: voiced ? 'schefter' : 'templated', finale: { ...finale, stories } };
+  return { ...issue, headline, lede, voiceMode: voiced ? 'schefter' : 'templated', finale: { ...finale, stories }, review: voiced ? review : null };
 }
+
+const teamNamesOf = (teams) => [...teams].map((t) => [t.name, t.nameMedium].filter(Boolean));
 
 // ─── Main ──────────────────────────────────────────────────────────
 
@@ -760,8 +773,11 @@ export async function generatePeckingOrder({ league, year, week, useAI = false }
       leagueSlug: league.slug,
       week,
     });
-    issue = await applySchefterVoice(issue, teamsConfig.teams, league, { topN, stories, previous });
+    issue = await applySchefterVoice(issue, teamsConfig.teams, league, { topN, stories, previous, players });
   }
+  // How the fact check went is for the ledger, not for the page.
+  const { review = null, ...page } = issue;
+  issue = page;
 
   // Strip transient fact-bag from output rows; below a top-N cut a row keeps
   // its rank and metrics but carries no blurb (nothing renders one).
@@ -773,7 +789,7 @@ export async function generatePeckingOrder({ league, year, week, useAI = false }
     return rest;
   });
 
-  return { issue, teams: teamsConfig.teams };
+  return { issue, teams: teamsConfig.teams, review };
 }
 
 /** Rounds of "rewrite only these recaps" before the column goes out as it is. */
@@ -781,7 +797,7 @@ const REWRITE_ROUNDS = 2;
 /** Room for Sonnet's thinking plus a recap for every team. */
 const MAX_TOKENS = 16000;
 
-async function applySchefterVoice(issue, teams, league, { topN = null, stories, previous }) {
+async function applySchefterVoice(issue, teams, league, { topN = null, stories, previous, players = null }) {
   // The league's own writer (commissioner-editable); the default persona
   // leaves every prompt byte-identical to before.
   const persona = await loadLeaguePersona(league.slug);
@@ -790,6 +806,7 @@ async function applySchefterVoice(issue, teams, league, { topN = null, stories, 
   const voicedRows = topN ? issue.rankings.filter((r) => r.rank <= topN) : issue.rankings;
   console.log(`  Calling Claude for ${persona.name}'s voice…`);
   let aiOutput;
+  let review = null;
   try {
     const system = getSystemPrompt(league.name, {
       // A writer with its own voice also gets delivery examples suited to a
@@ -798,7 +815,9 @@ async function applySchefterVoice(issue, teams, league, { topN = null, stories, 
       persona: isDefaultPersona(persona) ? persona : { ...persona, examples: pickBeatExamples({ lanes: lanesForNews('pecking-order'), count: 3 }) },
       topN,
     });
-    const user = getUserPrompt(factSheet, voicedRows.length);
+    const learned = await loadArticleRules(projectRoot);
+    const user = getUserPrompt(factSheet, voicedRows.length)
+      + writerNotes(learned, { league: league.slug, type: 'pecking-order', id: columnId(issue.year, issue.week) });
     aiOutput = await callAnthropic(system, user, MAX_TOKENS, { strong: true });
 
     const check = () => recapProblems({ blurbs: aiOutput?.blurbs, rows: voicedRows, rankRows: issue.rankings, teams, stories, previous, playoffs: issue.playoffs });
@@ -816,14 +835,28 @@ async function applySchefterVoice(issue, teams, league, { topN = null, stories, 
       for (const fid of problems.keys()) if (again?.blurbs?.[fid]) aiOutput.blurbs = { ...aiOutput.blurbs, [fid]: again.blurbs[fid] };
       problems = check();
     }
+    // Then every sentence of the column, headline and awards included, against
+    // the sheet. It runs last so that nothing after it adds a claim; a part it
+    // empties falls back to the templated copy.
+    review = await reviewDraft({
+      draft: aiOutput,
+      factSheet,
+      system,
+      strong: true,
+      rules: learned.rules,
+      known: { players: playerPositions(players), teams: teamNamesOf(teams.values()) },
+      previous: previous ? publishedSentences({ issues: [{ headline: previous.headline, lede: previous.lede }] }).join(' ') : '',
+    });
+    problems = check();
     for (const [fid, why] of problems) {
       console.warn(`  [warn] ${fid} still has a problem: ${why.join('; ')}`);
       // A repeated phrase can run; a wrong fact cannot.
       if (why.some((w) => w.startsWith(FACT))) aiOutput.blurbs = { ...aiOutput.blurbs, [fid]: plainRecap(stories.get(fid), teams.get(fid)?.name) };
     }
   } catch (err) {
+    // Unwritten or unchecked, the column runs on the copy code wrote.
     console.warn(`  [warn] AI call failed (${err.message}). Keeping templated voice.`);
-    if (!aiOutput) return issue;
+    return issue;
   }
 
   // Voice only the rows the sheet carried; the rest ride through untouched.
@@ -847,7 +880,26 @@ async function applySchefterVoice(issue, teams, league, { topN = null, stories, 
   }
 
   voiced.voiceMode = blurbsApplied > 0 ? 'schefter' : 'templated';
-  return voiced;
+  return { ...voiced, review };
+}
+
+const columnId = (year, week) => `pecking-order-${year}-${week}`;
+
+/** Score the column and learn from what the fact check caught. */
+async function learnFrom(review, { issue, teams, league, dryRun }) {
+  if (!review) return;
+  const dir = peckingOrderDir(league);
+  const files = (await fs.readdir(dir).catch(() => [])).filter((f) => f.endsWith('.json'));
+  const issues = (await Promise.all(files.map((f) => tryLoadJSON(path.join(dir, f))))).filter((i) => i && !(i.year === issue.year && i.week === issue.week));
+  await recordReview(projectRoot, {
+    id: columnId(issue.year, issue.week),
+    league: league.slug,
+    type: issue.finale ? 'season-finale' : 'pecking-order',
+    review,
+    published: publishedSentences({ issues }),
+    names: teamNamesOf(teams.values()).flat(),
+    dryRun,
+  });
 }
 
 function round2(x) {
@@ -1017,13 +1069,14 @@ async function main() {
       : Boolean(process.env.ANTHROPIC_API_KEY);
   console.log(`  Voice: ${useAI ? 'schefter (AI)' : 'templated'}`);
 
-  const { issue, teams } = await generatePeckingOrder({ league, year, week, useAI });
+  const { issue, teams, review } = await generatePeckingOrder({ league, year, week, useAI });
 
   if (opts.dryRun) {
     console.log('--- DRY RUN ---');
     console.log(JSON.stringify(issue, null, 2));
     console.log('--- GROUPME PREVIEW ---');
     console.log(buildGroupMeAnnouncement(issue, teams, league));
+    await learnFrom(review, { issue, teams, league, dryRun: true });
     return;
   }
 
@@ -1042,6 +1095,8 @@ async function main() {
   for (const r of issue.rankings.slice(0, 3)) {
     console.log(`    #${r.rank} ${r.franchiseId} — ${r.blurb}`);
   }
+
+  await learnFrom(review, { issue, teams, league, dryRun: false });
 
   // Announce only on a fresh write (dedup above guarantees this) so a re-run
   // can never re-buzz the chat. Missing bot id skips silently by design.

@@ -1,0 +1,81 @@
+{
+  "rules": [
+    {
+      "id": "no-unsourced-tips",
+      "lesson": "Never say you were told something or have a source. The facts come from the league's own data, so state them plainly.",
+      "added": "2026-12-30",
+      "seen": 2,
+      "example": {
+        "text": "League sources tell me the title race is down to two teams.",
+        "why": "the source is our own data; nobody told the writer anything",
+        "from": "pecking-order-2026-16"
+      },
+      "pattern": "\\b(?:i'm|i am) (?:told|hearing)\\b|\\bsources?\\b[^.]{0,20} (?:tell|tells|told|say|says|said|confirm|confirms|close to)\\b|\\bper (?:a |my |multiple )?(?:league )?sources?\\b|\\bword (?:around the league )?is\\b",
+      "alsoCatches": [
+        "I'm told the bye race is wide open.",
+        "Sources close to the team say the lineup is set."
+      ]
+    },
+    {
+      "id": "doubled-small-word",
+      "lesson": "Read each sentence for a doubled small word around a link, such as \"the\" before a link that already starts with \"the\".",
+      "added": "2026-12-30",
+      "seen": 2,
+      "example": {
+        "text": "Hoosiers are projected to finish on top, and the the playoff standings show how close this is.",
+        "why": "\"the the\" around a link",
+        "from": "sf_2026_matchup_preview_w16"
+      },
+      "pattern": "\\b(?:the the|a a|an an|of of|to to|in in|is is|and and)\\b",
+      "alsoCatches": [
+        "See the the live scoreboard.",
+        "The race comes down to to one game."
+      ]
+    },
+    {
+      "id": "one-number-one-meaning",
+      "lesson": "Give each number its own meaning in its own clause. Never put two totals in one phrase so that a leader appears to lead with somebody else's number.",
+      "added": "2026-12-30",
+      "seen": 1,
+      "example": {
+        "text": "KitKats posted 199.92 to lead the field at 187.81 for 4th, the money line, with Hoosiers close behind.",
+        "why": "187.81 is the 4th-place total, not the leader's",
+        "from": "sf_2026_playoff_wrap_w15"
+      }
+    },
+    {
+      "id": "rank-words-need-a-rank",
+      "lesson": "Say best, worst, first, last, only, longest or most only when a line on the fact sheet says exactly that.",
+      "added": "2026-12-30",
+      "seen": 2,
+      "example": {
+        "text": "Smokane FC own the league's best all-play mark at 73.6%.",
+        "why": "another team was at 78.3%",
+        "from": "pecking-order-2026-13"
+      }
+    },
+    {
+      "id": "season-in-order",
+      "lesson": "Tell a season in the order it happened. Nothing can bounce back from a game that had not been played yet.",
+      "added": "2026-12-30",
+      "seen": 1,
+      "example": {
+        "text": "They bounced back from the Week 13 low with a streak from Week 3 to Week 9.",
+        "why": "the streak came before the low",
+        "from": "sf_2026_championship_preview"
+      }
+    },
+    {
+      "id": "route-is-looked-up",
+      "lesson": "Say how a team reached a game, or what a game decides, only in the words the fact sheet uses for it. Never work it out.",
+      "added": "2026-12-30",
+      "seen": 1,
+      "example": {
+        "text": "Fire Ready Aim reached the 5th Place final by losing the semifinal.",
+        "why": "the bracket results show a different route",
+        "from": "pecking-order-2026-16"
+      }
+    }
+  ],
+  "pending": []
+}

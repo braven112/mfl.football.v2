@@ -388,15 +388,21 @@ function pieces(text, names) {
     .map((p) => p.match(/[a-z#]+/g) ?? []);
 }
 
-function phrases(text, names) {
+function phrases(text, names, size = REPEAT_WORDS) {
   const out = new Set();
   for (const words of pieces(text, names)) {
-    for (let i = 0; i + REPEAT_WORDS <= words.length; i++) {
-      const run = words.slice(i, i + REPEAT_WORDS);
-      if (run.filter((w) => w !== '#').length >= 3) out.add(run.join(' '));
+    for (let i = 0; i + size <= words.length; i++) {
+      const run = words.slice(i, i + size);
+      if (run.filter((w) => w !== '#').length >= size - 1) out.add(run.join(' '));
     }
   }
   return out;
+}
+
+/** Runs of `size` words two texts share, team names and numbers aside. */
+export function sharedPhrases(text, other, names, size) {
+  const theirs = phrases(other, names, size);
+  return [...phrases(text, names, size)].filter((p) => theirs.has(p));
 }
 
 /** Neighboring words that both carry meaning: how a joke or a stock line repeats ("lineup page"). */
