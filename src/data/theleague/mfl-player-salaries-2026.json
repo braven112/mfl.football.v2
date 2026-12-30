@@ -3,7 +3,7 @@
     "leagueId": "13522",
     "season": "2026",
     "week": 14,
-    "detectedWeek": 15,
+    "detectedWeek": 16,
     "freezeWeek": 14,
     "frozenWeek": 14,
     "sources": {
@@ -13,7 +13,7 @@
       "sleeper": "cached",
       "nflverse": "https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_2026.csv.gz"
     },
-    "fetchedAt": "2026-12-29T02:02:54.068Z"
+    "fetchedAt": "2026-12-30T02:08:05.984Z"
   },
   "players": [
     {
@@ -245,7 +245,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "RB"
         ],
@@ -284,7 +284,12 @@
         ]
       },
       "gamesPlayed": 12,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "16169",
+          "name": "Charbonnet, Zach"
+        }
+      ]
     },
     {
       "id": "14800",
@@ -855,19 +860,19 @@
         "gsisId": "00-0033106"
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Jared Goff",
         "team": "DET",
         "position": "QB",
-        "offenseSnaps": 57,
+        "offenseSnaps": 68,
         "offenseSnapPct": 1,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "GoffJa00",
-        "gamesPlayed": 14,
+        "gamesPlayed": 15,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -882,10 +887,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 14,
+      "gamesPlayed": 15,
       "depthChartAhead": null
     },
     {
@@ -2002,7 +2008,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "RB"
         ],
@@ -2039,7 +2045,12 @@
         ]
       },
       "gamesPlayed": 10,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "16596",
+          "name": "Allen, Braelon"
+        }
+      ]
     },
     {
       "id": "15261",
@@ -2393,7 +2404,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "RB"
         ],
@@ -2435,12 +2446,7 @@
         ]
       },
       "gamesPlayed": 15,
-      "depthChartAhead": [
-        {
-          "id": "15708",
-          "name": "Hall, Breece"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "14832",
@@ -2552,7 +2558,7 @@
         "active": true,
         "position": "QB",
         "depthChartPosition": "QB",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "QB"
         ],
@@ -2594,7 +2600,12 @@
         ]
       },
       "gamesPlayed": 15,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "17467",
+          "name": "Klubnik, Cade"
+        }
+      ]
     },
     {
       "id": "14085",
@@ -2786,7 +2797,7 @@
         "active": true,
         "position": "QB",
         "depthChartPosition": "QB",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "QB"
         ],
@@ -2796,19 +2807,19 @@
         "gsisId": "00-0031503"
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Jameis Winston",
         "team": "NYG",
         "position": "QB",
-        "offenseSnaps": 2,
-        "offenseSnapPct": 0.03,
+        "offenseSnaps": 4,
+        "offenseSnapPct": 0.07,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "WinsJa00",
-        "gamesPlayed": 13,
+        "gamesPlayed": 14,
         "gamesPlayedWeeks": [
           2,
           3,
@@ -2822,16 +2833,12 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 13,
-      "depthChartAhead": [
-        {
-          "id": "16584",
-          "name": "McCarthy, J.J."
-        }
-      ]
+      "gamesPlayed": 14,
+      "depthChartAhead": null
     },
     {
       "id": "16190",
@@ -3024,7 +3031,7 @@
         "active": true,
         "position": "K",
         "depthChartPosition": "K",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "K"
         ],
@@ -3252,7 +3259,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 7,
+        "depthChartOrder": 6,
         "fantasyPositions": [
           "RB"
         ],
@@ -3265,12 +3272,12 @@
       "gamesPlayed": null,
       "depthChartAhead": [
         {
-          "id": "15712",
-          "name": "Allgeier, Tyler"
-        },
-        {
           "id": "17472",
           "name": "Love, Jeremiyah"
+        },
+        {
+          "id": "15712",
+          "name": "Allgeier, Tyler"
         }
       ]
     },
@@ -3338,12 +3345,12 @@
       "gamesPlayed": 2,
       "depthChartAhead": [
         {
-          "id": "16584",
-          "name": "McCarthy, J.J."
-        },
-        {
           "id": "12140",
           "name": "Winston, Jameis"
+        },
+        {
+          "id": "16584",
+          "name": "McCarthy, J.J."
         }
       ]
     },
@@ -3550,7 +3557,7 @@
         "active": true,
         "position": "QB",
         "depthChartPosition": "QB",
-        "depthChartOrder": 3,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "QB"
         ],
@@ -3580,12 +3587,7 @@
         ]
       },
       "gamesPlayed": 3,
-      "depthChartAhead": [
-        {
-          "id": "11150",
-          "name": "Smith, Geno"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "15768",
@@ -5068,7 +5070,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -5107,10 +5109,6 @@
         {
           "id": "15754",
           "name": "Olave, Chris"
-        },
-        {
-          "id": "16788",
-          "name": "Vele, Devaughn"
         }
       ]
     },
@@ -5666,7 +5664,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "PR",
-        "depthChartOrder": 11,
+        "depthChartOrder": 10,
         "fantasyPositions": [
           "WR"
         ],
@@ -5813,7 +5811,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "RB"
         ],
@@ -5855,7 +5853,12 @@
         ]
       },
       "gamesPlayed": 15,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "16181",
+          "name": "Brown, Chase"
+        }
+      ]
     },
     {
       "id": "16788",
@@ -5890,7 +5893,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -5936,6 +5939,10 @@
         {
           "id": "15754",
           "name": "Olave, Chris"
+        },
+        {
+          "id": "17498",
+          "name": "Tyson, Jordyn"
         }
       ]
     },
@@ -6061,19 +6068,19 @@
         "gsisId": " 00-0035250"
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Devin Singletary",
         "team": "NYG",
         "position": "RB",
-        "offenseSnaps": 0,
-        "offenseSnapPct": 0,
+        "offenseSnaps": 2,
+        "offenseSnapPct": 0.04,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
-        "stSnaps": 3,
-        "stSnapPct": 0.14,
+        "stSnaps": 4,
+        "stSnapPct": 0.16,
         "pfrPlayerId": "SingDe00",
-        "gamesPlayed": 11,
+        "gamesPlayed": 12,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -6085,10 +6092,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 11,
+      "gamesPlayed": 12,
       "depthChartAhead": [
         {
           "id": "17045",
@@ -6492,7 +6500,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "TE"
         ],
@@ -6534,7 +6542,12 @@
         ]
       },
       "gamesPlayed": 15,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "15331",
+          "name": "Freiermuth, Pat"
+        }
+      ]
     },
     {
       "id": "17096",
@@ -6608,12 +6621,12 @@
       "gamesPlayed": 10,
       "depthChartAhead": [
         {
-          "id": "15789",
-          "name": "Watson, Christian"
-        },
-        {
           "id": "17075",
           "name": "Golden, Matthew"
+        },
+        {
+          "id": "15789",
+          "name": "Watson, Christian"
         }
       ]
     },
@@ -6650,7 +6663,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -7289,19 +7302,19 @@
         "gsisId": "00-0034439"
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Tyler Conklin",
         "team": "DET",
         "position": "TE",
-        "offenseSnaps": 16,
-        "offenseSnapPct": 0.28,
+        "offenseSnaps": 17,
+        "offenseSnapPct": 0.25,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
-        "stSnaps": 9,
-        "stSnapPct": 0.3,
+        "stSnaps": 7,
+        "stSnapPct": 0.28,
         "pfrPlayerId": "ConkTy00",
-        "gamesPlayed": 12,
+        "gamesPlayed": 13,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -7314,10 +7327,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 12,
+      "gamesPlayed": 13,
       "depthChartAhead": [
         {
           "id": "16214",
@@ -7440,7 +7454,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "WR"
         ],
@@ -7490,6 +7504,10 @@
         {
           "id": "17520",
           "name": "Hurst, Ted"
+        },
+        {
+          "id": "13163",
+          "name": "Godwin, Chris"
         }
       ]
     },
@@ -7526,7 +7544,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 2,
+        "depthChartOrder": 7,
         "fantasyPositions": [
           "RB"
         ],
@@ -8270,7 +8288,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 4,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -8318,10 +8336,6 @@
         {
           "id": "16186",
           "name": "Addison, Jordan"
-        },
-        {
-          "id": "17097",
-          "name": "Felton, Tai"
         }
       ]
     },
@@ -8637,7 +8651,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": null,
-        "depthChartOrder": 7,
+        "depthChartOrder": 6,
         "fantasyPositions": [
           "WR"
         ],
@@ -8768,32 +8782,10 @@
       "headshot": "https://www49.myfantasyleague.com/player_photos_2014/17548_thumb.jpg",
       "externalIds": {
         "mfl": "17548",
-        "sleeper": "13400",
+        "sleeper": null,
         "gsis": null
       },
-      "sleeper": {
-        "id": "13400",
-        "fullName": "Justin Joly",
-        "team": "MIA",
-        "age": 22,
-        "height": "75",
-        "weight": "241",
-        "number": 80,
-        "college": "NC State",
-        "birthDate": "2004-07-09",
-        "status": "Active",
-        "active": true,
-        "position": "TE",
-        "depthChartPosition": null,
-        "depthChartOrder": null,
-        "fantasyPositions": [
-          "TE"
-        ],
-        "experience": 0,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
-        "gsisId": null
-      },
+      "sleeper": null,
       "nflverse": {
         "week": 16,
         "season": "2026",
@@ -8943,19 +8935,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Isaiah Likely",
         "team": "NYG",
         "position": "TE",
-        "offenseSnaps": 50,
-        "offenseSnapPct": 0.85,
+        "offenseSnaps": 52,
+        "offenseSnapPct": 0.91,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
-        "stSnaps": 1,
-        "stSnapPct": 0.05,
+        "stSnaps": 0,
+        "stSnapPct": 0,
         "pfrPlayerId": "LikeIs00",
-        "gamesPlayed": 14,
+        "gamesPlayed": 15,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -8970,10 +8962,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 14,
+      "gamesPlayed": 15,
       "depthChartAhead": null
     },
     {
@@ -9325,12 +9318,12 @@
       "gamesPlayed": 8,
       "depthChartAhead": [
         {
-          "id": "17073",
-          "name": "Ayomanor, Elic"
+          "id": "17497",
+          "name": "Tate, Carnell"
         },
         {
-          "id": "13629",
-          "name": "Ridley, Calvin"
+          "id": "17073",
+          "name": "Ayomanor, Elic"
         }
       ]
     },
@@ -9367,7 +9360,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "WR"
         ],
@@ -9410,8 +9403,16 @@
       "gamesPlayed": 14,
       "depthChartAhead": [
         {
+          "id": "17497",
+          "name": "Tate, Carnell"
+        },
+        {
           "id": "17073",
           "name": "Ayomanor, Elic"
+        },
+        {
+          "id": "17077",
+          "name": "Restrepo, Xavier"
         }
       ]
     },
@@ -9827,7 +9828,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 8,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -9875,10 +9876,6 @@
         {
           "id": "17499",
           "name": "Lemon, Makai"
-        },
-        {
-          "id": "16195",
-          "name": "Wicks, Dontayvion"
         }
       ]
     },
@@ -10115,12 +10112,12 @@
       "gamesPlayed": 7,
       "depthChartAhead": [
         {
-          "id": "16432",
-          "name": "Wilson, Emanuel"
-        },
-        {
           "id": "16169",
           "name": "Charbonnet, Zach"
+        },
+        {
+          "id": "16432",
+          "name": "Wilson, Emanuel"
         }
       ]
     },
@@ -10220,7 +10217,7 @@
         "id": "3161",
         "fullName": "Carson Wentz",
         "team": "MIN",
-        "age": 33,
+        "age": 34,
         "height": "77",
         "weight": "237",
         "number": 11,
@@ -10530,7 +10527,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 6,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "RB"
         ],
@@ -10673,7 +10670,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 7,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "RB"
         ],
@@ -10746,7 +10743,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 5,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "WR"
         ],
@@ -10787,16 +10784,7 @@
         ]
       },
       "gamesPlayed": 14,
-      "depthChartAhead": [
-        {
-          "id": "15755",
-          "name": "Dotson, Jahan"
-        },
-        {
-          "id": "17507",
-          "name": "Branch, Zachariah"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "15721",
@@ -11165,7 +11153,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 4,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "WR"
         ],
@@ -11211,6 +11199,10 @@
         {
           "id": "16201",
           "name": "Hutchinson, Xavier"
+        },
+        {
+          "id": "16204",
+          "name": "Dell, Tank"
         }
       ]
     },
@@ -11247,7 +11239,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 8,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -11740,7 +11732,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 6,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "WR"
         ],
@@ -11778,12 +11770,7 @@
         ]
       },
       "gamesPlayed": 11,
-      "depthChartAhead": [
-        {
-          "id": "11222",
-          "name": "Allen, Keenan"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "14860",
@@ -11842,7 +11829,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 3,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "TE"
         ],
@@ -11883,12 +11870,7 @@
         ]
       },
       "gamesPlayed": 14,
-      "depthChartAhead": [
-        {
-          "id": "16216",
-          "name": "Washington, Darnell"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "15293",
@@ -11923,7 +11905,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": null,
-        "depthChartOrder": 7,
+        "depthChartOrder": 6,
         "fantasyPositions": [
           "WR"
         ],
@@ -12247,19 +12229,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Malachi Fields",
         "team": "NYG",
         "position": "WR",
-        "offenseSnaps": 48,
-        "offenseSnapPct": 0.81,
+        "offenseSnaps": 49,
+        "offenseSnapPct": 0.86,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
-        "stSnaps": 1,
-        "stSnapPct": 0.05,
+        "stSnaps": 0,
+        "stSnapPct": 0,
         "pfrPlayerId": "FielMa00",
-        "gamesPlayed": 14,
+        "gamesPlayed": 15,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -12274,10 +12256,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 14,
+      "gamesPlayed": 15,
       "depthChartAhead": [
         {
           "id": "16615",
@@ -12342,7 +12325,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "RB"
         ],
@@ -12376,12 +12359,7 @@
         ]
       },
       "gamesPlayed": 7,
-      "depthChartAhead": [
-        {
-          "id": "15712",
-          "name": "Allgeier, Tyler"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "17481",
@@ -12568,7 +12546,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 4,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "TE"
         ],
@@ -12644,24 +12622,24 @@
           "RB"
         ],
         "experience": 3,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Hip",
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Jahmyr Gibbs",
         "team": "DET",
         "position": "RB",
-        "offenseSnaps": 49,
-        "offenseSnapPct": 0.86,
+        "offenseSnaps": 47,
+        "offenseSnapPct": 0.69,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "GibbJa01",
-        "gamesPlayed": 13,
+        "gamesPlayed": 14,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -12675,10 +12653,11 @@
           11,
           12,
           13,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 13,
+      "gamesPlayed": 14,
       "depthChartAhead": null
     },
     {
@@ -12913,7 +12892,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -13153,19 +13132,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Sam LaPorta",
         "team": "DET",
         "position": "TE",
-        "offenseSnaps": 55,
-        "offenseSnapPct": 0.96,
+        "offenseSnaps": 59,
+        "offenseSnapPct": 0.87,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "LaPoSa01",
-        "gamesPlayed": 14,
+        "gamesPlayed": 15,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -13180,10 +13159,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 14,
+      "gamesPlayed": 15,
       "depthChartAhead": null
     },
     {
@@ -13296,7 +13276,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 3,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "RB"
         ],
@@ -13339,6 +13319,10 @@
         {
           "id": "16164",
           "name": "Bigsby, Tank"
+        },
+        {
+          "id": "16601",
+          "name": "Shipley, Will"
         }
       ]
     },
@@ -13670,19 +13654,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 14,
+        "week": 16,
         "season": "2026",
         "player": "Sione Vaki",
         "team": "DET",
         "position": "RB",
-        "offenseSnaps": 28,
-        "offenseSnapPct": 0.42,
+        "offenseSnaps": 20,
+        "offenseSnapPct": 0.29,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
-        "stSnaps": 2,
-        "stSnapPct": 0.08,
+        "stSnaps": 14,
+        "stSnapPct": 0.56,
         "pfrPlayerId": "VakiSi00",
-        "gamesPlayed": 13,
+        "gamesPlayed": 14,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -13696,10 +13680,11 @@
           11,
           12,
           13,
-          14
+          14,
+          16
         ]
       },
-      "gamesPlayed": 13,
+      "gamesPlayed": 14,
       "depthChartAhead": [
         {
           "id": "16162",
@@ -14007,7 +13992,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 5,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "RB"
         ],
@@ -14048,10 +14033,6 @@
         {
           "id": "16164",
           "name": "Bigsby, Tank"
-        },
-        {
-          "id": "13604",
-          "name": "Barkley, Saquon"
         }
       ]
     },
@@ -14131,12 +14112,12 @@
           "name": "Hurst, Ted"
         },
         {
-          "id": "17079",
-          "name": "Johnson, Tez"
-        },
-        {
           "id": "13163",
           "name": "Godwin, Chris"
+        },
+        {
+          "id": "17079",
+          "name": "Johnson, Tez"
         }
       ]
     },
@@ -16105,7 +16086,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 6,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "TE"
         ],
@@ -16361,20 +16342,20 @@
       "gamesPlayed": 1,
       "depthChartAhead": [
         {
-          "id": "11222",
-          "name": "Allen, Keenan"
-        },
-        {
           "id": "11671",
           "name": "Evans, Mike"
         },
         {
-          "id": "13633",
-          "name": "Kirk, Christian"
-        },
-        {
           "id": "14136",
           "name": "Samuel, Deebo"
+        },
+        {
+          "id": "11222",
+          "name": "Allen, Keenan"
+        },
+        {
+          "id": "13633",
+          "name": "Kirk, Christian"
         }
       ]
     },
@@ -16576,19 +16557,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Jameson Williams",
         "team": "DET",
         "position": "WR",
-        "offenseSnaps": 45,
-        "offenseSnapPct": 0.79,
+        "offenseSnaps": 60,
+        "offenseSnapPct": 0.88,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "WillJa11",
-        "gamesPlayed": 14,
+        "gamesPlayed": 15,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -16603,10 +16584,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 14,
+      "gamesPlayed": 15,
       "depthChartAhead": null
     },
     {
@@ -16642,7 +16624,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 5,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "RB"
         ],
@@ -16683,12 +16665,7 @@
         ]
       },
       "gamesPlayed": 14,
-      "depthChartAhead": [
-        {
-          "id": "15716",
-          "name": "Robinson, Brian"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "16150",
@@ -16881,7 +16858,7 @@
         "number": 87,
         "college": "Notre Dame",
         "birthDate": "2001-07-06",
-        "status": "Active",
+        "status": "Inactive",
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
@@ -16890,7 +16867,7 @@
           "TE"
         ],
         "experience": 3,
-        "injuryStatus": "Out",
+        "injuryStatus": "IR",
         "injuryBodyPart": "Knee",
         "gsisId": null
       },
@@ -17043,7 +17020,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 3,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "TE"
         ],
@@ -17079,6 +17056,10 @@
         {
           "id": "15332",
           "name": "Tremble, Tommy"
+        },
+        {
+          "id": "12263",
+          "name": "Waller, Darren"
         }
       ]
     },
@@ -17197,7 +17178,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 4,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -17246,10 +17227,6 @@
         {
           "id": "17520",
           "name": "Hurst, Ted"
-        },
-        {
-          "id": "17079",
-          "name": "Johnson, Tez"
         }
       ]
     },
@@ -17585,19 +17562,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Malik Nabers",
         "team": "NYG",
         "position": "WR",
-        "offenseSnaps": 43,
-        "offenseSnapPct": 0.73,
+        "offenseSnaps": 47,
+        "offenseSnapPct": 0.82,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
-        "stSnaps": 1,
-        "stSnapPct": 0.05,
+        "stSnaps": 0,
+        "stSnapPct": 0,
         "pfrPlayerId": "NabeMa00",
-        "gamesPlayed": 14,
+        "gamesPlayed": 15,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -17612,10 +17589,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 14,
+      "gamesPlayed": 15,
       "depthChartAhead": null
     },
     {
@@ -18184,19 +18162,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Tyrone Tracy Jr.",
         "team": "NYG",
         "position": "RB",
-        "offenseSnaps": 24,
-        "offenseSnapPct": 0.41,
+        "offenseSnaps": 34,
+        "offenseSnapPct": 0.6,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "TracTy00",
-        "gamesPlayed": 9,
+        "gamesPlayed": 10,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -18206,10 +18184,11 @@
           6,
           7,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 9,
+      "gamesPlayed": 10,
       "depthChartAhead": [
         {
           "id": "17045",
@@ -18396,7 +18375,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 5,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "TE"
         ],
@@ -18574,19 +18553,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Theo Johnson",
         "team": "NYG",
         "position": "TE",
-        "offenseSnaps": 5,
-        "offenseSnapPct": 0.08,
+        "offenseSnaps": 11,
+        "offenseSnapPct": 0.19,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
-        "stSnaps": 17,
-        "stSnapPct": 0.81,
+        "stSnaps": 20,
+        "stSnapPct": 0.8,
         "pfrPlayerId": "JohnTh00",
-        "gamesPlayed": 9,
+        "gamesPlayed": 10,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -18596,10 +18575,11 @@
           9,
           10,
           11,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 9,
+      "gamesPlayed": 10,
       "depthChartAhead": [
         {
           "id": "15798",
@@ -18640,7 +18620,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -18682,7 +18662,12 @@
         ]
       },
       "gamesPlayed": 15,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "17497",
+          "name": "Tate, Carnell"
+        }
+      ]
     },
     {
       "id": "17103",
@@ -18917,7 +18902,7 @@
         "active": true,
         "position": "QB",
         "depthChartPosition": "QB",
-        "depthChartOrder": 1,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "QB"
         ],
@@ -18945,7 +18930,16 @@
         ]
       },
       "gamesPlayed": 1,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "17468",
+          "name": "Allar, Drew"
+        },
+        {
+          "id": "13595",
+          "name": "Rudolph, Mason"
+        }
+      ]
     },
     {
       "id": "16222",
@@ -19141,7 +19135,7 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Jake Bates",
         "team": "DET",
@@ -19150,10 +19144,10 @@
         "offenseSnapPct": 0,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
-        "stSnaps": 11,
-        "stSnapPct": 0.37,
+        "stSnaps": 8,
+        "stSnapPct": 0.32,
         "pfrPlayerId": "BateJa00",
-        "gamesPlayed": 14,
+        "gamesPlayed": 15,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -19168,10 +19162,11 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 14,
+      "gamesPlayed": 15,
       "depthChartAhead": null
     },
     {
@@ -19288,7 +19283,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -19328,6 +19323,10 @@
       },
       "gamesPlayed": 12,
       "depthChartAhead": [
+        {
+          "id": "15751",
+          "name": "London, Drake"
+        },
         {
           "id": "15755",
           "name": "Dotson, Jahan"
@@ -19518,7 +19517,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 5,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "RB"
         ],
@@ -19552,12 +19551,7 @@
         ]
       },
       "gamesPlayed": 7,
-      "depthChartAhead": [
-        {
-          "id": "16432",
-          "name": "Wilson, Emanuel"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "17544",
@@ -19910,7 +19904,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 5,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "RB"
         ],
@@ -20002,8 +19996,8 @@
       "gamesPlayed": 8,
       "depthChartAhead": [
         {
-          "id": "17036",
-          "name": "Howard, Will"
+          "id": "17468",
+          "name": "Allar, Drew"
         }
       ]
     },
@@ -20040,7 +20034,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 5,
+        "depthChartOrder": 6,
         "fantasyPositions": [
           "WR"
         ],
@@ -20117,7 +20111,7 @@
         "active": true,
         "position": "QB",
         "depthChartPosition": "QB",
-        "depthChartOrder": 4,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "QB"
         ],
@@ -20145,16 +20139,7 @@
         ]
       },
       "gamesPlayed": 1,
-      "depthChartAhead": [
-        {
-          "id": "17036",
-          "name": "Howard, Will"
-        },
-        {
-          "id": "13595",
-          "name": "Rudolph, Mason"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "17526",
@@ -20500,7 +20485,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "RB"
         ],
@@ -20542,7 +20527,12 @@
         ]
       },
       "gamesPlayed": 15,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "17472",
+          "name": "Love, Jeremiyah"
+        }
+      ]
     },
     {
       "id": "15710",
@@ -20705,29 +20695,29 @@
         "active": true,
         "position": "QB",
         "depthChartPosition": "QB",
-        "depthChartOrder": 1,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "QB"
         ],
         "experience": 2,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Out",
+        "injuryBodyPart": "Thumb",
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "J.J. McCarthy",
         "team": "NYG",
         "position": "QB",
-        "offenseSnaps": 57,
-        "offenseSnapPct": 0.97,
+        "offenseSnaps": 53,
+        "offenseSnapPct": 0.93,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "McCaJJ00",
-        "gamesPlayed": 10,
+        "gamesPlayed": 11,
         "gamesPlayedWeeks": [
           5,
           6,
@@ -20738,11 +20728,17 @@
           12,
           13,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 10,
-      "depthChartAhead": null
+      "gamesPlayed": 11,
+      "depthChartAhead": [
+        {
+          "id": "12140",
+          "name": "Winston, Jameis"
+        }
+      ]
     },
     {
       "id": "16603",
@@ -20914,8 +20910,8 @@
           "WR"
         ],
         "experience": 11,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Illness",
         "gsisId": "00-0031588"
       },
       "nflverse": {
@@ -20985,7 +20981,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "WR"
         ],
@@ -21027,12 +21023,7 @@
         ]
       },
       "gamesPlayed": 15,
-      "depthChartAhead": [
-        {
-          "id": "15789",
-          "name": "Watson, Christian"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "13589",
@@ -21553,7 +21544,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 4,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "TE"
         ],
@@ -21596,10 +21587,6 @@
         {
           "id": "15332",
           "name": "Tremble, Tommy"
-        },
-        {
-          "id": "16643",
-          "name": "Sanders, Ja'Tavion"
         }
       ]
     },
@@ -22810,7 +22797,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -22852,7 +22839,12 @@
         ]
       },
       "gamesPlayed": 15,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "17075",
+          "name": "Golden, Matthew"
+        }
+      ]
     },
     {
       "id": "15755",
@@ -22887,7 +22879,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -22927,7 +22919,12 @@
         ]
       },
       "gamesPlayed": 13,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "15751",
+          "name": "London, Drake"
+        }
+      ]
     },
     {
       "id": "17501",
@@ -23121,7 +23118,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 9,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -23360,7 +23357,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 10,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "WR"
         ],
@@ -23405,12 +23402,12 @@
           "name": "Olave, Chris"
         },
         {
-          "id": "16788",
-          "name": "Vele, Devaughn"
-        },
-        {
           "id": "17498",
           "name": "Tyson, Jordyn"
+        },
+        {
+          "id": "16788",
+          "name": "Vele, Devaughn"
         }
       ]
     },
@@ -23521,8 +23518,8 @@
           "RB"
         ],
         "experience": 3,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Neck",
         "gsisId": null
       },
       "nflverse": {
@@ -23837,7 +23834,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 1,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -23879,7 +23876,16 @@
         ]
       },
       "gamesPlayed": 15,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "11671",
+          "name": "Evans, Mike"
+        },
+        {
+          "id": "14136",
+          "name": "Samuel, Deebo"
+        }
+      ]
     },
     {
       "id": "17042",
@@ -24047,19 +24053,19 @@
         "gsisId": null
       },
       "nflverse": {
-        "week": 15,
+        "week": 16,
         "season": "2026",
         "player": "Cam Skattebo",
         "team": "NYG",
         "position": "RB",
-        "offenseSnaps": 35,
-        "offenseSnapPct": 0.59,
+        "offenseSnaps": 20,
+        "offenseSnapPct": 0.35,
         "defenseSnaps": 0,
         "defenseSnapPct": 0,
         "stSnaps": 0,
         "stSnapPct": 0,
         "pfrPlayerId": "SkatCa00",
-        "gamesPlayed": 12,
+        "gamesPlayed": 13,
         "gamesPlayedWeeks": [
           1,
           2,
@@ -24072,10 +24078,11 @@
           11,
           12,
           14,
-          15
+          15,
+          16
         ]
       },
-      "gamesPlayed": 12,
+      "gamesPlayed": 13,
       "depthChartAhead": null
     },
     {
@@ -24497,7 +24504,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 8,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "WR"
         ],
@@ -24556,7 +24563,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 10,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "WR"
         ],
@@ -24595,20 +24602,7 @@
         ]
       },
       "gamesPlayed": 12,
-      "depthChartAhead": [
-        {
-          "id": "17073",
-          "name": "Ayomanor, Elic"
-        },
-        {
-          "id": "13629",
-          "name": "Ridley, Calvin"
-        },
-        {
-          "id": "17077",
-          "name": "Restrepo, Xavier"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "15873",
@@ -24771,7 +24765,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "RB"
         ],
@@ -24916,7 +24910,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 4,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "RB"
         ],
@@ -24988,7 +24982,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 7,
+        "depthChartOrder": 8,
         "fantasyPositions": [
           "WR"
         ],
@@ -25018,12 +25012,16 @@
       "gamesPlayed": 1,
       "depthChartAhead": [
         {
-          "id": "11222",
-          "name": "Allen, Keenan"
-        },
-        {
           "id": "11671",
           "name": "Evans, Mike"
+        },
+        {
+          "id": "14136",
+          "name": "Samuel, Deebo"
+        },
+        {
+          "id": "11222",
+          "name": "Allen, Keenan"
         }
       ]
     },
@@ -25060,12 +25058,12 @@
         "active": true,
         "position": "QB",
         "depthChartPosition": "QB",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "QB"
         ],
         "experience": 4,
-        "injuryStatus": "Out",
+        "injuryStatus": "IR",
         "injuryBodyPart": "Abdomen",
         "gsisId": null
       },
@@ -25132,7 +25130,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "KR",
-        "depthChartOrder": 9,
+        "depthChartOrder": 10,
         "fantasyPositions": [
           "WR"
         ],
@@ -25359,7 +25357,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 9,
+        "depthChartOrder": 6,
         "fantasyPositions": [
           "WR"
         ],
@@ -25434,7 +25432,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "WR"
         ],
@@ -25556,7 +25554,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": null,
-        "depthChartOrder": 7,
+        "depthChartOrder": 8,
         "fantasyPositions": [
           "WR"
         ],
@@ -26513,7 +26511,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 5,
+        "depthChartOrder": 6,
         "fantasyPositions": [
           "WR"
         ],
@@ -26554,6 +26552,10 @@
         {
           "id": "17499",
           "name": "Lemon, Makai"
+        },
+        {
+          "id": "17333",
+          "name": "Cooper, Darius"
         }
       ]
     },
@@ -26812,7 +26814,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 6,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "WR"
         ],
@@ -26855,10 +26857,6 @@
         {
           "id": "16201",
           "name": "Hutchinson, Xavier"
-        },
-        {
-          "id": "16193",
-          "name": "Boutte, Kayshon"
         }
       ]
     },
@@ -26977,8 +26975,8 @@
           "WR"
         ],
         "experience": 2,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Shoulder",
         "gsisId": null
       },
       "nflverse": {
@@ -27058,7 +27056,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 9,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -27097,16 +27095,8 @@
       "gamesPlayed": 10,
       "depthChartAhead": [
         {
-          "id": "11222",
-          "name": "Allen, Keenan"
-        },
-        {
           "id": "11671",
           "name": "Evans, Mike"
-        },
-        {
-          "id": "13633",
-          "name": "Kirk, Christian"
         }
       ]
     },
@@ -27143,7 +27133,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": null,
-        "depthChartOrder": 5,
+        "depthChartOrder": 6,
         "fantasyPositions": [
           "WR"
         ],
@@ -27210,7 +27200,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "RB"
         ],
@@ -27251,7 +27241,12 @@
         ]
       },
       "gamesPlayed": 14,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "16161",
+          "name": "Robinson, Bijan"
+        }
+      ]
     },
     {
       "id": "17523",
@@ -27638,7 +27633,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 4,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "RB"
         ],
@@ -27679,12 +27674,7 @@
         ]
       },
       "gamesPlayed": 14,
-      "depthChartAhead": [
-        {
-          "id": "13133",
-          "name": "Perine, Samaje"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "0510",
@@ -27765,7 +27755,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 5,
+        "depthChartOrder": 3,
         "fantasyPositions": [
           "RB"
         ],
@@ -27997,7 +27987,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "WR"
         ],
@@ -28047,6 +28037,10 @@
         {
           "id": "16186",
           "name": "Addison, Jordan"
+        },
+        {
+          "id": "17360",
+          "name": "Price, Myles"
         }
       ]
     },
@@ -28996,7 +28990,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": null,
-        "depthChartOrder": 12,
+        "depthChartOrder": 11,
         "fantasyPositions": [
           "WR"
         ],
