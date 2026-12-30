@@ -145,6 +145,7 @@ export async function writeRules({ rules, pending, published, names, today, call
     const alsoCatches = [r.alsoCatches ?? []].flat().filter((x) => typeof x === 'string' && x.trim());
     let id = slug(lesson);
     while (rules.some((x) => x.id === id)) id += '-2';
+    /** @type {any} */
     const rule = { id, lesson, added: today, seen: from.length, example: from[0] };
     if (r.pattern) {
       let why = vetPattern(r.pattern, { mustCatch: [from[0].text, ...alsoCatches], published, names });

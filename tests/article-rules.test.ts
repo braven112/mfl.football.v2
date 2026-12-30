@@ -14,7 +14,7 @@ describe('the saved rules', () => {
     for (const r of rules) expect([r.lesson, r.example?.text, r.example?.why].every(Boolean), r.id).toBe(true);
   });
 
-  it.each(rules.filter((r: any) => r.pattern).map((r: any) => [r.id, r]))('%s catches its own examples', (_id, r: any) => {
+  it.each<any>(rules.filter((r: any) => r.pattern))('$id catches its own examples', (r) => {
     expect(r.alsoCatches.length).toBeGreaterThanOrEqual(2);
     for (const bad of [r.example.text, ...r.alsoCatches]) expect(ruleHits(bad, [r]), bad).toHaveLength(1);
   });
