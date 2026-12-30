@@ -20,6 +20,7 @@ import { buildCachedSystem } from '../article-utils/ai-client.mjs';
 import { playerLabel } from './pecking-order-stories.mjs';
 import { DLEAGUE, PREMIER, byAllPlay, computeAllPlayThroughCutoff, computeCompetitionMovement } from './afl-competition-standings.mjs';
 import { buildAttributor } from '../../src/utils/owner-tenures.mjs';
+import { ordinal } from '../../src/utils/ordinal.mjs';
 
 export const FINALE_SECTIONS = ['money', 'dleague', 'up', 'down', 'rename'];
 const HEADLINE_MAX = 100;
@@ -31,10 +32,6 @@ const f2 = (n) => Number(n).toFixed(2);
 const round2 = (n) => Math.round(n * 100) / 100;
 export const recordText = (r) => `${r.wins}-${r.losses}${r.ties ? `-${r.ties}` : ''}`;
 export const dollars = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
-const ordinal = (n) => {
-  const tens = n % 100;
-  return `${n}${tens >= 11 && tens <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] ?? 'th')}`;
-};
 const list = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
 
 /** Prize per rank of one competition, from the registry's payout table. */
