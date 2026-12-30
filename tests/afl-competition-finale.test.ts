@@ -185,3 +185,14 @@ it('player callouts render through PlayerCell', () => {
   expect(page).toMatch(/rename\.leaders\.map\([\s\S]{0,80}<PlayerCell name=/);
   expect(page).not.toMatch(/\{p\.label\}/);
 });
+
+// Brandon, 2026-12-30: articles reuse the same CSS instead of making up new.
+it('the finale takes its type sizes from the shared article stylesheet', () => {
+  const page = readFileSync(new URL('../src/components/afl-fantasy/SeasonFinale.astro', import.meta.url), 'utf8');
+  const issue = readFileSync(new URL('../src/components/shared/PeckingOrderIssue.astro', import.meta.url), 'utf8');
+  for (const src of [page, issue]) expect(src).toContain("styles/pecking-order.css'");
+  const css = page.slice(page.indexOf('<style>'));
+  // Only the chart's SVG labels, which no other article has, set their own size.
+  const sized = css.split('\n').filter((l) => /font-size|font-family/.test(l) && !l.startsWith('.sf-chart__'));
+  expect(sized).toEqual([]);
+});

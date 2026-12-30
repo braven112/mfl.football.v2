@@ -1792,6 +1792,11 @@ renamed afterwards: never read them from the live config on that page. Any
 section with an unsupported number or a missing team falls back to plain copy.
 Guard: `tests/afl-competition-finale.test.ts`.
 
+The finale reuses the weekly issue's classes from `src/styles/pecking-order.css`
+(owner's rule, 2026-12-30: same CSS in every article, never a new look each
+time), and players render through `PlayerCell`. Its own styles cover only what
+no other article has.
+
 ## Every recap is about its team (Dec 2026)
 
 Owner's rule, a core tenet of every league's column: "each short recap to be
