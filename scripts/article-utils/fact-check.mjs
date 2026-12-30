@@ -13,9 +13,14 @@
  *      that supports each factual sentence, and code checks the line exists.
  *
  * A sentence that fails goes back to the writer alone, so the rest of the
- * column cannot change. Still wrong after REWRITES tries, it is cut. If the
- * second model cannot be reached the column does not publish: an unchecked
- * article is the thing this file exists to stop.
+ * column cannot change. Still wrong after REWRITES tries, it is cut.
+ *
+ * It never stops a column (Brandon, 2026-12-30: "if it breaks it needs to fix
+ * itself and release not simply fail"). Each part has something to fall back
+ * on: a check too big to answer is asked in smaller pieces, a sentence nobody
+ * could read keeps its code checks, a rewrite that cannot run becomes a cut,
+ * and a failure anywhere else runs the code checks alone. `unread` counts the
+ * sentences only code checked, and the log says so.
  *
  * docs/claude/rules/articles.md is the authority.
  */
@@ -50,8 +55,33 @@ Respond with ONLY valid JSON: {"checks":[{"n":1,"verdict":"supported","lines":[1
 const numbered = (sheet) => sheet.split('\n').map((l, i) => `${i + 1}| ${l}`).join('\n');
 const listed = (sentences) => sentences.map((s) => `${s.n} [${s.path.join('.')}] ${s.text}`).join('\n');
 
+/** Sentences in the smallest piece a failed check is split into. */
+const SMALLEST_PIECE = 8;
+
+/**
+ * The second model's verdicts, however many tries it takes: a check that fails
+ * is asked again in halves, so one bad answer costs a few sentences, not all.
+ * `unread` collects the numbers nobody could check.
+ */
+async function secondOpinion({ ask, unread, ...rest }) {
+  try {
+    return await askChecker({ ask, ...rest });
+  } catch (err) {
+    const message = String(err?.message ?? err).slice(0, 200);
+    if (err?.down || ask.length <= SMALLEST_PIECE) {
+      console.warn(`::warning::The fact checker did not answer (${message}); code checks alone cover ${ask.length} sentences.`);
+      for (const s of ask) unread.add(s.n);
+      return new Map();
+    }
+    console.warn(`  [facts] the checker failed (${message}); asking again in two pieces.`);
+    const middle = Math.ceil(ask.length / 2);
+    const halves = await Promise.all([ask.slice(0, middle), ask.slice(middle)].map((part) => secondOpinion({ ask: part, unread, ...rest })));
+    return new Map(halves.flatMap((m) => [...m]));
+  }
+}
+
 /** The second model's verdicts for `ask`, as sentence number → why it is wrong. */
-async function secondOpinion({ sentences, ask, factSheet, rules, call }) {
+async function askChecker({ sentences, ask, factSheet, rules, call }) {
   const lines = factSheet.split('\n');
   const wrong = new Map();
   let left = ask;
@@ -122,7 +152,7 @@ async function rewrite({ sentences, problems, system, factSheet, strong, call })
 }
 
 /**
- * Check a draft and repair it in place.
+ * Check a draft and repair it in place. Never throws: see the top of the file.
  *
  * @param {object} args
  * @param {any} args.draft            the writer's parsed JSON; changed in place
@@ -133,10 +163,39 @@ async function rewrite({ sentences, problems, system, factSheet, strong, call })
  * @param {{ players?: Map<string, Set<string>>, teams?: string[][] }} [args.known]
  * @param {string} [args.previous]    the last edition's text, not to be repeated
  * @param {typeof callAnthropic} [args.call]
- * @returns {Promise<{ sentences: number, wrong: number, repeats: number, cut: number,
+ * @returns {Promise<{ sentences: number, wrong: number, repeats: number, cut: number, unread: number,
  *   misses: Array<{ text: string, why: string, outcome: 'rewritten' | 'cut' }> }>}
  */
-export async function reviewDraft({ draft, factSheet, system, strong = false, rules = [], known = {}, previous = '', call = callAnthropic }) {
+export async function reviewDraft(args) {
+  try {
+    return await fullReview(args);
+  } catch (err) {
+    console.warn(`::warning::The fact check broke (${String(err?.stack ?? err).slice(0, 400)}); running its code checks alone.`);
+  }
+  // The draft is only written at the very end, so it is still as it came.
+  try {
+    return codeReview(args);
+  } catch (err) {
+    console.warn(`::warning::The code checks broke too (${err?.message}); the column runs as written.`);
+    return { sentences: 0, wrong: 0, repeats: 0, cut: 0, unread: 0, misses: [] };
+  }
+}
+
+/** The check without any model: what code can prove wrong is cut. */
+function codeReview({ draft, factSheet, rules = [], known = {} }) {
+  const doc = openDraft(draft);
+  const all = doc.sentences();
+  const misses = [];
+  for (const [n, why] of codeProblems(all, { factSheet, rules, known })) {
+    misses.push({ text: all.find((s) => s.n === n).text, why: why.join('; '), outcome: 'cut' });
+    doc.change(n, null);
+  }
+  doc.write();
+  return { sentences: all.length, wrong: misses.length, repeats: 0, cut: misses.length, unread: all.length - misses.length, misses };
+}
+
+async function fullReview({ draft, factSheet, system, strong = false, rules = [], known = {}, previous = '', call = callAnthropic }) {
+  const unread = new Set();
   const doc = openDraft(draft);
   const find = (n) => doc.sentences().find((s) => s.n === n);
   const total = doc.sentences().length;
@@ -145,7 +204,7 @@ export async function reviewDraft({ draft, factSheet, system, strong = false, ru
     const problems = codeProblems(ask, { factSheet, rules, known });
     // Code has already settled these; the model reads the rest.
     const rest = ask.filter((s) => !problems.has(s.n));
-    if (rest.length) for (const [n, why] of await secondOpinion({ sentences: doc.sentences(), ask: rest, factSheet, rules, call })) problems.set(n, [why]);
+    if (rest.length) for (const [n, why] of await secondOpinion({ sentences: doc.sentences(), ask: rest, factSheet, rules, call, unread })) problems.set(n, [why]);
     return problems;
   };
 
@@ -172,7 +231,13 @@ export async function reviewDraft({ draft, factSheet, system, strong = false, ru
     const todo = round === 1 ? new Map([...repeated, ...problems]) : problems;
     if (!todo.size) break;
     for (const [n, why] of todo) console.log(`  [facts] round ${round}, ${why.join('; ')}: "${find(n).text}"`);
-    const changes = await rewrite({ sentences: doc.sentences(), problems: todo, system, factSheet, strong, call });
+    let changes = new Map();
+    try {
+      changes = await rewrite({ sentences: doc.sentences(), problems: todo, system, factSheet, strong, call });
+    } catch (err) {
+      console.warn(`::warning::The writer could not repair its sentences (${String(err?.message).slice(0, 200)}); the wrong ones are cut.`);
+      break;
+    }
     const reworded = [];
     for (const [n, text] of changes) {
       if (text) {
@@ -191,7 +256,7 @@ export async function reviewDraft({ draft, factSheet, system, strong = false, ru
   doc.write();
 
   const list = [...misses.values()];
-  const review = { sentences: total, wrong, repeats: repeated.size, cut: list.filter((m) => m.outcome === 'cut').length, misses: list };
+  const review = { sentences: total, wrong, repeats: repeated.size, cut: list.filter((m) => m.outcome === 'cut').length, unread: unread.size, misses: list };
   console.log(`  [facts] ${total} sentences: ${wrong} wrong in the first draft, ${review.cut} cut, ${review.repeats} repeated from last time.`);
   return review;
 }

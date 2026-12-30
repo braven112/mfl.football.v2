@@ -1,7 +1,8 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { openDraft, splitSentences } from '../scripts/article-utils/draft-sentences.mjs';
 import { unprintedNames, playerPositions } from '../scripts/article-utils/draft-facts.mjs';
+import { callAnthropic } from '../scripts/article-utils/ai-client.mjs';
 import { reviewDraft } from '../scripts/article-utils/fact-check.mjs';
 
 /**
@@ -107,9 +108,32 @@ describe('the fact check', () => {
     expect(draft.games[0].paragraphs).toEqual(['My pick: Rockets, 98-91.']);
   });
 
-  it('does not let a column through when the checker cannot run', async () => {
+  it('publishes on its code checks when no model answers', async () => {
     const call = (async () => { throw new Error('overloaded'); }) as never;
-    await expect(reviewDraft({ draft: { headline: 'Rockets win' }, factSheet: SHEET, system: '', call })).rejects.toThrow('overloaded');
+    const draft = { headline: 'Rockets win', content: ['Rockets scored 144.20 points.', 'What a night.'] };
+    const r = await reviewDraft({ draft, factSheet: SHEET, system: '', call });
+    expect(r).toMatchObject({ wrong: 1, cut: 1, unread: 2 });
+    expect(draft).toEqual({ headline: 'Rockets win', content: ['What a night.'] });
+  });
+
+  it('asks again in pieces when the whole check fails', async () => {
+    const asked: number[] = [];
+    const call = (async (_system: unknown, user: string) => {
+      const all = [...user.slice(user.indexOf('THE COLUMN')).matchAll(/^(\d+) \[/gm)].map((m) => Number(m[1]));
+      const only = user.match(/check only sentences ([\d, ]+)/)?.[1].split(', ').map(Number) ?? all;
+      asked.push(only.length);
+      if (only.length > 10) throw new Error('No JSON in API response');
+      return { checks: only.map((n) => ({ n, verdict: 'opinion' })) };
+    }) as never;
+    const draft = { headline: 'A big night', content: Array.from({ length: 19 }, () => 'What a night.') };
+    const r = await reviewDraft({ draft, factSheet: SHEET, system: '', call });
+    expect(asked).toEqual([20, 10, 10]);
+    expect(r).toMatchObject({ sentences: 20, wrong: 0, unread: 0 });
+  });
+
+  it('never throws, even on a draft it cannot read', async () => {
+    const draft = { headline: 'Rockets win', get content(): never { throw new Error('broken'); } };
+    await expect(reviewDraft({ draft, factSheet: SHEET, system: '' })).resolves.toMatchObject({ sentences: 0 });
   });
 
   it('rewords last edition\'s line but never cuts it', async () => {
@@ -118,6 +142,25 @@ describe('the fact check', () => {
     const r = await review(draft, models(() => ({ verdict: 'opinion' })), { previous });
     expect(r).toMatchObject({ wrong: 0, repeats: 1, cut: 0 });
     expect(draft.content).toEqual([previous]);
+  });
+});
+
+describe('the writer and the checker keep trying', () => {
+  const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+  const answer = reply({ content: [{ type: 'text', text: '{"ok":true}' }] });
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
+  it('waits out a busy API, then hands over to the other model', async () => {
+    vi.stubEnv('ANTHROPIC_API_KEY', 'test');
+    const models: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: { body: string }) => {
+      models.push(JSON.parse(init.body).model);
+      return models.length <= 2 ? reply({ error: 'overloaded' }, 529) : answer;
+    }));
+    await expect(callAnthropic('', '', 100, { strong: true, waits: [0] })).resolves.toEqual({ ok: true });
+    expect(models).toHaveLength(3);
+    expect(models[0]).toBe(models[1]);
+    expect(models[2]).not.toBe(models[0]);
   });
 });
 

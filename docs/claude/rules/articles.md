@@ -16,9 +16,13 @@ Every column a model writes passes `reviewDraft`
 | Learn | Each miss becomes a lesson every later writer and checker reads, and a pattern code runs when it passes `vetPattern` |
 | Score | The share of the first draft that was right, against that column's last edition |
 
-- **A check that cannot run stops the column.** The weekly runner exits with an
-  error, and the Pecking Order runs on the copy code wrote. Never publish an
-  unchecked draft.
+- **A check that breaks repairs itself, and the column still publishes**
+  (Brandon, 2026-12-30: "if it breaks it needs to fix itself and release not
+  simply fail"). `reviewDraft` and `recordReview` never throw. In order: a busy
+  API is tried again, the other model answers, the check is asked in smaller
+  pieces, and last the code checks run alone and cut what they can prove wrong.
+  The score line says how many sentences only code checked. The workflow also
+  runs a failed column a second time (`each_league`).
 - **A new column is checked by construction** when it goes through
   `schefter-weekly-articles.mjs`. One with its own generator calls
   `reviewDraft` last, after any other rewrite.

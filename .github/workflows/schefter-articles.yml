@@ -205,6 +205,9 @@ jobs:
           # default league's failure fails the step; any other league's is
           # logged and skipped, so one league's bad week never costs another
           # its column.
+          # A column that fails gets one more try before anything is given up.
+          # Safe to repeat: each generator skips an article already written.
+          twice() { "$@" || { echo "::warning::The column failed; trying it once more in 30 seconds."; sleep 30; "$@"; }; }
           each_league() {
             local job="$1"; shift
             local slugs default
@@ -217,9 +220,9 @@ jobs:
               # a dispatch naming leagues skips every other league.
               case ",${ONLY_LEAGUES}," in ",,"|*",$L,"*) ;; *) continue ;; esac
               if [ "$(echo "$default" | sed -n "${i}p")" = "true" ]; then
-                "$@" --league "$L"
+                twice "$@" --league "$L"
               else
-                "$@" --league "$L" || echo "::warning::$job failed for $L (non-fatal)"
+                twice "$@" --league "$L" || echo "::warning::$job failed for $L (non-fatal)"
               fi
             done
           }

@@ -465,8 +465,8 @@ async function main() {
     }
 
     // Step 9: check every sentence against the fact sheet. A wrong one is
-    // rewritten or cut, and a check that cannot run stops the column
-    // (article-utils/fact-check.mjs).
+    // rewritten or cut. A check that breaks falls back on its code checks
+    // and never stops the column (article-utils/fact-check.mjs).
     review = await reviewDraft({
       draft: aiOutput,
       factSheet: withLinkDirective(factSheet, links),

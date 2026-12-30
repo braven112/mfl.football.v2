@@ -41,15 +41,20 @@ async function read(root, name, fallback) {
     if (err?.code === 'ENOENT') return fallback;
     throw err;
   }
-  // A file that is there and broken stops the run: writing over it would lose every rule.
-  return JSON.parse(raw);
+  try {
+    return JSON.parse(raw);
+  } catch (err) {
+    // The column still runs, but nothing is saved: writing over it would lose every rule.
+    console.warn(`::warning::${FACTS_DIR}/${name} cannot be read (${err.message}); this column runs without it.`);
+    return { ...fallback, broken: true };
+  }
 }
 
-/** @returns {Promise<{ rules: any[], pending: any[], ledger: any[] }>} */
+/** @returns {Promise<{ rules: any[], pending: any[], ledger: any[], broken: boolean }>} */
 export async function loadArticleRules(root) {
-  const { rules, pending } = await read(root, 'rules.json', { rules: [], pending: [] });
-  const { articles } = await read(root, 'ledger.json', { articles: [] });
-  return { rules: rules ?? [], pending: pending ?? [], ledger: articles ?? [] };
+  const saved = await read(root, 'rules.json', { rules: [], pending: [] });
+  const scores = await read(root, 'ledger.json', { articles: [] });
+  return { rules: saved.rules ?? [], pending: saved.pending ?? [], ledger: scores.articles ?? [], broken: Boolean(saved.broken || scores.broken) };
 }
 
 const compile = (pattern) => new RegExp(pattern, 'i');
@@ -189,18 +194,29 @@ export function scoreLine(entry, last) {
   const now = accuracy(entry);
   const before = accuracy(last);
   const versus = before == null ? 'first edition scored' : now > before ? `up from ${before}%` : now < before ? `down from ${before}%` : 'same as last time';
-  return `${entry.league} ${entry.type}: ${now}% of the first draft was right (${versus}); ${entry.wrong} caught, ${entry.cut} cut, ${entry.repeats} repeated.`;
+  return `${entry.league} ${entry.type}: ${now}% of the first draft was right (${versus}); ${entry.wrong} caught, ${entry.cut} cut, ${entry.repeats} repeated.${entry.unread ? ` ${entry.unread} of ${entry.sentences} sentences had code checks only.` : ''}`;
 }
 
 /**
  * Save a column's score and learn from it. Learning is best effort: a model
- * that cannot be reached leaves the misses pending for the next column.
+ * that cannot be reached leaves the misses pending for the next column, and any
+ * other failure is only logged, because the column is already written by now.
  *
  * @param {string} root
  * @param {{ id: string, league: string, type: string, review: any, published: string[], names: string[], now?: Date, dryRun?: boolean, call?: typeof callAnthropic }} args
  */
-export async function recordReview(root, { id, league, type, review, published, names, now = new Date(), dryRun = false, call = callAnthropic }) {
-  const { rules, pending, ledger } = await loadArticleRules(root);
+export async function recordReview(root, args) {
+  try {
+    return await record(root, args);
+  } catch (err) {
+    console.warn(`::warning::Could not save this column's fact-check score (${err?.message}). The column is not affected.`);
+    return null;
+  }
+}
+
+async function record(root, { id, league, type, review, published, names, now = new Date(), dryRun = false, call = callAnthropic }) {
+  if (!review?.sentences) return null;
+  const { rules, pending, ledger, broken } = await loadArticleRules(root);
   const at = now.toISOString();
   const entry = { id, league, type, at, ...review };
   const line = scoreLine(entry, lastEdition(ledger, { league, type, id }));
@@ -218,7 +234,7 @@ export async function recordReview(root, { id, league, type, review, published, 
   if (process.env.GITHUB_STEP_SUMMARY) {
     await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, `- ${line}\n${added.map((r) => `  - New ${r.pattern ? 'check' : 'lesson'}: ${r.lesson}\n`).join('')}`);
   }
-  if (dryRun) return { entry, added };
+  if (dryRun || broken) return { entry, added };
   const write = async (name, value) => {
     await fs.mkdir(path.join(root, FACTS_DIR), { recursive: true });
     await fs.writeFile(fileOf(root, name), `${JSON.stringify(value, null, 2)}\n`);
