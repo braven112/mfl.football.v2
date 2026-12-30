@@ -6,10 +6,14 @@
  * (src/styles/article-players.css), so no article styles its own player rows
  * (Brandon, 2026-12-30).
  *
- * Older posts were written without the ids, so the cell shows the team-color
- * silhouette for them rather than guessing a player from a name.
+ * Photos come from the player map, not from what the post stored
+ * (src/utils/article-players.ts), so old posts show the same current photo as
+ * the roster pages.
  */
 import PlayerCell from './PlayerCell.astro';
+import { articlePlayerFinder } from '../../utils/article-players';
+import { getCurrentLeagueYear } from '../../utils/league-year';
+import { getGlobalPlayerMap, getPlayerMap, preloadPlayerIdentity } from '../../utils/player-map';
 import '../../styles/article-players.css';
 
 export interface ArticlePlayerRow {
@@ -33,16 +37,19 @@ export interface Props {
 }
 
 const { players } = Astro.props;
+const year = getCurrentLeagueYear();
+await preloadPlayerIdentity([year]).catch((err) => console.error('[article-players] player identity preload failed:', err));
+const find = articlePlayerFinder([getPlayerMap(year), getGlobalPlayerMap('theleague'), getGlobalPlayerMap('afl-fantasy')]);
 const isDef = (p: ArticlePlayerRow) => p.position?.toUpperCase() === 'DEF';
 // The columns call a defense "the Chicago Bears defense", for their prose.
 const label = (p: ArticlePlayerRow) => (isDef(p) ? p.name.replace(/^the (.+) defense$/, '$1') : p.name);
 ---
 
 <ul class="article-players">
-  {players.map((p) => (
+  {players.map((p) => ({ ...p, who: isDef(p) ? undefined : find(p) })).map((p) => (
     <li>
       {p.tag && <span class="article-players__tag">{p.tag}</span>}
-      <PlayerCell name={label(p)} position={isDef(p) ? 'DEF' : p.position} nflTeam={p.nflTeam} mflId={p.id} espnId={p.espnId ?? undefined} size="compact" />
+      <PlayerCell name={label(p)} position={isDef(p) ? 'DEF' : p.position} nflTeam={p.nflTeam} headshot={p.who?.headshot} mflId={p.who?.mflId ?? p.id} espnId={p.who?.espnId ?? p.espnId ?? undefined} size="compact" />
       <span class="article-players__value">{p.value}{p.note && <small>{p.note}</small>}</span>
     </li>
   ))}

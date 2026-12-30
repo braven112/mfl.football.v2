@@ -972,6 +972,7 @@
       "paths": [
         "scripts/article-types/*.mjs",
         "src/components/shared/ArticlePlayerList.astro",
+        "src/utils/article-players.ts",
         "src/components/shared/matchup-preview/*.astro",
         "src/components/shared/championship-preview/*.astro",
         "scripts/article-utils/*.mjs",
@@ -988,6 +989,7 @@
       "tests": [
         "tests/schefter-announce-pending.test.ts",
         "tests/article-player-list.test.ts",
+        "tests/article-players.test.ts",
         "tests/weekly-column-hero-claim.test.ts",
         "tests/preview-empty-week.test.ts",
         "tests/article-type-interface.test.ts",

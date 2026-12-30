@@ -2010,5 +2010,9 @@ A list of players on any article (who carried a team, the key NFL game, auction
 and draft acquisitions) is `src/components/shared/ArticlePlayerList.astro`, over
 the shared `PlayerCell` and one stylesheet, `src/styles/article-players.css`
 (Brandon, 2026-12-30). Never a bare name and position, never rows styled for
-one article. The snapshot stores `id`, `espnId` and `nflTeam` so the headshot
-resolves without a lookup. Guard: `tests/article-player-list.test.ts`.
+one article. The photo comes from the player map at render
+(`src/utils/article-players.ts`), never from what the post stored: posts without
+an `espnId` drew MFL's archive photos, with players in a former team's uniform.
+A post with no id resolves by name and position, and an ambiguous name stays a
+silhouette. Guards: `tests/article-player-list.test.ts`,
+`tests/article-players.test.ts`.
