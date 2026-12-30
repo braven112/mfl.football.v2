@@ -42,9 +42,10 @@ For every sentence give one verdict:
 - "wrong": any fact in it is contradicted by the sheet or is not on it. Say which fact in one short sentence, and what the sheet says instead when it says something.
 
 Check the small words. These are facts and need a line that proves them: "only", "first", "best", "worst", "most", "every", "again", "still", "since", "never", streak lengths, who beat whom, which team a player is on, when something happened, what comes next, why something happened, and what an owner or player wanted, felt or said. Two true numbers put together so the sentence says something false is "wrong". A claim of having sources or being told something is "wrong" unless the sheet has the tip.
+Work it out before you decide: "why" comes before "verdict", and if your reason ends up showing the sentence is true, the verdict is "supported" or "opinion". Do not object to a sentence for its tone, or for something a careful reader would not take it to say. A team's opponent, bracket or next game counts as supported when any line of the sheet states it.
 Rounding is fine. A nickname, a figure of speech or an exaggeration nobody would take literally is not a fact.
 
-Respond with ONLY valid JSON: {"checks":[{"n":1,"verdict":"supported","lines":[12,40]},{"n":2,"verdict":"opinion"},{"n":3,"verdict":"wrong","why":"..."}]}`;
+Respond with ONLY valid JSON: {"checks":[{"n":1,"verdict":"supported","lines":[12,40]},{"n":2,"verdict":"opinion"},{"n":3,"why":"...","verdict":"wrong"}]}`;
 
 const numbered = (sheet) => sheet.split('\n').map((l, i) => `${i + 1}| ${l}`).join('\n');
 const listed = (sentences) => sentences.map((s) => `${s.n} [${s.path.join('.')}] ${s.text}`).join('\n');
