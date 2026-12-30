@@ -11,7 +11,7 @@ const TAG = /<[^>]*>/g;
 /** Words whose full stop does not end a sentence, besides a lone initial ("T.J."). */
 const ABBREVIATION = /(?:^|[\s(>"'])(?:No|St|Jr|Sr|vs|Dr|Mr|Mrs|Ms|Mt|Ft|[A-Z]|(?:[A-Z]\.)+[A-Z])\.$/;
 
-export const plain = (html) => String(html ?? '').replace(TAG, ' ').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, "'").replace(/\s+/g, ' ').trim();
+export const plain = (html) => String(html ?? '').replace(TAG, ' ').replace(/&#39;|&rsquo;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
 /** Cut a string into sentences. Joined back together they are the same string. */
 export function splitSentences(raw) {
