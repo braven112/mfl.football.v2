@@ -178,3 +178,10 @@ describe('a regular issue still renders on a page that can show a finale', () =>
     expect(src).toMatch(/\{ownIssue \? <Fragment set:html=\{ownIssue\} \/> : <PeckingOrderIssue/);
   });
 });
+
+// Brandon, 2026-12-30: player callouts in every article use the player cell.
+it('player callouts render through PlayerCell', () => {
+  const page = readFileSync(new URL('../src/components/afl-fantasy/SeasonFinale.astro', import.meta.url), 'utf8');
+  expect(page).toMatch(/rename\.leaders\.map\([\s\S]{0,80}<PlayerCell name=/);
+  expect(page).not.toMatch(/\{p\.label\}/);
+});

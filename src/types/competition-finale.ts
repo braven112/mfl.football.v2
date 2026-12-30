@@ -56,7 +56,16 @@ export interface CompetitionFinale {
     bestPlace: { place: number; week: number };
     headToHead: Omit<AllPlayRecord, 'pct'> | null;
     bench: { total: number; rank: number; of: number; worst: { week: number; points: number } } | null;
-    leaders: Array<{ label: string; starts: number; points: number }>;
+    leaders: Array<{
+      label: string;
+      id: string;
+      name: string;
+      position: string;
+      nflTeam: string;
+      espnId?: string;
+      starts: number;
+      points: number;
+    }>;
     escaped: { franchiseId: string; allPlay: AllPlayRecord; points: number };
     pastNames: Array<{ name: string; year: number; banner?: string }>;
   };

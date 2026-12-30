@@ -140,7 +140,21 @@ function leadersOf(rawWeekly, franchiseId, players, throughWeek) {
     }
   }
   return [...totals]
-    .map(([id, t]) => ({ label: playerLabel(players.get(id)), starts: t.starts, points: round2(t.points) }))
+    .map(([id, t]) => {
+      const p = players.get(id);
+      const def = p?.position === 'Def';
+      return {
+        // `label` is for the writer's facts; the rest feeds the page's PlayerCell.
+        label: playerLabel(p),
+        id,
+        name: String(p?.name ?? '').split(', ').reverse().join(' '),
+        position: def ? 'DEF' : p?.position,
+        nflTeam: p?.team,
+        ...(p?.espn_id ? { espnId: p.espn_id } : {}),
+        starts: t.starts,
+        points: round2(t.points),
+      };
+    })
     .filter((p) => p.label)
     .sort((a, b) => b.points - a.points)
     .slice(0, 3);

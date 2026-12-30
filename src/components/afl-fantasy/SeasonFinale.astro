@@ -10,6 +10,7 @@
  * Team names and art come from the snapshot, never the live config, so this
  * page still names the last-place team after it has been renamed.
  */
+import PlayerCell from '../shared/PlayerCell.astro';
 import ThemeImage from '../shared/ThemeImage.astro';
 import type { PeckingOrderData } from '../shared/PeckingOrderIssue.astro';
 import type { AllPlayRecord, CompetitionFinale, FinaleMoverRow } from '../../types/competition-finale';
@@ -204,7 +205,10 @@ const mid = BASE - (BASE - TOP) / 2;
         <h3 class="sf-h3">Who scored the points</h3>
         <ol class="sf-plain">
           {rename.leaders.map((p) => (
-            <li><span>{p.label}</span><span class="sf-num">{p.points.toFixed(1)} in {p.starts} starts</span></li>
+            <li>
+              <PlayerCell name={p.name} position={p.position} nflTeam={p.nflTeam} mflId={p.id} espnId={p.espnId} size="compact" />
+              <span class="sf-num">{p.points.toFixed(1)} pts in {p.starts} starts</span>
+            </li>
           ))}
         </ol>
       </div>
@@ -322,7 +326,7 @@ const mid = BASE - (BASE - TOP) / 2;
 .sf-tile strong { font-size: var(--font-size-xl); font-variant-numeric: tabular-nums; }
 
 .sf-block { padding: var(--spacing-md); display: grid; gap: var(--spacing-sm); }
-.sf-plain li { display: flex; justify-content: space-between; gap: var(--spacing-md); padding: 0.55rem 0; }
+.sf-plain li { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); padding: 0.55rem 0; }
 .sf-plain li + li { border-top: 1px solid var(--content-border); }
 .sf-num { flex: none; color: var(--content-text-muted); font-variant-numeric: tabular-nums; }
 .sf-names { display: grid; gap: var(--spacing-lg); }
