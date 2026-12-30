@@ -9,7 +9,7 @@
  * The AI only adds voice/commentary — it never interprets raw data.
  *
  * Usage:
- *   node scripts/schefter-weekly-articles.mjs --type waiver-pickups [--week 3] [--year 2026] [--dry-run]
+ *   node scripts/schefter-weekly-articles.mjs --type waiver-pickups [--week 3] [--year 2026] [--dry-run | --draft]
  *
  * Article types:
  *   waiver-pickups      waiver run + FCFS pickups around it (Thursday morning)
@@ -103,7 +103,7 @@ const GROUPME_BOT_ENV = {
 
 function parseArgs() {
   const args = process.argv.slice(2);
-  const opts = { type: null, week: null, year: null, dryRun: false, replace: false, league: 'theleague' };
+  const opts = { type: null, week: null, year: null, dryRun: false, draft: false, replace: false, league: 'theleague' };
 
   for (let i = 0; i < args.length; i++) {
     switch (args[i]) {
@@ -112,6 +112,8 @@ function parseArgs() {
       case '--year': opts.year = parseInt(args[++i], 10); break;
       case '--league': opts.league = args[++i]; break;
       case '--dry-run': opts.dryRun = true; break;
+      // Write the column for real, print it, publish nothing.
+      case '--draft': opts.draft = true; break;
       // Re-write a column that already published WRONG, same id, in place.
       // Only with an explicit --week: a re-run is a deliberate act on one
       // named week, never something a scheduled tick can do.
@@ -120,7 +122,7 @@ function parseArgs() {
   }
 
   if (!opts.type || !VALID_TYPES.includes(opts.type)) {
-    console.error(`Usage: node scripts/schefter-weekly-articles.mjs --type <type> [--league <league>] [--week N] [--year N] [--dry-run]`);
+    console.error(`Usage: node scripts/schefter-weekly-articles.mjs --type <type> [--league <league>] [--week N] [--year N] [--dry-run | --draft]`);
     console.error(`Valid types: ${VALID_TYPES.join(', ')}`);
     process.exit(1);
   }
@@ -463,6 +465,13 @@ async function main() {
   }
   const scrubbed = scrubPostLeagueNames(post, league);
   if (scrubbed.length) console.warn(`  [league-name] Rewrote another league's name in: ${scrubbed.join(', ')}`);
+
+  if (opts.draft) {
+    console.log('\n--- DRAFT (nothing published) ---\n');
+    console.log(JSON.stringify(post, null, 2));
+    console.log('\n--- END DRAFT ---');
+    return;
+  }
 
   const written = opts.replace ? await replaceInFeed(feedPath, post) : await appendToFeed(feedPath, post);
   if (written) {
