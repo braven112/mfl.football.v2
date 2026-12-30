@@ -16,6 +16,8 @@ export interface FinaleTeamRow {
   lastYear: { competition: string; place: number } | null;
   premierTitles: number[];
   dleagueTitles: number[];
+  /** Consecutive seasons in one competition under the current owner, oldest first. */
+  spells: Array<{ competition: string; from: number; to: number }>;
 }
 
 export interface FinalePaidRow extends FinaleTeamRow {

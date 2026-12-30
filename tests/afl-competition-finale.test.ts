@@ -6,7 +6,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  buildCompetitionFinale, finaleFacts, finaleProblems, lastPlaceNames, mergeFinaleCopy, plainFinale, splitPrizes, unsupportedNumbers,
+  buildCompetitionFinale, finaleFacts, finaleProblems, lastPlaceNames, mergeFinaleCopy, plainFinale, splitPrizes, unsupportedNumbers, unsupportedSpans,
 } from '../scripts/lib/afl-competition-finale.mjs';
 import { buildGroupMeAnnouncement, seasonFinaleWeek } from '../scripts/generate-pecking-order.mjs';
 import { getLeagueBySlug } from '../src/config/leagues';
@@ -102,6 +102,25 @@ describe('the finale copy', () => {
     const merged = mergeFinaleCopy(ai, problems, f);
     expect(merged.headline).toBe('A real headline');
     expect(merged.stories.up).toEqual(plain.stories.up);
+  });
+
+  it('rejects a stretch of years the facts do not print', () => {
+    const sheet = 'earlier Premier League titles: 2020 (most recent 6 seasons ago); competition by season: D-League 2018 to 2019 (2 seasons), then Premier League 2020 to 2025 (6 seasons)';
+    expect(unsupportedSpans('Won it in 2020. Two bad years later, they are last.', sheet)).toEqual(['Two bad years later']);
+    expect(unsupportedSpans('Six years ago they won it, then spent six seasons up there.', sheet)).toEqual([]);
+    expect(unsupportedSpans('Four years running.', sheet)).toEqual(['Four years']);
+  });
+
+  it('prints how long ago a title was and every move between competitions', () => {
+    const built = build();
+    const past = { ...built, rename: { ...built.rename, premierTitles: [built.year - 6], spells: [
+      { competition: 'Premier League', from: built.year - 6, to: built.year - 1 },
+      { competition: 'D-League', from: built.year, to: built.year },
+    ] } };
+    expect(built.rename.spells.at(-1)).toMatchObject({ competition: 'D-League', to: built.year });
+    const sheet = finaleFacts(past, 'AFL');
+    expect(sheet).toContain('most recent 6 seasons ago');
+    expect(sheet).toContain(`Premier League ${built.year - 6} to ${built.year - 1} (6 seasons), then D-League ${built.year} (1 season)`);
   });
 
   it('rejects HTML, since the page prints every field as text', () => {

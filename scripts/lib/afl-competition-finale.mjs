@@ -221,6 +221,19 @@ export function buildCompetitionFinale({ year, throughWeek, history, weeklyResul
       .filter(([y, s]) => Number(y) < year && s.champions?.[key] && attributeSeason(s.champions[key], Number(y)) === id)
       .map(([y]) => Number(y));
 
+  /** Consecutive seasons in one competition under the current owner, oldest first, this season included. */
+  const spellsOf = (id) => {
+    const spells = [];
+    for (const y of Object.keys(history.seasons).map(Number).filter((n) => n <= year).sort((a, b) => a - b)) {
+      const competition = history.seasons[String(y)].membership?.[id];
+      if (!competition || attributeSeason(id, y) !== id) continue;
+      const open = spells.at(-1);
+      if (open?.competition === competition && open.to === y - 1) open.to = y;
+      else spells.push({ competition, from: y, to: y });
+    }
+    return spells;
+  };
+
   const teamRow = (id) => {
     const r = records.get(id);
     const weeks = byTeam.get(id) ?? [];
@@ -235,6 +248,7 @@ export function buildCompetitionFinale({ year, throughWeek, history, weeklyResul
       lastYear: lastYearOf(id),
       premierTitles: titlesOf(id, 'premier-league'),
       dleagueTitles: titlesOf(id, 'dleague-champion'),
+      spells: spellsOf(id),
       since: sinceWeek(places.get(id), (premier.includes(id) ? premier : dleague).indexOf(id) + 1),
     };
   };
@@ -318,10 +332,24 @@ export function buildCompetitionFinale({ year, throughWeek, history, weeklyResul
 export function finaleFacts(finale, leagueName) {
   const nameOf = (id) => finale.teams[id].name;
   const all = (r) => `${recordText(r.allPlay)} all-play, ${f1(r.points)} points`;
+  const seasons = (n) => `${n} season${n === 1 ? '' : 's'}`;
+  // How long ago and how long in a row are printed, never left to the writer:
+  // a 2020 title once ran as "two years later" in a 2026 column.
+  const titles = (years) => {
+    const runs = [];
+    for (const y of years) {
+      if (runs.at(-1)?.at(-1) === y - 1) runs.at(-1).push(y);
+      else runs.push([y]);
+    }
+    const inARow = runs.filter((run) => run.length > 1).map((run) => `${seasons(run.length)} in a row from ${run[0]} to ${run.at(-1)}`);
+    return `${years.join(', ')} (${[...inARow, `most recent ${seasons(finale.year - years.at(-1))} ago`].join('; ')})`;
+  };
+  const spell = (s) => `${s.competition} ${s.from === s.to ? s.from : `${s.from} to ${s.to}`} (${seasons(s.to - s.from + 1)})`;
   const past = (r) => [
     r.lastYear ? `last season: ${ordinal(r.lastYear.place)} in the ${r.lastYear.competition}` : null,
-    r.premierTitles.length ? `earlier Premier League titles: ${r.premierTitles.join(', ')}` : null,
-    r.dleagueTitles.length ? `earlier D-League titles: ${r.dleagueTitles.join(', ')}` : null,
+    r.premierTitles.length ? `earlier Premier League titles: ${titles(r.premierTitles)}` : null,
+    r.dleagueTitles.length ? `earlier D-League titles: ${titles(r.dleagueTitles)}` : null,
+    r.spells.length ? `competition by season: ${r.spells.map(spell).join(', then ')}` : null,
     r.best ? `best week ${f2(r.best.score)} in Week ${r.best.week}` : null,
     r.topWeeks ? `top score in the league ${r.topWeeks} time${r.topWeeks === 1 ? '' : 's'}` : null,
     r.since ? `in ${ordinal(r.place)} place for good since Week ${r.since}` : null,
@@ -412,6 +440,29 @@ export function unsupportedNumbers(text, factSheet) {
   return numbersIn(text).filter((n) => !facts.has(n));
 }
 
+const COUNT_WORDS = ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const SPAN = new RegExp(`\\b(\\d+|${COUNT_WORDS.join('|')})((?:[ -][a-z]+){0,2}?)[ -](?:years?|seasons?)\\b(?: (ago|later|earlier|after|since|removed|before))?`, 'gi');
+
+/**
+ * Stretches of years ("two bad years later", "four seasons running") that the
+ * part's own facts do not print. The number check cannot see these: the count
+ * is spelled out, and a 2 is always somewhere on the sheet.
+ */
+export function unsupportedSpans(text, facts) {
+  const printed = [...facts.matchAll(/(\d+) seasons?( ago)?/g)];
+  const ago = new Set(printed.filter((m) => m[2]).map((m) => Number(m[1])));
+  const long = new Set(printed.filter((m) => !m[2]).map((m) => Number(m[1])));
+  return [...String(text).matchAll(SPAN)]
+    .filter(([, count, , since]) => {
+      const n = /^\d/.test(count) ? Number(count) : COUNT_WORDS.indexOf(count.toLowerCase()) + 2;
+      return !(since && since.toLowerCase() !== 'before' ? ago : long).has(n);
+    })
+    .map((m) => m[0]);
+}
+
+/** The fact sheet's own block for one section; the whole sheet for the headline and lede. */
+const factsFor = (part, factSheet) => factSheet.split(/^=== /m).find((block) => block.startsWith(`${part}:`)) ?? factSheet;
+
 const cleanCopy = (v) => String(v ?? '').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
 
 /** Why each part of a draft cannot run: part → reasons. Empty = clean. */
@@ -422,6 +473,8 @@ export function finaleProblems(ai, finale, factSheet) {
     if (/[<>]/.test(text)) add(part, 'has HTML in it; every field is plain text');
     const bad = unsupportedNumbers(text, factSheet);
     if (bad.length) add(part, `these numbers are not in the fact sheet: ${bad.join(', ')}`);
+    const spans = unsupportedSpans(text, factsFor(part, factSheet));
+    if (spans.length) add(part, `these stretches of time are not in the facts: ${spans.join(', ')}`);
   };
   for (const [part, max] of [['headline', HEADLINE_MAX], ['lede', LEDE_MAX]]) {
     const text = cleanCopy(ai?.[part]);
