@@ -143,6 +143,21 @@ export const ONE_COPY = [
     owners: ['src/components/shared/states/UiState.astro', 'src/components/shared/states/states-react.tsx', 'src/utils/state-html.ts'],
     copy: /\bclass(?:Name)?=["'][^"']*?(?:__|-)empty(?:-state)?(?=[\s"'])/g,
   },
+  {
+    id: 'team-logo',
+    use: "a team's logo beside its name; in a list, use TeamRow, which draws both",
+    reach: 'TeamLogo.astro or TeamRow.astro in src/components/shared/ (TeamIconCell where the logo is the only name)',
+    owners: ['src/components/shared/TeamLogo.astro', 'src/components/shared/TeamIconCell.astro', 'src/components/shared/PlayerCell.astro'],
+    // Astro only (`class=`, not `className=`): there is no React TeamLogo yet.
+    copy: /<img\b[^>]*\b(?:logo|crest|icon)\b[^>]*>(?:(?!<img\b)[\s\S]){0,260}?<(?:span|strong|a|b|div|p)\b[^>]*\bclass=["'][^"']*(?:name|team)[^>]*>/gi,
+  },
+  {
+    id: 'team-initials',
+    use: 'the initials of a team that has no logo',
+    reach: 'TeamLogo.astro draws them; teamInitials() in src/utils/team-initials.ts for text',
+    owners: ['src/utils/team-initials.ts'],
+    copy: /\.slice\(0, 2\)\s*\.map\(\(?(\w+)\)? => \1(?:\[0\]|\.charAt\(0\))/g,
+  },
 ];
 
 /** Patterns whose rule already has a test of its own. */

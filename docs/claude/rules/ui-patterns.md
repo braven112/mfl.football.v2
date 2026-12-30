@@ -25,6 +25,11 @@ lives in `scripts/lib/ui-patterns.mjs`, and the tests are generated from it:
 4. `node scripts/ratchet.mjs --skip-types --write` records the copies still
    out there. It never raises a number for a pattern already listed.
 
+When the shared version's styles are global, a linked element also needs its
+own `:hover` and `:focus` rules. A page's scoped class outranked the layouts'
+`a:hover` underline; one global class does not. `TeamRow` nearly shipped that,
+and matching before and after screenshots did not show it.
+
 ## When a count fails
 
 - **Rose:** use the shared version the message names. Never raise the number.

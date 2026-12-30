@@ -19,6 +19,8 @@
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
 import HistoryTabs from './HistoryTabs.astro';
+import TeamLogo from '../TeamLogo.astro';
+import { teamInitials } from '../../../utils/team-initials';
 import { getLeagueBySlug } from '../../../config/leagues';
 import type { CanonicalLeagueSlug } from '../../../config/leagues';
 import type { LeagueSlug } from '../../../types/nav';
@@ -91,14 +93,6 @@ const barColors = (x: string, y: string) =>
     `--rx-a-dark: ${ensureLegibleOn(colorOf(x), '#262626', 30)}; --rx-b-dark: ${ensureLegibleOn(colorOf(y), '#262626', 30)}`,
   ].join('; ');
 const share = (s: { w: number; l: number }) => (s.w + s.l ? s.w / (s.w + s.l) : 0.5);
-const initials = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join('');
-
 // The hottest pairings: rivalryHeat's ranking, the same one each rivalry
 // page's "#3 of 276" reads.
 const hottest = heat.ranked.slice(0, 8);
@@ -187,11 +181,7 @@ const groups = (gridGroups ?? [{ name: 'Every team', franchiseIds: teams.map((t)
                   <span class="rx-match__sides">
                     {[ta, tb].map((t, j) => (
                       <span class:list={['rx-match__side', `rx-match__side--${j ? 'b' : 'a'}`]}>
-                        {t.icon ? (
-                          <img class="rx-match__logo" src={t.icon} alt="" width="48" height="48" loading="lazy" />
-                        ) : (
-                          <span class="rx-match__logo rx-match__logo--blank" aria-hidden="true">{initials(t.name)}</span>
-                        )}
+                        <TeamLogo icon={t.icon} name={t.name} size={48} on="color" class="rx-match__logo" />
                         <span class="rx-match__name">{t.name}</span>
                         <span class="rx-match__wins">{j ? p.wb : p.wa}</span>
                       </span>
@@ -243,11 +233,7 @@ const groups = (gridGroups ?? [{ name: 'Every team', franchiseIds: teams.map((t)
               return (
                 <li>
                   <a class="rx-rival" href={pairHref(me.franchiseId, team.franchiseId)} style={barColors(me.franchiseId, team.franchiseId)}>
-                    {team.icon ? (
-                      <img class="rx-rival__logo" src={team.icon} alt="" width="36" height="36" loading="lazy" />
-                    ) : (
-                      <span class="rx-rival__logo rx-rival__logo--blank" aria-hidden="true">{initials(team.name)}</span>
-                    )}
+                    <TeamLogo icon={team.icon} name={team.name} size={36} on="color" />
                     <span class="rx-rival__body">
                       <span class="rx-rival__top">
                         <span class="rx-rival__name">{team.name}</span>
@@ -300,7 +286,7 @@ const groups = (gridGroups ?? [{ name: 'Every team', franchiseIds: teams.map((t)
                       {col.icon ? (
                         <img src={col.icon} alt={col.name} width="28" height="28" loading="lazy" />
                       ) : (
-                        <span class="rx-grid__initials">{initials(col.name)}</span>
+                        <span class="rx-grid__initials">{teamInitials(col.name)}</span>
                       )}
                     </th>
                   ))}
@@ -462,17 +448,6 @@ const groups = (gridGroups ?? [{ name: 'Every team', franchiseIds: teams.map((t)
   }
   .rx-match__logo {
     grid-area: logo;
-    width: 48px;
-    height: 48px;
-    object-fit: contain;
-  }
-  .rx-match__logo--blank,
-  .rx-rival__logo--blank {
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--color-white) 18%, transparent);
-    font-weight: var(--font-weight-bold);
   }
   .rx-match__wins {
     grid-area: wins;
@@ -564,12 +539,6 @@ const groups = (gridGroups ?? [{ name: 'Every team', franchiseIds: teams.map((t)
     color: var(--page-text);
     text-decoration: none;
     border-color: var(--history-gold);
-  }
-  .rx-rival__logo {
-    flex: none;
-    width: 36px;
-    height: 36px;
-    object-fit: contain;
   }
   .rx-rival__body {
     display: flex;
