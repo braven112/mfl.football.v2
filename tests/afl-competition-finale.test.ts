@@ -166,3 +166,15 @@ describe('Week 18 columns are off by default', () => {
     `);
   });
 });
+
+// A route passes `{issue.finale && <SeasonFinale slot="issue" />}`, which Astro
+// counts as a filled slot even in a week with no finale. `<slot>` fallback
+// content then never renders, and every regular issue came out blank.
+describe('a regular issue still renders on a page that can show a finale', () => {
+  it.each(['PeckingOrderLanding', 'PeckingOrderPermalink'])('%s falls back on empty slot output', (name) => {
+    const src = readFileSync(new URL(`../src/components/shared/${name}.astro`, import.meta.url), 'utf8');
+    expect(src).not.toMatch(/<slot name="issue"/);
+    expect(src).toMatch(/slots\.render\('issue'\)\)\.trim\(\)/);
+    expect(src).toMatch(/\{ownIssue \? <Fragment set:html=\{ownIssue\} \/> : <PeckingOrderIssue/);
+  });
+});
