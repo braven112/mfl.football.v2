@@ -96,13 +96,6 @@ html.dark .psg {
   flex-wrap: wrap;
 }
 
-.psc-logo {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-  flex: none;
-}
-
 .psc-name {
   font-weight: 800;
   font-size: var(--font-size-base, 1rem);
@@ -281,13 +274,6 @@ html.dark .psg {
   cursor: pointer;
 }
 
-.psg-pick img {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-  flex: none;
-}
-
 .psg-pick span {
   overflow-wrap: anywhere;
 }
@@ -414,22 +400,12 @@ html.dark .psg {
 }
 
 .pst-id {
+  --team-icon-size: 2.25rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.15rem;
   width: 3.25rem;
-}
-
-.pst-logo {
-  width: 36px;
-  height: 36px;
-  object-fit: contain;
-  flex: none;
-}
-
-.pst-abbr {
-  font-weight: 800;
 }
 
 .pst-id .pst-rec {

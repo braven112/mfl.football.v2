@@ -5,6 +5,7 @@
  * exact scenario behind a tap. Final week only; reads the same scenario terms
  * as the list and the generator (src/utils/playoff-scenarios.mjs).
  */
+import TeamIconCell from '../TeamIconCell.astro';
 import type { PlayoffScenarioSet } from '../../../types/schefter';
 import type { MatchupTeam } from '../matchup-preview/MatchupPreviewSection.astro';
 import { teamAccentVar } from '../../../utils/team-accent-css';
@@ -70,9 +71,7 @@ const groups: Array<{ id: string; name: string | null; meta: GroupMeta; rows: Ro
                 <td class="pst-team">
                   <!-- Logo only (Brandon, 2026-12-10); the name is its alt text and tooltip. -->
                   <span class="pst-id" title={nameOf(t.franchiseId)}>
-                    {teamOf(t.franchiseId).icon
-                      ? <img class="pst-logo" src={teamOf(t.franchiseId).icon} alt={nameOf(t.franchiseId)} width="36" height="36" loading="lazy" />
-                      : <span class="pst-abbr">{teamOf(t.franchiseId).short}</span>}
+                    <TeamIconCell icon={teamOf(t.franchiseId).icon} name={nameOf(t.franchiseId)} />
                     <span class="pst-rec">{scenarios.records?.[t.franchiseId] ?? ''}</span>
                   </span>
                 </td>

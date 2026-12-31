@@ -7,6 +7,7 @@
  *
  * Owner's rule: the last-five-meetings scores stay on ONE line on a phone.
  */
+import TeamLogo from '../TeamLogo.astro';
 import { ordinal } from '../../../utils/ordinal.mjs';
 import type { MatchupVisualsMatchup, MatchupStakesSide, GauntletStrip, LastFiveWeek, PlayoffResume } from '../../../types/schefter';
 import { teamAccentVar } from '../../../utils/team-accent-css';
@@ -114,7 +115,7 @@ const sinceNote = (() => {
   <span class="sgc-kicker">{kicker}</span>
   <div class="sgc-head">
     <div class="sgc-team">
-      {teamA.icon && <img src={teamA.icon} alt="" width="32" height="32" loading="lazy" />}
+      <TeamLogo icon={teamA.icon} name={teamA.name} size={40} />
       <span class="sgc-id">
         <span class="sgc-name" style="color: var(--sgc-a)" data-names={JSON.stringify(names(teamA))}>{names(teamA)[0]}</span>
         <span class="sgc-rec sgc-num">{seedA && <b class="sgc-seed">{seedA}</b>}{record(m.a)}</span>
@@ -122,7 +123,7 @@ const sinceNote = (() => {
     </div>
     <span class="sgc-vs">vs</span>
     <div class="sgc-team sgc-team--b">
-      {teamB.icon && <img src={teamB.icon} alt="" width="32" height="32" loading="lazy" />}
+      <TeamLogo icon={teamB.icon} name={teamB.name} size={40} />
       <span class="sgc-id">
         <span class="sgc-name" style="color: var(--sgc-b)" data-names={JSON.stringify(names(teamB))}>{names(teamB)[0]}</span>
         <span class="sgc-rec sgc-num">{seedB && <b class="sgc-seed">{seedB}</b>}{record(m.b)}</span>

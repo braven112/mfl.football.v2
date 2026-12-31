@@ -12,6 +12,7 @@
  * wrapper the Owner Map markers use, so a seasonal theme that restyles a team
  * icon by its src still sits inside a circle.
  */
+import TeamLogo from '../TeamLogo.astro';
 import { buildMiniMap } from '../../../utils/matchup-mini-map';
 import { cityLabel } from '../../../utils/owner-map';
 import type { StoredHometown } from '../../../utils/owner-hometowns';
@@ -53,10 +54,10 @@ function milesText(miles: number): string {
         <path class="mmap__route" d={map.route} style={`stroke: url(#${gradientId})`} />
       </svg>
       <span class="mmap__pin" style={`left: ${map.a.left}%; top: ${map.a.top}%; --mmap-ring: var(--mpv-a)`}>
-        {teamA.icon && <img src={teamA.icon} alt="" width="26" height="26" loading="lazy" decoding="async" />}
+        <TeamLogo icon={teamA.icon} name={teamA.name} size={24} />
       </span>
       <span class="mmap__pin" style={`left: ${map.b.left}%; top: ${map.b.top}%; --mmap-ring: var(--mpv-b)`}>
-        {teamB.icon && <img src={teamB.icon} alt="" width="26" height="26" loading="lazy" decoding="async" />}
+        <TeamLogo icon={teamB.icon} name={teamB.name} size={24} />
       </span>
     </div>
     <figcaption class="mmap__caption">
@@ -123,20 +124,14 @@ function milesText(miles: number): string {
     position: absolute;
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
-    margin: -17px 0 0 -17px;
+    width: 2.125rem;
+    height: 2.125rem;
+    margin: -1.0625rem 0 0 -1.0625rem;
     border: 3px solid var(--mmap-ring, var(--league-accent));
     border-radius: 50%;
     background: var(--mmap-water);
     box-shadow: var(--shadow-md);
     box-sizing: border-box;
-  }
-
-  .mmap__pin img {
-    width: 24px;
-    height: 24px;
-    object-fit: contain;
   }
 
   .mmap__caption {

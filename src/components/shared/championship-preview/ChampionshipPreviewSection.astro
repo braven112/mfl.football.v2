@@ -8,6 +8,7 @@
  *
  * Every number comes off the post's snapshot (championship-preview.mjs).
  */
+import TeamLogo from '../TeamLogo.astro';
 import GameOfTheWeekPanel from '../matchup-preview/GameOfTheWeekPanel.astro';
 import YearInReview from './YearInReview.astro';
 import { canonicalRivalryPair } from '../../../utils/rivalries';
@@ -97,7 +98,7 @@ const legacy = (t: ChampionshipTeam) => {
           <Fragment>
             {i === 1 && <span class="cpv-vs">vs</span>}
             <div class="cpv-team">
-              <span class="cpv-crest">{teamOf(t.franchiseId).icon && <img src={teamOf(t.franchiseId).icon} alt="" width="72" height="72" />}</span>
+              <TeamLogo class="cpv-crest" icon={teamOf(t.franchiseId).icon} name={teamOf(t.franchiseId).full} size={84} on="color" loading="eager" />
               <span class="cpv-name">{teamOf(t.franchiseId).full}</span>
               <span class="cpv-meta">{t.seed != null && <>No. {t.seed} seed · </>}{rec(t)}</span>
               {t.ppg != null && <span class="cpv-meta">{t.ppg.toFixed(1)} points a game</span>}
@@ -150,7 +151,7 @@ const legacy = (t: ChampionshipTeam) => {
         {hurdles.map(({ t, h }) => (
           <div class="mpv-panel">
             <div class="cpv-hurdle">
-              {teamOf(h.franchiseId).icon && <img class="mpv-logo" src={teamOf(h.franchiseId).icon} alt="" width="44" height="44" loading="lazy" />}
+              <TeamLogo icon={teamOf(h.franchiseId).icon} name={teamOf(h.franchiseId).full} size={44} />
               <div>
                 <p class="cpv-hurdle-cap">
                   <b>{teamOf(t.franchiseId).full}</b>
@@ -185,7 +186,7 @@ const legacy = (t: ChampionshipTeam) => {
                 </div>
               ))}
               <div class="cpv-mid">
-                {teamOf(split.franchiseId).icon && <img class="mpv-logo" src={teamOf(split.franchiseId).icon} alt="" width="32" height="32" loading="lazy" />}
+                <TeamLogo icon={teamOf(split.franchiseId).icon} name={teamOf(split.franchiseId).full} size={32} />
                 <span>{teamOf(split.franchiseId).full}</span>
                 <span class="cpv-avg">split them</span>
               </div>
@@ -205,7 +206,7 @@ const legacy = (t: ChampionshipTeam) => {
       {sides.map((t) => (
         <div class="mpv-panel cpv-legacy">
           <div class="cpv-head">
-            {teamOf(t.franchiseId).icon && <img class="mpv-logo" src={teamOf(t.franchiseId).icon} alt="" width="36" height="36" loading="lazy" />}
+            <TeamLogo icon={teamOf(t.franchiseId).icon} name={teamOf(t.franchiseId).full} size={36} />
             <h3 class="cpv-accent" style={`--cpv-team: ${teamAccentVar(t.franchiseId)}`}>{teamOf(t.franchiseId).full}</h3>
           </div>
           <dl class="cpv-stats">
