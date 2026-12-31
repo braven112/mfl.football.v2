@@ -43,7 +43,7 @@
      that overflows is simply clipped — the bottom of the order, which is
      where the owner asking this question usually sits, would be unreachable.
      Cap the shell and let the body scroll instead. */
-  max-height: min(86vh, 34rem);
+  max-height: min(86vh, 37rem);
 }
 /* The column layout goes on the OPEN dialog only. The UA sheet hides a closed
    <dialog> with `display: none`, and any author `display` on the bare element
@@ -140,8 +140,6 @@
   color: var(--content-text-muted, #6b7280);
 }
 .wpm-row--me .wpm-row__rank { color: var(--league-accent-fg, var(--league-accent, var(--color-primary, #1c497c))); }
-.wpm-row__icon { width: 22px; height: 22px; object-fit: contain; flex-shrink: 0; }
-.wpm-row__icon--blank { display: inline-block; }
 .wpm-row__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wpm-row__you {
   flex-shrink: 0;

@@ -16,6 +16,7 @@
  * `/live-scoring` is a protocol-relative URL pointing at another host.
  */
 import type { ThrowbackPickerView } from '../../utils/throwback-settings-view';
+import TeamLogo from './TeamLogo.astro';
 import { eraBannerStyle } from '../../utils/era-banner-style';
 import { eraPickKey, throwbackEraProvenance } from '../../utils/throwback-identity';
 
@@ -200,7 +201,7 @@ const rows: Row[] = [
               loading="lazy"
             />
             <div class="tbw-card__body">
-              <img class="tbw-card__icon" src={row.era.icon} alt="" loading="lazy" />
+              <TeamLogo icon={row.era.icon} name={row.era.name} size={44} round />
               <div class="tbw-card__text">
                 <div class="tbw-card__name">
                   {row.era.name}
@@ -536,14 +537,6 @@ const rows: Row[] = [
   .tbw-card__preview:hover,
   .tbw-card__preview:focus-visible {
     text-decoration: underline;
-  }
-
-  .tbw-card__icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
   }
 
   .tbw-card__name {

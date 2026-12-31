@@ -193,7 +193,6 @@ interface ProjectedFARow {
   espnId: string | null;
   franchiseId: string;
   franchiseName: string;
-  franchiseIcon: string;
   salary: number;
   age: number | null;
   seasonPts: number | null;
@@ -248,7 +247,6 @@ function buildPlayerRow(
     espnId: identity?.espnId ?? info.espn_id ?? null,
     franchiseId,
     franchiseName: fInfo?.nameShort || franchiseId,
-    franchiseIcon: fInfo?.icon || '',
     salary,
     age,
     seasonPts,
@@ -314,10 +312,7 @@ try {
           if (entry.franchiseId) {
             existing.franchiseId = entry.franchiseId;
             const fInfo = franchiseMap.get(entry.franchiseId);
-            if (fInfo) {
-              existing.franchiseName = fInfo.nameShort;
-              existing.franchiseIcon = fInfo.icon;
-            }
+            if (fInfo) existing.franchiseName = fInfo.nameShort;
           }
         }
       }
@@ -448,7 +443,7 @@ const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
             </li>
             {franchiseEntries.map((t: any) => (
               <li class="pfa-team-dropdown__item" role="option" data-value={t.id} aria-selected="false">
-                <TeamLogo icon={t.icon} name={t.nameShort} size={22} class="pfa-team-dropdown__icon" />
+                <TeamLogo icon={t.icon} name={t.nameShort} size={24} />
                 <span class="pfa-team-dropdown__item-name">{t.nameShort}</span>
               </li>
             ))}
@@ -594,6 +589,12 @@ const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
     render();
   }
 
+  /** The team's logo as the Teams menu draws it, or nothing for a team not in it. */
+  function teamLogo(id) {
+    var logo = id && document.querySelector('.pfa-team-dropdown__item[data-value="' + id + '"] .team-logo');
+    return logo ? logo.outerHTML : '';
+  }
+
   function buildRow(p, index) {
     var playerCell = window.buildPlayerCellHTML({
       name: p.name,
@@ -626,10 +627,6 @@ const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
       }
     }
 
-    var teamIconHtml = p.franchiseIcon
-      ? '<img src="' + escapeAttr(p.franchiseIcon) + '" alt="" class="pfa-team-icon" loading="lazy" decoding="async" />'
-      : '';
-
     return '<tr>'
       + '<td class="cell-rank">' + (index + 1) + '</td>'
       + '<td class="cell-player">'
@@ -637,7 +634,7 @@ const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
       + '</td>'
       + '<td class="cell-team">'
         + '<div class="cell-team-inner">'
-          + teamIconHtml
+          + teamLogo(p.franchiseId)
           + '<span class="pfa-team-name">' + escapeAttr(p.franchiseName) + '</span>'
         + '</div>'
       + '</td>'
@@ -757,12 +754,10 @@ const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
         item.setAttribute('aria-selected', 'true');
 
         // Update trigger label with icon + name
-        var icon = item.querySelector('.pfa-team-dropdown__icon');
         var name = item.querySelector('.pfa-team-dropdown__item-name');
         var label = teamTrigger.querySelector('.pfa-team-dropdown__label');
         if (label) {
-          label.innerHTML = (icon && icon.src ? '<img src="' + escapeAttr(icon.src) + '" alt="" class="pfa-team-dropdown__trigger-icon" />' : '')
-            + escapeAttr(name ? name.textContent : 'All Teams');
+          label.innerHTML = teamLogo(val) + escapeAttr(name ? name.textContent : 'All Teams');
         }
 
         teamDropdown.classList.remove('open');
@@ -1090,17 +1085,6 @@ const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
     gap: 0.375rem;
   }
 
-  /* A franchise crest is not a portrait: square art with ink to its own
-   corners, so it must show whole rather than be cropped to a circle.
-   Matches .pfa-team-icon in the column this control filters. */
-  .pfa-team-dropdown__trigger-icon {
-    width: 20px;
-    height: 20px;
-    object-fit: contain;
-    object-position: center;
-    flex-shrink: 0;
-  }
-
   .pfa-team-dropdown__chevron {
     flex-shrink: 0;
     color: var(--color-gray-400, #9ca3af);
@@ -1265,14 +1249,6 @@ const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
 
   /* A franchise crest is not a portrait: square art with ink to its own
    corners, so it must show whole rather than be cropped to a circle. */
-  .pfa-team-icon {
-    width: 24px;
-    height: 24px;
-    object-fit: contain;
-    object-position: center;
-    flex-shrink: 0;
-  }
-
   .pfa-team-name {
     font-size: var(--font-size-xs);
     color: var(--color-gray-600, #4b5563);

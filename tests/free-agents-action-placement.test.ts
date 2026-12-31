@@ -125,14 +125,13 @@ describe('waiver priority dialog opens with an order on screen', () => {
   const src = read('src/components/shared/WaiverPriorityModal.astro');
   const frontmatter = src.slice(0, src.indexOf('\n---', 4));
 
-  it('imports the ranker in FRONTMATTER, where the server-side list is built', () => {
-    expect(frontmatter).toMatch(/import \{[^}]*rankWithinConference[^}]*\} from '\.\.\/\.\.\/utils\/waiver-order'/);
-    expect(frontmatter).toContain('rankWithinConference(');
+  it('builds the rows in FRONTMATTER, with the renderer the live read uses', () => {
+    expect(frontmatter).toMatch(/import \{[^}]*renderWaiverPriorityRows[^}]*\} from '\.\.\/\.\.\/utils\/waiver-priority-render'/);
+    expect(frontmatter).toContain('renderWaiverPriorityRows(config.initialOrder');
   });
 
   it('renders the synced order into the list and never hides it behind the status line', () => {
-    expect(src).toContain('initialRanked.map(');
-    expect(src).toMatch(/hidden=\{initialRanked\.length === 0\}/);
+    expect(src).toMatch(/id="wpm-list" hidden=\{!initialRows\} set:html=\{initialRows\}/);
   });
 
   it('time-boxes the live read so the dialog cannot hang on the loading line', () => {

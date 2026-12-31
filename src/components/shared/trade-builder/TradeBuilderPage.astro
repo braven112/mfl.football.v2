@@ -12,6 +12,7 @@
  * route; nothing here names a league.
  */
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
+import TeamLogo from '../TeamLogo.astro';
 import PlayerCell from '../PlayerCell.astro';
 import { getAuthUser } from '../../../utils/auth';
 import { loginUrlForRequest } from '../../../utils/login-redirect';
@@ -552,7 +553,7 @@ const pageConfig = {
               {tradeBlockGroups.map((group) => (
                 <div class="tb-block__team">
                   <div class="tb-block__team-header">
-                    {group.team.icon && <img class="tb-block__team-icon" src={group.team.icon} alt="" />}
+                    <TeamLogo icon={group.team.icon} name={group.team.name} size={24} />
                     <span class="tb-block__team-name">{group.team.name}</span>
                     {!group.isOwn && !group.sameConference && (
                       <span class="tb-block__locked-note" title={`Cross-${poolNoun} trades aren't allowed`}>
@@ -1072,13 +1073,6 @@ const pageConfig = {
       padding: 0.5rem 0.75rem;
       background: var(--content-bg-muted, #f9fafb);
       border-bottom: 1px solid var(--content-border, #e5e7eb);
-    }
-
-    .tb-block__team-icon {
-      width: 24px;
-      height: 24px;
-      object-fit: contain;
-      flex-shrink: 0;
     }
 
     .tb-block__team-name {

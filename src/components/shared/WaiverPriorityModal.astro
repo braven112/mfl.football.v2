@@ -21,7 +21,9 @@ import '../../styles/waiver-priority-modal.css';
  * owner came here to read a list, and losing the page to read it is a bad
  * trade.
  */
-import { rankWithinConference, type WaiverOrderEntry } from '../../utils/waiver-order';
+import '../../styles/team-logo.css';
+import type { WaiverOrderEntry } from '../../utils/waiver-order';
+import { renderWaiverPriorityRows } from '../../utils/waiver-priority-render';
 import type { LeagueClock } from '../../utils/viewer-preferences';
 
 export interface WaiverPriorityTeam {
@@ -62,12 +64,11 @@ interface Props {
 }
 const { config } = Astro.props;
 
-const initialRanked = config.signedIn && config.initialOrder?.length
-  ? rankWithinConference(config.initialOrder, config.teams.map((t) => t.franchiseId))
-  : [];
-const teamById = new Map(config.teams.map((t) => [t.franchiseId, t]));
+const initialRows = config.signedIn && config.initialOrder
+  ? renderWaiverPriorityRows(config.initialOrder, config.teams, config.franchiseId, 'wpm-row')
+  : '';
 // The client only needs the flags and names; the SSR list carries the order.
-const clientConfig = { ...config, initialOrder: undefined, hasInitialOrder: initialRanked.length > 0 };
+const clientConfig = { ...config, initialOrder: undefined, hasInitialOrder: initialRows !== '' };
 ---
 
 <script type="application/json" id="waiver-priority-config" set:html={JSON.stringify(clientConfig)}></script>
@@ -88,25 +89,10 @@ const clientConfig = { ...config, initialOrder: undefined, hasInitialOrder: init
   <div class="wpm-body">
     {config.signedIn ? (
       <>
-        <p class="wpm-status" id="wpm-status">{initialRanked.length ? 'Checking the live order…' : 'Reading the live order from MyFantasyLeague…'}</p>
-        <ol class="wpm-list" id="wpm-list" hidden={initialRanked.length === 0}>
-          {initialRanked.map(({ franchiseId, rank }) => {
-            const team = teamById.get(franchiseId);
-            const isMe = franchiseId === config.franchiseId;
-            return (
-              <li class={`wpm-row${isMe ? ' wpm-row--me' : ''}`}>
-                <span class="wpm-row__rank">{rank}</span>
-                {team?.icon
-                  ? <img class="wpm-row__icon" src={team.icon} alt="" loading="lazy" decoding="async" />
-                  : <span class="wpm-row__icon wpm-row__icon--blank" aria-hidden="true"></span>}
-                <span class="wpm-row__name">{team?.name ?? franchiseId}</span>
-                {isMe && <span class="wpm-row__you">You</span>}
-              </li>
-            );
-          })}
-        </ol>
-        <p class="wpm-foot" id="wpm-foot" hidden={initialRanked.length === 0}>
-          {initialRanked.length ? 'From our last sync with MyFantasyLeague — checking for a newer order.' : ''}
+        <p class="wpm-status" id="wpm-status">{initialRows ? 'Checking the live order…' : 'Reading the live order from MyFantasyLeague…'}</p>
+        <ol class="wpm-list" id="wpm-list" hidden={!initialRows} set:html={initialRows}></ol>
+        <p class="wpm-foot" id="wpm-foot" hidden={!initialRows}>
+          {initialRows ? 'From our last sync with MyFantasyLeague — checking for a newer order.' : ''}
         </p>
       </>
     ) : (

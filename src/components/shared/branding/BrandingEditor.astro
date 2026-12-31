@@ -12,6 +12,7 @@
  */
 import { getLeagueBySlug, type CanonicalLeagueSlug } from '../../../config/leagues';
 import { BRANDING_LIMITS, EDITABLE_FIELDS } from '../../../utils/branding-edit.mjs';
+import TeamLogo from '../TeamLogo.astro';
 import TeamInfoKit from './TeamInfoKit.astro';
 import TeamLogoBoard from '../team-logos/TeamLogoBoard.astro';
 import { findHoliday } from '../../../utils/team-logo-round';
@@ -72,7 +73,7 @@ const logoHoliday = findHoliday(league, Astro.url.searchParams.get('holiday'));
             {g.teams.map((t) => (
               <li>
                 <button type="button" class="brand-ed__team" data-fid={String(t.franchiseId)} data-name={String(t.name).toLowerCase()}>
-                  {t.icon ? <img src={String(t.icon)} alt="" width="28" height="28" loading="lazy" /> : <span class="brand-ed__noicon" />}
+                  <TeamLogo icon={t.icon as string} name={String(t.name)} size={28} />
                   <span class="brand-ed__team-name">{String(t.name)}</span>
                   <span class="brand-ed__badge" hidden>Publishing</span>
                 </button>
@@ -417,8 +418,6 @@ const logoHoliday = findHoliday(league, Astro.url.searchParams.get('holiday'));
   }
   .brand-ed__team:hover,
   .brand-ed__team[aria-current='true'] { background: var(--content-bg-muted); }
-  .brand-ed__team img { border-radius: 6px; flex: none; }
-  .brand-ed__noicon { width: 28px; height: 28px; border-radius: 6px; background: var(--content-bg-muted); flex: none; }
   .brand-ed__team-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .brand-ed__badge { font-size: var(--font-size-3xs); font-weight: 700; color: var(--color-success-dark); }
   .brand-ed__form { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }

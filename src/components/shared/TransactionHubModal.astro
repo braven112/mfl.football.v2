@@ -28,6 +28,7 @@
  * Follows the CDM (ContractDeclarationModal) editorial design pattern.
  * Static Astro shell populated entirely by client-side JS.
  */
+import '../../styles/team-logo.css';
 import { getLeagueContext } from '../../utils/league-context';
 import { resolveLeaguePath } from '../../utils/nav-utils';
 import type { TransactionHubConfig } from '../../utils/transaction-hub-config';
@@ -766,19 +767,6 @@ const tradeBuilderHref = resolveLeaguePath(
     font-weight: 700;
     color: var(--color-gray-400, #9ca3af);
     font-variant-numeric: tabular-nums;
-  }
-
-  :global(.thm-worow__icon) {
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-    border-radius: var(--radius-full, 9999px);
-    object-fit: cover;
-    background: var(--color-gray-100, #f3f4f6);
-  }
-
-  :global(.thm-worow__icon--blank) {
-    display: inline-block;
   }
 
   :global(.thm-worow__name) {
