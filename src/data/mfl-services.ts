@@ -16,7 +16,7 @@
  * still a "coming soon" door (ProductInterest) until it is on sale.
  */
 import { HISTORIAN } from './historian';
-import { SEASONAL_THEME_INCLUDES, SEASONAL_THEME_PRICE } from './products';
+import { HOLIDAY_SKINS_INCLUDED, SEASONAL_THEME_INCLUDES, SEASONAL_THEME_PRICE } from './products';
 import {
 	BEAT_REPORTER_PRICE_YEAR,
 	CUSTOM_FROM_SETUP,
@@ -214,8 +214,8 @@ export const SERVICES: Service[] = [
 		eyebrow: 'Seasonal themes',
 		h1: 'Seasonal themes for your MFL league site',
 		answer:
-			`MFL.football (formerly MFL Addons) gives a MyFantasyLeague league’s site seasonal themes: new colors and every logo redrawn for Halloween, Christmas or your own event, then back to normal on its own. Each theme is a one-time ${SEASONAL_THEME_PRICE}, including ${SEASONAL_THEME_INCLUDES}.`,
-		lede: `A one-time ${SEASONAL_THEME_PRICE} per theme, including ${SEASONAL_THEME_INCLUDES}. Each theme opens and closes on its own dates.`,
+			`MFL.football (formerly MFL Addons) gives a MyFantasyLeague league’s site seasonal themes: new colors and every logo redrawn for Halloween, Christmas or your own event, then back to normal on its own. ${HOLIDAY_SKINS_INCLUDED} A full theme with the logos redrawn is a one-time ${SEASONAL_THEME_PRICE}, including ${SEASONAL_THEME_INCLUDES}.`,
+		lede: `${HOLIDAY_SKINS_INCLUDED} A full theme with the logos redrawn is a one-time ${SEASONAL_THEME_PRICE}, including ${SEASONAL_THEME_INCLUDES}.`,
 		features: [
 			{ title: 'A new look for the whole site', body: 'Colors, headline type and decorations change across every page, in light and dark.' },
 			{ title: 'Every logo redrawn', body: 'Each team’s logo, every division and tier logo and the league logo are remade for the theme, so a franchise keeps its identity in costume.' },
@@ -228,7 +228,7 @@ export const SERVICES: Service[] = [
 			{ q: 'Which themes are available?', a: 'Halloween and Christmas Week run today on The League and the AFL. A league can also have its own season built for an event of its own, on the dates it picks.' },
 			{ q: 'Are the logos really redrawn?', a: 'Yes. Every team logo, every division and tier logo and the league logo is remade for each theme. The examples on this page are the real logos from two MFL leagues.' },
 			{ q: 'Does a theme change anything on MyFantasyLeague?', a: 'No. The theme changes your league’s own website only. Rosters, lineups and scoring on MyFantasyLeague are untouched.' },
-			{ q: 'What does it cost?', a: `Each theme is a one-time ${SEASONAL_THEME_PRICE}, an add-on to a custom league website. That includes remaking ${SEASONAL_THEME_INCLUDES}; bigger leagues, ask us. Tap “I’m interested” and we will email you.` },
+			{ q: 'What does it cost?', a: `${HOLIDAY_SKINS_INCLUDED} A full theme with the logos redrawn is a one-time ${SEASONAL_THEME_PRICE}, an add-on to a custom league website. That includes remaking ${SEASONAL_THEME_INCLUDES}; bigger leagues, ask us. Tap “I’m interested” and we will email you.` },
 		],
 		cta: { kind: 'interest', product: 'add-ons', label: 'I’m interested', name: 'Seasonal themes' },
 		secondary: { href: '/custom-mfl-league-website', label: 'See custom league websites' },
