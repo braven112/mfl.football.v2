@@ -200,9 +200,9 @@ export const MORE_PAGES: Array<{ title: string; body: string; path?: string; lin
 /** What the yearly renewal covers (Brandon, 2026-12-30). No price here: /pricing is the one place for it. */
 export const RENEWAL: SiteVideo = {
 	file: 'renewal',
-	seconds: 77,
+	seconds: 80,
 	transcript:
-		'You already paid to build it. So what does the renewal get you? You get somebody who runs it. All year long. We pay for your MFL league. We host your site, your images, and your scripts. You get your own web address, with your league’s name on it. And you get your own AI, writing your previews, your power rankings, and your league news. Want new league colors? You get that too. Every year, a light skin and a dark skin, made for your league. Now, commissioner, what job eats up your time? We’ll build you a tool for it. Like this one. Your owners make their own team logos. The site checks them. You just approve. If MFL can do it, and it doesn’t take a big new cost, we’ll build it. Playing across more than one league? We handle the schedule and the standings. Changing a rule next season? Tell us, and we update the site to match. See a bug? We fix it. And here’s the part people miss. When another league has a great idea, and it would make your league better, you get that too. So your site gets better every week, and the big changes land in the offseason. You don’t host it. You don’t update it. You don’t chase anybody. So, what should we build for you next year?',
+		'Your league gets better every year. That’s what the renewal is for. We run your site for you, all year long. Your MFL league is paid for. Your hosting is handled. And your site has its own address, with your league’s name on it. Every season starts fresh, with a light skin and a dark skin designed for your league. Want new colors? They’re included. Your own AI covers every week: the previews, the power rankings, and the league news. Want a new feature? Just ask. Send us your ideas all year long, and we build them into your site. Commissioners, tell us the job that takes up your time, and we’ll build a tool for it. Like this one. Your owners design their own team logos, the site checks them, and you approve the ones you like. If MFL can do it, and it doesn’t add a major cost, it’s included. Changing a rule or your playoff format? Tell us, and your site follows. Playing across several leagues? We handle the schedule and the standings. And when another league has a great idea that would help yours, you get it too. Your site improves every week. The big changes land in the offseason, so your season runs smoothly. You run the league. We take care of the rest. So, what should we build for you next?',
 };
 
 export const EVERY_YEAR = [
@@ -211,7 +211,7 @@ export const EVERY_YEAR = [
 	{ title: 'Your own AI', body: 'The beat reporter, the previews, the rankings and the historian run every week of the season.' },
 	{ title: 'New skins every year', body: 'Each season you get a light skin and a dark skin made for your league, in new colors if you want them. Two holiday skins are included too: colors and decorations. Holiday logos and extra skins cost more.' },
 	{ title: 'Your rules, kept current', body: 'New playoff format or a changed rule? Tell us and the site follows. Playing across several leagues? We handle the schedule and standings.' },
-	{ title: 'Fixes and good ideas', body: 'See a bug? We fix it, all year. Send ideas any time, and when another league’s would help yours, you get it too. Big changes land in the offseason.' },
+	{ title: 'The new features you ask for', body: 'Send ideas all year and we build them into your site. When another league’s idea would help yours, you get it too. See a bug? We fix it. Big changes land in the offseason.' },
 ];
 
 /**
