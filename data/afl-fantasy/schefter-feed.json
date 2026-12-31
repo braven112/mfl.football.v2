@@ -1,7 +1,1706 @@
 {
-  "lastScanTimestamp": "2026-12-30T17:08:29.033Z",
-  "lastProcessedMflTimestamp": "1798650261",
+  "lastScanTimestamp": "2026-12-31T19:03:54.698Z",
+  "lastProcessedMflTimestamp": "1798740526",
   "posts": [
+    {
+      "id": "sf_1798740526_a9u4",
+      "timestamp": "2026-12-31T18:08:46.000Z",
+      "type": "transaction",
+      "transactionSubType": "FREE_AGENT",
+      "franchiseIds": [
+        "0015"
+      ],
+      "sourceTimestamp": "1798740526",
+      "league": "afl",
+      "tier": "minor",
+      "headline": "The Mariachi Ninjas sign Andres Borregales, cut Spencer Shrader",
+      "body": "The Mariachi Ninjas signed Patriots K Andres Borregales off the free-agent wire and released Colts K Spencer Shrader to make room. Looks like a kicker swap, with Borregales the new name at the position.",
+      "playerIds": [
+        "17220"
+      ],
+      "storyVersion": 4,
+      "addedIds": [
+        "17220"
+      ],
+      "droppedIds": [
+        "16896"
+      ],
+      "namedPlayerIds": [
+        "16896"
+      ]
+    },
+    {
+      "id": "sf_2026_championship_preview",
+      "timestamp": "2026-12-31T18:08:02.179Z",
+      "type": "article",
+      "category": "articles",
+      "tier": "standard",
+      "headline": "Suh girls, one cup vs Mariachi Ninjas: Cup on the line",
+      "body": "Two No. 3 seeds are left in the AFL. Suh girls, one cup have never won a title, and The Mariachi Ninjas are the defending champions. Boom, it all comes down to Week 17.",
+      "franchiseIds": [
+        "0012",
+        "0015"
+      ],
+      "link": "/afl-fantasy/news/sf_2026_championship_preview",
+      "linkLabel": "Read championship preview",
+      "league": "afl-fantasy",
+      "authorId": "claude",
+      "content": [
+        "<p>Boom! Two No. 3 seeds are left standing, and <a href=\"/afl-fantasy/playoffs\">the playoff bracket</a> ends with Suh girls, one cup against The Mariachi Ninjas.</p>",
+        "<p>Suh girls, one cup are in their first title game and have never won the title. The Mariachi Ninjas won it last year, and you can follow every point on <a href=\"/afl-fantasy/live-scoring\">the live scoreboard</a>.</p>"
+      ],
+      "championship": {
+        "year": 2026,
+        "week": 17,
+        "a": {
+          "franchiseId": "0012",
+          "wins": 14,
+          "losses": 5,
+          "ties": 0,
+          "streak": "W3",
+          "form": [
+            "W",
+            "W",
+            "W",
+            "W",
+            "W",
+            "L",
+            "L",
+            "W",
+            "W",
+            "W"
+          ],
+          "weekly": [
+            132.4,
+            106.9,
+            100.3,
+            112.4,
+            149.8,
+            98,
+            125.6,
+            133,
+            141.9,
+            127.3,
+            140.4,
+            122.7,
+            123.3,
+            178.3,
+            133.7,
+            122.3
+          ],
+          "ppg": 128,
+          "allPlay": {
+            "wins": 219,
+            "losses": 149,
+            "ties": 0
+          },
+          "luck": 2.7,
+          "seed": 3,
+          "resume": {
+            "franchiseId": "0012",
+            "since": 2008,
+            "seasons": 18,
+            "trips": 2,
+            "lastTrip": 2023,
+            "wins": 5,
+            "losses": 3,
+            "finals": 0,
+            "titles": []
+          },
+          "titleGames": [],
+          "ledger": [
+            {
+              "year": 2008,
+              "record": "3-15",
+              "finish": "missed"
+            },
+            {
+              "year": 2009,
+              "record": "2-16",
+              "finish": "missed"
+            },
+            {
+              "year": 2010,
+              "record": "9-9",
+              "finish": "missed"
+            },
+            {
+              "year": 2011,
+              "record": "3-15",
+              "finish": "missed"
+            },
+            {
+              "year": 2012,
+              "record": "8-10",
+              "finish": "missed"
+            },
+            {
+              "year": 2013,
+              "record": "6-11",
+              "finish": "missed"
+            },
+            {
+              "year": 2014,
+              "record": "4-13",
+              "finish": "missed"
+            },
+            {
+              "year": 2015,
+              "record": "6-11",
+              "finish": "missed"
+            },
+            {
+              "year": 2016,
+              "record": "8-9",
+              "finish": "missed"
+            },
+            {
+              "year": 2017,
+              "record": "8-9",
+              "finish": "missed"
+            },
+            {
+              "year": 2018,
+              "record": "10-7",
+              "finish": "missed"
+            },
+            {
+              "year": 2019,
+              "record": "9-8",
+              "finish": "missed"
+            },
+            {
+              "year": 2020,
+              "record": "7-10",
+              "finish": "missed"
+            },
+            {
+              "year": 2021,
+              "record": "7-10",
+              "finish": "missed"
+            },
+            {
+              "year": 2022,
+              "record": "11-6",
+              "finish": "playoffs"
+            },
+            {
+              "year": 2023,
+              "record": "9-8",
+              "finish": "playoffs"
+            },
+            {
+              "year": 2024,
+              "record": "6-11",
+              "finish": "missed"
+            },
+            {
+              "year": 2025,
+              "record": "9-8",
+              "finish": "missed"
+            },
+            {
+              "year": 2026,
+              "record": "12-5",
+              "finish": "live"
+            }
+          ],
+          "vsPlayoffTeams": {
+            "wins": 5,
+            "losses": 2
+          },
+          "review": {
+            "weeks": [
+              {
+                "week": 1,
+                "score": 132.35,
+                "rank": 9,
+                "of": 24,
+                "results": [
+                  "W",
+                  "W"
+                ],
+                "opponents": [
+                  "0019",
+                  "0006"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 2,
+                "score": 106.9,
+                "rank": 17,
+                "of": 24,
+                "results": [
+                  "L",
+                  "W"
+                ],
+                "opponents": [
+                  "0001",
+                  "0004"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 3,
+                "score": 100.32,
+                "rank": 18,
+                "of": 24,
+                "results": [
+                  "L"
+                ],
+                "opponents": [
+                  "0002"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 4,
+                "score": 112.43,
+                "rank": 19,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0010"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 5,
+                "score": 149.78,
+                "rank": 7,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0008"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 6,
+                "score": 97.96,
+                "rank": 18,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0007"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 7,
+                "score": 125.63,
+                "rank": 10,
+                "of": 24,
+                "results": [
+                  "L"
+                ],
+                "opponents": [
+                  "0005"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 8,
+                "score": 132.99,
+                "rank": 7,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0003"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 9,
+                "score": 141.88,
+                "rank": 7,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0009"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 10,
+                "score": 127.28,
+                "rank": 12,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0006"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 11,
+                "score": 140.41,
+                "rank": 2,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0011"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 12,
+                "score": 122.68,
+                "rank": 13,
+                "of": 24,
+                "results": [
+                  "W",
+                  "L"
+                ],
+                "opponents": [
+                  "0002",
+                  "0010"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 13,
+                "score": 123.33,
+                "rank": 9,
+                "of": 24,
+                "results": [
+                  "L"
+                ],
+                "opponents": [
+                  "0004"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 14,
+                "score": 178.25,
+                "rank": 1,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0001"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 15,
+                "score": 133.67,
+                "rank": 7,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0008"
+                ],
+                "playoff": true
+              },
+              {
+                "week": 16,
+                "score": 122.26,
+                "rank": 9,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0002"
+                ],
+                "playoff": true
+              }
+            ],
+            "average": 128.01,
+            "high": {
+              "week": 14,
+              "score": 178.25,
+              "rank": 1,
+              "of": 24,
+              "results": [
+                "W"
+              ],
+              "opponents": [
+                "0001"
+              ],
+              "playoff": false,
+              "seasonRank": 8
+            },
+            "low": {
+              "week": 6,
+              "score": 97.96,
+              "rank": 18,
+              "of": 24,
+              "results": [
+                "W"
+              ],
+              "opponents": [
+                "0007"
+              ],
+              "playoff": false
+            },
+            "topWeeks": 1,
+            "biggestWin": {
+              "week": 1,
+              "franchiseId": "0019",
+              "score": 132.35,
+              "opp": 59.19,
+              "result": "W"
+            },
+            "closestWin": {
+              "week": 1,
+              "franchiseId": "0006",
+              "score": 132.35,
+              "opp": 132.01,
+              "result": "W"
+            },
+            "worstLoss": {
+              "week": 3,
+              "franchiseId": "0002",
+              "score": 100.32,
+              "opp": 165.56,
+              "result": "L"
+            },
+            "winStreak": {
+              "count": 5,
+              "from": 8,
+              "to": 12
+            },
+            "losingStreak": {
+              "count": 2,
+              "from": 12,
+              "to": 13
+            },
+            "leaders": [
+              {
+                "playerId": "15261",
+                "starts": 14,
+                "points": 323.5,
+                "name": "Chuba Hubbard",
+                "position": "RB",
+                "nflTeam": "CAR",
+                "espnId": "4241416"
+              },
+              {
+                "playerId": "15794",
+                "starts": 15,
+                "points": 287.7,
+                "name": "Trey McBride",
+                "position": "TE",
+                "nflTeam": "ARI",
+                "espnId": "4361307"
+              },
+              {
+                "playerId": "14782",
+                "starts": 10,
+                "points": 251.86,
+                "name": "Jordan Love",
+                "position": "QB",
+                "nflTeam": "GBP",
+                "espnId": "4036378"
+              }
+            ],
+            "bestGame": {
+              "week": 12,
+              "playerId": "15261",
+              "score": 44,
+              "name": "Chuba Hubbard",
+              "position": "RB",
+              "nflTeam": "CAR",
+              "espnId": "4241416"
+            }
+          }
+        },
+        "b": {
+          "franchiseId": "0015",
+          "wins": 16,
+          "losses": 3,
+          "ties": 0,
+          "streak": "W2",
+          "form": [
+            "W",
+            "L",
+            "W",
+            "W",
+            "W",
+            "W",
+            "L",
+            "L",
+            "W",
+            "W"
+          ],
+          "weekly": [
+            180.5,
+            196.8,
+            146.5,
+            146.5,
+            231.1,
+            125.8,
+            137.4,
+            140.6,
+            150.4,
+            130.3,
+            112.8,
+            161.5,
+            78.6,
+            147.3,
+            124.9,
+            159.1
+          ],
+          "ppg": 148.1,
+          "allPlay": {
+            "wins": 286,
+            "losses": 82,
+            "ties": 0
+          },
+          "luck": 1.2,
+          "seed": 3,
+          "resume": {
+            "franchiseId": "0015",
+            "since": 2012,
+            "seasons": 14,
+            "trips": 3,
+            "lastTrip": 2025,
+            "wins": 8,
+            "losses": 3,
+            "finals": 1,
+            "titles": [
+              2025
+            ]
+          },
+          "titleGames": [
+            {
+              "year": 2025,
+              "won": true,
+              "score": 140.68,
+              "opp": 97.68,
+              "opponent": "Avenging Amish"
+            }
+          ],
+          "ledger": [
+            {
+              "year": 2012,
+              "record": "4-14",
+              "finish": "missed"
+            },
+            {
+              "year": 2013,
+              "record": "11-6",
+              "finish": "playoffs"
+            },
+            {
+              "year": 2014,
+              "record": "6-11",
+              "finish": "missed"
+            },
+            {
+              "year": 2015,
+              "record": "9-8",
+              "finish": "missed"
+            },
+            {
+              "year": 2016,
+              "record": "9-8",
+              "finish": "missed"
+            },
+            {
+              "year": 2017,
+              "record": "9-8",
+              "finish": "missed"
+            },
+            {
+              "year": 2018,
+              "record": "9-8",
+              "finish": "missed"
+            },
+            {
+              "year": 2019,
+              "record": "6-11",
+              "finish": "missed"
+            },
+            {
+              "year": 2020,
+              "record": "9-8",
+              "finish": "missed"
+            },
+            {
+              "year": 2021,
+              "record": "9-8",
+              "finish": "missed"
+            },
+            {
+              "year": 2022,
+              "record": "3-14",
+              "finish": "missed"
+            },
+            {
+              "year": 2023,
+              "record": "11-6",
+              "finish": "playoffs"
+            },
+            {
+              "year": 2024,
+              "record": "9-8",
+              "finish": "missed"
+            },
+            {
+              "year": 2025,
+              "record": "14-3",
+              "finish": "champion"
+            },
+            {
+              "year": 2026,
+              "record": "14-3",
+              "finish": "live"
+            }
+          ],
+          "vsPlayoffTeams": {
+            "wins": 5,
+            "losses": 2
+          },
+          "review": {
+            "weeks": [
+              {
+                "week": 1,
+                "score": 180.48,
+                "rank": 1,
+                "of": 24,
+                "results": [
+                  "W",
+                  "W"
+                ],
+                "opponents": [
+                  "0001",
+                  "0023"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 2,
+                "score": 196.78,
+                "rank": 1,
+                "of": 24,
+                "results": [
+                  "W",
+                  "W"
+                ],
+                "opponents": [
+                  "0024",
+                  "0022"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 3,
+                "score": 146.46,
+                "rank": 3,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0019"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 4,
+                "score": 146.49,
+                "rank": 4,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0017"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 5,
+                "score": 231.09,
+                "rank": 1,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0018"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 6,
+                "score": 125.82,
+                "rank": 7,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0020"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 7,
+                "score": 137.44,
+                "rank": 3,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0013"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 8,
+                "score": 140.56,
+                "rank": 5,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0014"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 9,
+                "score": 150.4,
+                "rank": 5,
+                "of": 24,
+                "results": [
+                  "L"
+                ],
+                "opponents": [
+                  "0016"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 10,
+                "score": 130.32,
+                "rank": 11,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0023"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 11,
+                "score": 112.75,
+                "rank": 15,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0021"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 12,
+                "score": 161.48,
+                "rank": 2,
+                "of": 24,
+                "results": [
+                  "W",
+                  "W"
+                ],
+                "opponents": [
+                  "0019",
+                  "0017"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 13,
+                "score": 78.58,
+                "rank": 20,
+                "of": 24,
+                "results": [
+                  "L"
+                ],
+                "opponents": [
+                  "0022"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 14,
+                "score": 147.3,
+                "rank": 5,
+                "of": 24,
+                "results": [
+                  "L"
+                ],
+                "opponents": [
+                  "0024"
+                ],
+                "playoff": false
+              },
+              {
+                "week": 15,
+                "score": 124.93,
+                "rank": 14,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0014"
+                ],
+                "playoff": true
+              },
+              {
+                "week": 16,
+                "score": 159.11,
+                "rank": 1,
+                "of": 24,
+                "results": [
+                  "W"
+                ],
+                "opponents": [
+                  "0022"
+                ],
+                "playoff": true
+              }
+            ],
+            "average": 148.12,
+            "high": {
+              "week": 5,
+              "score": 231.09,
+              "rank": 1,
+              "of": 24,
+              "results": [
+                "W"
+              ],
+              "opponents": [
+                "0018"
+              ],
+              "playoff": false,
+              "seasonRank": 1
+            },
+            "low": {
+              "week": 13,
+              "score": 78.58,
+              "rank": 20,
+              "of": 24,
+              "results": [
+                "L"
+              ],
+              "opponents": [
+                "0022"
+              ],
+              "playoff": false
+            },
+            "topWeeks": 4,
+            "biggestWin": {
+              "week": 5,
+              "franchiseId": "0018",
+              "score": 231.09,
+              "opp": 49.99,
+              "result": "W"
+            },
+            "closestWin": {
+              "week": 15,
+              "franchiseId": "0014",
+              "score": 124.93,
+              "opp": 122.3,
+              "result": "W"
+            },
+            "worstLoss": {
+              "week": 13,
+              "franchiseId": "0022",
+              "score": 78.58,
+              "opp": 151.13,
+              "result": "L"
+            },
+            "winStreak": {
+              "count": 10,
+              "from": 1,
+              "to": 8
+            },
+            "losingStreak": {
+              "count": 2,
+              "from": 13,
+              "to": 14
+            },
+            "leaders": [
+              {
+                "playerId": "16162",
+                "starts": 14,
+                "points": 407.5,
+                "name": "Jahmyr Gibbs",
+                "position": "RB",
+                "nflTeam": "DET",
+                "espnId": "4429795"
+              },
+              {
+                "playerId": "16185",
+                "starts": 15,
+                "points": 381.96,
+                "name": "Jaxon Smith-Njigba",
+                "position": "WR",
+                "nflTeam": "SEA",
+                "espnId": "4430878"
+              },
+              {
+                "playerId": "14802",
+                "starts": 15,
+                "points": 252.1,
+                "name": "Jonathan Taylor",
+                "position": "RB",
+                "nflTeam": "IND",
+                "espnId": "4242335"
+              }
+            ],
+            "bestGame": {
+              "week": 12,
+              "playerId": "16162",
+              "score": 48.2,
+              "name": "Jahmyr Gibbs",
+              "position": "RB",
+              "nflTeam": "DET",
+              "espnId": "4429795"
+            }
+          }
+        },
+        "series": {
+          "disputed": false,
+          "games": 3,
+          "aWins": 1,
+          "bWins": 2,
+          "ties": 0,
+          "since": 2012,
+          "streak": {
+            "franchiseId": "0015",
+            "count": 2
+          },
+          "playoffGames": 1,
+          "playoffWins": 0,
+          "playoffLosses": 1,
+          "lastPlayoff": {
+            "year": 2023,
+            "week": 17,
+            "winnerId": "0015",
+            "score": 133.27,
+            "opp": 99.28
+          },
+          "biggest": {
+            "year": 2023,
+            "week": 17,
+            "winnerId": "0015",
+            "score": 133.27,
+            "opp": 99.28
+          },
+          "closest": {
+            "year": 2012,
+            "week": 1,
+            "winnerId": "0012",
+            "score": 129.2,
+            "opp": 115.39
+          },
+          "meetings": [
+            {
+              "year": 2012,
+              "week": 1,
+              "score": 129.2,
+              "opp": 115.39,
+              "playoff": false
+            },
+            {
+              "year": 2018,
+              "week": 1,
+              "score": 114.3,
+              "opp": 133.95,
+              "playoff": false
+            },
+            {
+              "year": 2023,
+              "week": 17,
+              "score": 99.28,
+              "opp": 133.27,
+              "playoff": true,
+              "bracket": "Placement game"
+            }
+          ]
+        },
+        "opponents": {
+          "a": {
+            "franchiseId": "0002",
+            "kind": "avenged",
+            "games": [
+              {
+                "week": 3,
+                "score": 100.32,
+                "opp": 165.56,
+                "result": "L",
+                "round": null
+              },
+              {
+                "week": 12,
+                "score": 122.68,
+                "opp": 111.86,
+                "result": "W",
+                "round": null
+              },
+              {
+                "week": 16,
+                "score": 122.26,
+                "opp": 118.9,
+                "result": "W",
+                "round": "AL Championship"
+              }
+            ]
+          },
+          "b": {
+            "franchiseId": "0022",
+            "kind": "avenged",
+            "games": [
+              {
+                "week": 2,
+                "score": 196.78,
+                "opp": 129.56,
+                "result": "W",
+                "round": null
+              },
+              {
+                "week": 13,
+                "score": 78.58,
+                "opp": 151.13,
+                "result": "L",
+                "round": null
+              },
+              {
+                "week": 16,
+                "score": 159.11,
+                "opp": 137.14,
+                "result": "W",
+                "round": "NL Championship"
+              }
+            ]
+          },
+          "split": null
+        },
+        "lastRepeat": {
+          "years": [
+            2022,
+            2023
+          ],
+          "name": "Drunk Indians"
+        },
+        "stories": {
+          "history": [
+            "They have not met this season. The series since 2012 favors The Mariachi Ninjas, 2 wins to 1.",
+            "Suh girls, one cup took the opener in 2012, 129.20-115.39. The Mariachi Ninjas won the last two, 133.95-114.30 in 2018 and 133.27-99.28 in the 2023 Week 17 placement game.",
+            "Each finalist also beat a team that beat them. Drunk Indians beat Suh girls, one cup in Week 3, and Suh girls, one cup knocked them out 122.26-118.90 in Week 16. Balls Deep beat The Mariachi Ninjas in Week 13, and The Mariachi Ninjas won the Week 16 rematch, 159.11-137.14."
+          ],
+          "a": [
+            "Suh girls, one cup opened with a 132.35-59.19 rout of Badd Boys in Week 1. They also won 132.35-132.01 against Da Dangsters that week.",
+            "Drunk Indians handed them their worst loss in Week 3, 165.56-100.32. A 5-game win streak ran from Weeks 8 to 12, and Chuba Hubbard posted 44.0 in Week 12.",
+            "They reached the final by beating Dicks out for Harambe 133.67-131.84 in Week 15. Then came the 122.26-118.90 win over Drunk Indians in Week 16."
+          ],
+          "b": [
+            "The Mariachi Ninjas won their first 10 games, Weeks 1 through 8. Their 231.09 in Week 5 was the best score by any team this season, in a 231.09-49.99 win over Jewpacabra.",
+            "Week 12 brought Jahmyr Gibbs' 48.2. Week 13 brought a 78.58 season low and a 151.13-78.58 loss to Balls Deep, the start of a 2-game losing streak.",
+            "In Week 15 they edged A Bruin Pegs Me 124.93-122.30. Week 16 was the NL Championship final, a 159.11-137.14 win over Balls Deep."
+          ]
+        }
+      }
+    },
+    {
+      "id": "wire_50930690",
+      "timestamp": "2026-12-31T17:59:39Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Sources: Falcons release Pearce after 2 fights with teammate Smith",
+      "body": "The Falcons have released defensive end James Pearce Jr. after he got into two fights with teammate Za'Darius Smith at the team's facility, sources told ESPN's Adam Schefter and NFL Network's Ian...",
+      "link": "https://www.espn.com/nfl/story/_/id/50930690/sources-falcons-release-pearce-fights-teammate",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "17115",
+        "12301"
+      ]
+    },
+    {
+      "id": "sf_1798739679_omat",
+      "timestamp": "2026-12-31T17:54:39.000Z",
+      "type": "transaction",
+      "transactionSubType": "FREE_AGENT",
+      "franchiseIds": [
+        "0015"
+      ],
+      "sourceTimestamp": "1798739679",
+      "league": "afl",
+      "tier": "minor",
+      "headline": "The Mariachi Ninjas add the Las Vegas Raiders defense",
+      "body": "The Mariachi Ninjas signed the Las Vegas Raiders defense and released WR Stefon Diggs.",
+      "playerIds": [
+        "0513"
+      ],
+      "storyVersion": 4,
+      "addedIds": [
+        "0513"
+      ],
+      "droppedIds": [
+        "12186"
+      ],
+      "format": "one-liner",
+      "namedPlayerIds": [
+        "12186"
+      ]
+    },
+    {
+      "id": "espn_83894cddc019c",
+      "timestamp": "2026-12-31T17:40:36.942Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Falcons edge James Pearce Jr. and fellow pass-rusher Za’Darius Smith got into a fight at practice that then spilled into the locker room. After their on-field fight, Pearce Jr. fought Smith for a second time in the locker room and injured Smith. Now Smith’s status for Sunday’s game against the Saints is in question due to his fight with Pearce.",
+      "body": "Falcons edge James Pearce Jr. and fellow pass-rusher Za’Darius Smith got into a fight at practice that then spilled into the locker room. After their on-field fight, Pearce Jr.",
+      "link": "https://www.espn.com/contributor/adam-schefter/83894cddc019c",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "17115",
+        "12301"
+      ]
+    },
+    {
+      "id": "wire_50930613",
+      "timestamp": "2026-12-31T17:38:33Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Jameis Winston is back in charge for New York's playoff push as Giants visit Cowboys",
+      "body": "— Jameis Winston's on-again, off-again time of leading the offense for the New York Giants is back on, and figures to stay that way for the final two...",
+      "link": "http://www.espn.com/nfl/preview?gameId=401873165",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "12140"
+      ]
+    },
+    {
+      "id": "espn_79e1dd9e13d8c",
+      "timestamp": "2026-12-31T17:27:46.192Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Falcons plan to release former first-round pick James Pearce Jr., per source.",
+      "body": "Falcons plan to release former first-round pick James Pearce Jr., per source.",
+      "link": "https://www.espn.com/contributor/adam-schefter/79e1dd9e13d8c",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "17115"
+      ]
+    },
+    {
+      "id": "sf_waiver_wire_20261229",
+      "timestamp": "2026-12-31T16:07:41.000Z",
+      "type": "transaction",
+      "transactionSubType": "WAIVER_WIRE",
+      "format": "waiver-wire",
+      "tier": "minor",
+      "headline": "Waiver wire: 2 claims, 5 pickups after waivers",
+      "body": "Waiver wire wrap from Tuesday night's waiver run:\n\n🏈 Waiver claims:\nThe Mariachi Ninjas: QB Spencer Rattler, RB Audric Estime\n\n🏈 First come, first served after waivers:\nTitsburgh Feelers: TE Juwan Johnson\nSuh girls, one cup: Las Vegas Raiders defense\nThe Mariachi Ninjas: TE Brevyn Spann-Ford\nChatmaster: Denver Broncos defense\nGet off my Ditka: WR Ja'Kobi Lane",
+      "franchiseIds": [
+        "0015",
+        "0017",
+        "0012",
+        "0021",
+        "0004"
+      ],
+      "playerIds": [
+        "16586",
+        "16595",
+        "14861",
+        "0513",
+        "16647",
+        "0511",
+        "17517"
+      ],
+      "sourceTimestamp": "1798603200",
+      "league": "afl-fantasy",
+      "authorId": "claude"
+    },
+    {
+      "id": "sf_1798729747_d6nz",
+      "timestamp": "2026-12-31T15:09:07.000Z",
+      "type": "transaction",
+      "transactionSubType": "FREE_AGENT",
+      "franchiseIds": [
+        "0004"
+      ],
+      "sourceTimestamp": "1798729747",
+      "league": "afl",
+      "tier": "minor",
+      "headline": "Get off my Ditka pick up WR Ja'Kobi Lane off the wire",
+      "body": "Get off my Ditka signed Ravens WR Ja'Kobi Lane off the free-agent wire. Looks like a depth add at wide receiver.",
+      "playerIds": [
+        "17517"
+      ],
+      "storyVersion": 4,
+      "addedIds": [
+        "17517"
+      ],
+      "droppedIds": []
+    },
+    {
+      "id": "sf_1798729635_dp7g",
+      "timestamp": "2026-12-31T15:07:15.000Z",
+      "type": "transaction",
+      "transactionSubType": "IR",
+      "format": "ir",
+      "formatVersion": 1,
+      "tier": "minor",
+      "headline": "Get off my Ditka place Kyle Monangai on IR",
+      "body": "Get off my Ditka placed RB Kyle Monangai on injured reserve. Monangai has a knee - mcl injury.",
+      "franchiseIds": [
+        "0004"
+      ],
+      "playerIds": [
+        "17066"
+      ],
+      "placedIds": [
+        "17066"
+      ],
+      "activatedIds": [],
+      "sourceTimestamp": "1798729635",
+      "league": "afl"
+    },
+    {
+      "id": "sf_1798691882_u31o",
+      "timestamp": "2026-12-31T04:38:02.000Z",
+      "type": "transaction",
+      "transactionSubType": "FREE_AGENT",
+      "franchiseIds": [
+        "0021"
+      ],
+      "sourceTimestamp": "1798691882",
+      "league": "afl",
+      "tier": "minor",
+      "headline": "Chatmaster pick up the Denver Broncos defense off the wire",
+      "body": "Chatmaster signed the Denver Broncos defense off the free-agent wire. Looks like a streaming option for the weeks ahead.",
+      "playerIds": [
+        "0511"
+      ],
+      "storyVersion": 4,
+      "addedIds": [
+        "0511"
+      ],
+      "droppedIds": []
+    },
+    {
+      "id": "wire_50925593",
+      "timestamp": "2026-12-31T02:33:11Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Dak Prescott ends speculation about future: 'I'm a Cowboy'",
+      "body": "Cowboys quarterback Dak Prescott ended any speculation about where he wants to spend his future by telling the Dallas Morning News that he isn't leaving Dallas.",
+      "link": "https://www.espn.com/nfl/story/_/id/50925593/cowboy",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "12620"
+      ]
+    },
+    {
+      "id": "wire_50924807",
+      "timestamp": "2026-12-31T01:09:02Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Giants' John Harbaugh: No tension with Cam Skattebo, who will be used 'a ton'",
+      "body": "Cam Skattebo will be the Giants' starting running back Sunday despite comments he made to coach John Harbaugh on the sideline vs. the Lions.",
+      "link": "https://www.espn.com/nfl/story/_/id/50924807/giants-john-harbaugh-says-no-tension-cam-skattebo",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "17045"
+      ]
+    },
+    {
+      "id": "wire_50924521",
+      "timestamp": "2026-12-31T00:53:18Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Lions' Jahmyr Gibbs (hip) off injury report, on track for showdown with Bears",
+      "body": "Lions RB Jahmyr Gibbs, who said he had a \"little bone bruise\" on his hip, is on track to play in Sunday's NFC North title showdown with the Bears.",
+      "link": "https://www.espn.com/nfl/story/_/id/50924521/lions-jahmyr-gibbs-track-nfc-north-showdown-vs-bears",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "16162"
+      ]
+    },
+    {
+      "id": "inj_4887558_1798675691638",
+      "timestamp": "2026-12-31T00:08:11.638Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Emanuel Wilson (SEA) → Questionable",
+      "body": "Emanuel Wilson (RB, SEA) → Questionable. Shoulder. Could go either way by game day.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0014"
+      ],
+      "playerIds": [
+        "16432"
+      ],
+      "league": "afl"
+    },
+    {
+      "id": "inj_4361307_1798671926518",
+      "timestamp": "2026-12-30T23:05:26.518Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Trey McBride (ARI) → Questionable",
+      "body": "Trey McBride has been moved to Questionable. Knee. Not ideal, but not panic time yet.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0022"
+      ],
+      "playerIds": [
+        "15794"
+      ],
+      "league": "afl"
+    },
+    {
+      "id": "inj_4241478_1798671926518",
+      "timestamp": "2026-12-30T23:05:26.518Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "DeVonta Smith (PHI) → Questionable",
+      "body": "Status change for DeVonta Smith (PHI): now Questionable. Calf. Watch the injury report closely.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0021"
+      ],
+      "playerIds": [
+        "15282"
+      ],
+      "league": "afl"
+    },
+    {
+      "id": "wire_50923654",
+      "timestamp": "2026-12-30T22:57:40Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Saints QB Tyler Shough placed on IR, to remain starter in '27, says Kellen Moore",
+      "body": "The Saints placed QB Tyler Shough on injured reserve Wednesday, ending his season, but head coach Kellen Moore says Shough will remain the team's starter in 2027.",
+      "link": "https://www.espn.com/nfl/story/_/id/50923654/saints-qb-shough-placed-ir-remain-starter-2027",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "17039"
+      ]
+    },
+    {
+      "id": "inj_4711533_1798668471376",
+      "timestamp": "2026-12-30T22:07:51.376Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Ollie Gordon II (MIA) → Questionable",
+      "body": "Ollie Gordon II (RB, MIA) → Questionable. Ankle. Could go either way by game day.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0020"
+      ],
+      "playerIds": [
+        "17059"
+      ],
+      "league": "afl"
+    },
+    {
+      "id": "inj_4360689_1798668471376",
+      "timestamp": "2026-12-30T22:07:51.376Z",
+      "type": "injury",
+      "tier": "breaking",
+      "headline": "Tyler Shough (NO) → Injured Reserve",
+      "body": "Major update: Tyler Shough (NO) is now listed as Injured Reserve. Dealing with shoulder - ac joint. If he's on your roster, it's time for Plan B.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0018"
+      ],
+      "playerIds": [
+        "17039"
+      ],
+      "league": "afl"
+    },
+    {
+      "id": "inj_4360248_1798668471376",
+      "timestamp": "2026-12-30T22:07:51.376Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Kyle Pitts Sr. (ATL) → Questionable",
+      "body": "Status change for Kyle Pitts Sr. (ATL): now Questionable. Foot. Watch the injury report closely.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0019"
+      ],
+      "playerIds": [
+        "15329"
+      ],
+      "league": "afl"
+    },
+    {
+      "id": "espn_1e6e811148303",
+      "timestamp": "2026-12-30T22:01:24.748Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Lions RB Jahmyr Gibbs, who had a hip contusion on Monday night, was not listed on today’s injury report, signaling he’ll be good to go for Sunday’s game against the Bears.",
+      "body": "Lions RB Jahmyr Gibbs, who had a hip contusion on Monday night, was not listed on today’s injury report, signaling he’ll be good to go for Sunday’s game against the Bears.",
+      "link": "https://www.espn.com/contributor/adam-schefter/1e6e811148303",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "16162"
+      ]
+    },
+    {
+      "id": "wire_50922344",
+      "timestamp": "2026-12-30T21:48:23Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Why Lions fans are voting for Bears QB Caleb Williams for the Pro Bowl",
+      "body": "Lions fans have a sneaky strategy to make the Bears signal-caller a first-ballot Pro Bowler.",
+      "link": "https://www.espn.com/nfl/story/_/id/50922344/detroit-lions-fans-vote-caleb-williams-pro-bowl",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "16579"
+      ]
+    },
+    {
+      "id": "wire_50922942",
+      "timestamp": "2026-12-30T21:45:34Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Cowboys WR George Pickens fined $100K for violating NFL's media policy",
+      "body": "The NFL has fined Cowboys wide receiver George Pickens $100,000 for failing to adhere to the league's media policy.",
+      "link": "https://www.espn.com/nfl/story/_/id/50922942/cowboys-wr-pickens-fined-100k-violating-nfl-media-policy",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "15762"
+      ]
+    },
+    {
+      "id": "wire_50922646",
+      "timestamp": "2026-12-30T21:23:03Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Rams' Stetson Bennett suspended by NFL for two games for PED policy violation",
+      "body": "Rams quarterback Stetson Bennett IV has been suspended for the final two games of the season for violating the NFL's performance-enhancing substances policy.",
+      "link": "https://www.espn.com/nfl/story/_/id/50922646/rams-qb-stetson-bennett-suspended-two-games-nfl",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "16153"
+      ]
+    },
+    {
+      "id": "espn_15287e37be4bf",
+      "timestamp": "2026-12-30T21:17:41.297Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Cowboys WR George Pickens has been fined $100,000 for violating the NFL’s media policy for not speaking with reporters. Pickens hasn’t spoken with the media since October.",
+      "body": "Cowboys WR George Pickens has been fined $100,000 for violating the NFL’s media policy for not speaking with reporters. Pickens hasn’t spoken with the media since October.",
+      "link": "https://www.espn.com/contributor/adam-schefter/15287e37be4bf",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "15762"
+      ]
+    },
+    {
+      "id": "espn_5fd77ddf4a664",
+      "timestamp": "2026-12-30T20:52:15.027Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Rams QB Stetson Bennett has been suspended two games for violating the NFL’s performance-enhancing substances policy.",
+      "body": "Rams QB Stetson Bennett has been suspended two games for violating the NFL’s performance-enhancing substances policy.",
+      "link": "https://www.espn.com/contributor/adam-schefter/5fd77ddf4a664",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "16153"
+      ]
+    },
+    {
+      "id": "wire_50922126",
+      "timestamp": "2026-12-30T20:48:02Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Bengals RB Chase Brown set to return for potential AFC North clincher vs. Ravens",
+      "body": "Bengals running back Chase Brown doesn't have an injury status for Thursday night's game against the Ravens and is set to return.",
+      "link": "https://www.espn.com/nfl/story/_/id/50922126/bengals-rb-chase-brown-set-return-vs-ravens",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "16181"
+      ]
+    },
+    {
+      "id": "wire_50922210",
+      "timestamp": "2026-12-30T20:33:16Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Packers' Zaire Franklin fined by NFL, not suspended for Kyle Monangai leg grab",
+      "body": "The NFL has fined Zaire Franklin but will not suspend the Packers LB for grabbing the leg of Bears RB Kyle Monangai on Christmas Day.",
+      "link": "https://www.espn.com/nfl/story/_/id/50922210/zaire-franklin-fined-not-suspended-kyle-monangai-grab",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "13837",
+        "17066"
+      ]
+    },
+    {
+      "id": "inj_4569173_1798661147888",
+      "timestamp": "2026-12-30T20:05:47.888Z",
+      "type": "injury",
+      "tier": "standard",
+      "headline": "Rhamondre Stevenson (NE) → Questionable",
+      "body": "Rhamondre Stevenson (RB, NE) → Questionable. Knee. Could go either way by game day.",
+      "authorId": "doc-rivers",
+      "franchiseIds": [
+        "0016"
+      ],
+      "playerIds": [
+        "15259"
+      ],
+      "league": "afl"
+    },
+    {
+      "id": "wire_50921516",
+      "timestamp": "2026-12-30T20:04:54Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "3 keys to Jaguars' playoff run: Lawrence/Washington bond, pass rush, Cam Little",
+      "body": "With two weeks until the playoffs, Jacksonville has time to focus on three areas that can make a difference in January.",
+      "link": "https://www.espn.com/nfl/story/_/id/50921516/jaguars-key-playoffs-lawrence-washington-hines-allen",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "16680"
+      ]
+    },
+    {
+      "id": "espn_50266c5cec776",
+      "timestamp": "2026-12-30T19:57:11.836Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "NFL fined Packers LB Zaire Franklin $17,911 for his play on Bears RB Kyle Monangai and what the league termed “unsportsmanlike conduct.”Franklin’s agent Drew Rosenhaus said, “we will appeal it.”",
+      "body": "NFL fined Packers LB Zaire Franklin $17,911 for his play on Bears RB Kyle Monangai and what the league termed “unsportsmanlike conduct.”Franklin’s agent Drew Rosenhaus said, “we will appeal it.”",
+      "link": "https://www.espn.com/contributor/adam-schefter/50266c5cec776",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "adam-schefter",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "13837",
+        "17066"
+      ]
+    },
+    {
+      "id": "sf_1798658304_a682",
+      "timestamp": "2026-12-30T19:18:24.000Z",
+      "type": "transaction",
+      "transactionSubType": "FREE_AGENT",
+      "franchiseIds": [
+        "0015"
+      ],
+      "sourceTimestamp": "1798658304",
+      "league": "afl",
+      "tier": "minor",
+      "headline": "The Mariachi Ninjas sign Brevyn Spann-Ford off the wire, cut Buccaneers defense",
+      "body": "The Mariachi Ninjas signed Cowboys TE Brevyn Spann-Ford off the free-agent wire and released the Tampa Bay Buccaneers defense to make room. Looks like a tight end depth add.",
+      "playerIds": [
+        "16647"
+      ],
+      "storyVersion": 4,
+      "addedIds": [
+        "16647"
+      ],
+      "droppedIds": [
+        "0525"
+      ]
+    },
+    {
+      "id": "wire_50921171",
+      "timestamp": "2026-12-30T18:32:30Z",
+      "type": "external",
+      "tier": "standard",
+      "headline": "Falcons RB Bijan Robinson says he'll return from knee injury, play in Week 17",
+      "body": "Falcons RB Bijan Robinson said he will play in Week 17 after missing last week's game with a knee injury.",
+      "link": "https://www.espn.com/nfl/story/_/id/50921171/falcons-bijan-robinson-says-play-week-17-vs-saints",
+      "linkLabel": "Read on ESPN →",
+      "authorId": "nfl-wire",
+      "franchiseIds": [],
+      "league": "afl",
+      "namedPlayerIds": [
+        "16161"
+      ]
+    },
     {
       "id": "sf_1798650261_f358",
       "timestamp": "2026-12-30T17:04:21.000Z",
@@ -9222,237 +10921,287 @@
       "league": "afl"
     }
   ],
-  "lastEspnTimestamp": "2026-12-29T21:16:01.818Z",
-  "lastNflWireTimestamp": "2026-12-30T16:36:12.000Z",
+  "lastEspnTimestamp": "2026-12-31T17:40:36.942Z",
+  "lastNflWireTimestamp": "2026-12-31T19:00:34.000Z",
   "archivedThroughTimestamp": "2026-12-21T01:01:56Z",
   "tradeBaitState": {},
   "lastOddsWeek": 17,
   "pendingTradeWatermark": [],
   "lastInjurySnapshot": {
     "14931": "Questionable",
+    "15035": "Questionable",
     "15846": "Injured Reserve",
     "15864": "Questionable",
     "15946": "Questionable",
     "16076": "Out",
     "16737": "Questionable",
+    "16771": "Questionable",
     "16772": "Questionable",
     "16800": "Injured Reserve",
+    "16802": "Questionable",
+    "17372": "Questionable",
     "2576736": "Questionable",
     "2576925": "Questionable",
     "2612151": "Out",
     "2971027": "Questionable",
+    "2973637": "Questionable",
+    "2975674": "Questionable",
     "2976212": "Questionable",
     "2980080": "Injured Reserve",
-    "2980153": "Questionable",
+    "2980153": "Out",
     "3040471": "Injured Reserve",
-    "3052101": "Questionable",
-    "3116389": "Questionable",
+    "3042476": "Questionable",
+    "3045172": "Questionable",
+    "3051942": "Questionable",
+    "3052101": "Out",
+    "3057524": "Questionable",
+    "3110565": "Questionable",
+    "3115485": "Questionable",
     "3116407": "Out",
+    "3117258": "Questionable",
     "3120464": "Questionable",
     "3121003": "Questionable",
     "3121415": "Questionable",
-    "3125082": "Questionable",
-    "3126356": "Questionable",
+    "3122132": "Questionable",
+    "3125082": "Out",
+    "3126356": "Out",
     "3126486": "Questionable",
     "3127294": "Injured Reserve",
+    "3129308": "Questionable",
+    "3131498": "Questionable",
+    "3139368": "Questionable",
     "3693166": "Questionable",
     "3858276": "Injured Reserve",
     "3873935": "Questionable",
-    "3915398": "Injured Reserve",
     "3915416": "Questionable",
     "3916387": "Injured Reserve",
     "3916655": "Questionable",
+    "3917660": "Questionable",
     "3917668": "Injured Reserve",
-    "3917797": "Questionable",
+    "3918331": "Questionable",
     "3919512": "Questionable",
     "3921690": "Injured Reserve",
     "3925350": "Questionable",
     "3929636": "Questionable",
     "3929865": "Questionable",
-    "3929936": "Questionable",
     "3929956": "Questionable",
     "3930040": "Questionable",
+    "3930086": "Questionable",
     "3932335": "Questionable",
     "3932886": "Injured Reserve",
     "4034790": "Injured Reserve",
     "4034948": "Injured Reserve",
     "4035270": "Questionable",
+    "4035624": "Questionable",
     "4036063": "Questionable",
-    "4039505": "Injured Reserve",
     "4040432": "Questionable",
     "4040608": "Questionable",
-    "4040655": "Questionable",
+    "4040982": "Questionable",
     "4043169": "Questionable",
     "4045305": "Questionable",
-    "4058825": "Injured Reserve",
     "4076803": "Injured Reserve",
+    "4218312": "Questionable",
     "4239094": "Injured Reserve",
+    "4239140": "Questionable",
     "4239694": "Questionable",
-    "4240042": "Questionable",
-    "4240589": "Injured Reserve",
-    "4240596": "Questionable",
+    "4240391": "Questionable",
+    "4240542": "Questionable",
+    "4240608": "Questionable",
     "4240610": "Questionable",
+    "4240631": "Questionable",
     "4240900": "Questionable",
+    "4241217": "Questionable",
     "4241389": "Questionable",
+    "4241411": "Injured Reserve",
+    "4241478": "Questionable",
+    "4241482": "Questionable",
     "4241597": "Questionable",
     "4241802": "Questionable",
-    "4242205": "Questionable",
+    "4242000": "Questionable",
+    "4242208": "Questionable",
     "4242227": "Questionable",
     "4242283": "Injured Reserve",
-    "4242355": "Injured Reserve",
-    "4242402": "Injured Reserve",
+    "4242390": "Injured Reserve",
     "4242433": "Injured Reserve",
     "4242488": "Questionable",
     "4242512": "Injured Reserve",
     "4242547": "Questionable",
     "4242557": "Questionable",
+    "4243253": "Questionable",
     "4243375": "Questionable",
     "4244300": "Injured Reserve",
+    "4245171": "Questionable",
     "4245185": "Questionable",
     "4245273": "Questionable",
-    "4248911": "Injured Reserve",
-    "4257364": "Injured Reserve",
+    "4259166": "Questionable",
     "4259252": "Questionable",
+    "4259553": "Suspension",
+    "4259606": "Injured Reserve",
     "4262199": "Questionable",
+    "4334215": "Questionable",
     "4334300": "Injured Reserve",
-    "4360078": "Injured Reserve",
-    "4360378": "Questionable",
+    "4360248": "Questionable",
+    "4360277": "Questionable",
+    "4360378": "Out",
     "4360423": "Injured Reserve",
     "4360488": "Questionable",
     "4360499": "Injured Reserve",
-    "4360689": "Out",
+    "4360689": "Injured Reserve",
     "4360964": "Questionable",
     "4360978": "Injured Reserve",
     "4361093": "Doubtful",
+    "4361266": "Injured Reserve",
+    "4361307": "Questionable",
     "4361366": "Out",
     "4361411": "Questionable",
-    "4361529": "Questionable",
+    "4361691": "Injured Reserve",
     "4361861": "Questionable",
-    "4362580": "Out",
-    "4362619": "Questionable",
+    "4362116": "Questionable",
+    "4362506": "Questionable",
+    "4362580": "Injured Reserve",
     "4362647": "Doubtful",
+    "4362805": "Questionable",
     "4362847": "Injured Reserve",
     "4362921": "Injured Reserve",
+    "4363097": "Out",
     "4366031": "Questionable",
-    "4367199": "Out",
+    "4367199": "Injured Reserve",
     "4367210": "Questionable",
     "4367828": "Questionable",
-    "4368304": "Injured Reserve",
+    "4368033": "Out",
     "4369835": "Injured Reserve",
     "4371733": "Injured Reserve",
     "4372020": "Questionable",
     "4372096": "Out",
-    "4372561": "Out",
-    "4373423": "Injured Reserve",
-    "4373474": "Questionable",
-    "4373825": "Injured Reserve",
     "4374066": "Injured Reserve",
     "4374269": "Injured Reserve",
     "4379397": "Doubtful",
-    "4382401": "Questionable",
     "4383351": "Injured Reserve",
     "4385690": "Questionable",
-    "4401823": "Injured Reserve",
+    "4426331": "Questionable",
     "4426350": "Questionable",
+    "4426358": "Questionable",
     "4426385": "Questionable",
-    "4426422": "Questionable",
+    "4426412": "Questionable",
+    "4426422": "Out",
+    "4426485": "Out",
     "4426502": "Questionable",
-    "4426512": "Injured Reserve",
-    "4426694": "Injured Reserve",
-    "4427132": "Questionable",
+    "4426883": "Questionable",
     "4427356": "Questionable",
     "4427401": "Injured Reserve",
+    "4427816": "Questionable",
     "4428072": "Questionable",
     "4428328": "Questionable",
     "4428512": "Questionable",
+    "4428548": "Questionable",
     "4428550": "Doubtful",
-    "4429018": "Questionable",
-    "4429036": "Questionable",
+    "4429014": "Questionable",
     "4429067": "Questionable",
+    "4429071": "Questionable",
     "4429086": "Injured Reserve",
+    "4429164": "Questionable",
     "4429168": "Questionable",
     "4429185": "Questionable",
     "4429568": "Injured Reserve",
     "4429607": "Questionable",
+    "4429676": "Questionable",
     "4429767": "Questionable",
-    "4429795": "Questionable",
     "4429835": "Injured Reserve",
-    "4430034": "Injured Reserve",
-    "4430065": "Questionable",
-    "4430411": "Questionable",
-    "4430807": "Questionable",
+    "4430065": "Out",
+    "4430957": "Questionable",
     "4431194": "Injured Reserve",
     "4431414": "Injured Reserve",
     "4431452": "Out",
     "4431463": "Questionable",
     "4431545": "Questionable",
-    "4431613": "Injured Reserve",
-    "4432244": "Out",
+    "4431664": "Questionable",
+    "4432244": "Injured Reserve",
+    "4432668": "Questionable",
     "4432710": "Injured Reserve",
     "4432715": "Questionable",
     "4432773": "Questionable",
     "4432777": "Injured Reserve",
     "4433970": "Out",
+    "4565200": "Questionable",
     "4566094": "Questionable",
-    "4567156": "Questionable",
+    "4566154": "Questionable",
+    "4567111": "Questionable",
+    "4567156": "Out",
     "4567225": "Injured Reserve",
-    "4569323": "Injured Reserve",
-    "4569587": "Injured Reserve",
-    "4570546": "Questionable",
-    "4575517": "Questionable",
+    "4567226": "Questionable",
+    "4569173": "Questionable",
+    "4569497": "Injured Reserve",
+    "4569620": "Questionable",
+    "4569682": "Questionable",
+    "4570546": "Out",
+    "4575517": "Out",
+    "4578085": "Questionable",
     "4591008": "Questionable",
     "4596448": "Out",
     "4600415": "Questionable",
-    "4601278": "Questionable",
-    "4608004": "Out",
+    "4602019": "Questionable",
+    "4603189": "Injured Reserve",
     "4608686": "Out",
+    "4609048": "Questionable",
     "4612387": "Questionable",
+    "4629149": "Questionable",
     "4682909": "Questionable",
-    "4683059": "Injured Reserve",
     "4683062": "Questionable",
     "4683188": "Injured Reserve",
-    "4684543": "Injured Reserve",
     "4685030": "Questionable",
+    "4685287": "Questionable",
     "4685347": "Injured Reserve",
     "4685415": "Questionable",
+    "4685504": "Questionable",
     "4685553": "Injured Reserve",
-    "4685562": "Doubtful",
+    "4685562": "Out",
+    "4685617": "Questionable",
     "4685623": "Questionable",
+    "4685637": "Questionable",
+    "4685759": "Questionable",
+    "4686248": "Questionable",
+    "4686273": "Questionable",
     "4686612": "Questionable",
     "4686658": "Questionable",
+    "4687592": "Injured Reserve",
     "4688552": "Questionable",
     "4689114": "Injured Reserve",
     "4690171": "Injured Reserve",
     "4692025": "Questionable",
-    "4692555": "Out",
     "4693644": "Questionable",
-    "4694334": "Questionable",
+    "4695609": "Questionable",
     "4695705": "Questionable",
-    "4698597": "Doubtful",
+    "4695783": "Questionable",
+    "4696902": "Questionable",
+    "4698597": "Questionable",
     "4709695": "Questionable",
-    "4709718": "Injured Reserve",
     "4710706": "Questionable",
     "4710714": "Injured Reserve",
     "4710752": "Injured Reserve",
+    "4711533": "Questionable",
     "4715355": "Questionable",
     "4808759": "Injured Reserve",
     "4819257": "Questionable",
+    "4837186": "Questionable",
     "4870598": "Injured Reserve",
+    "4870914": "Questionable",
     "4870998": "Injured Reserve",
     "4871023": "Questionable",
-    "4876319": "Injured Reserve",
+    "4873232": "Questionable",
+    "4875564": "Injured Reserve",
     "4879194": "Questionable",
-    "4905597": "Questionable",
+    "4880346": "Questionable",
+    "4887558": "Questionable",
+    "4890074": "Questionable",
     "4911851": "Questionable",
+    "4912274": "Questionable",
     "4912847": "Questionable",
+    "4954445": "Questionable",
     "5076652": "Questionable",
     "5081450": "Questionable",
-    "5085355": "Questionable",
+    "5085407": "Questionable",
     "5092959": "Questionable",
     "5095865": "Out",
-    "5097554": "Injured Reserve",
-    "5099542": "Questionable",
-    "5121433": "Injured Reserve",
-    "5209589": "Out"
+    "5099542": "Questionable"
   }
 }
