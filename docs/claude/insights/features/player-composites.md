@@ -1235,10 +1235,9 @@ second pass):
   mirrors the player-cell light/dark split.
 - `projected-free-agents.astro` and `afl-fantasy/players.astro` reused
   `.player-cell` markup without ever setting the property (gray chips in
-  dark mode) — both now precompute avatar maps in frontmatter via the new
-  `getPlayerAvatarStyleMaps()` helper (nfl-team-colors.ts), which covers
-  ESPN codes AND MFL aliases (WAS, KCC, GBP…) so raw feed codes hit without
-  client-side normalization.
+  dark mode). Since 2026-12-30 every `define:vars` page calls
+  `window.buildPlayerCellHTML` (`PlayerPhotoClient.astro`) and holds no
+  markup or color maps of its own.
 - `rosters.astro`'s players-by-team / players-by-college chart cards
   hand-rolled the whole player-cell block in a module script that ALREADY
   imported `buildPlayerCellHTML` — they now call it.
@@ -1275,12 +1274,10 @@ future session needs to know before touching the chip treatment again:
   same `avatarAnchor()` as the gradient, so the ring is always an echo of
   the actual chip color — including secondary-swapped teams (PIT gold ring,
   not black), which `--player-avatar-border` (raw primary) would get wrong.
-- **Adding a new avatar custom property = nine renderer touch points:**
+- **Adding a new avatar custom property = six renderer touch points:**
   PlayerCell.astro, PlayerCell.tsx, player-cell-html.ts, LiveScoreboard.tsx,
   HpUnsignedFaCard.astro + rosters.astro (contract-modal openers via
-  setProperty), and the three define:vars map pages (theleague players, afl
-  players, projected-free-agents — extend `getPlayerAvatarStyleMaps` and
-  thread map + fallback through define:vars). The backdrop guard test only
+  setProperty). The backdrop guard test only
   enforces `--player-avatar-bg`, so a missed ring property fails silently to
   the CSS fallback rather than failing the build.
 - `--player-avatar-border` (team primary) is now only the base-rule fallback

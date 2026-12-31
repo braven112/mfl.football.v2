@@ -47,7 +47,6 @@ const spriteUrl = spriteUrlFor(Astro.url);
   id="afl-action-modal"
   role="dialog"
   aria-modal="true"
-  aria-labelledby="aam-player-name"
   data-league={leagueSlug}
   data-trade-builder={tradeBuilder ? 'true' : 'false'}
   hidden
@@ -62,34 +61,10 @@ const spriteUrl = spriteUrlFor(Astro.url);
     </button>
 
     <div class="aam-body">
-      <!-- Hero Identity — avatar + name + age pill + team logo + city ·
-           position + college · draft.
-
-           NOTE (2026-08-23): this NO LONGER matches its siblings. TheLeague's
-           PlayerDetailsModal and ContractDeclarationModal both moved to the
-           composite `.pmb` band (franchise gradient + crest watermark + ESPN
-           cutout), and PlayerDetailsModal is shared, so the AFL rosters page
-           now shows a band header on the player modal and this avatar chip on
-           the action sheet. The AFL rosters page already puts `franchiseId` in
-           its `data-player-modal` payload, so porting this to the band is
-           mechanical — deliberately left out of the change that moved the other
-           two, because it is a visible redesign of a league that change was not
-           asked to touch. -->
+      <!-- The player, drawn by buildPlayerCellHTML when the sheet opens. -->
       <div class="aam-hero">
-        <div class="aam-hero__avatar">
-          <img id="aam-headshot" alt="Player headshot" />
-        </div>
-        <div class="aam-hero__info">
-          <div class="aam-hero__name-row">
-            <h3 class="aam-hero__name" id="aam-player-name">&mdash;</h3>
-            <span class="aam-hero__age" id="aam-age-pill" hidden></span>
-          </div>
-          <div class="aam-hero__meta">
-            <img class="aam-hero__team-logo" id="aam-nfl-logo" src="" alt="" />
-            <span class="aam-hero__meta-text" id="aam-meta-text">&mdash;</span>
-          </div>
-          <div class="aam-hero__sub" id="aam-sub-text" hidden></div>
-        </div>
+        <div id="aam-player"></div>
+        <div class="aam-hero__sub" id="aam-sub-text" hidden></div>
       </div>
 
       <!-- Action eyebrow — accent bar + uppercase label, matches cdm-section__title pattern -->
@@ -199,8 +174,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
 
 <script>
   import { clientSpriteUrl } from '../../utils/sprite-url-client';
-  import { NFL_TEAM_CITIES, normalizeTeamCode } from '../../utils/nfl';
-  import { buildNoHeadshotPlaceholder } from '../../utils/nfl-team-colors';
+  import { buildPlayerCellHTML } from '../../utils/player-cell-html';
   import { isWatched, toggleWatch, getWatchListAuth } from '../../utils/watch-list-client';
   import { requestSignIn } from '../../utils/player-actions';
 
@@ -264,11 +238,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
   {
     // Pin into a const so closures keep the non-null narrowing
     const modal: HTMLDivElement = _modalEl;
-    const playerNameEl = modal.querySelector('#aam-player-name') as HTMLElement;
-    const headshotEl = modal.querySelector('#aam-headshot') as HTMLImageElement;
-    const nflLogoEl = modal.querySelector('#aam-nfl-logo') as HTMLImageElement;
-    const metaTextEl = modal.querySelector('#aam-meta-text') as HTMLElement;
-    const agePillEl = modal.querySelector('#aam-age-pill') as HTMLElement;
+    const playerEl = modal.querySelector('#aam-player') as HTMLElement;
     const subTextEl = modal.querySelector('#aam-sub-text') as HTMLElement;
     const stepSelect = modal.querySelector('[data-aam-step="select"]') as HTMLElement;
     const stepConfirm = modal.querySelector('[data-aam-step="confirm"]') as HTMLElement;
@@ -276,13 +246,6 @@ const spriteUrl = spriteUrlFor(Astro.url);
     const confirmBtn = modal.querySelector('#aam-confirm-btn') as HTMLButtonElement;
     const errorEl = modal.querySelector('#aam-error') as HTMLElement;
     const successEl = modal.querySelector('#aam-success') as HTMLElement;
-
-    // Fallback headshot — the same team-colored silhouette the rest of the
-    // codebase draws (buildNoHeadshotPlaceholder in utils/nfl-team-colors).
-    // Keeps the avatar tile from breaking when ESPN doesn't have a headshot for
-    // a player (free agents, defenses, pre-draft rookies). Built per payload
-    // rather than once, so the placeholder wears the player's NFL colors.
-    const noHeadshotFor = (team?: string | null) => buildNoHeadshotPlaceholder(team ?? '');
 
     function formatDraft(
       year: number | null | undefined,
@@ -332,49 +295,18 @@ const spriteUrl = spriteUrlFor(Astro.url);
       currentPayload = payload;
       pendingAction = null;
 
-      // Hero — mirrors PlayerDetailsModal's populator. Headshot falls back to
-      // the default silhouette when MFL has no photo (pre-draft rookies, free
-      // agents); team logo falls back to the generic NFL shield when team is
-      // missing. The image's onerror attribute swaps to the same default if
-      // the headshot URL 404s mid-load.
-      playerNameEl.textContent = payload.playerName;
-      const noHeadshot = noHeadshotFor(payload.nflTeam);
-      headshotEl.src = payload.headshot || noHeadshot;
-      headshotEl.alt = `${payload.playerName} headshot`;
-      headshotEl.onerror = () => { headshotEl.src = noHeadshot; };
-
-      // Normalize the inbound team code. The caller hands us whatever code
-      // came off the PlayerCell logo URL, so we can see:
-      //   - a real NFL code (DET, KC, ...) — normalize + render team logo
-      //   - 'NFL' — PlayerCell's generic-shield fallback for free agents
-      //   - 'FA' — MFL's raw free-agent code (won't happen via rosters, but
-      //     defensive for any future caller that passes raw MFL data)
-      //   - '' / null — no team data at all
-      // The last three all collapse to the "Free Agent" presentation.
-      const normalized = payload.nflTeam ? normalizeTeamCode(payload.nflTeam) : '';
-      const knownTeam = normalized && NFL_TEAM_CITIES[normalized] ? normalized : '';
-
-      nflLogoEl.src = knownTeam
-        ? `/assets/nfl-logos/${knownTeam}.svg`
-        : '/assets/nfl-logos/NFL.svg';
-      nflLogoEl.alt = knownTeam ? (NFL_TEAM_CITIES[knownTeam] || knownTeam) : 'Free Agent';
-
-      // Meta line: "{City} · {Position}". When the code doesn't resolve to a
-      // known city (free agent, garbage data) we show "Free Agent" rather
-      // than echoing the raw code — otherwise FAs read "NFL · QB".
-      const teamCity = knownTeam ? NFL_TEAM_CITIES[knownTeam] : 'Free Agent';
-      const metaParts = [teamCity, payload.position || ''].filter(Boolean);
-      metaTextEl.textContent = metaParts.join(' · ');
-
-      // Age pill — only shown when we have a usable birthdate.
+      // The caller reads the team off the row's logo, so a free agent arrives
+      // as 'NFL' (the shield) or nothing: both draw the shield.
       const age = calcAge(payload.birthdate);
-      if (age != null) {
-        agePillEl.textContent = `${age} yrs`;
-        agePillEl.hidden = false;
-      } else {
-        agePillEl.textContent = '';
-        agePillEl.hidden = true;
-      }
+      playerEl.innerHTML = buildPlayerCellHTML({
+        name: payload.playerName,
+        headshot: payload.headshot,
+        position: payload.position,
+        nflTeam: payload.nflTeam,
+        mflId: payload.playerId,
+        metaHtml: age != null ? `<span class="aam-hero__age">${age} yrs</span>` : '',
+      });
+      modal.setAttribute('aria-label', payload.playerName);
 
       // Sub line: "{College} · {Draft}". DEFs and players without college/draft
       // info collapse the row entirely instead of showing an empty " · ".
@@ -775,63 +707,19 @@ const spriteUrl = spriteUrlFor(Astro.url);
     padding-right: 2.25rem; /* leave room for the absolute-positioned close button */
   }
 
-  /* Player Identity Hero — square rounded avatar on the left, large bold name
-     + meta row to its right.
-
-     This used to say it mirrored TheLeague's `cdm-hero`. That class no longer
-     exists: the contract modal took the composite band instead (see the note
-     on the markup above), so the "all three player-centric modals read as
-     siblings" claim this block was written to uphold is currently false for
-     the AFL. */
+  /* The player cell is built by script, so its rules are global. */
   .aam-hero {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.875rem;
     margin-bottom: 1.25rem;
   }
 
-  .aam-hero__avatar {
-    flex-shrink: 0;
-    width: 64px;
-    height: 64px;
-    border-radius: 0.625rem;
-    overflow: hidden;
-    background: var(--color-gray-100, #f3f4f6);
-    border: 1px solid var(--color-gray-200, #e5e7eb);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .aam-hero :global(.player-cell) {
+    --player-avatar-size: 56px;
+    --player-name-size: 1.125rem;
+    --player-meta-size: 0.875rem;
+    --player-logo-size: 18px;
   }
 
-  .aam-hero__avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center top;
-  }
-
-  .aam-hero__info {
-    min-width: 0;
-    flex: 1;
-  }
-
-  .aam-hero__name-row {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
-  }
-
-  .aam-hero__name {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 800;
-    line-height: 1.2;
-    color: var(--color-gray-900, #0f172a);
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .aam-hero__age {
+  .aam-hero :global(.aam-hero__age) {
     font-size: 0.8125rem;
     font-weight: 600;
     color: var(--color-gray-600, #4b5563);
@@ -843,32 +731,8 @@ const spriteUrl = spriteUrlFor(Astro.url);
     flex-shrink: 0;
   }
 
-  .aam-hero__age[hidden] {
-    display: none;
-  }
-
-  .aam-hero__meta {
-    margin-top: 0.25rem;
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .aam-hero__team-logo {
-    width: 18px;
-    height: 18px;
-    object-fit: contain;
-    flex-shrink: 0;
-  }
-
-  .aam-hero__meta-text {
-    font-size: var(--font-size-sm);
-    font-weight: 500;
-    color: var(--color-gray-600, #4b5563);
-  }
-
   .aam-hero__sub {
-    margin-top: 0.125rem;
+    margin-top: 0.5rem;
     font-size: 0.8125rem;
     color: var(--color-gray-400, #9ca3af);
     line-height: 1.4;

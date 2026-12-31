@@ -46,6 +46,8 @@ export interface PlayerCellOptions {
   contractStatus?: string;
   /** Extra HTML to inject after the name (e.g., badges) */
   afterName?: string;
+  /** Extra HTML to inject after the position in the meta row (e.g., an age pill) */
+  metaHtml?: string;
   /** Additional CSS class on the root element */
   className?: string;
   /**
@@ -74,6 +76,7 @@ export function buildPlayerCellHTML(opts: PlayerCellOptions): string {
     espnId: explicitEspnId,
     contractStatus,
     afterName = '',
+    metaHtml: extraMeta = '',
     className = '',
     isLogoAvatar = false,
   } = opts;
@@ -128,7 +131,7 @@ export function buildPlayerCellHTML(opts: PlayerCellOptions): string {
     const posPart = position
       ? `<span class="player-meta__pos">${esc(positionLabel || position)}${statusSuffix}</span>`
       : '';
-    metaHtml = `<div class="player-meta">${logoPart}${posPart}</div>`;
+    metaHtml = `<div class="player-meta">${logoPart}${posPart}${extraMeta}</div>`;
   }
 
   const avatarAlt = isDef ? `${nflTeam || 'DEF'} logo` : isLogoAvatar ? `${name} logo` : `${name} headshot`;

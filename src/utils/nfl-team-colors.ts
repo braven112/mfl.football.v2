@@ -17,7 +17,7 @@
  * ```
  */
 
-import { normalizeTeamCode, getNFLTeamName, TEAM_CODE_MAP } from './nfl-logo';
+import { normalizeTeamCode, getNFLTeamName } from './nfl-logo';
 import {
   NFL_TEAM_COLORS,
   type NflTeamColors,
@@ -274,33 +274,6 @@ export function getPlayerAvatarRingDark(teamCode: string): string {
  */
 export function getPlayerAvatarBorder(teamCode: string): string {
   return getNflTeamColors(teamCode).primary;
-}
-
-/**
- * Precomputed avatar-style maps for client-side renderers that can't import
- * at runtime (`define:vars` scripts — players.astro, projected-free-agents,
- * AFL players). Keys cover every ESPN code AND every MFL alias (KCC, GBP,
- * WAS, …) so a raw feed team code hits without client-side normalization.
- * Pages pass these via `define:vars` and look up `map[team] || fallback`,
- * with the `'FA'` result from each getter as the fallback.
- */
-export function getPlayerAvatarStyleMaps(): {
-  bg: Record<string, string>;
-  border: Record<string, string>;
-  ring: Record<string, string>;
-  ringDark: Record<string, string>;
-} {
-  const bg: Record<string, string> = {};
-  const border: Record<string, string> = {};
-  const ring: Record<string, string> = {};
-  const ringDark: Record<string, string> = {};
-  for (const code of [...Object.keys(NFL_TEAM_COLORS), ...Object.keys(TEAM_CODE_MAP)]) {
-    bg[code] = getPlayerAvatarBackground(code);
-    border[code] = getPlayerAvatarBorder(code);
-    ring[code] = getPlayerAvatarRing(code);
-    ringDark[code] = getPlayerAvatarRingDark(code);
-  }
-  return { bg, border, ring, ringDark };
 }
 
 /**

@@ -173,32 +173,17 @@ describe('team-color-behind-player guard', () => {
     ).toEqual([]);
   });
 
-  it('every file that renders .player-cell__avatar markup sets the team backdrop', () => {
-    // The bug class the allowlist can't see: REUSING the chip markup while
-    // omitting --player-avatar-bg silently ships gray chips in dark mode
-    // (how projected-free-agents and the AFL players page regressed).
-    // querySelector lookups and CSS selectors don't match these patterns —
-    // only markup construction does.
-    const markupPatterns: string[] = [
-      'class="player-cell__avatar', // template strings / .astro templates
-      "class:list={['player-cell__avatar", // PlayerCell.astro
-      'className={`player-cell__avatar', // PlayerCell.tsx
-    ];
-    const builders = new Set<string>();
-    for (const p of markupPatterns) {
-      for (const f of grepFiles(p)) builders.add(f);
-    }
-    const setsBackdrop = new Set([
-      ...grepFiles('--player-avatar-bg'),
-      ...grepFiles('getPlayerAvatarBackground'),
-    ]);
-    const offenders = [...builders].filter((f) => !setsBackdrop.has(f)).sort();
+  it('only the shared player row writes .player-cell__avatar markup', () => {
+    // A second copy of the markup is how projected-free-agents and the AFL
+    // players page once lost the team color behind the photo.
+    const writers = ['class="player-cell__avatar', "class:list={['player-cell__avatar", 'className={`player-cell__avatar', 'className="player-cell__avatar'];
     expect(
-      offenders,
-      `File(s) render .player-cell__avatar without setting --player-avatar-bg: ${offenders.join(', ')}. ` +
-        'Dark mode will show a gray chip instead of the team-color spotlight — use buildPlayerCellHTML, ' +
-        '<PlayerCell>, or the getPlayerAvatarStyleMaps() precompute pattern (see players.astro).',
-    ).toEqual([]);
+      [...new Set(writers.flatMap(grepFiles))]
+        // The TV board's chip: photo only, and dark in both themes.
+        .filter((f) => f !== 'src/components/shared/draft-broadcast/BroadcastFace.tsx')
+        .sort(),
+      'Draw a player with PlayerCell or buildPlayerCellHTML (window.buildPlayerCellHTML in a define:vars script, from PlayerPhotoClient.astro).',
+    ).toEqual(['src/components/shared/PlayerCell.astro', 'src/components/shared/PlayerCell.tsx', 'src/utils/player-cell-html.ts']);
   });
 
   it('every PlayerCell is told the NFL team, so the photo sits on its color', () => {
@@ -230,7 +215,7 @@ describe('team-color-behind-player guard', () => {
     expect(
       offenders,
       `File(s) set --player-avatar-bg without the full ring pair (--player-avatar-ring + --player-avatar-ring-dark): ${offenders.join(', ')}. ` +
-        'Set both via getPlayerAvatarRing/getPlayerAvatarRingDark (or the ring/ringDark maps on getPlayerAvatarStyleMaps).',
+        'Set both via getPlayerAvatarRing/getPlayerAvatarRingDark.',
     ).toEqual([]);
   });
 });

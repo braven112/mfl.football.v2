@@ -1,8 +1,6 @@
 import React from 'react';
 import type { DraftRoomPick, DraftRoomPlayer, DraftRoomTeam } from '../../../types/draft-room';
-import { nflLogoErrorHandler, nflLogoLoadHandler, nflLogoRefCallback, resolveHeadshotSrc } from '../../../constants/roster-constants';
-import { showNextHeadshot } from '../../../utils/player-photo';
-import { normalizeTeamCode } from '../../../utils/nfl-logo';
+import { PlayerCell } from '../PlayerCell';
 
 interface BoardCellProps {
   pick: DraftRoomPick;
@@ -73,40 +71,19 @@ export function BoardCell({ pick, player, team, teams, isCurrentPick, isUserTeam
     );
   }
 
-  const isDef = player?.position?.toUpperCase() === 'DEF';
-  const normalizedTeam = player?.nflTeam ? normalizeTeamCode(player.nflTeam) : '';
-  const teamLogoUrl = normalizedTeam ? `/assets/nfl-logos/${normalizedTeam}.svg` : '';
-  const avatarSrc = isDef && teamLogoUrl ? teamLogoUrl : resolveHeadshotSrc(player?.headshot, player?.nflTeam);
-  const avatarIsLogo = isDef && !!teamLogoUrl;
-
-  const handleImgError = (e: React.SyntheticEvent<HTMLImageElement>) =>
-    showNextHeadshot(e.currentTarget, player);
-
-  const avatarClass = `dr-cell__avatar${isDef ? ' dr-cell__avatar--def' : ''}`;
-  const metaClass = `dr-cell__meta${posKey ? ` dr-cell__meta--pos-${posKey}` : ''}`;
-
   return (
     <div className={cellClass} aria-label={`Pick ${pickLabel} — ${player?.name || 'Unknown'}, ${player?.position || ''}`}>
       <span className="dr-cell__pick">{pickLabel}</span>
-      <div className="dr-cell__body">
-        <img
-          src={avatarSrc}
-          alt={isDef ? `${player?.nflTeam ?? 'DEF'} logo` : `${player?.name || ''} headshot`}
-          loading="lazy"
-          decoding="async"
-          onError={avatarIsLogo ? nflLogoErrorHandler : handleImgError}
-          onLoad={avatarIsLogo ? nflLogoLoadHandler : undefined}
-          ref={avatarIsLogo ? nflLogoRefCallback : undefined}
-          className={avatarClass}
-        />
-        <span className="dr-cell__name">
-          {player?.name || `Player ${pick.playerId}`}
-        </span>
-        {tierBadge}
-      </div>
-      <span className={metaClass}>
-        {player?.position || ''}{player?.nflTeam ? ` · ${player.nflTeam}` : ''}
-      </span>
+      <PlayerCell
+        size="compact"
+        name={player?.name || `Player ${pick.playerId}`}
+        headshot={player?.headshot}
+        position={player?.position}
+        nflTeam={player?.nflTeam}
+        mflId={player?.mflId}
+        espnId={player?.espnId}
+        metaSlot={tierBadge}
+      />
       {tradeTag}
     </div>
   );

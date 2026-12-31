@@ -1,21 +1,8 @@
-import { showNextHeadshot } from '../../../utils/player-photo';
 import React, { useEffect, useRef, useCallback } from 'react';
-import '../../../styles/player-cell.css';
 import type { DraftRoomPlayer, DraftRoomPick } from '../../../types/draft-room';
 import { POSITION_COLORS } from '../../../types/draft-room';
 import { calculateDraftPickSalary } from '../../../utils/draft-pick-cap-impact';
-import { normalizeTeamCode } from '../../../utils/nfl-logo';
-import {
-  nflLogoErrorHandler,
-  nflLogoLoadHandler,
-  nflLogoRefCallback,
-} from '../../../constants/roster-constants';
-import {
-  getPlayerAvatarBackground,
-  getPlayerAvatarBorder,
-  getPlayerAvatarRing,
-  getPlayerAvatarRingDark,
-} from '../../../utils/nfl-team-colors';
+import { PlayerCell } from '../PlayerCell';
 
 interface PlayerDetailModalProps {
   player: DraftRoomPlayer | null;
@@ -93,26 +80,6 @@ export function PlayerDetailModal({
   const posColor = POSITION_COLORS[player.position] || POSITION_COLORS.DEF;
   const adpDelta = computeAdpDelta(player, currentPick?.overallPickNumber);
 
-  const isDef = player.position?.toUpperCase() === 'DEF';
-  const normalizedTeam = player.nflTeam ? normalizeTeamCode(player.nflTeam) : '';
-  const teamLogoUrl = normalizedTeam ? `/assets/nfl-logos/${normalizedTeam}.svg` : '';
-  const avatarSrc = isDef && teamLogoUrl ? teamLogoUrl : player.headshot;
-  const avatarIsLogo = isDef && !!teamLogoUrl;
-  const avatarStyle = {
-    '--player-avatar-size': '64px',
-    ...(isDef
-      ? {}
-      : {
-          '--player-avatar-bg': getPlayerAvatarBackground(player.nflTeam ?? ''),
-          '--player-avatar-border': getPlayerAvatarBorder(player.nflTeam ?? ''),
-          '--player-avatar-ring': getPlayerAvatarRing(player.nflTeam ?? ''),
-          '--player-avatar-ring-dark': getPlayerAvatarRingDark(player.nflTeam ?? ''),
-        }),
-  } as React.CSSProperties;
-
-  const handleImgError = (e: React.SyntheticEvent<HTMLImageElement>) =>
-    showNextHeadshot(e.currentTarget, player);
-
   // Y1 slot salary preview (only meaningful for rookies at current pick)
   const y1Salary = currentPick && player.isRookie
     ? calculateDraftPickSalary(currentPick.round, currentPick.overallPickNumber, player.position)
@@ -125,7 +92,7 @@ export function PlayerDetailModal({
         ref={modalRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="dr-modal-title"
+        aria-label={player.name}
         tabIndex={-1}
         className="ui-modal dr-modal"
         onClick={(e) => e.stopPropagation()}
@@ -135,6 +102,7 @@ export function PlayerDetailModal({
           style={{
             display: 'flex',
             alignItems: 'center',
+            justifyContent: 'space-between',
             gap: '1rem',
             padding: '1rem',
             borderBottom: `3px solid ${posColor}`,
@@ -142,63 +110,26 @@ export function PlayerDetailModal({
             flexShrink: 0,
           }}
         >
-          <div
-            className={`player-cell__avatar${isDef ? ' player-cell__avatar--def' : ''}`}
-            style={avatarStyle}
-          >
-            <img
-              src={avatarSrc}
-              alt=""
-              decoding="async"
-              onError={avatarIsLogo ? nflLogoErrorHandler : handleImgError}
-              onLoad={avatarIsLogo ? nflLogoLoadHandler : undefined}
-              ref={avatarIsLogo ? nflLogoRefCallback : undefined}
-            />
-          </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <h2
-              id="dr-modal-title"
-              style={{
-                margin: 0,
-                fontSize: '1.125rem',
-                fontWeight: 800,
-                color: 'var(--color-gray-900, #111827)',
-                lineHeight: 1.2,
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}
-            >
-              {player.name}
-            </h2>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '0.25rem', flexWrap: 'wrap' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, color: posColor }}>{player.position}</span>
-              {player.nflTeam && <span style={{ fontSize: '0.75rem', color: 'var(--color-gray-500, #6b7280)' }}>· {player.nflTeam}</span>}
-              {player.college && <span style={{ fontSize: '0.75rem', color: 'var(--color-gray-500, #6b7280)' }}>· {player.college}</span>}
-              {player.age !== undefined && <span style={{ fontSize: '0.75rem', color: 'var(--color-gray-500, #6b7280)' }}>· Age {player.age}</span>}
-              {player.rspTier && (
-                <span className="ui-badge dr-tier-badge" data-tier={player.rspTier} aria-label={`RSP Tier ${player.rspTier}`}>
-                  Tier {player.rspTier}
-                </span>
-              )}
-              {player.isRookie && (
-                <span
-                  style={{
-                    fontSize: '0.5625rem',
-                    fontWeight: 700,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.06em',
-                    color: 'var(--color-primary, #1c497c)',
-                    background: 'rgba(28, 73, 124, 0.1)',
-                    padding: '0.125rem 0.375rem',
-                    borderRadius: 'var(--radius-sm, 0.25rem)',
-                  }}
-                >
-                  Rookie
-                </span>
-              )}
-            </div>
-          </div>
+          <PlayerCell
+            name={player.name}
+            headshot={player.headshot}
+            position={player.position}
+            nflTeam={player.nflTeam}
+            mflId={player.mflId}
+            espnId={player.espnId}
+            metaSlot={
+              <>
+                {player.college && <span>· {player.college}</span>}
+                {player.age !== undefined && <span>· Age {player.age}</span>}
+                {player.rspTier && (
+                  <span className="ui-badge dr-tier-badge" data-tier={player.rspTier} aria-label={`RSP Tier ${player.rspTier}`}>
+                    Tier {player.rspTier}
+                  </span>
+                )}
+                {player.isRookie && <span className="dr-modal__rookie">Rookie</span>}
+              </>
+            }
+          />
           <button
             type="button"
             aria-label="Close player detail"
