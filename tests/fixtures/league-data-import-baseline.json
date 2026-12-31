@@ -2,7 +2,6 @@
   "note": "Bundled league data reads per file (import.meta.glob over data paths + JSON imports of data). Shrink-only: see tests/league-data-store.test.ts. Regenerate: UPDATE_LEAGUE_DATA_BASELINE=1 pnpm vitest run tests/league-data-store.test.ts",
   "files": {
     "src/components/afl-fantasy/AflFranchiseCardBadges.astro": 1,
-    "src/components/nav/NavFooter.astro": 1,
     "src/components/schefter/AdminDashboard.astro": 1,
     "src/components/shared/free-agents/FreeAgentsPage.astro": 1,
     "src/components/shared/front-office-hub/NflCollegeStacks.astro": 1,

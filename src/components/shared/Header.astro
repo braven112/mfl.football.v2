@@ -23,6 +23,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
 import { isDemoDeploy } from '../../utils/deploy-environment';
 import NavToggleButton from '../nav/NavToggleButton.astro';
 import HeaderScoreStrip from './front-page/HeaderScoreStrip.astro';
+import LeagueLogo from './LeagueLogo.astro';
 import HeaderSearch from './search/HeaderSearch.astro';
 import navConfig from '../../config/nav-config.json';
 import { packageLinkVisible } from '../../config/package-league-routes.mjs';
@@ -181,46 +182,7 @@ const frontStyle = resolveSiteTheme(league.slug, Astro.locals.siteThemePreview) 
       <div class="col left">
         <a class="league-link" href={resolveLeaguePath(pkg ? `/${pkg.slug}` : isAFL ? "/afl-fantasy" : isKeeper ? "/keeper" : isBB1 ? "/best-ball-1" : "/theleague", hideLeaguePrefix)}>
           <div class="league_logo" id="league_logo">
-            {pkg ? (
-              <>
-                <img src={pkg.logo!.light} alt={`${pkg.name} logo`} class="header-logo-img header-logo-img--light" />
-                <img src={pkg.logo!.dark} alt={`${pkg.name} logo`} class="header-logo-img header-logo-img--dark" />
-              </>
-            ) : isAFL ? (
-              <>
-                <!-- AFL Logo — dual variant, CSS-swapped on html.dark -->
-                <img src="/assets/logos/afl-logo.svg" alt="AFL Logo" class="header-logo-img header-logo-img--light" />
-                <img src="/assets/logos/afl-logo-dark.svg" alt="AFL Logo" class="header-logo-img header-logo-img--dark" />
-              </>
-            ) : isKeeper ? (
-              <>
-                <img src="/assets/logos/keeper-logo.svg" alt="Keeper League Logo" class="header-logo-img header-logo-img--light" />
-                <img src="/assets/logos/keeper-logo-dark.svg" alt="Keeper League Logo" class="header-logo-img header-logo-img--dark" />
-              </>
-            ) : isBB1 ? (
-              <>
-                <!-- Best Ball logo — the football sprite glyph, emerald/white
-                     variants CSS-swapped on html.dark like the others -->
-                <img src="/assets/logos/bestball-logo.svg" alt="Best Ball #1 Logo" class="header-logo-img header-logo-img--light" />
-                <img src="/assets/logos/bestball-logo-dark.svg" alt="Best Ball #1 Logo" class="header-logo-img header-logo-img--dark" />
-              </>
-            ) : (
-              <>
-                <!-- The League Logo — both variants rendered; CSS swaps on
-                     html.dark so the logo tracks the LIVE theme (cookie 'auto'
-                     + client toggles), which a server-side pick cannot. -->
-                <img
-                  src="/assets/logos/theleague-logo.svg"
-                  alt="The League Logo"
-                  class="header-logo-img header-logo-img--light"
-                />
-                <img
-                  src="/assets/logos/theleague-logo-dark.svg"
-                  alt="The League Logo"
-                  class="header-logo-img header-logo-img--dark"
-                />
-              </>
-            )}
+            <LeagueLogo logo={leagueDef!.logo} />
           </div>
           <div class="leaguename">
             {pkg ? (
@@ -568,104 +530,9 @@ const frontStyle = resolveSiteTheme(league.slug, Astro.locals.siteThemePreview) 
     text-decoration: none;
   }
 
-  .league_logo svg,
-  .league_logo .header-logo-img {
-    height: 45px;
-    width: auto;
-    display: block;
+  .league_logo {
+    --league-logo-height: 45px;
   }
-
-  /* Theme-driven logo swap: light shows the original blue mark, dark shows
-     the bright variant. CSS (not SSR) so it tracks live toggles and 'auto'.
-     Selectors include .league_logo to outweigh the base display:block rule. */
-  .league_logo .header-logo-img--dark {
-    display: none;
-  }
-
-  :global(html.dark) .league_logo .header-logo-img--light {
-    display: none;
-  }
-
-  :global(html.dark) .league_logo .header-logo-img--dark {
-    display: block;
-  }
-
-  /* SVG Logo Colors */
-  .league_logo svg .st0 {
-    fill: none;
-  }
-
-  .league_logo svg .st1 {
-    fill: #999999; /* Light gray for "07" text */
-  }
-
-  .league_logo svg .st2 {
-    fill: var(--logo-secondary-color, #2e8743);
-  }
-
-  .league_logo svg .st3 {
-    fill: var(--logo-main-color, #1c497c);
-  }
-
-  .league_logo svg .st4 {
-    fill: var(--logo-main-color, #1c497c);
-  }
-
-  .league_logo svg .st5 {
-    fill: var(--logo-3rd-color, #2e8743);
-  }
-
-  .league_logo svg .st6 {
-    fill: var(--logo-4th-color, #ffffff);
-  }
-
-  .league_logo svg .st7 {
-    display: none; /* Hide blue stars */
-  }
-
-  /* AFL Logo Colors */
-  .league_logo svg .afl0 {
-    fill: #c41e3a; /* Red */
-  }
-
-  .league_logo svg .afl {
-    fill: #002244; /* Navy blue */
-  }
-
-  .league_logo svg .afl2 {
-    fill: #999999; /* Gray */
-  }
-
-  .league_logo svg .afl3 {
-    fill: #666666; /* Dark gray */
-  }
-
-  .league_logo svg .afl4 {
-    fill: #333333; /* Darker gray */
-  }
-
-  .league_logo svg .afl5 {
-    fill: #ffffff; /* White */
-  }
-
-  .league_logo svg .afl6 {
-    fill: #ffd700; /* Gold star */
-  }
-
-  /* NOTE: the .st0-.st7 / .afl0-.afl6 rules above (and any html.dark variant
-     of them) are DEAD CSS as written — both logos are loaded as
-     <img src="/assets/logos/{league}-logo.svg">, and external SVGs
-     referenced via <img> are sandboxed: the browser does not let page CSS
-     (classes, custom properties, or html.dark scoping) reach into their
-     rendered content. Each SVG carries its own hardcoded-hex <style> block
-     inside the file. Verified visually on the #1e1e1e dark header at
-     /theleague/ and /afl-fantasy/ — both logos (including the navy shield
-     fill and AFL's navy/red mark) already read with plenty of contrast as
-     large filled shapes, so no dark-mode fix is needed here. Re-theming
-     these would require inlining the SVG markup into the DOM (so page CSS
-     can target it) or swapping to a dark-variant SVG file — out of scope
-     for this shell pass; flagging for a later phase if the logos ever
-     change to inline SVG. */
 
   .leaguename {
     font-weight: 700;
@@ -987,10 +854,8 @@ const frontStyle = resolveSiteTheme(league.slug, Astro.locals.siteThemePreview) 
   }
 
   @media (max-width: 360px) {
-    .league_logo svg,
-    .league_logo .header-logo-img {
-      height: 32px;
-      width: auto;
+    .league_logo {
+      --league-logo-height: 32px;
     }
 
     .leaguename {

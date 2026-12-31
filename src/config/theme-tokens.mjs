@@ -147,7 +147,6 @@ export const THEME_TOKEN_GROUPS = [
       '--header-nav-label-color',
       '--header-nav-label-hover-color',
       '--logo-name-primary-color',
-      '--logo-secondary-color',
     ],
   },
   {
@@ -184,7 +183,6 @@ export const THEME_TOKEN_GROUPS = [
       '--nav-active-bg',
       '--nav-active-text',
       '--nav-bg',
-      '--nav-bg-subtle',
       '--nav-border',
       '--nav-border-subtle',
       '--nav-focus-ring',

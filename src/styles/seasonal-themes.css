@@ -360,8 +360,8 @@ html[data-season='christmas'] :is(.theleague-header .nav-label, .mfl-bar__live) 
   color: #f4eee1;
 }
 /* The band is dark in both modes, so the league logo wears its dark cut. */
-html[data-season='christmas'] #league_logo .header-logo-img--light { display: none; }
-html[data-season='christmas'] #league_logo .header-logo-img--dark { display: block; }
+html[data-season='christmas'] #league_logo .league-logo--light { display: none; }
+html[data-season='christmas'] #league_logo .league-logo--dark { display: block; }
 html[data-season='christmas'] .theleague-header { --logo-name-secondary-color: #d4b26a; }
 
 /* Standings seed chips: division winners in the primary (cranberry in light,

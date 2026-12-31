@@ -55,9 +55,8 @@ const ALLOWED: Record<string, string> = {
   'src/utils/afl-mock-draft.ts': 'AFL only',
   'src/utils/franchise-brand.ts': 'TheLeague only',
   'src/utils/owner-trade-reports.ts': 'TheLeague only',
-  // Layout/nav still read TheLeague's config for its own chrome.
+  // The layout still reads TheLeague's config for its own chrome.
   'src/layouts/TheLeagueLayout.astro': 'TheLeague chrome',
-  'src/components/nav/NavFooter.astro': 'TheLeague chrome',
 };
 
 function walk(dir: string): string[] {

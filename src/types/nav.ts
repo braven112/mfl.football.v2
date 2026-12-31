@@ -304,9 +304,6 @@ export interface NavDrawerProps {
 export interface NavHeaderProps {
   /** Current league */
   league: LeagueSlug;
-
-  /** URL to league logo */
-  logoUrl: string;
 }
 
 /**

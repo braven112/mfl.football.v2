@@ -1,0 +1,38 @@
+---
+/**
+ * LeagueLogo — a league's own mark, from its registry `logo`. The one copy.
+ *
+ * Both cuts render and CSS picks one, so the mark follows a live theme change
+ * (and 'auto'), which a server-side pick cannot.
+ *
+ * Decorative (`alt=""`): the league's name sits beside it. The caller sizes it
+ * by setting `--league-logo-height` on the element around it.
+ */
+import type { LeagueDefinition } from '../../config/leagues';
+
+interface Props {
+  logo: LeagueDefinition['logo'];
+}
+
+const { logo } = Astro.props;
+---
+
+<img class="league-logo league-logo--light" src={logo.light} alt="" />
+<img class="league-logo league-logo--dark" src={logo.dark} alt="" />
+
+<style is:global>
+  .league-logo {
+    display: block;
+    flex: none;
+    width: var(--league-logo-width, auto);
+    height: var(--league-logo-height, 45px);
+    object-fit: contain;
+  }
+  .league-logo--dark,
+  html.dark .league-logo--light {
+    display: none;
+  }
+  html.dark .league-logo--dark {
+    display: block;
+  }
+</style>
