@@ -161,6 +161,8 @@ function landingParams(): Record<string, string> | null {
 
 function trackVisit() {
 	try {
+		// The logo page shows real pages in small frames; those are not visits.
+		if (window.name === 'logo-preview') return;
 		const page = location.pathname.replace(/^\/theleague/, '') || '/';
 		// Read (and clear) before the debounce, so a stale tag can never ride
 		// a later beacon.

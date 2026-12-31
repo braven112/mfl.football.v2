@@ -284,6 +284,10 @@ export function writeLogoPrompt(input: {
   reference?: string;
   /** The mark is built on the team's initials (`INITIALS_RULE`), not a picture alone. */
   initials?: boolean;
+  /** A league whose logos are full squares, not cut-outs. */
+  full?: boolean;
+  /** The commissioner's direction for the whole league, already cleaned. */
+  direction?: string;
 }): string {
   const { teamName, idea, stylePhrase, kind, neutrals = ['white', 'black'], initials = false } = input;
   const rule = input.reference ? `${input.reference} ${ORIGINAL_RULE}` : ORIGINAL_RULE;
@@ -301,11 +305,15 @@ export function writeLogoPrompt(input: {
       `with the logo and name filling the height. ${rule}`
     );
   }
+  const ground = input.full
+    ? 'Centered on one solid background color that fills the whole square to every edge, 1024 × 1024, ' +
+      'much darker or lighter than the logo, with no border, rounded corners or transparent areas. '
+    : 'Centered on a transparent background, square 1024 × 1024, with some empty space around the edges. ';
+  const house = input.direction ? `Every team in this league shares one look, so follow it closely: ${input.direction.replace(/[.\s]+$/, '')}. ` : '';
   return (
     `Design a sports team logo for a fantasy football team called "${teamName}": ${subject}. ` +
     `Flat vector style, bold simple shapes, thick clean outlines, colors: ${colors}. ` +
-    'No gradients, no photo textures. Centered on a transparent background, ' +
-    'square 1024 × 1024, with some empty space around the edges. ' +
+    `No gradients, no photo textures. ${ground}${house}` +
     `It must stay recognizable when shrunk to 40 pixels. ${initials ? INITIALS_RULE : NO_TEXT_RULE} ${rule}`
   );
 }
@@ -325,10 +333,12 @@ export interface BuiltLogoPrompt {
 export function buildTeamLogoPrompt(
   sent: Partial<MflLiveAppLogoChoice> | null | undefined,
   mflTeamName: string,
+  /** The league's shared look (`team-logo-round.ts`), when its commissioner has set one. */
+  look?: { style: string; ground: string; direction: string } | null,
 ): BuiltLogoPrompt {
   const teamName = cleanLogoText(sent?.teamName, NAME_MAX) || cleanLogoText(mflTeamName, NAME_MAX) || 'my team';
   const idea = cleanLogoText(sent?.idea, IDEA_MAX);
-  const style = LOGO_STYLES.find((s) => s.id === sent?.style) ?? LOGO_STYLES.find((s) => s.id === DEFAULT_LOGO_CHOICE.style)!;
+  const style = LOGO_STYLES.find((s) => s.id === (look?.style || sent?.style)) ?? LOGO_STYLES.find((s) => s.id === DEFAULT_LOGO_CHOICE.style)!;
   const colors = pickLogoColors(sent?.colors);
   const kind = LOGO_KINDS.find((k) => k.id === sent?.kind)?.id ?? DEFAULT_LOGO_CHOICE.kind;
   const reference = findLogoReference(teamName, idea);
@@ -344,6 +354,8 @@ export function buildTeamLogoPrompt(
       neutrals: neutralsFor(colors),
       reference: reference && referencePromptLine(reference),
       initials: style.id === 'monogram' || ideaAsksForInitials(idea),
+      full: look?.ground === 'full',
+      direction: look?.direction,
     }),
     warning: reference && referenceNote(reference),
     colorNote: logoColorAdvice(colors).note,

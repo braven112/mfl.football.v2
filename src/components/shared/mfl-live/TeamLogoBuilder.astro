@@ -24,16 +24,19 @@ import {
 	LOGO_KINDS,
 	LOGO_STYLES,
 } from '../../../utils/team-logo-prompt';
+import type { LogoLook } from '../../../utils/team-logo-round';
 
 interface Props {
 	/** The owner's teams, to pre-fill and suggest the name. */
 	teams?: { name: string; league: string }[];
+	/** A league's shared look (its Team Logo page): a set style is not a choice, and only the square icon is made. */
+	look?: LogoLook;
 }
-const { teams = [] } = Astro.props;
+const { teams = [], look } = Astro.props;
 const firstName = teams[0]?.name ?? '';
 ---
 
-<div class="tlogo" data-team-logo>
+<div class="tlogo" data-team-logo data-look={look && JSON.stringify(look)}>
 	<div class="tlogo__field">
 		<label class="tlogo__label" for="tlogo-name">Team name</label>
 		<input id="tlogo-name" class="tlogo__input" type="text" maxlength="60" value={firstName} list="tlogo-teams" placeholder="Your team name" />
@@ -55,7 +58,7 @@ const firstName = teams[0]?.name ?? '';
 		</p>
 	</div>
 
-	<div class="tlogo__field">
+	<div class="tlogo__field" hidden={!!look?.style}>
 		<span class="tlogo__label" id="tlogo-style-label">Style</span>
 		<div class="tlogo__styles" role="group" aria-labelledby="tlogo-style-label" data-group="style">
 			{LOGO_STYLES.map((s) => (
@@ -130,7 +133,7 @@ const firstName = teams[0]?.name ?? '';
 		<p class="tlogo__note" data-color-note aria-live="polite"></p>
 	</div>
 
-	<div class="tlogo__field">
+	<div class="tlogo__field" hidden={!!look}>
 		<span class="tlogo__label" id="tlogo-kind-label">Make</span>
 		<div class="ui-pills" role="group" aria-labelledby="tlogo-kind-label" data-group="kind">
 			{LOGO_KINDS.map((k) => (
@@ -152,6 +155,7 @@ const firstName = teams[0]?.name ?? '';
 <script>
 	import { buildTeamLogoPrompt, LOGO_COLORS, LOGO_MAX_COLORS, normalizeHex } from '../../../utils/team-logo-prompt';
 	import type { MflLiveAppLogoChoice, MflLiveAppLogoKind } from '../../../../packages/shared-types/src/mfl-live-app-logo';
+	import type { LogoLook } from '../../../utils/team-logo-round';
 
 	function init() {
 		document.querySelectorAll<HTMLElement>('[data-team-logo]').forEach(setup);
@@ -165,6 +169,7 @@ const firstName = teams[0]?.name ?? '';
 		const name = $<HTMLInputElement>('#tlogo-name');
 		const idea = $<HTMLInputElement>('#tlogo-idea');
 		const own = $<HTMLInputElement>('#tlogo-own');
+		const look = root.dataset.look ? (JSON.parse(root.dataset.look) as LogoLook) : null;
 		let colors: string[] = Array.from(root.querySelectorAll<HTMLElement>('[data-hex][aria-pressed="true"]')).map((b) => b.dataset.hex!);
 
 		const picked = (group: string) =>
@@ -188,6 +193,7 @@ const firstName = teams[0]?.name ?? '';
 			const built = buildTeamLogoPrompt(
 				{ teamName: name.value, idea: idea.value, style: picked('style'), colors, kind: picked('kind') as MflLiveAppLogoKind },
 				'',
+				look,
 			);
 			$('[data-prompt]').textContent = built.prompt;
 			const note = $<HTMLElement>('[data-color-note]');
@@ -291,6 +297,9 @@ const firstName = teams[0]?.name ?? '';
 		display: grid;
 		gap: 0.5rem;
 		margin-bottom: 1.1rem;
+	}
+	.tlogo__field[hidden] {
+		display: none;
 	}
 	.tlogo__label {
 		font-size: var(--font-size-xs);

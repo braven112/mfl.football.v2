@@ -46,6 +46,9 @@ export const PACKAGE_ROUTES = {
   // Every team pinned on its hometown (Brandon, 2026-12-17): the shared
   // Owner Map. Hometowns come from the commissioner's Team Branding page.
   'owner-map.astro': 'brandingEditor',
+  // An owner makes, checks and sends their own team logo (Brandon, 2026-12-31);
+  // the commissioner approves it on Team Branding.
+  'team-logo.astro': 'brandingEditor',
   'rules.astro': 'rulesQa',
   'rules-chat.astro': 'rulesQa',
   'playoffs.astro': 'playoffs',

@@ -63,6 +63,35 @@ export function looksLikeImage(bytes: Uint8Array): boolean {
 	return png || jpeg || webp;
 }
 
+/** Width and height as the file's header declares them, so a huge picture can be refused before it is decoded. */
+export function declaredSize(b: Uint8Array): { width: number; height: number } | null {
+	const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+	try {
+		if (b[0] === 0x89) return { width: v.getUint32(16), height: v.getUint32(20) };
+		if (b[0] === 0xff) {
+			for (let i = 2; b[i] === 0xff; i += 2 + v.getUint16(i + 2)) {
+				const m = b[i + 1];
+				// Every start-of-frame marker, which excludes the three table markers in its range.
+				if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
+					return { width: v.getUint16(i + 7), height: v.getUint16(i + 5) };
+				}
+			}
+			return null;
+		}
+		const kind = String.fromCharCode(...b.subarray(12, 16));
+		const u24 = (at: number) => v.getUint16(at, true) | (b[at + 2] << 16);
+		if (kind === 'VP8X') return { width: u24(24) + 1, height: u24(27) + 1 };
+		if (kind === 'VP8 ') return { width: v.getUint16(26, true) & 0x3fff, height: v.getUint16(28, true) & 0x3fff };
+		if (kind === 'VP8L') {
+			const bits = v.getUint32(21, true);
+			return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 };
+		}
+	} catch {
+		// Cut short: the header isn't all there.
+	}
+	return null;
+}
+
 /** Every pixel fully solid or fully clear, in place. */
 export function snapAlpha(rgba: Uint8Array): void {
 	for (let i = 3; i < rgba.length; i += 4) rgba[i] = rgba[i] >= ALPHA_SOLID ? 255 : 0;

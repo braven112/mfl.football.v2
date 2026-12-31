@@ -1,0 +1,301 @@
+---
+/**
+ * Team Logo — an owner makes their team's logo, sees it on the real site, and
+ * sends it to the commissioner. Shared by every league with the branding
+ * editor; the route owns the sign-in gate and the data reads.
+ *
+ * Three steps: the prompt builder in the league's look (`TeamLogoBuilder`,
+ * the public logo maker's own), a file picker that prepares and checks the
+ * picture in the browser (`src/utils/logo-prepare.ts`, `logo-check.ts`), and
+ * the send button, which the server checks again.
+ *
+ * "On the site" is the league's REAL pages in a phone-sized frame with this
+ * team's icon swapped, so a preview can never drift from what the site draws.
+ */
+import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
+import TeamLogoBuilder from '../mfl-live/TeamLogoBuilder.astro';
+import TeamLogo from '../TeamLogo.astro';
+import { getLeagueBySlug, type CanonicalLeagueSlug } from '../../../config/leagues';
+import { packageLeagueHasPath } from '../../../config/package-league-routes.mjs';
+import { resolveLeaguePath } from '../../../utils/nav-utils';
+import { ordinal } from '../../../utils/ordinal.mjs';
+import { LOGO_STYLES } from '../../../utils/team-logo-prompt';
+import { DARK_CARD, LIGHT_CARD } from '../../../utils/logo-check';
+import { dueLabel, logoStatus, type LogoLook, type LogoSubmission } from '../../../utils/team-logo-round';
+
+interface LogoTeam {
+  franchiseId: string;
+  name: string;
+  icon?: string;
+  iconDark?: string;
+  colorPrimary?: string;
+}
+interface Props {
+  leagueSlug: CanonicalLeagueSlug;
+  /** The team this page is for. */
+  team: LogoTeam;
+  look: LogoLook;
+  submission?: LogoSubmission;
+  /** For the commissioner or a site admin, who may make any team's: every team, for the picker. */
+  teams?: LogoTeam[];
+  /** The store could not be read, so a sent logo may be missing from this page. */
+  storeDown?: boolean;
+}
+
+const { leagueSlug, team, look, submission, teams, storeDown = false } = Astro.props;
+const league = getLeagueBySlug(leagueSlug)!;
+const r = (path: string) => resolveLeaguePath(`/${league.slug}${path}`, Astro.locals.hideLeaguePrefix ?? false);
+const status = logoStatus(submission, team.icon);
+const styleName = LOGO_STYLES.find((s) => s.id === look.style)?.label;
+
+const STATUS_TEXT = {
+  review: 'Sent. The commissioner is looking at it. You can still send a better one.',
+  returned: 'The commissioner sent this one back. Make a new version and send it again.',
+  approved: 'Approved. It goes live with the next batch.',
+  publishing: 'Approved and going live now. It takes a few minutes.',
+  live: 'This logo is live on the site.',
+  changed: 'The site shows a newer logo for your team. You can still send another one.',
+} as const;
+
+const PAGES = [
+  { path: '/standings', label: 'Standings' },
+  { path: '/live-scoring', label: 'Live Scoring' },
+  { path: '/pecking-order', label: 'Pecking Order' },
+  { path: '/rosters', label: 'Rosters' },
+].filter((p) => packageLeagueHasPath(league, p.path));
+
+const GROUNDS = [
+  { id: 'light', label: 'Light mode', color: LIGHT_CARD },
+  { id: 'dark', label: 'Dark mode', color: DARK_CARD },
+  { id: 'team', label: 'Your team color', color: team.colorPrimary || '#1F2937' },
+] as const;
+const place = ordinal(3);
+---
+
+<TheLeagueLayout title={`Team Logo | ${league.name}`}>
+  <div
+    class="logo-page"
+    data-logo-page
+    data-league={league.slug}
+    data-franchise={team.franchiseId}
+    data-ground={look.ground}
+    data-icon={team.icon ?? ''}
+    data-icon-dark={team.iconDark ?? ''}
+  >
+    <header class="logo-page__head">
+      <h1>Make your team logo</h1>
+      <p>
+        Copy a prompt into your own AI tool, go back and forth until you love it, then upload it here. We check it, fix what we can, and show it on the site before you send it.
+        {look.due && <strong> Due {dueLabel(look.due)}.</strong>}
+      </p>
+      {teams && (
+        <label class="logo-page__team">
+          Team
+          <select data-logo-team>
+            {teams.map((t) => <option value={t.franchiseId} selected={t.franchiseId === team.franchiseId}>{t.name}</option>)}
+          </select>
+        </label>
+      )}
+    </header>
+
+    {storeDown && <p class="logo-page__notice" role="alert">We can't reach saved logos right now, so sending may not work. Try again in a few minutes.</p>}
+
+    {submission && status !== 'missing' && (
+      <section class="ui-card logo-page__status" data-status={status} aria-label="Your logo so far">
+        <img src={submission.icon} alt={`${team.name} logo`} width="72" height="72" />
+        <div>
+          <p>{STATUS_TEXT[status]}</p>
+          {submission.note && status === 'returned' && <p class="logo-page__quote">“{submission.note}”</p>}
+          <a class="cta-link" href={submission.master} target="_blank" rel="noopener">Full-size file</a>
+        </div>
+      </section>
+    )}
+
+    <section class="ui-card logo-page__step">
+      <h2><span aria-hidden="true">1</span> Get your prompt</h2>
+      {(styleName || look.direction || look.ground === 'full') && (
+        <div class="logo-page__look">
+          <strong>Your league's look</strong>
+          <p>
+            {[styleName, look.ground === 'full' ? 'Full square, no see-through background' : 'No background', look.direction].filter(Boolean).join(' · ')}.
+            It's already in your prompt.
+          </p>
+        </div>
+      )}
+      <TeamLogoBuilder teams={[{ name: team.name, league: league.name }]} look={look} />
+    </section>
+
+    <section class="ui-card logo-page__step">
+      <h2><span aria-hidden="true">2</span> Upload and check it</h2>
+      <label class="logo-page__drop" data-logo-drop>
+        <input type="file" accept="image/png,image/webp,image/jpeg" data-logo-file />
+        <span class="cta cta--primary">Choose your logo</span>
+        <span class="logo-page__hint">Or drop the file here. PNG, JPG or WebP, any size.</span>
+      </label>
+      <p class="logo-page__progress" role="status" aria-live="polite" data-logo-progress></p>
+      <div data-logo-result hidden>
+        <p class="logo-page__verdict" data-logo-verdict></p>
+        <ul class="logo-page__checks" data-logo-checks></ul>
+        <div class="logo-page__ask" data-logo-ask-box hidden>
+          <strong>Paste this back into your AI tool</strong>
+          <p data-logo-ask></p>
+          <button type="button" class="cta cta--ghost" data-logo-ask-copy>Copy</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ui-card logo-page__step">
+      <h2><span aria-hidden="true">3</span> See it on the site</h2>
+      <p class="logo-page__hint" data-logo-showing>This is your logo today. Upload a new one to see the difference.</p>
+      <div class="logo-page__grounds">
+        {GROUNDS.map((g) => (
+          <figure class="logo-page__ground" data-ground-pane={g.id} style={`--pane: ${g.color}`}>
+            <figcaption>{g.label}</figcaption>
+            <div class="logo-page__row">
+              <span>{place}</span>
+              <TeamLogo icon={team.icon} name={team.name} size={28} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
+              <b>{team.name}</b>
+            </div>
+            <div class="logo-page__sizes">
+              <TeamLogo icon={team.icon} name={team.name} size={16} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
+              <TeamLogo icon={team.icon} name={team.name} size={40} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
+              <TeamLogo icon={team.icon} name={team.name} size={40} round data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
+              <TeamLogo icon={team.icon} name={team.name} size={96} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
+            </div>
+            <small>Browser tab, phone row, chat circle, team card</small>
+          </figure>
+        ))}
+      </div>
+
+      <h3>On real pages</h3>
+      <div class="ui-pills" role="group" aria-label="Page">
+        {PAGES.map((p, i) => (
+          <button type="button" class="ui-pill" aria-pressed={i === 0 ? 'true' : 'false'} data-logo-page-src={r(p.path)}>{p.label}</button>
+        ))}
+      </div>
+      <div class="ui-pills" role="group" aria-label="Mode">
+        <button type="button" class="ui-pill" aria-pressed="false" data-logo-mode="light">Light</button>
+        <button type="button" class="ui-pill" aria-pressed="false" data-logo-mode="dark">Dark</button>
+      </div>
+      <div class="logo-page__phone">
+        <iframe name="logo-preview" title={`${team.name} logo on the site`} data-logo-frame></iframe>
+      </div>
+      <p class="logo-page__hint" data-logo-frame-note></p>
+    </section>
+
+    <section class="ui-card logo-page__step">
+      <h2><span aria-hidden="true">4</span> Send it in</h2>
+      <p class="logo-page__hint">
+        {teams ? 'You run this league, so your logo is approved as soon as you send it.' : 'Your commissioner takes a look, then it goes live across the site.'}
+      </p>
+      <button type="button" class="cta cta--primary" data-logo-send disabled>Send my logo</button>
+      <p class="logo-page__progress" role="status" aria-live="polite" data-logo-sent>Upload a logo that passes every check first.</p>
+    </section>
+  </div>
+</TheLeagueLayout>
+
+<script>
+  import { initTeamLogoPage } from '../../../scripts/team-logo-page';
+  document.addEventListener('astro:page-load', initTeamLogoPage);
+</script>
+
+<style>
+  .logo-page {
+    display: grid;
+    gap: 1rem;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 1rem 1rem 3rem;
+    color: var(--page-text);
+  }
+  .logo-page > * { min-width: 0; }
+  .logo-page__head h1 { margin: 0.5rem 0 0.25rem; }
+  .logo-page__head p { margin: 0; color: var(--content-text-muted); max-width: 62ch; }
+  .logo-page__team { display: grid; gap: 0.25rem; margin-top: 0.75rem; font-weight: 600; font-size: var(--font-size-sm); }
+  .logo-page__team select {
+    font: inherit;
+    min-height: var(--touch-target-min);
+    padding: 0 0.75rem;
+    border-radius: 10px;
+    border: 1px solid var(--content-border);
+    background: var(--content-bg);
+    color: var(--page-text);
+  }
+  .logo-page__notice { margin: 0; color: var(--color-error-dark); }
+  .logo-page__status { display: flex; gap: 1rem; align-items: center; padding: 1rem; }
+  .logo-page__status img { flex: none; object-fit: contain; }
+  .logo-page__status p { margin: 0 0 0.35rem; }
+  .logo-page__quote { color: var(--content-text-muted); overflow-wrap: anywhere; }
+  .logo-page__step { padding: 1.25rem; }
+  .logo-page__step h2 { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 1rem; font-size: var(--font-size-lg); }
+  .logo-page__step h2 span {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--color-primary-fill, var(--color-primary));
+    color: var(--on-color-primary, #fff);
+    font-size: var(--font-size-sm);
+  }
+  .logo-page__step h3 { margin: 1.5rem 0 0.75rem; font-size: var(--font-size-base); }
+  .logo-page__look { margin-bottom: 1.25rem; padding: 0.75rem 0.9rem; border-radius: 12px; background: var(--content-bg-muted); font-size: var(--font-size-sm); }
+  .logo-page__look p { margin: 0.2rem 0 0; color: var(--content-text-muted); overflow-wrap: anywhere; }
+  .logo-page__hint { margin: 0 0 0.75rem; color: var(--content-text-muted); font-size: var(--font-size-sm); }
+  .logo-page__drop {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.6rem;
+    padding: 1.5rem 1rem;
+    border: 2px dashed var(--content-border);
+    border-radius: 14px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .logo-page__drop:is(:focus-within, [data-over]) { border-color: var(--color-primary); }
+  .logo-page__drop input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+  .logo-page__drop .logo-page__hint { margin: 0; }
+  .logo-page__progress { margin: 0.75rem 0 0; font-size: var(--font-size-sm); color: var(--content-text-muted); }
+  .logo-page__progress:empty { display: none; }
+  .logo-page__progress[data-tone='bad'] { color: var(--color-error-dark); }
+  .logo-page__progress[data-tone='ok'] { color: var(--color-success-dark); }
+  .logo-page__verdict { margin: 1rem 0 0.75rem; font-weight: 700; }
+  .logo-page__checks { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+  .logo-page__checks :global(li) { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: 0.1rem 0.6rem; font-size: var(--font-size-sm); }
+  .logo-page__checks :global(b)::before {
+    content: '✓';
+    display: inline-grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    margin-left: -2.1rem;
+    margin-right: 0.7rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--color-success-dark) 16%, transparent);
+    color: var(--color-success-dark);
+  }
+  .logo-page__checks :global(b),
+  .logo-page__checks :global(span) { grid-column: 2; }
+  .logo-page__checks :global(span) { color: var(--content-text-muted); }
+  .logo-page__checks :global([data-status='warn'] b)::before { content: '!'; background: color-mix(in srgb, var(--color-warning) 20%, transparent); color: var(--page-text); }
+  .logo-page__checks :global([data-status='fail'] b)::before { content: '✕'; background: color-mix(in srgb, var(--color-error-dark) 16%, transparent); color: var(--color-error-dark); }
+  .logo-page__ask { display: grid; justify-items: start; gap: 0.5rem; margin-top: 1rem; padding: 0.9rem; border-radius: 12px; background: var(--content-bg-muted); font-size: var(--font-size-sm); }
+  .logo-page__ask[hidden] { display: none; }
+  .logo-page__ask p { margin: 0; user-select: all; }
+
+  /* Three grounds a logo is drawn on. Each pane is that ground in BOTH themes,
+     so the site's own dark-mode swap and outline are switched off inside. */
+  .logo-page__grounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.75rem; }
+  .logo-page__ground { display: grid; gap: 0.75rem; margin: 0; padding: 0.9rem; border-radius: 12px; border: 1px solid var(--content-border); background: var(--pane); color: #fff; min-width: 0; }
+  .logo-page__ground[data-ground-pane='light'] { color: #1f2937; }
+  .logo-page__ground figcaption { font-weight: 700; font-size: var(--font-size-sm); }
+  .logo-page__ground small { font-size: var(--font-size-2xs); }
+  .logo-page__ground :global(img) { content: normal !important; filter: none !important; }
+  .logo-page__row { display: flex; align-items: center; gap: 0.6rem; font-size: var(--font-size-sm); min-width: 0; }
+  .logo-page__row b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .logo-page__sizes { display: flex; align-items: center; gap: 0.6rem; }
+  .logo-page__phone { width: min(100%, 390px); height: 620px; margin: 0.75rem auto; overflow: hidden; border: 6px solid var(--content-border); border-radius: 28px; background: var(--content-bg-muted); }
+  .logo-page__phone iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
