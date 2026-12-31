@@ -75,6 +75,19 @@ export const PAGE_TOURS: SitePageTour[] = [
 		link: 'See today’s homepage',
 	},
 	{
+		id: 'league-calendar',
+		file: 'league-calendar',
+		seconds: 57,
+		eyebrow: 'League calendar',
+		title: 'Everybody shows up ready.',
+		body: 'The next big day sits right on top, with a button that takes owners straight to what they need to do. Everything still to come is below it, in order.',
+		points: ['Days left on every date, from the draft to the title game', 'Phone reminders two weeks, one week and two days before the biggest days, and on the day', 'Look back at past dates, or see the whole year', 'Built around your league’s dates and rules, from keeper deadlines to franchise tags'],
+		transcript:
+			'Every great season runs on a few big days. The draft. The trade deadline. The day the playoffs start. This is your league calendar, and it puts the next big day right on top. Trade deadline, five days out. Tap the button, and you’re in the trade builder, making the deal. Below it is everything still to come, in order, with the days counting down. Tap any date for the details. And your owners don’t have to go looking. The biggest days get a reminder on their phones: two weeks out, one week out, two days out, and the day of. Your homepage counts down to them too. So everybody shows up ready. And you’re not the one chasing them. Salary cap league? Tags, contracts, and cut days are on there. Keeper league? So is your keeper deadline. We build it around your league’s dates and your league’s rules. What’s the one day your league can’t afford to miss?',
+		path: '/calendar',
+		link: 'See the calendar',
+	},
+	{
 		id: 'live-scoring',
 		file: 'live-scoring',
 		seconds: 24,
@@ -194,7 +207,11 @@ export const PAGE_TOURS: SitePageTour[] = [
 /** The rest of the site, in words, most visited first. No path means the page needs a sign-in. */
 export const MORE_PAGES: Array<{ title: string; body: string; path?: string; link?: string }> = [
 	{ title: 'Ask Roger', body: 'Owners ask a rules question in plain English and get the answer from your league’s constitution.', path: '/rules-chat', link: 'Ask a rules question' },
-	{ title: 'League calendar', body: 'Every deadline in one place, so nobody misses the trade deadline or the draft.', path: '/calendar', link: 'See the calendar' },
+	{ title: 'Draft', body: 'Practice in a mock draft, follow every pick live, put the board on the TV, and look back at every draft you’ve held.', path: '/draft', link: 'See the draft page' },
+	{ title: 'Record Book', body: 'The highest scores, the biggest wins and the longest streaks, back to your first season on record.', path: '/history/record-book', link: 'Open the Record Book' },
+	{ title: 'Rivalries', body: 'Your league’s hottest rivalries, ranked, with every game two teams have ever played.', path: '/rivalries', link: 'See the rivalries' },
+	{ title: 'Team brand pages', body: 'Every team’s logos and colors in one place, ready to download, in light mode and dark mode.', path: '/brand', link: 'See the brand pages' },
+	{ title: 'Owner Map', body: 'Every owner picks a hometown, and their team’s logo goes on the city. Only your league can see it.' },
 ];
 
 /** What the yearly renewal covers (Brandon, 2026-12-30). No price here: /pricing is the one place for it. */
