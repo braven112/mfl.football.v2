@@ -127,13 +127,13 @@ export const PAGE_TOURS: SitePageTour[] = [
 	{
 		id: 'trade-builder',
 		file: 'trade-builder',
-		seconds: 30,
+		seconds: 48,
 		eyebrow: 'Trade builder',
 		title: 'Get the trade done.',
-		body: 'Start from the trade block, add players and picks, and see what the deal does to both teams before anyone says yes.',
-		points: ['Every player on the block, from every team', 'Value, roster and salary cap for both sides', 'Send, accept, reject or counter on the site', 'The trade block fuels the rumor mill: list a player and your beat reporter can start the talk'],
+		body: 'Start from the trade block, build an offer with anything your league can trade, and see who is getting more value before you send it.',
+		points: ['Every player on the block, from every team', 'Trade players, future draft picks and FAB dollars', 'Your league’s own trade rules, built in', 'Salary cap leagues also see salaries, contract years and cap space for both teams', 'Send, accept, reject or counter on the site', 'The trade block fuels the rumor mill: list a player and your beat reporter can start the talk'],
 		transcript:
-			'Here’s how a trade gets done in your league. Start with the trade block, and see who’s available. Pick the players and picks you want. Pick what you’d give up. Now you can see both sides: the value, the roster, and the salary cap, before anybody says yes. Look good? Send the offer. They can accept it, reject it, or counter. No spreadsheet. No guessing. What trade would you make today, if it were this easy?',
+			'Here’s how a trade gets done in your league. Start with the trade block, and see who’s available. Pick the players you want. Add future draft picks. Add FAB dollars, if your league uses them. Then pick what you’d give up. The balance bar shows who’s getting more value. Add a note, and send the offer. The other owner can accept it, reject it, or counter. Your league’s rules are built in. This league only trades inside its own conference, so that’s all owners see. Run a salary cap? You also see salaries, contract years, and cap space for both teams before you send. Every league trades its own way, and we build yours to match. What trade would you make today?',
 		path: '/front-office/trade-builder',
 		link: 'Open the trade builder',
 	},
