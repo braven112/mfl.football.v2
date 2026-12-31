@@ -24,7 +24,7 @@ const game = view.games[0];
 const a = game?.teams[0];
 const b = game?.teams[1];
 
-const rows: Array<{ a: string; l: string; b: string }> = [];
+const rows: Array<{ a: string; l: string; b: string; win?: boolean }> = [];
 if (a && b) {
   if (a.seed != null || b.seed != null) rows.push({ a: `${a.seed ?? '—'}`, l: 'Seed', b: `${b.seed ?? '—'}` });
   if (a.record || b.record) rows.push({ a: a.record || '—', l: 'Record', b: b.record || '—' });
@@ -32,7 +32,7 @@ if (a && b) {
   if (a.proj > 0 || b.proj > 0) rows.push({ a: a.proj.toFixed(1), l: 'Proj', b: b.proj.toFixed(1) });
   const wa = odds?.win[a.franchiseId];
   const wb = odds?.win[b.franchiseId];
-  if (wa != null && wb != null) { const [fa, fb] = formatPair(wa); rows.push({ a: fa, l: 'Win chance', b: fb }); }
+  if (wa != null && wb != null) { const [fa, fb] = formatPair(wa); rows.push({ a: fa, l: 'Win chance', b: fb, win: true }); }
 }
 ---
 
@@ -92,7 +92,7 @@ if (a && b) {
     {rows.length > 0 && (
       <div class="prh-mstat">
         {rows.map((row) => (
-          <div class="prh-mstat__col"><b>{row.a}</b><i>{row.l}</i><b>{row.b}</b></div>
+          <div class="prh-mstat__col"><b data-win-team={row.win ? a.franchiseId : undefined}>{row.a}</b><i>{row.l}</i><b data-win-team={row.win ? b.franchiseId : undefined}>{row.b}</b></div>
         ))}
       </div>
     )}

@@ -22,6 +22,7 @@ import { getTheLeaguePreference, setTheLeaguePreference, resolveTeamSelection } 
 import { getCurrentSeasonYear, getTestDateFromSearchParams } from '../../utils/league-year';
 import { getLeagueBySlug } from '../../config/leagues';
 import { buildOutlookSpec, computeOutlook } from '../../utils/playoff-outlook';
+import { readOutlookLive } from '../../utils/playoff-live-read';
 import { listLeagueData, loadLeagueData } from '../../utils/league-data';
 import AllTimeTournamentPlayoffs from '../../components/shared/league-history/AllTimeTournamentPlayoffs.astro';
 import { TOURNAMENT, tournamentIsOn } from '../../utils/league-history/all-time-tournament.mjs';
@@ -117,7 +118,7 @@ const outlookSpec =
     : null;
 const outlook =
   outlookSpec && outlookSpec.currentWeek !== null
-    ? { spec: outlookSpec, initial: computeOutlook(outlookSpec), allBrackets: bracketViews }
+    ? { spec: outlookSpec, initial: computeOutlook(outlookSpec, await readOutlookLive(THELEAGUE, selectedYear, outlookSpec.currentWeek)), allBrackets: bracketViews }
     : undefined;
 
 // Buck's playoff history line on this season's title-tab games (League History).

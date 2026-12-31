@@ -70,7 +70,7 @@ const { view, r, odds, myTeamId, brand = THELEAGUE_ROUND_BRAND } = Astro.props;
             </div>
             {(hasProj || hasRec || hasWin) && (
               <div class="prh-mstat">
-                {hasWin && <div class="prh-mstat__col prh-mstat__col--win"><b>{formatPair(wa!)[0]}</b><i>Win chance</i><b>{formatPair(wa!)[1]}</b></div>}
+                {hasWin && <div class="prh-mstat__col prh-mstat__col--win"><b data-win-team={a.franchiseId}>{formatPair(wa!)[0]}</b><i>Win chance</i><b data-win-team={b.franchiseId}>{formatPair(wa!)[1]}</b></div>}
                 {hasProj && <div class="prh-mstat__col"><b>{a.proj.toFixed(1)}</b><i>Proj</i><b>{b.proj.toFixed(1)}</b></div>}
                 {hasRec && <div class="prh-mstat__col"><b>{a.record || '—'}</b><i>Record</i><b>{b.record || '—'}</b></div>}
               </div>
@@ -82,6 +82,6 @@ const { view, r, odds, myTeamId, brand = THELEAGUE_ROUND_BRAND } = Astro.props;
     })}
   </div>
   {odds?.title && (
-    <div class="prh-odds"><PlayoffHeroOddsStrip rows={odds.title.rows} myTeamId={myTeamId} href={r(brand.playoffsPath)} /></div>
+    <div class="prh-odds"><PlayoffHeroOddsStrip bracketId={odds.title.bracketId} rows={odds.title.rows} myTeamId={myTeamId} href={r(brand.playoffsPath)} /></div>
   )}
 </section>

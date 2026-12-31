@@ -12,9 +12,10 @@
  *     (mean / spread from weekly-results).
  *   - `computeOutlook` (server + browser): plays the remaining bracket out
  *     many times. A decided game is fixed. A game in the CURRENT week uses the
- *     live model (live points + this week's projections, blended with season
- *     scoring — the owner's pick, Dec 2026) through `winProbability`, the same
- *     curve MFL Live draws. A later-round game uses season scoring only.
+ *     live matchup page's own number (live points + this week's projections
+ *     through `winProbability`), so the two can never disagree. A later-round
+ *     game uses season scoring only. When a bracket's final IS this week's
+ *     game, its title odds are that game's win chance exactly, not simulated.
  *
  * Deterministic: the simulation draws from a seeded generator, so a page
  * render and its first client refresh agree on unchanged inputs.
@@ -27,8 +28,6 @@ import { winProbability } from './live-win-probability';
 import type { BracketView } from './playoff-bracket-views';
 export { roundName } from './playoff-bracket-views';
 
-/** Weight of this week's projections against season scoring for the current week. */
-export const PROJECTION_WEIGHT = 0.6;
 /** Spread used for a team with too few scored weeks to measure one. */
 const DEFAULT_SD = 22;
 /** Simulations per outlook. Enough for whole-percent stability. */
@@ -68,7 +67,7 @@ export interface LiveTeamRead {
 }
 
 export interface GameOutlook {
-  /** P(home wins), 0-1; null when a side is still unknown. */
+  /** P(home wins), 0-1, unrounded so both sides' whole percentages add to 100; null when a side is still unknown. */
   homeWin: number | null;
   homeExpected?: number;
   awayExpected?: number;
@@ -185,18 +184,14 @@ export function seasonWinProbability(
 }
 
 /**
- * A team's expected final this week: live points, plus what is still to be
- * scored — the projection for it blended with season scoring for the same
- * share of the week. With no projections, season scoring alone.
+ * A team's expected final this week: live points plus the projection still to
+ * be scored — the live matchup page's number, never blended with season
+ * scoring (Brandon, 2026-12-31: one game, one percentage). A team with no
+ * projections yet falls back to its season average.
  */
 export function expectedFinal(read: LiveTeamRead | undefined, season: { mean: number } | undefined): number {
-  const mean = season?.mean ?? 0;
-  if (!read) return mean;
-  if (read.projected > 0) {
-    const share = Math.min(1, Math.max(0, read.remaining / read.projected));
-    return read.live + PROJECTION_WEIGHT * read.remaining + (1 - PROJECTION_WEIGHT) * mean * share;
-  }
-  return read.live > 0 ? read.live : mean;
+  if (read?.projected) return read.live + read.remaining;
+  return read?.live ? read.live : season?.mean ?? 0;
 }
 
 /** Current-week P(home wins) from the live reads, on MFL Live's curve. */
@@ -215,7 +210,7 @@ export function liveGameProbability(
   if (!h?.projected && !a?.projected && !(h?.live || a?.live)) {
     return { p: seasonWinProbability(hs, as), homeExpected, awayExpected };
   }
-  // Points still to come: the blended remaining for a side with projections,
+  // Points still to come: the projection left for a side that has one,
   // a full season share for a side without.
   const left = (read: LiveTeamRead | undefined, s: { mean: number } | undefined) =>
     read?.projected ? read.remaining : read?.live ? 0 : s?.mean ?? 0;
@@ -252,7 +247,7 @@ export function computeOutlook(
     if (g.home && 'id' in g.home && g.away && 'id' in g.away) {
       const r = liveGameProbability(g.home.id, g.away.id, spec, live);
       currentP.set(g.key, r.p);
-      games[g.key] = { homeWin: round3(r.p), homeExpected: round1(r.homeExpected), awayExpected: round1(r.awayExpected) };
+      games[g.key] = { homeWin: r.p, homeExpected: round1(r.homeExpected), awayExpected: round1(r.awayExpected) };
     } else {
       games[g.key] = { homeWin: null };
     }
@@ -301,7 +296,28 @@ export function computeOutlook(
         .sort((a, b) => b[1] - a[1]),
     );
   }
+  // A final being played now: winning it IS winning the bracket.
+  for (const [bracketId, key] of Object.entries(spec.finals)) {
+    const p = currentP.get(key);
+    const final = spec.games.find((g) => g.key === key);
+    if (p === undefined || !final?.home || !final.away || !('id' in final.home) || !('id' in final.away)) continue;
+    titleOdds[bracketId] = Object.fromEntries(
+      ([[final.home.id, p], [final.away.id, 1 - p]] as Array<[string, number]>).sort((a, b) => b[1] - a[1]),
+    );
+  }
   return { games, titleOdds };
+}
+
+/** Franchise id → chance to win its current-week game. */
+export function winByTeam(spec: OutlookSpec, outlook: Outlook): Record<string, number> {
+  const win: Record<string, number> = {};
+  for (const g of spec.games) {
+    const p = outlook.games[g.key]?.homeWin;
+    if (typeof p !== 'number' || !g.home || !g.away || !('id' in g.home) || !('id' in g.away)) continue;
+    win[g.home.id] = p;
+    win[g.away.id] = 1 - p;
+  }
+  return win;
 }
 
 /** "62%", with the ends held off 0 and 100 while anything is left to play. */

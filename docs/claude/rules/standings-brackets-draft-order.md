@@ -434,3 +434,21 @@ finished season stays up. It is NOT the Labor Day clock. The AFL's
 before the rollover, so reading the latest recorded membership instead of the
 standings season would move teams early. Pinned by
 `tests/afl-competition-single-master.test.ts`.
+
+## One game, one win percentage
+
+Brandon, 2026-12-31: the AFL title game read 69% in the homepage hero, 61% on
+the My Team card and 59% on Live Scoring, and TheLeague's surfaces disagreed on
+who was favored. Three causes, three rules:
+
+- A CURRENT-WEEK game is `winProbability` over live points + this week's
+  projections, the live matchup page's number. Never blend season scoring into
+  it; that is for later rounds and for a team with no projections yet.
+- When a bracket's final is this week's game, its title odds ARE that game's
+  win chance (`computeOutlook` sets them exactly, not by simulation).
+- Every surface that prints one takes the live read on first paint
+  (`readOutlookLive`) and carries a hook `PlayoffOutlookLive` repaints
+  (`data-wp-key`, `data-win-team`, `data-odds-team`). A percentage with no hook
+  freezes at page load while its neighbors move.
+
+Pinned by `tests/playoff-outlook.test.ts`.

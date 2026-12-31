@@ -10,7 +10,8 @@
  * that the bracket's seeds are projections, which belong on the Playoffs page
  * (and the Playoff Odds page), not the homepage.
  */
-import { buildOutlookSpec, computeOutlook, roundName, type Outlook, type OutlookSpec } from './playoff-outlook';
+import { buildOutlookSpec, computeOutlook, roundName, winByTeam, type Outlook, type OutlookSpec } from './playoff-outlook';
+import { readOutlookLive } from './playoff-live-read';
 import type { BracketView, MatchupView } from './playoff-bracket-views';
 import { loadTheLeagueSeasonBrackets } from './theleague-playoff-brackets';
 import { loadAflSeasonBrackets } from './afl-playoff-brackets';
@@ -35,14 +36,14 @@ export interface HomepagePlayoffGame {
 
 /**
  * The odds the homepage HERO carries (Brandon, 2026-12-11: the playoff race
- * lives in the hero, not in a card under it). Static per page load; the
- * bracket page is where they refresh live.
+ * lives in the hero, not in a card under it). Refreshed in place by
+ * PlayoffOutlookLive, like the bracket page and the My Team card.
  */
 export interface PlayoffHeroOdds {
   /** Franchise id → chance to win THIS week's game (current-week games only). */
   win: Record<string, number>;
   /** The title race: the bracket's name and the teams still alive, best first. */
-  title: { name: string; rows: Array<{ id: string; name: string; icon?: string; p: number }> } | null;
+  title: { bracketId: string; name: string; rows: Array<{ id: string; name: string; icon?: string; p: number }> } | null;
   /** Title bracket seed → franchise id, for a hero whose own bracket feed still says "Seed N". */
   seeds: Record<number, string>;
 }
@@ -103,7 +104,7 @@ function lastRegularWeekPlayed(weeklyResultsFeed: any, firstBracketWeek: number)
  * @param stakesFor  a league's one-liner for a bracket outside the title race
  *   (the AFL's NIT note, TheLeague's Toilet Bowl pick), or undefined.
  */
-export function homepagePlayoffsFrom(args: {
+export async function homepagePlayoffsFrom(args: {
   leagueSlug: string;
   year: number;
   views: BracketView[];
@@ -117,7 +118,7 @@ export function homepagePlayoffsFrom(args: {
   titlePath?: (b: BracketView) => boolean;
   /** Ignore the "playoffs under way" gate (tests, `?testDate`). */
   force?: boolean;
-}): HomepagePlayoffs | null {
+}): Promise<HomepagePlayoffs | null> {
   const { leagueSlug, year, views, weeklyResultsFeed, myTeamId, titleBracketId, stakesFor, force, side, titlePath } = args;
   const league = getLeagueBySlug(leagueSlug);
   if (!league || views.every((b) => b.rounds.length === 0)) return null;
@@ -126,7 +127,7 @@ export function homepagePlayoffsFrom(args: {
   const firstWeek = Math.min(...views.flatMap((b) => b.rounds.map((r) => r.week)).filter(Boolean));
   if (!force && !lastRegularWeekPlayed(weeklyResultsFeed, firstWeek)) return null;
 
-  const initial = computeOutlook(spec);
+  const initial = computeOutlook(spec, await readOutlookLive(league, year, spec.currentWeek));
   const titleBracket = views.find((b) => b.id === titleBracketId);
   const odds = initial.titleOdds[titleBracketId];
 
@@ -156,20 +157,7 @@ export function homepagePlayoffsFrom(args: {
   }
 
   const teams = teamsOf(views);
-  const win: Record<string, number> = {};
-  for (const b of views) {
-    for (const round of b.roundsView) {
-      for (const g of round) {
-        if (g.week !== spec.currentWeek || g.status === 'final') continue;
-        const homeId = g.home.team?.id;
-        const awayId = g.away.team?.id;
-        const p = initial.games[`${b.id}-${g.id}`]?.homeWin;
-        if (!homeId || !awayId || typeof p !== 'number') continue;
-        win[homeId] = p;
-        win[awayId] = 1 - p;
-      }
-    }
-  }
+  const win = winByTeam(spec, initial);
   const seeds: Record<number, string> = {};
   for (const b of views) {
     if (b.id !== titleBracketId) continue;
@@ -185,6 +173,7 @@ export function homepagePlayoffsFrom(args: {
     seeds,
     title: titleBracket && odds
       ? {
+          bracketId: titleBracketId,
           name: titleBracket.name || 'Championship',
           rows: Object.entries(odds)
             .filter(([id, p]) => teams[id] && p > 0)

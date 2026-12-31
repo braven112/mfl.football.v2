@@ -42,7 +42,7 @@ export const GET: APIRoute = async ({ url }) => {
     if (!read.ok) return json({ ok: false, week, teams: {} }, 200, 'no-store');
     const teams: Record<string, LiveTeamRead & { playersLeft: number }> = {};
     for (const [id, t] of Object.entries(read.teams)) {
-      teams[id] = { live: round1(t.live), remaining: t.remaining, projected: t.projected, playersLeft: t.playersLeft };
+      teams[id] = { live: t.live, remaining: t.remaining, projected: t.projected, playersLeft: t.playersLeft };
     }
     return json({ ok: true, week, teams });
   } catch (error) {
@@ -50,7 +50,3 @@ export const GET: APIRoute = async ({ url }) => {
     return json({ ok: false, week, teams: {} }, 200, 'no-store');
   }
 };
-
-function round1(x: number) {
-  return Math.round(x * 10) / 10;
-}

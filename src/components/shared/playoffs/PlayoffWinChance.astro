@@ -25,6 +25,8 @@ const [homePct, awayPct] = formatPair(p);
   <div
     class="pwin"
     data-wp-key={gameKey}
+    data-home-label={homeLabel}
+    data-away-label={awayLabel}
     data-leader={p > 0.5 ? 'home' : p < 0.5 ? 'away' : 'even'}
     role="img"
     aria-label={`Win chance: ${homeLabel} ${homePct}, ${awayLabel} ${awayPct}`}
