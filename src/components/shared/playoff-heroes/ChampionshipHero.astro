@@ -24,15 +24,15 @@ const game = view.games[0];
 const a = game?.teams[0];
 const b = game?.teams[1];
 
-const rows: Array<{ a: string; l: string; b: string; win?: boolean }> = [];
+const rows: Array<{ a: string; l: string; b: string; live?: 'win' | 'proj' }> = [];
 if (a && b) {
   if (a.seed != null || b.seed != null) rows.push({ a: `${a.seed ?? '—'}`, l: 'Seed', b: `${b.seed ?? '—'}` });
   if (a.record || b.record) rows.push({ a: a.record || '—', l: 'Record', b: b.record || '—' });
   if (a.pointsFor || b.pointsFor) rows.push({ a: a.pointsFor || '—', l: 'Points For', b: b.pointsFor || '—' });
-  if (a.proj > 0 || b.proj > 0) rows.push({ a: a.proj.toFixed(1), l: 'Proj', b: b.proj.toFixed(1) });
+  if (a.proj > 0 || b.proj > 0) rows.push({ a: a.proj.toFixed(1), l: 'Proj', b: b.proj.toFixed(1), live: 'proj' });
   const wa = odds?.win[a.franchiseId];
   const wb = odds?.win[b.franchiseId];
-  if (wa != null && wb != null) { const [fa, fb] = formatPair(wa); rows.push({ a: fa, l: 'Win chance', b: fb, win: true }); }
+  if (wa != null && wb != null) { const [fa, fb] = formatPair(wa); rows.push({ a: fa, l: 'Win chance', b: fb, live: 'win' }); }
 }
 ---
 
@@ -55,7 +55,7 @@ if (a && b) {
         )}
         <div class="pch__id">
           {a.seed != null && <span class="pch__seedchip">{a.seed} Seed</span>}
-          <strong class="pch__team">{a.medium}</strong>
+          <strong class="pch__team"><span class="pch__team-full">{a.medium}</span><span class="pch__team-short">{a.short}</span></strong>
           {a.player && <span class="pch__pl">{a.player.name} · {a.player.position} · {a.player.nflTeam}</span>}
         </div>
       </div>
@@ -83,7 +83,7 @@ if (a && b) {
         )}
         <div class="pch__id pch__id--r">
           {b.seed != null && <span class="pch__seedchip">{b.seed} Seed</span>}
-          <strong class="pch__team">{b.medium}</strong>
+          <strong class="pch__team"><span class="pch__team-full">{b.medium}</span><span class="pch__team-short">{b.short}</span></strong>
           {b.player && <span class="pch__pl">{b.player.name} · {b.player.position} · {b.player.nflTeam}</span>}
         </div>
       </div>
@@ -92,7 +92,7 @@ if (a && b) {
     {rows.length > 0 && (
       <div class="prh-mstat">
         {rows.map((row) => (
-          <div class="prh-mstat__col"><b data-win-team={row.win ? a.franchiseId : undefined}>{row.a}</b><i>{row.l}</i><b data-win-team={row.win ? b.franchiseId : undefined}>{row.b}</b></div>
+          <div class="prh-mstat__col"><b data-win-team={row.live === 'win' ? a.franchiseId : undefined} data-proj-team={row.live === 'proj' ? a.franchiseId : undefined}>{row.a}</b><i>{row.l}</i><b data-win-team={row.live === 'win' ? b.franchiseId : undefined} data-proj-team={row.live === 'proj' ? b.franchiseId : undefined}>{row.b}</b></div>
         ))}
       </div>
     )}

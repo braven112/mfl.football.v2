@@ -451,4 +451,9 @@ who was favored. Three causes, three rules:
   (`data-wp-key`, `data-win-team`, `data-odds-team`). A percentage with no hook
   freezes at page load while its neighbors move.
 
-Pinned by `tests/playoff-outlook.test.ts`.
+The same holds for projected points (`projByTeam`, hook `data-proj-team`): the
+hero used to sum a roster's nine best projections and read 166 where Live
+Scoring read 142. And the round hero's games come from the title PATH, matched
+by bracket id: `bracketKind` files the 3rd/5th place games under `championship`.
+
+Pinned by `tests/playoff-outlook.test.ts` and `tests/afl-title-path.test.ts`.

@@ -187,7 +187,7 @@ describe('the checks', () => {
 
 describe('thresholds hold for logos the leagues already use', () => {
   const load = async (file: string): Promise<Pixels> => {
-    const { data, info } = await sharp(path.join('public', file)).resize(ICON_SIDE, ICON_SIDE, { fit: 'contain', background: CLEAR_BG })
+    const { data, info } = await sharp(file).resize(ICON_SIDE, ICON_SIDE, { fit: 'contain', background: CLEAR_BG })
       .ensureAlpha().raw().toBuffer({ resolveWithObject: true });
     return { data, width: info.width, height: info.height };
   };
@@ -195,13 +195,15 @@ describe('thresholds hold for logos the leagues already use', () => {
 
   it('real AI-made logos are not called too detailed', async () => {
     for (const f of ['maryville', 'walruses']) {
-      expect(detailLoss(await load(`assets/logo-maker/${f}.webp`)), f).toBeLessThanOrEqual(MAX_DETAIL_LOSS);
+      expect(detailLoss(await load(`public/assets/logo-maker/${f}.webp`)), f).toBeLessThanOrEqual(MAX_DETAIL_LOSS);
     }
   });
 
   it("Archie's full-square logos pass", async () => {
+    // Kept copies: the branding sync replaces the live icons whenever an owner
+    // changes a logo, and a new cutout logo is not a broken threshold.
     for (const id of ['0001', '0005', '0022', '0050', '0098']) {
-      const icon = await load(`assets/archies/icons/${id}.webp`);
+      const icon = await load(`tests/fixtures/full-square-logos/${id}.webp`);
       expect(innerContrast(icon), id).toBeGreaterThan(3);
       expect(clearEdgeShare(icon), id).toBeLessThan(0.02);
       expect(detailLoss(icon), id).toBeLessThanOrEqual(MAX_DETAIL_LOSS);

@@ -410,6 +410,7 @@ if (homepagePlayoffs?.titlePath.length) {
       teamAssets: new Map(aflConfig.teams.map((t: any) => [t.franchiseId, { name: t.name, nameMedium: t.nameMedium, nameShort: t.nameShort, abbrev: t.abbrev }])),
       userFranchiseId,
       currentWeek: homepagePlayoffs.spec.currentWeek ?? undefined,
+      proj: homepagePlayoffs.heroOdds.proj,
       brandOf: (fid) => {
         const t: any = teamById.get(fid) ?? {};
         return {

@@ -936,6 +936,7 @@ if ((heroState.phase === 'playoffs' || heroState.phase === 'championship') && (h
             teamAssets,
             userFranchiseId: heroFranchiseId,
             currentWeek: heroState.metadata.week,
+            proj: homepagePlayoffs?.heroOdds.proj,
           });
         } catch { /* round view is optional — falls back to bracket list */ }
 

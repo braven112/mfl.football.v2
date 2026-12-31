@@ -73,7 +73,7 @@ const teamCount = view.games.length * 2;
                 {t.icon && <img class="pwc__ic" src={t.icon} alt="" loading="lazy" />}
                 <span class="pwc__nm">{t.short}</span>
                 <span class="pwc__nums">
-                  {t.proj > 0 && <span class="pwc__proj">{t.proj.toFixed(1)}</span>}
+                  {t.proj > 0 && <span class="pwc__proj" data-proj-team={t.franchiseId}>{t.proj.toFixed(1)}</span>}
                   {pairOf(g.teams.map((x) => x.franchiseId)) && (
                     <span data-win-team={t.franchiseId} data-win-fav="pwc__win--fav" class={`pwc__win${winOf(t.franchiseId)! >= 0.5 ? ' pwc__win--fav' : ''}`} title="Chance to win this game">{pairOf(g.teams.map((x) => x.franchiseId))![ti]}</span>
                   )}
@@ -92,7 +92,7 @@ const teamCount = view.games.length * 2;
 
   {featured?.player && (
     <span class="pwc__cap">
-      <span class="pwc__cap-eb">Highest projection{featured.proj > 0 ? ` · ${featured.proj.toFixed(1)} pts` : ''}</span>
+      <span class="pwc__cap-eb">Highest projection{featured.proj > 0 && <> · <span data-proj-team={featured.franchiseId}>{featured.proj.toFixed(1)}</span> pts</>}</span>
       <strong>{featured.player.name}</strong>
       <span class="pwc__cap-sub">{featured.player.position} · {featured.player.nflTeam} — {featured.short}</span>
     </span>

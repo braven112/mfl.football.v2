@@ -241,12 +241,18 @@ export function buildPlayoffRoundView(params: {
   currentWeek?: number;
   /** Whose feeds (headliners, projections). TheLeague unless named. */
   league?: CanonicalLeagueSlug;
+  /**
+   * Live Scoring's projected finals (homepage-playoffs.ts heroOdds.proj). A team
+   * missing from it falls back to its roster's nine best projections, which
+   * ignores lineup rules and reads high.
+   */
+  proj?: Record<string, number>;
   /** A league's own franchise brands; TheLeague's config when omitted. */
   brandOf?: RoundViewDeps['brandOf'];
   /** The league's own round names, by round shape. */
   labels?: Partial<Record<PlayoffRoundKind, string>>;
 }): PlayoffRoundView | null {
-  const { seasonYear, bracketSummary, standingsFranchises, teamAssets, userFranchiseId, currentWeek, league = 'theleague', brandOf, labels } = params;
+  const { seasonYear, bracketSummary, standingsFranchises, teamAssets, userFranchiseId, currentWeek, league = 'theleague', proj = {}, brandOf, labels } = params;
 
   const players = getPlayerMap(seasonYear);
   const headliners = getFranchiseCompositableHeadliners(seasonYear, league);
@@ -288,7 +294,7 @@ export function buildPlayoffRoundView(params: {
       if (!p || p.position === 'DEF' || !isEspnCdnUrl(p.headshot)) return null;
       return { name: p.name, position: p.position, nflTeam: normalizeTeamCode(p.nflTeam), headshot: p.headshot };
     },
-    projOf: (fid) => projTotals.get(fid) ?? 0,
+    projOf: (fid) => proj[fid] ?? projTotals.get(fid) ?? 0,
     recordOf: (fid) => recordByFid.get(fid) ?? '',
     pointsForOf: (fid) => pfByFid.get(fid) ?? '',
     userFranchiseId,
