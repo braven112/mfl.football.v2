@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import sharp from 'sharp';
 import { Resvg } from '@resvg/resvg-js';
 import { declaredSize, looksLikeImage, snapAlpha, traceLogo, withViewBox, LOGO_TRACE_MAX_BYTES } from '../src/utils/logo-trace';
 
@@ -72,6 +73,14 @@ describe('traceLogo', () => {
 		expect(size(0xff, 0xff, ...frame(0xc0, 300, 200))).toEqual({ width: 300, height: 200 });
 		expect(size(0xff, 0xe0, 0, 2, 0, 0, 0, ...frame(0xc2, 300, 200))).toEqual({ width: 300, height: 200 });
 		expect(size(...frame(0xc3, 100, 100), ...frame(0xc0, 3000, 2500))).toEqual({ width: 3000, height: 2500 });
+	});
+
+	it('reads a WebP by the frame inside it, not only the canvas around it', async () => {
+		const webp = await sharp({ create: { width: 3000, height: 2500, channels: 4, background: '#c8102e80' } }).webp().toBuffer();
+		expect(webp.toString('latin1', 12, 16)).toBe('VP8X');
+		webp.writeUIntLE(99, 24, 3);
+		webp.writeUIntLE(99, 27, 3);
+		expect(declaredSize(webp)).toEqual({ width: 3000, height: 2500 });
 	});
 });
 
