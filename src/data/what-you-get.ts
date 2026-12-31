@@ -33,22 +33,22 @@ export interface SitePageTour extends SiteVideo {
 
 export const OVERVIEW: SiteVideo = {
 	file: 'overview',
-	seconds: 104,
+	seconds: 100,
 	transcript:
-		'What if your owners showed up every day, not just on Sunday? And you did less work, not more? Hi, I’m Brandon. I build custom fantasy football sites. This is The League. 16 teams, 20 seasons, and this site runs it every single day. Here’s what yours could look like. Owners sign in with the league login they already have. The whole site wears your league’s own skin, in light mode and dark mode, with custom logos to match. The homepage is built around your team, and it changes every day. Waivers one night, matchup previews the next, live scores on Sunday. There’s always a reason to come back. On game day, everyone is on live scoring. All week, they check rosters and standings, pick up free agents, build trades, and submit lineups. It all syncs with your league. Then it starts to build on itself. Every team gets a brand page. Every team goes on the owner map. Every season is in your history. Your own beat reporter uses all of it, so the news is about your rivalries, your hometowns, and your titles. And it goes right to your league chat, on GroupMe, Slack, or whatever you use. Do you have to switch platforms? No. Keep playing where you play. Is it more work for you? No. We build it, we run it, and we take over the jobs you do by hand. And the building is never over. Send us ideas all year long. See a bug? We fix it. See something that could be even better? We make it better. Big changes land in the offseason, so your season runs smoothly. Take a look at the pages below. Then tell me what yours should do.',
+		'What if your owners showed up every day, not just on Sunday? And you did less work, not more? Hi, I’m Brandon. I build custom fantasy football sites. This is The League. 16 teams, 20 seasons, and this site runs it every single day. Here’s what yours could look like. Owners sign in with the league login they already have. The whole site wears your league’s own skin, in light mode and dark mode, with custom logos to match. The homepage is built around your team, and it changes every day. Waivers one night, matchup previews the next, live scores on Sunday. There’s always a reason to come back. On game day, everyone is on live scoring. All week, they check rosters and standings, pick up free agents, build trades, and submit lineups. It all syncs with your league. Then it starts to build on itself. Every team gets a brand page. Every team goes on the owner map. Every season is in your history. Your own beat reporter uses all of it, so the news is about your rivalries, your hometowns, and your titles. And it goes right to your league chat, on GroupMe, Slack, or whatever you use. Keep playing where you play. We build it, we run it, and we take over the jobs you do by hand. And the building is never over. Send us ideas all year long. See a bug? We fix it. See something that could be even better? We make it better. Big changes land in the offseason, so your season runs smoothly. Take a look at the pages below. Then tell me what yours should do.',
 };
 
 export const PAGE_TOURS: SitePageTour[] = [
 	{
 		id: 'commissioner',
 		file: 'commissioner',
-		seconds: 84,
+		seconds: 81,
 		eyebrow: 'For commissioners',
 		title: 'Hand us the jobs you do by hand.',
 		body: 'The reminders, the rules questions and the write-ups run on their own. You still control the teams, the news and the champions. Whatever is left on your list, explain it once and we build it.',
 		points: ['Edit every team’s name, logo, banner and colors', 'Choose your reporter’s name, picture and voice', 'Your spreadsheet, side pot or house rule, built and run for you'],
 		transcript:
-			'Commissioner, how many hours do you give your league every season? Chasing lineups. Answering the same rules questions. Updating that spreadsheet. What if it all just got done? Lineup not set? Your owner gets a reminder. Deadline coming? They hear about it. Rules question? Answered, straight from your league’s rules. Recaps, previews, and power rankings? Written for you. And you’re still in charge. Change a team’s name, logo, banner, or colors, and it’s live across the site in minutes. Lots of teams? Download one file, let your AI assistant fill it in, and upload it back. Pick your beat reporter’s name, picture, and voice. Keep it serious, or let it talk trash. Have news of your own? Write an announcement, and it goes on the news page and in your league chat. Name each season’s champion, and your history updates. Build next year’s schedule around the NFL bye weeks. Record dues, and pay out the season’s prizes. Now, the best part. That one job only you know how to do. The spreadsheet, the side pot, the rule nobody else has. Explain it to us once. We build it, and we run it. Nothing to install. Nothing to maintain. You be the commissioner. We’ll handle the busywork. So, what’s the first job you want off your plate?',
+			'Commissioner, your league can run itself. The reminders go out. The rules questions get answered. The spreadsheet takes care of itself. Lineup not set? Your owner gets a reminder. Deadline coming? They hear about it. Rules question? Answered, straight from your league’s rules. Recaps, previews, and power rankings? Written for you. And you’re still in charge. Change a team’s name, logo, banner, or colors, and it’s live across the site in minutes. Lots of teams? Download one file, let your AI assistant fill it in, and upload it back. Pick your beat reporter’s name, picture, and voice. Keep it serious, or let it talk trash. Have news of your own? Write an announcement, and it goes on the news page and in your league chat. Name each season’s champion, and your history updates. Build next year’s schedule around the NFL bye weeks. Record dues, and pay out the season’s prizes. Now, the best part. That one job only you know how to do. The spreadsheet, the side pot, the rule nobody else has. Explain it to us once. We build it, and we run it. Nothing to install. Nothing to maintain. You be the commissioner. We’ll handle the busywork. So, what’s the first job you want off your plate?',
 	},
 	{
 		id: 'custom-pages',
@@ -64,13 +64,13 @@ export const PAGE_TOURS: SitePageTour[] = [
 	{
 		id: 'homepage',
 		file: 'homepage',
-		seconds: 65,
+		seconds: 61,
 		eyebrow: 'The homepage',
 		title: 'A different homepage every day.',
 		body: 'The top of the page follows your league’s calendar, so owners see the one thing that matters today. Below it sit the news, their own team, the standings and the next deadlines.',
 		points: ['Waivers, matchup previews and live scores through the week', 'Its own look for the trade deadline, the playoffs and the champion', 'Still changing in the offseason, from franchise tags to kickoff'],
 		transcript:
-			'Why would your owners come back tomorrow? Because it won’t be the same page they saw today. This is the top of your homepage, and it changes every day. Waiver day? Claims run tonight. The next morning, here’s who is still out there. Saturday, your matchup preview is up. Sunday morning, the game of the week. Sunday afternoon, your live score. A star gets hurt? That’s your top story. And the big moments get their own look. Trade deadline day starts the clock. The playoffs show every matchup, with a win chance for each team. The title game takes over the page. And the champion gets the trophy. Then the season ends, and it keeps going. Franchise tags. The free agent auction. Bargains after the draft. The new schedule. Cut day. And the countdown to kickoff. Who has to update all that? Nobody. It follows your league’s calendar, all by itself. And if your league has a moment nobody else has, we build one for that too. So, what should your owners see tomorrow?',
+			'Your homepage is new every day, so your owners always have a reason to come back. Waiver day? Claims run tonight. The next morning, here’s who is still out there. Saturday, your matchup preview is up. Sunday morning, the game of the week. Sunday afternoon, your live score. A star gets hurt? That’s your top story. And the big moments get their own look. Trade deadline day starts the clock. The playoffs show every matchup, with a win chance for each team. The title game takes over the page. And the champion gets the trophy. Then the season ends, and it keeps going. Franchise tags. The free agent auction. Bargains after the draft. The new schedule. Cut day. And the countdown to kickoff. Who has to update all that? Nobody. It follows your league’s calendar, all by itself. And if your league has a moment nobody else has, we build one for that too. So, what should your owners see tomorrow?',
 		path: '',
 		link: 'See today’s homepage',
 	},
@@ -127,13 +127,13 @@ export const PAGE_TOURS: SitePageTour[] = [
 	{
 		id: 'trade-builder',
 		file: 'trade-builder',
-		seconds: 32,
+		seconds: 30,
 		eyebrow: 'Trade builder',
 		title: 'Get the trade done.',
 		body: 'Start from the trade block, add players and picks, and see what the deal does to both teams before anyone says yes.',
 		points: ['Every player on the block, from every team', 'Value, roster and salary cap for both sides', 'Send, accept, reject or counter on the site', 'The trade block fuels the rumor mill: list a player and your beat reporter can start the talk'],
 		transcript:
-			'Most trades die in a group text. Here’s how to get one done. Start with the trade block, and see who’s available. Pick the players and picks you want. Pick what you’d give up. Now you can see both sides: the value, the roster, and the salary cap, before anybody says yes. Look good? Send the offer. They can accept it, reject it, or counter. No spreadsheet. No guessing. What trade would you make today, if it were this easy?',
+			'Here’s how a trade gets done in your league. Start with the trade block, and see who’s available. Pick the players and picks you want. Pick what you’d give up. Now you can see both sides: the value, the roster, and the salary cap, before anybody says yes. Look good? Send the offer. They can accept it, reject it, or counter. No spreadsheet. No guessing. What trade would you make today, if it were this easy?',
 		path: '/front-office/trade-builder',
 		link: 'Open the trade builder',
 	},
