@@ -201,6 +201,18 @@ describe('team-color-behind-player guard', () => {
     ).toEqual([]);
   });
 
+  it('every PlayerCell is told the NFL team, so the photo sits on its color', () => {
+    // Brandon, 2026-12-30: "the team colors are required on player cell pattern".
+    const untold = sourceFiles
+      .filter((f) => !/\.stories\./.test(f.path))
+      .flatMap((f) =>
+        [...f.content.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/<PlayerCell\b((?:[^>]|=>)*)>/g)]
+          .filter((m) => !/\bnflTeam=|\{\.\.\./.test(m[1]))
+          .map((m) => `${f.path}: ${m[0].replace(/\s+/g, ' ').slice(0, 80)}`),
+      );
+    expect(untold, 'Pass nflTeam: without it the photo sits on plain gray.').toEqual([]);
+  });
+
   it('every file that sets --player-avatar-bg also sets both ring properties', () => {
     // The ring is theme-split across TWO per-player properties
     // (--player-avatar-ring light / --player-avatar-ring-dark dark). Missing

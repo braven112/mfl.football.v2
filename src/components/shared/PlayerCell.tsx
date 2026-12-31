@@ -1,11 +1,10 @@
+import { showNextHeadshot } from '../../utils/player-photo';
 import React from 'react';
 import '../../styles/player-cell.css';
 import { normalizeTeamCode } from '../../utils/nfl-logo';
 import { NO_HEADSHOT_SILHOUETTE, buildNoHeadshotPlaceholder, getPlayerAvatarBackground, getPlayerAvatarBorder, getPlayerAvatarRing, getPlayerAvatarRingDark } from '../../utils/nfl-team-colors';
 import {
-  getCollegeHeadshot,
   getPlayerHeadshot,
-  getPlayerImageUrl,
   isPlaceholderHeadshot,
   nflLogoErrorHandler,
   nflLogoLoadHandler,
@@ -77,33 +76,8 @@ export function PlayerCell({
         '--player-avatar-ring-dark': getPlayerAvatarRingDark(nflTeam ?? ''),
       } as React.CSSProperties);
 
-  const handleImgError = (e: React.SyntheticEvent<HTMLImageElement>) => {
-    const img = e.currentTarget;
-    // Prevent re-triggering while we swap src
-    img.onerror = null;
-    if (espnId) {
-      const college = getCollegeHeadshot(espnId);
-      if (mflId) {
-        const mfl = getPlayerImageUrl(mflId);
-        img.onerror = () => {
-          img.onerror = null;
-          img.src = noHeadshot;
-        };
-        // Try college first; if that fails the onerror above fires and tries mfl,
-        // but we actually want: college → mfl → default. Wire a two-step chain:
-        img.onerror = () => {
-          img.onerror = () => { img.onerror = null; img.src = noHeadshot; };
-          img.src = mfl;
-        };
-        img.src = college;
-      } else {
-        img.onerror = () => { img.onerror = null; img.src = noHeadshot; };
-        img.src = college;
-      }
-    } else {
-      img.src = noHeadshot;
-    }
-  };
+  const handleImgError = (e: React.SyntheticEvent<HTMLImageElement>) =>
+    showNextHeadshot(e.currentTarget, { headshot, mflId, espnId }, noHeadshot);
 
   // Team logo failed (missing file, poisoned 404 cache) — hide it rather
   // than render the broken-image icon. No substitute logo: a wrong crest is

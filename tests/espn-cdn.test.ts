@@ -4,7 +4,7 @@ import { extname, join } from 'node:path';
 import { isEspnCdnUrl } from '../src/utils/espn-cdn';
 import { isCompositable, heroModelHasCutout } from '../src/utils/hero-casting';
 import { isSplashCutoutEligible } from '../src/utils/pick-reveal';
-import { resolveCutoutUrl } from '../src/utils/player-modal-band';
+import { resolveCutoutUrl } from '../src/utils/player-photo';
 import { isCompositableTradePlayer } from '../src/components/theleague/trade-builder/TradeCompositeStrip';
 
 const NFL = 'https://a.espncdn.com/i/headshots/nfl/players/full/4362628.png';

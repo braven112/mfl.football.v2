@@ -237,7 +237,7 @@ function isCompositable(player: PlayerIdentity): boolean {
           html: [
             'Two failure modes get gated out before anything renders. <strong>Transparency is ' +
               "load-bearing:</strong> the ESPN headshot has an alpha channel; MFL's fallback JPG " +
-              '(<code>player_photos_big_2014/…_thumb.jpg</code>) has a baked-in background that ruins the ' +
+              'has a baked-in background that ruins the ' +
               'composite. So the gate requires an ESPN CDN URL — matched on the parsed <strong>host</strong>, ' +
               'never a substring, so a lookalike like <code>espncdn.com.evil.com</code> can’t slip a foreign ' +
               'image into an <code>&lt;img src&gt;</code>. And a <strong>team defense isn’t a person</strong> — ' +

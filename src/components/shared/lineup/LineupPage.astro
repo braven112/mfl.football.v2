@@ -52,7 +52,7 @@ import { getCurrentWeekForYear } from '../../../utils/current-week';
 import { getLeagueYearForSlug } from '../../../utils/league-year';
 import { normalizeTeamCode } from '../../../utils/nfl-logo';
 import { getPlayerMap } from '../../../utils/player-map';
-import { NFL_LOGO_ONERROR, NFL_LOGO_ONLOAD, getPlayerHeadshot, nflByeWeeks } from '../../../constants/roster-constants';
+import { NFL_LOGO_ONERROR, NFL_LOGO_ONLOAD, nflByeWeeks } from '../../../constants/roster-constants';
 import { loadLiveOdds, getFPAStats, parseSpread, processWeeklyScores, computeStreak } from '../../../utils/coach-data';
 import '../../../styles/loading.css';
 import '../../../styles/network-badge.css';
@@ -398,9 +398,7 @@ const roster: LineupPlayer[] = event ? event.roster : rosterPlayers.map((rp: any
   const nflTeam = identity?.nflTeam ?? normalizeTeamCode(pd?.team || '');
   const position = identity?.position ?? (pd?.position || 'N/A').replace(/^Def$/i, 'DEF').replace(/^K$/i, 'PK');
   const espnId = identity?.espnId ?? undefined;
-  // MFL-photo fallback uses the canonical photo host (see roster-constants
-  // MFL_PHOTO_HOST) — the only host verified to serve player photos.
-  const headshot = identity?.headshot ?? getPlayerHeadshot(rp.id, espnId);
+  const headshot = identity?.headshot ?? '';
   const proj = projMap.get(rp.id) ?? null;
   const isBye = nflByeWeeks[nflTeam] === week;
 

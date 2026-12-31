@@ -21,6 +21,7 @@ import baseline from './fixtures/player-photo-baseline.json';
 const OWNERS = new Set([
   'src/constants/roster-constants.ts',
   'src/utils/player-map.ts',
+  'src/utils/player-photo.ts',
   'src/utils/player-cell-html.ts',
   'src/components/shared/PlayerCell.astro',
   'src/components/shared/PlayerCell.tsx',

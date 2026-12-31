@@ -28,6 +28,7 @@
  * gradient's two ends went with it: the wash, the pill's measured fill, and
  * `accentPanel`. One surface, one ink.
  */
+import { buildCutoutOnerror } from '../../../utils/player-photo';
 import { ordinal } from '../../../utils/ordinal.mjs';
 import GamedayBar from './GamedayBar.astro';
 import { resolveRosterHeaderSkin, ROSTER_PLATE_INK } from '../../../utils/roster-header-skin';
@@ -160,16 +161,6 @@ const plateName = skin?.name || teamName;
    light-theme viewer, and a full-colour cut puts the NFL club's palette in a
    fight with the franchise's band. One white ink reads on every band. */
 const featureLogo = featuredPlayer?.nflTeam ? nflWhiteLogoUrl(featuredPlayer.nflTeam) : '';
-/* The Free Agents hero's headshot fallback: an ESPN NFL 404 tries the same
-   id's college headshot, then hides — never a low-res MFL photo standing
-   that large. Hiding sets an inline style, so a later swap that changes the
-   src clears it with the attribute. */
-const featureShotEspnId = featuredPlayer?.headshot?.match(
-  /^https:\/\/a\.espncdn\.com\/i\/headshots\/nfl\/players\/full\/(\d+)\.png$/,
-)?.[1];
-const featureShotOnerror = featureShotEspnId
-  ? `this.onerror=function(){this.onerror=null;this.style.visibility='hidden'};this.src='https://a.espncdn.com/i/headshots/college-football/players/full/${featureShotEspnId}.png'`
-  : "this.onerror=null;this.style.visibility='hidden'";
 
 // Record / rank / points-for, then whatever the league adds. Each entry is
 // omitted rather than rendered blank when the feed has no number for it.
@@ -292,7 +283,7 @@ const stats: Array<{ value: string; label: string; key?: string }> = [
               alt=""
               loading="eager"
               decoding="async"
-              onerror={featureShotOnerror}
+              onerror={buildCutoutOnerror(featuredPlayer.headshot)}
             />
           )}
         </span>

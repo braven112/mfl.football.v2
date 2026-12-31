@@ -38,7 +38,7 @@ import { getCurrentWeek } from '../../../utils/current-week';
 import { nflWeekStartInstant } from '../../../utils/nfl-week-starts.mjs';
 import { formatForViewer, viewerClockZone } from '../../../utils/viewer-clock';
 import { readViewerClock } from '../../../utils/viewer-preferences-page';
-import { getCurrentSeasonYear } from '../../../utils/league-year';
+import { getCurrentLeagueYear, getCurrentSeasonYear } from '../../../utils/league-year';
 import {
   loadFantasyPointsAllowed,
   preloadFantasyPointsAllowed,
@@ -54,7 +54,7 @@ import {
   type GameOdds,
 } from '../../../utils/rosters/live-odds';
 import { normalizeTeamCode, getNFLTeamName, getNFLTeamLogo } from '../../../utils/nfl-logo';
-import { getPlayerHeadshot } from '../../../constants/roster-constants';
+import { getGlobalPlayerMap, getPlayerMap } from '../../../utils/player-map';
 import { formatMflName } from '../../../utils/player-name-matching';
 import { NFL_LOGO_ONERROR, NFL_LOGO_ONLOAD, COLLEGE_LOGO_ONERROR, COLLEGE_LOGO_ONLOAD } from '../../../constants/roster-constants';
 import collegeLogos from '../../../data/college-logos.json';
@@ -703,13 +703,16 @@ const leaguePositionRanks = positionalRanks(
     score: Number(score) || 0,
   }))
 );
+// The all-seasons map covers a past season's retired players.
+const currentPlayers = getPlayerMap(getCurrentLeagueYear());
+const pastPlayers = getGlobalPlayerMap(PAGE_LEAGUE_SLUG);
 const headerFeaturedPlayer = bestPlayerByPositionRank(
   roster.map((player) => ({
     id: player.id,
     // MFL stores "Last, First"; the header prints a name, not a sort key.
     name: formatMflName(player.name),
     position: player.position,
-    headshot: getPlayerHeadshot(player.id, player.espn_id, player.team),
+    headshot: (currentPlayers.get(player.id) ?? pastPlayers.get(player.id))?.headshot ?? '',
     nflTeam: player.team,
   })),
   (playerId) => leaguePositionRanks.get(playerId) ?? null

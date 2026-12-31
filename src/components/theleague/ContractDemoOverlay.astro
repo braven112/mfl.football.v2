@@ -6,7 +6,6 @@
  * All interactivity handled by client-side JS in rosters.astro.
  */
 import PlayerCell from '../shared/PlayerCell.astro';
-import { getPlayerHeadshot } from '../../constants/roster-constants';
 ---
 
 <!-- ================================================================
@@ -216,7 +215,6 @@ import { getPlayerHeadshot } from '../../constants/roster-constants';
           <PlayerCell
             name="Hopkins, DeAndre"
             eligibleAvatar
-            headshot={getPlayerHeadshot(undefined, '15795')}
             position="WR"
             nflTeam="BAL"
             espnId="15795"
@@ -231,7 +229,6 @@ import { getPlayerHeadshot } from '../../constants/roster-constants';
           <PlayerCell
             name="Mendoza, Fernando"
             eligibleAvatar
-            headshot={getPlayerHeadshot('17462', '4837248')}
             position="QB"
             nflTeam="LVR"
             mflId="17462"
@@ -248,7 +245,6 @@ import { getPlayerHeadshot } from '../../constants/roster-constants';
           <PlayerCell
             name="Hailmary, Hank"
             eligibleAvatar
-            headshot={getPlayerHeadshot('16585', '4360698')}
             position="QB"
             nflTeam="DAL"
             mflId="16585"
@@ -269,7 +265,6 @@ import { getPlayerHeadshot } from '../../constants/roster-constants';
           <PlayerCell
             name="Misack, Buck"
             eligibleAvatar
-            headshot={getPlayerHeadshot('15777', '4243389')}
             position="WR"
             nflTeam="PIT"
             mflId="15777"

@@ -14,16 +14,11 @@
  */
 
 import { useCallback, useMemo, useState } from 'react';
-import {
-  getCollegeHeadshot,
-  getPlayerHeadshot,
-  getPlayerImageUrl,
-} from '../../../constants/roster-constants';
+import { headshotChain } from '../../../utils/player-photo';
 import { normalizeTeamCode } from '../../../utils/nfl-logo';
 import { resolveNflDarkLogoUrl } from '../../../utils/nfl-logo-dark-css';
 import {
   NO_HEADSHOT_PLACEHOLDER,
-  buildNoHeadshotPlaceholder,
   getPlayerAvatarBackground,
   getPlayerAvatarBorder,
   getPlayerAvatarRingDark,
@@ -107,31 +102,15 @@ function avatarChain(player?: FacePlayer): string[] {
   if (!player) return [NO_HEADSHOT_PLACEHOLDER];
 
   const defCode = defenseLogoCode(player);
-  const mflId = player.mflId ?? player.id;
-  const candidates =
-    defCode
-      ? // Exactly one entry, and deliberately NOTHING under it — see the header.
-        // `resolveNflDarkLogoUrl` returns null only for a code with no dark cut
-        // upstream (none today); the chain is then empty, `atEnd` is true at
-        // once, and the chip hides itself. That is the right degradation, and
-        // the reason not to reach for the light SVG to fill the gap: it is a
-        // swap KEY, so it would come back as the dark URL that just failed.
-        [resolveNflDarkLogoUrl(defCode)]
-      : [
-          // Server-resolved already (`build-draft-players`), so this is
-          // normally the only entry that gets requested.
-          player.headshot || getPlayerHeadshot(mflId, player.espnId),
-          player.espnId ? getCollegeHeadshot(player.espnId) : '',
-          mflId ? getPlayerImageUrl(mflId) : '',
-          buildNoHeadshotPlaceholder(player.nflTeam ?? ''),
-        ];
-
-  const seen = new Set<string>();
-  return candidates.filter((url): url is string => {
-    if (!url || seen.has(url)) return false;
-    seen.add(url);
-    return true;
-  });
+  if (!defCode) return headshotChain({ ...player, mflId: player.mflId ?? player.id });
+  // Exactly one entry, and deliberately NOTHING under it — see the header.
+  // `resolveNflDarkLogoUrl` returns null only for a code with no dark cut
+  // upstream (none today); the chain is then empty, `atEnd` is true at
+  // once, and the chip hides itself. That is the right degradation, and
+  // the reason not to reach for the light SVG to fill the gap: it is a
+  // swap KEY, so it would come back as the dark URL that just failed.
+  const logo = resolveNflDarkLogoUrl(defCode);
+  return logo ? [logo] : [];
 }
 
 /**

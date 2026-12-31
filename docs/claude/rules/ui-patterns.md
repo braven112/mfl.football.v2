@@ -12,6 +12,7 @@ lives in `scripts/lib/ui-patterns.mjs`, and the tests are generated from it:
 | An element that is a badge, card, modal, tab, table or pill wears the kit class | `tests/component-kit.test.ts` |
 | A one-copy pattern is not built again; the files that had their own copy only lose them | `tests/ui-patterns.test.ts` |
 | A new kit exception is one league's or one page's own version ("Fork: …" in a league folder, a route, or a `…Page` component) | `tests/ui-patterns.test.ts` |
+| A player is drawn by `PlayerCell`, stats go in its `meta` slot, and it is always told the NFL team: the team color behind the photo is required (Brandon, 2026-12-30) | `player-row` in `tests/ui-patterns.test.ts`, `tests/team-color-backdrop-guard.test.ts` |
 | Passages of 12+ lines repeated word for word do not grow (11 lines of room, for one small fix made in two matching pages) | `tests/ui-patterns.test.ts` |
 
 ## When you find yourself writing something twice
@@ -29,6 +30,10 @@ When the shared version's styles are global, a linked element also needs its
 own `:hover` and `:focus` rules. A page's scoped class outranked the layouts'
 `a:hover` underline; one global class does not. `TeamRow` nearly shipped that,
 and matching before and after screenshots did not show it.
+
+Sharing the data under a pattern is not sharing the pattern. PR #1932 first
+moved 29 files to one photo lookup and left MVP and Dead Money drawing their
+own rows around it; the owner saw at once that they did not match.
 
 ## When a count fails
 

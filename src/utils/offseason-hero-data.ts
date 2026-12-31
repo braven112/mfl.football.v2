@@ -1428,6 +1428,7 @@ function enrichTaggedShowcase(state: HeroState): HeroState {
   }
 
   const playerMap = getPlayerMap(leagueYear);
+  const identities = getUnifiedPlayerMap(leagueYear);
   const franchises = getFranchiseMap();
 
   const taggedPlayers = rawTags.map((tag) => {
@@ -1438,7 +1439,7 @@ function enrichTaggedShowcase(state: HeroState): HeroState {
       playerName: player?.name || 'Unknown Player',
       position: player?.position || '',
       nflTeam: player?.team || '',
-      headshot: `https://sleepercdn.com/content/nfl/players/thumb/${tag.playerId}.jpg`,
+      headshot: identities.get(tag.playerId)?.headshot ?? '',
       franchiseId: tag.franchiseId,
       franchiseName: franchise?.name || '',
       franchiseIcon: franchise?.icon || '',

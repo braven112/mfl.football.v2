@@ -1,0 +1,155 @@
+---
+/** One season's award card on the GM MVP Awards page. */
+import AwardPlayerCell from './AwardPlayerCell.astro';
+import { formatCurrency } from '../../utils/formatters';
+
+interface Props {
+  player: {
+    id: string;
+    name: string;
+    position: string;
+    team?: string;
+    season: string;
+    salary: number;
+    points: number;
+    efficiency: number;
+    contractYears: number;
+  };
+  franchise?: { name: string; icon?: string } | null;
+  isLeagueMvp?: boolean;
+  /** The lineup spot he fills on a Team of the Year. */
+  slotLabel?: string;
+}
+
+const { player, franchise, isLeagueMvp = false, slotLabel } = Astro.props;
+
+const contract = `${formatCurrency(player.salary)}${player.contractYears > 1 ? ` x ${player.contractYears}` : ''}`;
+---
+
+<article class="ui-card mvp-card" data-year={player.season} data-position={player.position}>
+  {slotLabel && <div class="slot-label">{slotLabel}</div>}
+  <header>
+    <div class="card-header-top">
+      <div class="season-badge-row">
+        <p class="mvp-season">{player.season}</p>
+        {isLeagueMvp && <span class="ui-badge league-mvp-badge">MVP</span>}
+      </div>
+      {franchise?.icon && <img src={franchise.icon} alt={franchise.name} class="franchise-icon" loading="lazy" />}
+    </div>
+    <AwardPlayerCell player={player} />
+  </header>
+  <dl>
+    <div><dt>Points</dt><dd>{player.points.toFixed(1)}</dd></div>
+    <div><dt>Contract</dt><dd>{contract}</dd></div>
+    <div><dt>Efficiency</dt><dd>{formatCurrency(1 / player.efficiency)} / pt</dd></div>
+  </dl>
+</article>
+
+<style>
+  .slot-label {
+    position: absolute;
+    top: -0.5rem;
+    left: 1rem;
+    background: #3b82f6;
+    color: #fff;
+    padding: 0.25rem 0.75rem;
+    border-radius: 0.375rem;
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    z-index: 10;
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+  }
+
+  .season-badge-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .league-mvp-badge {
+    /* Kit: ui-badge supplies the shared badge shape; what follows is this badge's own look. */
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    color: #fff;
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    border-radius: 0.375rem;
+    box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
+  }
+
+  .mvp-card {
+    /* Kit: ui-card supplies the shared card surface; what follows is this card's own look. */
+    border-radius: 1rem;
+    padding: 1.25rem;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .mvp-card header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .card-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+
+  .franchise-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.5rem;
+    object-fit: contain;
+  }
+
+  .mvp-season {
+    margin: 0;
+    font-weight: 600;
+    color: var(--content-text-muted, #6b7280);
+  }
+
+  dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  dt {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    color: var(--content-text-muted, #6b7280);
+    margin-bottom: 0.25rem;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  :global(html.dark[data-league='theleague']) .slot-label {
+    background: var(--color-primary-fill, var(--color-primary));
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* The card is about one player, so his row runs larger than in a list. */
+  .mvp-card :global(.player-cell) {
+    --player-avatar-size: 64px;
+    --player-name-size: 1.25rem;
+    --player-meta-size: 0.9375rem;
+    --player-logo-size: 24px;
+  }
+</style>

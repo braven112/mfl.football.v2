@@ -12,6 +12,9 @@
  * its crest is the club's dark-ground cut (`nflLogoUrl(code, 'dark')`), never
  * the theme swap (CLAUDE.md, Brand Book row).
  */
+import { getCurrentLeagueYear } from '../../../utils/league-year';
+import { getPlayerMap } from '../../../utils/player-map';
+import { resolveCutoutUrl } from '../../../utils/player-photo';
 import { nflLogoUrl } from '../../../utils/live/nfl-logo-url';
 import { getNflTeamColors, mixHex } from '../../../utils/nfl-team-colors';
 import { formatKickoffCompact } from '../../../utils/rosters/phone-row';
@@ -52,10 +55,8 @@ const fill = (team?: string) => {
   const { primary } = getNflTeamColors(team ?? '');
   return `--fa-team:${primary};--fa-team-2:${mixHex(primary, '#000000', 0.55)}`;
 };
-const headshot = (p: LeaderPlayer) =>
-  p.position === 'DEF' || !p.espnId
-    ? ''
-    : `https://a.espncdn.com/i/headshots/nfl/players/full/${p.espnId}.png`;
+const playerMap = getPlayerMap(getCurrentLeagueYear());
+const headshot = (p: LeaderPlayer) => resolveCutoutUrl(playerMap.get(p.id)) ?? '';
 const matchup = (team?: string) => {
   const g = team ? nextGames.get(team) : undefined;
   if (!g) return '';

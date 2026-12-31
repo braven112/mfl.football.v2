@@ -18,6 +18,7 @@ import { ensureLeaguePrefix, getLeagueBySlug } from '../../../config/leagues';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
 import { getNflTeamColors } from '../../../utils/nfl-team-colors';
 import { nflLogoUrl } from '../../../utils/live/nfl-logo-url';
+import { resolveCutoutUrl } from '../../../utils/player-photo';
 import { pickBannerPlayer, pickTopPlayersPromo } from '../../../utils/top-players-promo';
 import type { TopPlayersFile } from '../../../types/top-players';
 
@@ -47,7 +48,7 @@ const pick = promo
 const star = pick?.player;
 const colors = getNflTeamColors(star?.team ?? '');
 const logo = star?.team ? nflLogoUrl(star.team, 'dark') : '';
-const photo = star ? `https://a.espncdn.com/i/headshots/nfl/players/full/${star.espnId}.png` : '';
+const photo = resolveCutoutUrl(star) ?? '';
 ---
 
 {promo && star && (

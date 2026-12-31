@@ -1,3 +1,4 @@
+import { showNextHeadshot } from '../../../utils/player-photo';
 import React, { useEffect, useRef, useCallback } from 'react';
 import '../../../styles/player-cell.css';
 import type { DraftRoomPlayer, DraftRoomPick } from '../../../types/draft-room';
@@ -5,14 +6,11 @@ import { POSITION_COLORS } from '../../../types/draft-room';
 import { calculateDraftPickSalary } from '../../../utils/draft-pick-cap-impact';
 import { normalizeTeamCode } from '../../../utils/nfl-logo';
 import {
-  getCollegeHeadshot,
-  getPlayerImageUrl,
   nflLogoErrorHandler,
   nflLogoLoadHandler,
   nflLogoRefCallback,
 } from '../../../constants/roster-constants';
 import {
-  buildNoHeadshotPlaceholder,
   getPlayerAvatarBackground,
   getPlayerAvatarBorder,
   getPlayerAvatarRing,
@@ -112,33 +110,8 @@ export function PlayerDetailModal({
         }),
   } as React.CSSProperties;
 
-  // Same college → MFL photo → default silhouette recovery chain as
-  // PlayerCell.tsx and BoardCell.tsx — pre-draft rookies often carry a
-  // college ESPN headshot URL that 404s.
-  const handleImgError = (e: React.SyntheticEvent<HTMLImageElement>) => {
-    const img = e.currentTarget;
-    const noHeadshot = buildNoHeadshotPlaceholder(player.nflTeam ?? '');
-    img.onerror = null;
-    if (player.espnId) {
-      const college = getCollegeHeadshot(player.espnId);
-      if (player.mflId) {
-        const mfl = getPlayerImageUrl(player.mflId);
-        img.onerror = () => {
-          img.onerror = () => { img.onerror = null; img.src = noHeadshot; };
-          img.src = mfl;
-        };
-        img.src = college;
-      } else {
-        img.onerror = () => { img.onerror = null; img.src = noHeadshot; };
-        img.src = college;
-      }
-    } else if (player.mflId) {
-      img.onerror = () => { img.onerror = null; img.src = noHeadshot; };
-      img.src = getPlayerImageUrl(player.mflId);
-    } else {
-      img.src = noHeadshot;
-    }
-  };
+  const handleImgError = (e: React.SyntheticEvent<HTMLImageElement>) =>
+    showNextHeadshot(e.currentTarget, player);
 
   // Y1 slot salary preview (only meaningful for rookies at current pick)
   const y1Salary = currentPick && player.isRookie

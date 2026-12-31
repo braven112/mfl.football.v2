@@ -318,12 +318,10 @@ Traps hit:
    filed order (every tagged player is the story, not a rotating pick). Drops
    DEF and MFL-JPG-only players like the other casters.
 
-   **The headshot trap that shaped the whole design:**
-   `taggedShowcaseProps.taggedPlayers[].headshot` is a **Sleeper CDN JPG**
-   (`sleepercdn.com/.../thumb/{id}.jpg`) — a baked-background photo that
-   `isCompositable` rejects. So the panels CANNOT reuse the props' headshot;
-   casting must resolve each player through `getPlayerMap` (ESPN cutout) exactly
-   like every other composite. `index.astro` builds candidates as
+   **Where the face comes from:** casting resolves each player through
+   `getPlayerMap` like every other composite. (The props once carried a Sleeper
+   URL built from an MFL id, which is a different player; fixed in PR #1932.)
+   `index.astro` builds candidates as
    `{playerId, franchiseId}` from the props, casts through `hpPlayerIdentityMap`,
    then re-attaches the franchise chip name + crest by looking up `franchiseId`
    in `teamConfigs` (league config). The tagging franchise metadata lives in the

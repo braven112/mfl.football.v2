@@ -489,6 +489,10 @@ Never write a photo URL or call `getPlayerHeadshot` / `getPlayerImageUrl` in a
 page (Brandon, 2026-12-30). The map knows the ESPN id even where MFL's feed
 omits it; a page working from its own ids falls through to MFL's archive photos,
 which is how articles showed Josh Jacobs as a Raider.
+What happens after the URL lives in `src/utils/player-photo.ts`: the 404 walk
+(`headshotAttrs` for an `<img>`, `showNextHeadshot` in React), the ESPN-only
+cutout (`resolveCutoutUrl`, `buildCutoutOnerror`), and `<PlayerPhotoClient />`
+for a `define:vars` script that cannot import.
 `tests/player-photo-guard.test.ts` fails on a new file that builds its own, and
 the files that already did are a shrink-only list in
 `tests/fixtures/player-photo-baseline.json`.

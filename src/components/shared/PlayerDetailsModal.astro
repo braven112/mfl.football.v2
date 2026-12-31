@@ -1825,6 +1825,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
   import { activeRankingsScope } from '../../utils/rankings-scope';
   import { resolveLeaguePath, pathHasLeaguePrefix } from '../../utils/nav-utils';
   import { getDefSpotlightPlayer } from '../../data/theleague/def-spotlight-players';
+  import { resolveCutoutUrl } from '../../utils/player-photo';
   import {
     resolveSheetTabs,
     resolveInitialTab,
@@ -1876,7 +1877,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
       cutout.style.display = 'none';
       band.classList.add('pmb--no-cutout');
     };
-    cutout.src = 'https://a.espncdn.com/i/headshots/nfl/players/full/' + player.espnId + '.png';
+    cutout.src = resolveCutoutUrl({ espnId: player.espnId })!;
 
     const subEl = document.getElementById('detail-sub-text');
     if (subEl) {

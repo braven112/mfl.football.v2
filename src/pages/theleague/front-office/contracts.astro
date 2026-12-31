@@ -10,7 +10,6 @@ import leagueConfig from '../../../data/theleague.config.json';
 import { getLeagueBySlug } from '../../../config/leagues';
 import { contractTermsChange, isDeclarationVisible } from '../../../utils/contract-record';
 
-const THELEAGUE_MFL_HOST = getLeagueBySlug('theleague')!.mflHost;
 
 // Commissioner actions (Apply button) only show when commish-mode toggle is ON
 const user = getAuthUser(Astro.request);
@@ -66,12 +65,6 @@ for (const [id, identity] of managePlayerMap) {
   };
 }
 
-const getHeadshot = (playerId: string, espnId?: string) => {
-  const identity = managePlayerMap.get(playerId);
-  return identity?.headshot ?? (espnId
-    ? `https://a.espncdn.com/i/headshots/nfl/players/full/${espnId}.png`
-    : `https://${THELEAGUE_MFL_HOST}/player_photos_big_2014/${playerId}_thumb.jpg`);
-};
 ---
 
 <TheLeagueLayout title="Manage Declarations">
@@ -226,7 +219,7 @@ const getHeadshot = (playerId: string, espnId?: string) => {
                 <ul class="recent-list" id={year === currentYear ? 'appliedList' : undefined}>
                   {yearContracts.map(d => {
                     const pInfo = playerLookup[d.playerId];
-                    const headshot = pInfo ? getHeadshot(d.playerId, pInfo.espnId) : undefined;
+                    const headshot = managePlayerMap.get(d.playerId)?.headshot;
                     const teamIcon = teamIconMap.get(d.franchiseId);
                     const teamAbbrev = teamNameMap.get(d.franchiseId);
                     const typeLabel = declarationTypeLabels[d.type] || d.type;

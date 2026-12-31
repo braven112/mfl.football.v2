@@ -16,8 +16,6 @@
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import DraftNav from '../draft-nav/DraftNav.astro';
 import { getCurrentLeagueYear } from '../../../utils/league-year';
-import { getPlayerHeadshot } from '../../../constants/roster-constants';
-import espnCollegeIds from '../../../../data/theleague/espn-college-ids.json';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
 import { loadLeagueData } from '../../../utils/league-data';
 import { getLeagueBySlug } from '../../../config/leagues';
@@ -86,16 +84,12 @@ const formatName = (mflName: string): string => {
   return parts.length === 2 ? `${parts[1]} ${parts[0]}` : mflName;
 };
 
-const espnCollegeMap = (espnCollegeIds as any)?.players || {};
-
-const playerMap = new Map<string, { name: string; position: string; nflTeam: string; headshot: string }>();
+const playerMap = new Map<string, { name: string; position: string; nflTeam: string }>();
 for (const p of playerArray) {
-  const espnId = p.espn_id || espnCollegeMap[p.id]?.espnCollegeId || '';
   playerMap.set(p.id, {
     name: formatName(p.name || ''),
     position: normPos(p.position || ''),
     nflTeam: (p.team || '').toUpperCase(),
-    headshot: getPlayerHeadshot(p.id, espnId),
   });
 }
 

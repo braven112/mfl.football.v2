@@ -886,12 +886,8 @@ function thmRenderAssetList(container: HTMLElement, assets: any[]) {
     if (asset.type === 'player') {
       // Use player lockup pattern (headshot + team logo + position)
       // buildPlayerCellHTML escapes all data internally via its own esc() function
-      const headshot = asset.espnId
-        ? `https://a.espncdn.com/i/headshots/nfl/players/full/${asset.espnId}.png`
-        : undefined;
       const safeHtml = buildPlayerCellHTML({
         name: thmDisplayName(asset.label),
-        headshot,
         position: asset.position,
         nflTeam: asset.nflTeam,
         size: 'compact',

@@ -12,7 +12,6 @@
  */
 
 import type { DraftRoomPlayer } from '../types/draft-room';
-import { getPlayerHeadshot, getCollegeHeadshot } from '../constants/roster-constants';
 import { getPlayerMap, preloadPlayerIdentity } from './player-map';
 import {
   enrichDraftPlayers,
@@ -21,7 +20,7 @@ import {
   type AdpSource,
 } from './draft-player-enrichment';
 import { getLeagueBySlug } from '../config/leagues';
-import { isLeagueDataLoaded, leagueFeedPath, onLeagueDataChange, preloadLeagueData, readLeagueDataSync } from './league-data';
+import { leagueFeedPath, preloadLeagueData, readLeagueDataSync } from './league-data';
 
 /**
  * Franchise IDs authorized to see licensed RSP (Rookie Scouting Portfolio) data.
@@ -88,21 +87,7 @@ function formatName(mflName: string): string {
 // League data, read through src/utils/league-data.ts (the store, in
 // production); callers await {@link preloadDraftPlayers} first.
 const theleagueDataPath = () => getLeagueBySlug('theleague')!.dataPath;
-const collegeIdsPath = () => `${theleagueDataPath()}/espn-college-ids.json`;
 const playersPath = (leagueYear: number) => leagueFeedPath(theleagueDataPath(), leagueYear, 'players.json');
-
-let collegeMapCache: Record<string, { espnCollegeId?: string }> | null = null;
-// A data sync moved the live pointer: drop what was built from the old data.
-onLeagueDataChange(() => {
-  collegeMapCache = null;
-});
-function loadCollegeMap(): Record<string, { espnCollegeId?: string }> {
-  if (collegeMapCache) return collegeMapCache;
-  const raw = readLeagueDataSync<any>(collegeIdsPath());
-  const map = raw?.players || {};
-  if (isLeagueDataLoaded(collegeIdsPath())) collegeMapCache = map;
-  return map;
-}
 
 function loadRawPlayers(leagueYear: number): any[] {
   const raw = readLeagueDataSync<any>(playersPath(leagueYear));
@@ -123,7 +108,7 @@ export async function preloadDraftPlayers(
   const includeRsp =
     !!viewerFranchiseId && viewerLeagueSlug === RSP_LICENSED_LEAGUE && RSP_AUTHORIZED_FRANCHISES.has(viewerFranchiseId);
   await Promise.all([
-    preloadLeagueData([collegeIdsPath(), playersPath(leagueYear)]),
+    preloadLeagueData([playersPath(leagueYear)]),
     preloadPlayerIdentity([leagueYear]),
     enrich ? preloadDraftPlayerEnrichment(leagueYear, { includeRsp, adpSource }) : null,
   ]);
@@ -149,7 +134,6 @@ export function buildDraftPlayers(
     RSP_AUTHORIZED_FRANCHISES.has(viewerFranchiseId);
   const leagueYearStr = String(leagueYear);
   const identityMap = getPlayerMap(leagueYear);
-  const collegeMap = loadCollegeMap();
   const rawPlayers = loadRawPlayers(leagueYear);
 
   // Pre-filter to draftable positions and (optionally) rookies before mapping.
@@ -166,21 +150,6 @@ export function buildDraftPlayers(
   const players: DraftRoomPlayer[] = filtered.map((p: any) => {
     const identity = identityMap.get(p.id);
 
-    let headshot: string;
-    if (identity) {
-      headshot = identity.headshot;
-    } else {
-      const nflEspnId = p.espn_id || '';
-      const collegeEspnId = collegeMap[p.id]?.espnCollegeId || '';
-      if (nflEspnId) {
-        headshot = getPlayerHeadshot(p.id, nflEspnId);
-      } else if (collegeEspnId) {
-        headshot = getCollegeHeadshot(collegeEspnId);
-      } else {
-        headshot = getPlayerHeadshot(p.id);
-      }
-    }
-
     const ageNum = p.age ? parseInt(p.age, 10) : undefined;
     const draftYearNum = p.draft_year ? parseInt(p.draft_year, 10) : undefined;
 
@@ -189,12 +158,10 @@ export function buildDraftPlayers(
       name: identity?.name ?? formatName(p.name || ''),
       position: identity?.position ?? normPos(p.position || ''),
       nflTeam: identity?.nflTeam ?? (p.team || '').toUpperCase(),
-      headshot,
+      headshot: identity?.headshot ?? '',
       isRookie: p.status === 'R' || p.draft_year === leagueYearStr,
       mflId: p.id,
-      espnId:
-        identity?.espnId ??
-        (p.espn_id || collegeMap[p.id]?.espnCollegeId || undefined),
+      espnId: identity?.espnId ?? undefined,
       age: Number.isFinite(ageNum) ? ageNum : undefined,
       college: p.college || undefined,
       draftYear: Number.isFinite(draftYearNum) ? draftYearNum : undefined,
