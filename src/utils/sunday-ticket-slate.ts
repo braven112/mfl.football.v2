@@ -206,7 +206,7 @@ export interface BroadcastLookup {
   broadcast?: string;
 }
 
-// One reader for `nflSchedule.json`, shared with the Schefter article scripts
+// One reader for the NFL schedule feeds, shared with the Schefter article scripts
 // (node, no TypeScript), which name each fantasy game's key NFL game from it.
 export { selectWeekMatchups } from './nfl-week-games.mjs';
 

@@ -412,7 +412,8 @@ which is exactly why the split exists — verify parsing offline against
   have meant the starter/bench split and the one-element-list collapse each
   living in two places. Don't re-inline it.
 - **Sunday Ticket runs the slate on the LEAGUE year and every live call on the
-  SEASON year.** The board's games come from `nflSchedule.json` in the
+  SEASON year.** The board's games come from `nflSchedule-full.json` (never the
+  current-week `nflSchedule.json`, which lags a new week by up to a day) in the
   league-year feed folder, but live scoring is results-shaped, so it takes
   `getCurrentSeasonYear()`. Between Feb 14 and Labor Day the two differ and the
   league year names a season MFL is not scoring. The live layer is additionally
