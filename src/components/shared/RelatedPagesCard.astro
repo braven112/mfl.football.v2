@@ -18,29 +18,39 @@ interface Props {
 }
 
 const { hostPath, leagueSlug } = Astro.props;
-const spot = relatedPagesFor(hostPath, leagueSlug, Astro.locals.hideLeaguePrefix ?? false);
+const spot = relatedPagesFor(hostPath, leagueSlug, Astro.locals.hideLeaguePrefix ?? false, Astro.url.searchParams.get('view'));
 const headingId = `related-${hostPath.replace(/[^a-z0-9]+/gi, '-')}`;
 ---
 
 {spot && (
   <section class="rpc" aria-labelledby={headingId} data-track-via="related">
     <h2 class="rpc__heading" id={headingId}>{spot.heading}</h2>
-    <div class="rpc__grid">
-      {spot.pages.map((p) => (
-        <a class="rpc__item" href={p.href}>
-          <span class="rpc__icon" aria-hidden="true">
-            <svg width="28" height="28"><use href={`${spriteUrl}#icon-${p.icon}`} /></svg>
-          </span>
-          <span class="rpc__body">
-            <span class="rpc__title">{p.title}</span>
-            <span class="rpc__blurb">{p.blurb}</span>
-            <span class="rpc__cta">{p.cta} <span aria-hidden="true">→</span></span>
-          </span>
-        </a>
-      ))}
-    </div>
+    {spot.pages.map((p) => (
+      <a class="rpc__item" href={p.href}>
+        <svg class="rpc__icon" width="22" height="22" aria-hidden="true"><use href={`${spriteUrl}#icon-${p.icon}`} /></svg>
+        <span class="rpc__body">
+          <span class="rpc__title">{p.title}</span>
+          <span class="rpc__blurb">{p.blurb}</span>
+        </span>
+        <span class="rpc__arrow" aria-hidden="true">→</span>
+      </a>
+    ))}
   </section>
 )}
+
+<script>
+  // Another view of the page being read keeps the team (and year) on screen,
+  // which the roster pages change in the address without a reload.
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest<HTMLAnchorElement>('.rpc__item');
+    if (!link || link.pathname !== location.pathname) return;
+    const url = new URL(link.href);
+    new URLSearchParams(location.search).forEach((value, key) => {
+      if (key !== 'view' && !url.searchParams.has(key)) url.searchParams.set(key, value);
+    });
+    link.href = url.href;
+  }, { capture: true });
+</script>
 
 <style>
   .rpc {
@@ -53,7 +63,7 @@ const headingId = `related-${hostPath.replace(/[^a-z0-9]+/gi, '-')}`;
   }
 
   .rpc__heading {
-    margin: 0 0 0.875rem;
+    margin: 0 0 0.25rem;
     font-size: var(--font-size-xs);
     font-weight: 700;
     text-transform: uppercase;
@@ -61,41 +71,37 @@ const headingId = `related-${hostPath.replace(/[^a-z0-9]+/gi, '-')}`;
     color: var(--color-gray-700);
   }
 
-  .rpc__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-    gap: 0.75rem;
-  }
-
   .rpc__item {
     display: flex;
+    align-items: center;
     gap: 0.875rem;
-    padding: 1rem;
-    border-radius: var(--radius-md);
-    background: var(--color-gray-50);
+    padding: 0.75rem 0;
     text-decoration: none;
-    transition: background var(--transition-fast);
+  }
+
+  .rpc__item + .rpc__item {
+    border-top: 1px solid var(--content-border);
   }
 
   .rpc__item:hover,
   .rpc__item:focus-visible {
-    background: var(--color-gray-100);
     text-decoration: none;
+  }
+
+  .rpc__item:hover .rpc__title {
+    color: var(--color-primary);
   }
 
   .rpc__icon {
     flex-shrink: 0;
     color: var(--color-primary);
-  }
-
-  .rpc__icon svg {
     fill: currentColor;
   }
 
   .rpc__body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
+    display: grid;
+    flex: 1;
+    gap: 0.125rem;
     min-width: 0;
   }
 
@@ -111,10 +117,7 @@ const headingId = `related-${hostPath.replace(/[^a-z0-9]+/gi, '-')}`;
     line-height: 1.45;
   }
 
-  .rpc__cta {
-    margin-top: 0.25rem;
-    font-size: var(--font-size-xs);
-    font-weight: 600;
-    color: var(--color-primary);
+  .rpc__arrow {
+    color: var(--color-gray-500);
   }
 </style>
