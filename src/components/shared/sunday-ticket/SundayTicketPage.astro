@@ -182,7 +182,7 @@ const clockLabel = zoneSummary(prefs, officialClock);
 {
   const registeredOn = boardLeagues.filter((l) => l.registered && enabledIds.has(l.id));
   await Promise.all([
-    preloadLeagueFeeds(pageLeague, leagueYear, ['projectedScores.json', 'nflSchedule.json']),
+    preloadLeagueFeeds(pageLeague, leagueYear, ['projectedScores.json', 'nflSchedule-full.json']),
     ...registeredOn.map((l) => {
       const year = getLeagueYearForSlug(l.registered!.slug, now);
       return Promise.all([
@@ -297,7 +297,10 @@ if (!personalized) {
 }
 
 // ── The slate ───────────────────────────────────────────────────────────
-const scheduleFeed = readLeagueFeed(pageLeague, leagueYear, 'nflSchedule.json');
+// The full season, never the current-week file: that one refreshes once a day, so
+// it still holds LAST week for up to a day after MFL turns the week, and the
+// board read "no games" on the Thursday a week opened.
+const scheduleFeed = readLeagueFeed(pageLeague, leagueYear, 'nflSchedule-full.json');
 const broadcasts = await broadcastsPromise;
 const games = buildSlateGames(selectWeekMatchups(scheduleFeed, week), broadcasts);
 

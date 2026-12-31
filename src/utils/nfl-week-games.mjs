@@ -3,7 +3,7 @@
  *
  * Plain JS so the Schefter article scripts (node, no TypeScript) and the
  * Sunday Ticket board (`sunday-ticket-slate.ts`, which re-exports
- * `selectWeekMatchups`) read the committed `nflSchedule.json` through ONE
+ * `selectWeekMatchups`) read the committed NFL schedule feeds through ONE
  * reader. The board ranks a week's NFL games by the projected points of the
  * players a viewer has in them; `keyNflGame` asks the same question for the
  * two teams of one fantasy matchup (owner's call, Nov 2026: the Saturday
@@ -16,7 +16,7 @@ function asArray(value) {
 }
 
 /**
- * Pick one week's matchups out of the committed `nflSchedule.json`, which
+ * Pick one week's matchups out of a committed NFL schedule feed, which
  * has TWO shapes: a live in-season feed carries only the current week under
  * `nflSchedule.matchup`, a synced/completed season only the full archive
  * under `fullNflSchedule.nflSchedule[week - 1].matchup`. The live shape may

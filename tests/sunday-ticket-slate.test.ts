@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import {
   buildSlateGames,
@@ -258,5 +259,13 @@ describe('formatKickoffZones — the viewer\'s own clocks', () => {
       contributions: [], personalized: false,
     });
     expect(slate.windows.map((w) => [w.window, w.kickoff])).toEqual([['early', sunSep20_1pmET], ['late', sunSep20_1pmET + 3 * 3600 + 5 * 60]]);
+  });
+});
+
+describe('the board reads the whole season', () => {
+  it('never takes its games from the current-week file, which lags a new week by up to a day', () => {
+    const page = readFileSync('src/components/shared/sunday-ticket/SundayTicketPage.astro', 'utf8');
+    expect(page).toContain("'nflSchedule-full.json'");
+    expect(page).not.toContain("'nflSchedule.json'");
   });
 });
