@@ -78,10 +78,14 @@ export const HISTORY_AND_REPORTER_CHECKOUT_URL: string | null = null;
 
 /**
  * Ask the History and the AI Beat Reporter for a custom-site league that steps
- * down instead of renewing, per PLAYER POOL per year (Brandon, 2026-12-31).
- * Not the public two-for-one above, which is for new leagues.
+ * down instead of renewing, per PLAYER POOL per year: the regular price of
+ * both products (Brandon, 2026-12-31). The two-for-one sale above doesn't
+ * apply, see BUNDLE_SALE_TERMS.
  */
-export const STEP_DOWN_PRICE_YEAR = 79;
+export const STEP_DOWN_PRICE_YEAR = HISTORY_PRICE_YEAR + BEAT_REPORTER_PRICE_YEAR;
+
+/** Who the two-for-one is for, wherever the sale is offered (Brandon, 2026-12-31). */
+export const BUNDLE_SALE_TERMS = 'The sale is for leagues that have never had a custom site with us.';
 
 /** Installments cost this much more than paying the year up front. */
 export const INSTALLMENT_PREMIUM = 0.2;
