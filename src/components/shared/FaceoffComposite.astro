@@ -50,9 +50,12 @@ export interface Props {
    *  full panel height and bury the crest behind it. */
   size?: 'hero' | 'card' | 'banner';
   ariaLabel?: string;
+  /** What the two players are doing in the middle: playing each other, or
+   *  changing teams (the trade deadline). */
+  mark?: 'vs' | 'swap';
 }
 
-const { away, home, size = 'hero', ariaLabel } = Astro.props;
+const { away, home, size = 'hero', ariaLabel, mark = 'vs' } = Astro.props;
 
 // A `hero` faceoff is above the fold and should paint immediately; a `card`
 // faceoff renders many-to-a-grid (the matchup-preview slate is 6 games × 2
@@ -86,7 +89,13 @@ const h = panelOf(home);
     </span>
   </div>
 
-  <span class="foc__vs" aria-hidden="true">VS</span>
+  <span class="foc__vs" aria-hidden="true">
+    {mark === 'swap' ? (
+      <svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4 4-4-4 4-4" />
+      </svg>
+    ) : 'VS'}
+  </span>
 
   <div class="foc__panel foc__panel--home" style={`background: ${h.gradient};`}>
     <span class="foc__glow" style={`background: radial-gradient(circle, ${h.glow} 0%, transparent 65%);`} aria-hidden="true"></span>
@@ -297,6 +306,22 @@ const h = panelOf(home);
     padding-right: 0.6rem;
   }
 
+  /* Hero scale: the name gets its own strip UNDER the photo. Laid over the
+     cutout it ran straight across the player's face on a phone. */
+  .foc--hero .foc__panel {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-top: 2.1rem;
+  }
+
+  .foc--hero .foc__player {
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+    background: rgba(6, 9, 13, 0.78);
+  }
+
   .foc__player--right {
     align-items: flex-end;
     text-align: right;
@@ -377,7 +402,7 @@ const h = panelOf(home);
     }
 
     .foc--hero .foc__cutout {
-      width: 130px;
+      width: min(100%, 210px);
     }
 
     /* A portrait phone is the one place the banner's panels are narrower than

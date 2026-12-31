@@ -55,12 +55,37 @@ html.dark {
   border: 2px solid var(--tdhero-accent);
   border-radius: var(--tdhero-radius);
   box-shadow: var(--box-shadow-lg, 0 10px 28px rgba(15, 30, 46, 0.4));
-  padding: 2rem 2.5rem;
   min-height: 180px;
   display: flex;
+}
+
+.tdhero__body {
+  flex: 1;
+  min-width: 0;
+  padding: 2rem 2.5rem;
+  display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 0.75rem;
   align-items: flex-start;
+}
+
+/* Two players on the block, beside the countdown; on a phone, above it. */
+.tdhero__art {
+  order: 1;
+  flex: 1.15;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.tdhero__art astro-slot,
+.tdhero__art astro-static-slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+/* No pair on the block: the slot is there but empty. */
+.tdhero__art:not(:has(.foc)) {
+  display: none;
 }
 
 /* Corner accent glow wash (matches EventHeroShell). */
@@ -203,7 +228,17 @@ html.dark {
 /* ── Responsive ── */
 @media (max-width: 640px) {
   .tdhero {
-    padding: 1.25rem 1.5rem;
+    flex-direction: column;
+  }
+
+  .tdhero__art {
+    order: 0;
+    flex: none;
+  }
+
+  .tdhero__body {
+    padding: 1.1rem 1.25rem 1.35rem;
+    gap: 0.5rem;
   }
 
   .tdhero__digit {

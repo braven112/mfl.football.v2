@@ -1,0 +1,56 @@
+---
+/**
+ * TradeDeadlineArt — the picture on the trade deadline hero: two players who
+ * are really on the trade block, from two teams that can trade with each
+ * other, with the swap arrows between them. A signed-in owner with a player on
+ * the block sees his own on the left.
+ *
+ * Renders nothing when the league has no such pair; the countdown card stands
+ * on its own.
+ */
+import { getLeagueConfigStructure, getLeagueTeamConfigs } from '../../utils/league-team-brands';
+import type { CanonicalLeagueSlug } from '../../config/leagues';
+import { getLeagueBySlug } from '../../config/leagues';
+import { getLeagueYearForSlug } from '../../utils/league-year';
+import { getPlayerMap } from '../../utils/player-map';
+import { castTradeBlockPair } from '../../utils/hero-casting';
+import { getAdpRankedIds, getTradeBaitCandidates, HERO_CASTING_FEEDS, preloadOffseasonHeroData } from '../../utils/offseason-hero-data';
+import { resolveDarkSurfaceCrest } from '../../utils/dark-surface-crest';
+import { rosterPools } from '../../utils/rosters/roster-pools';
+import { chooseTeamName } from '../../utils/team-names';
+import FaceoffComposite from './FaceoffComposite.astro';
+
+interface Props {
+  league: CanonicalLeagueSlug;
+  /** The hero's clock, so ?testDate= reads the right league year. */
+  referenceDate: Date;
+  /** The signed-in owner's franchise in this league. */
+  viewerFranchiseId?: string;
+  /** Set where the league config keeps its conferences and divisions. */
+  config?: any;
+}
+
+const { league, referenceDate, viewerFranchiseId, config } = Astro.props;
+const year = getLeagueYearForSlug(league, referenceDate);
+const teams = new Map(getLeagueTeamConfigs(league).map((t) => [String(t.franchiseId), t]));
+const pools = getLeagueConfigStructure(league) ? rosterPools(config?.conferences, config?.divisions) : null;
+
+await preloadOffseasonHeroData(league, [year], HERO_CASTING_FEEDS);
+const pair = castTradeBlockPair(getTradeBaitCandidates(year, league), getPlayerMap(year), getAdpRankedIds(year, league), {
+  viewerFranchiseId,
+  poolOf: (id) => pools?.poolOf(teams.get(id)) ?? '',
+});
+
+const side = ({ model, franchiseId }: NonNullable<typeof pair>[number]) => {
+  const team = teams.get(franchiseId);
+  const crest = team ? resolveDarkSurfaceCrest(team, getLeagueBySlug(league)!.navSlug) : null;
+  return {
+    model,
+    chip: team ? chooseTeamName({ fullName: team.name, nameMedium: team.nameMedium, nameShort: team.nameShort, abbrev: team.abbrev }, 'short') : 'On the block',
+    watermark: crest?.src || undefined,
+    watermarkFilter: crest?.filter,
+  };
+};
+---
+
+{pair && <FaceoffComposite away={side(pair[0])} home={side(pair[1])} mark="swap" />}

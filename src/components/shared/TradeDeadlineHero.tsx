@@ -15,7 +15,7 @@
  * disagree.
  */
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, type ReactNode } from 'react';
 
 interface TradeDeadlineHeroProps {
   /** The instant trading closes, ISO with its PT offset (TheLeague: 8:45 PM PT). */
@@ -39,6 +39,8 @@ interface TradeDeadlineHeroProps {
    * bug for the next league; a required prop makes omitting it a type error.
    */
   tradeBuilderHref: string;
+  /** The picture over the countdown — `TradeDeadlineArt`, from the caller. */
+  children?: ReactNode;
 }
 
 /**
@@ -83,7 +85,7 @@ function formatCountdown(ms: number | null): { hours: string; minutes: string; s
   return { hours, minutes, seconds };
 }
 
-export default function TradeDeadlineHero({ deadlineMidnightPT, deadlineLabel = 'midnight PT', referenceNowISO, tradeBuilderHref }: TradeDeadlineHeroProps) {
+export default function TradeDeadlineHero({ deadlineMidnightPT, deadlineLabel = 'midnight PT', referenceNowISO, tradeBuilderHref, children }: TradeDeadlineHeroProps) {
   const remaining = useCountdown(deadlineMidnightPT, referenceNowISO);
   // Pre-mount (remaining === null) renders the not-expired layout with
   // placeholder digits — identical on server and client, so hydration is stable.
@@ -102,16 +104,18 @@ export default function TradeDeadlineHero({ deadlineMidnightPT, deadlineLabel = 
 
   return (
     <div className="tdhero" aria-label="Trade deadline countdown">
+      {children && <div className="tdhero__art">{children}</div>}
+      <div className="tdhero__body">
       <div className="tdhero__header">
         <span className="tdhero__eyebrow">
           {!isExpired && !prefersReducedMotion && (
             <span className="tdhero__pulse" aria-hidden="true" />
           )}
-          Trade Deadline — Today
+          Trade deadline day
         </span>
       </div>
 
-      <h3 className="tdhero__title">Trade Deadline</h3>
+      <h3 className="tdhero__title">Last call for trades</h3>
 
       {!isExpired && (
         <div className="tdhero__countdown" aria-live="polite" aria-atomic="true">
@@ -153,6 +157,7 @@ export default function TradeDeadlineHero({ deadlineMidnightPT, deadlineLabel = 
           Open Trade Builder
         </a>
       )}
+      </div>
     </div>
   );
 }

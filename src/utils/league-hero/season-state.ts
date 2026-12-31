@@ -75,7 +75,7 @@ export function toSeasonHeroState(
       return { phase: state.phase, priority: state.priority, metadata: base, fallbackHero: state.content };
     case 'event':
       if (state.resolvedBy === 'scheduleReleaseTease') {
-        return { phase: 'schedule-release', priority: state.priority, metadata: base, fallbackHero: state.content };
+        return { phase: 'schedule-release', priority: state.priority, metadata: base, fallbackHero: state.content, calendarView: state.view };
       }
       return fallbackState(state, base);
     case 'calendar-event':

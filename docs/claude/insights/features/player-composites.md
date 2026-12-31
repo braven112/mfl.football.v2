@@ -101,6 +101,13 @@ per player.
 - Bug-fix rollups and screenshot-less entries → no player, league logo
   silhouette (`.fch__logo-art` / `.fch__shot-logo`, light/dark asset pair).
 
+- **Never write across a face** (Brandon, 2026-12-31: cut-off heads and names
+  over faces are "unappealing"). A name sits in its own strip UNDER the cutout;
+  a phone shows the whole head at full strength, never a 40% ghost behind the
+  copy. `tests/hero-trade-block-pair.test.ts`. The trade deadline hero shows two
+  players who are really on the block, from teams that can trade
+  (`TradeDeadlineArt`).
+
 <!-- /CURATED-HEAD -->
 
 ## Shipped Use Cases

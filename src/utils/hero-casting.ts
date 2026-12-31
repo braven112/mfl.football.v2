@@ -585,6 +585,45 @@ export function castRosterModel(
   return pick ? toModel(players.get(pick.playerId)!, descriptor) : null;
 }
 
+/**
+ * Two players on the trade block whose teams can trade with each other, for
+ * trade deadline day: the best-ranked one, then the best-ranked one from
+ * another franchise in the same player pool. A signed-in owner's own player on
+ * the block goes first. Null when the block has no such pair.
+ */
+export function castTradeBlockPair(
+  candidates: RosterCastCandidate[],
+  players: Map<string, PlayerIdentity>,
+  rankedIds: string[],
+  { viewerFranchiseId, poolOf = () => '' }: { viewerFranchiseId?: string; poolOf?: (franchiseId: string) => string } = {},
+): [{ model: HeroModel; franchiseId: string }, { model: HeroModel; franchiseId: string }] | null {
+  const rankOf = new Map(rankedIds.map((id, i) => [id, i]));
+  const rank = (id: string) => rankOf.get(id) ?? Infinity;
+  const block = candidates
+    .filter((c) => {
+      const p = players.get(c.playerId);
+      return !!p && isCompositable(p);
+    })
+    .flatMap((c) => (c.franchiseIds?.length ? c.franchiseIds : [c.franchiseId]).map((franchiseId) => ({ playerId: c.playerId, franchiseId })))
+    .sort((a, b) => {
+      const byRank = rank(a.playerId) - rank(b.playerId);
+      return byRank || a.playerId.localeCompare(b.playerId) || a.franchiseId.localeCompare(b.franchiseId);
+    });
+  const own = block.filter((c) => c.franchiseId === viewerFranchiseId);
+  const viewerPool = viewerFranchiseId ? poolOf(viewerFranchiseId) : '';
+  const inPool = viewerPool ? block.filter((c) => poolOf(c.franchiseId) === viewerPool) : block;
+  for (const first of [...own, ...inPool]) {
+    const second = block.find(
+      (c) => c.franchiseId !== first.franchiseId && c.playerId !== first.playerId && poolOf(c.franchiseId) === poolOf(first.franchiseId),
+    );
+    if (second) {
+      const cast = (c: typeof first) => ({ model: toModel(players.get(c.playerId)!, 'On the Block'), franchiseId: c.franchiseId });
+      return [cast(first), cast(second)];
+    }
+  }
+  return null;
+}
+
 /** A composite panel model that remembers which franchise tagged the player. */
 export interface PanelModel extends HeroModel {
   /** League franchise that filed the tag — resolved to a crest + chip by the hero. */
