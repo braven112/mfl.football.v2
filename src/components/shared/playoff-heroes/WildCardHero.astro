@@ -75,7 +75,7 @@ const teamCount = view.games.length * 2;
                 <span class="pwc__nums">
                   {t.proj > 0 && <span class="pwc__proj">{t.proj.toFixed(1)}</span>}
                   {pairOf(g.teams.map((x) => x.franchiseId)) && (
-                    <span data-win-team={t.franchiseId} class={`pwc__win${winOf(t.franchiseId)! >= 0.5 ? ' pwc__win--fav' : ''}`} title="Chance to win this game">{pairOf(g.teams.map((x) => x.franchiseId))![ti]}</span>
+                    <span data-win-team={t.franchiseId} data-win-fav="pwc__win--fav" class={`pwc__win${winOf(t.franchiseId)! >= 0.5 ? ' pwc__win--fav' : ''}`} title="Chance to win this game">{pairOf(g.teams.map((x) => x.franchiseId))![ti]}</span>
                   )}
                 </span>
               </div>

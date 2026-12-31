@@ -115,7 +115,7 @@ function formatRecord(wlt: string): string {
               <span class="afl-playoffs-hero__name">{home.name}</span>
               <span class="afl-playoffs-hero__record">{formatRecord(home.record)}</span>
               {pairOf(home.franchiseId, away.franchiseId) && (
-                <span class:list={['afl-playoffs-hero__win', { 'afl-playoffs-hero__win--fav': winOf(home.franchiseId)! >= 0.5 }]} title="Chance to win this game">{pairOf(home.franchiseId, away.franchiseId)![0]}</span>
+                <span data-win-team={home.franchiseId} data-win-fav="afl-playoffs-hero__win--fav" class:list={['afl-playoffs-hero__win', { 'afl-playoffs-hero__win--fav': winOf(home.franchiseId)! >= 0.5 }]} title="Chance to win this game">{pairOf(home.franchiseId, away.franchiseId)![0]}</span>
               )}
             </div>
             <div class="afl-playoffs-hero__vs" aria-hidden="true">vs</div>
@@ -125,7 +125,7 @@ function formatRecord(wlt: string): string {
               <span class="afl-playoffs-hero__name">{away.name}</span>
               <span class="afl-playoffs-hero__record">{formatRecord(away.record)}</span>
               {pairOf(home.franchiseId, away.franchiseId) && (
-                <span class:list={['afl-playoffs-hero__win', { 'afl-playoffs-hero__win--fav': winOf(away.franchiseId)! >= 0.5 }]} title="Chance to win this game">{pairOf(home.franchiseId, away.franchiseId)![1]}</span>
+                <span data-win-team={away.franchiseId} data-win-fav="afl-playoffs-hero__win--fav" class:list={['afl-playoffs-hero__win', { 'afl-playoffs-hero__win--fav': winOf(away.franchiseId)! >= 0.5 }]} title="Chance to win this game">{pairOf(home.franchiseId, away.franchiseId)![1]}</span>
               )}
             </div>
           </article>
@@ -137,7 +137,7 @@ function formatRecord(wlt: string): string {
   {Object.keys(odds?.win ?? {}).length > 0 && <p class="afl-playoffs-hero__key">Record · chance to win this game</p>}
   {odds?.title && (
     <div class="afl-playoffs-hero__odds">
-      <PlayoffHeroOddsStrip rows={odds.title.rows} myTeamId={userFranchiseId} href="/afl-fantasy/playoffs" />
+      <PlayoffHeroOddsStrip bracketId={odds.title.bracketId} rows={odds.title.rows} myTeamId={userFranchiseId} href="/afl-fantasy/playoffs" />
     </div>
   )}
 

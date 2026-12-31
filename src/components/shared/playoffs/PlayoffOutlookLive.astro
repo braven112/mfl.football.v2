@@ -38,7 +38,9 @@ const { spec, leagueId, year } = Astro.props;
     const win = winByTeam(spec, outlook);
     document.querySelectorAll<HTMLElement>('[data-win-team]').forEach((node) => {
       const p = win[node.dataset.winTeam ?? ''];
-      if (p !== undefined) node.textContent = formatOdds(p);
+      if (p === undefined) return;
+      node.textContent = formatOdds(p);
+      if (node.dataset.winFav) node.classList.toggle(node.dataset.winFav, p >= 0.5);
     });
     for (const [key, game] of Object.entries(outlook.games)) {
       if (game.homeWin === null) continue;
