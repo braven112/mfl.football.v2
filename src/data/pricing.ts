@@ -76,6 +76,13 @@ export function bundleSaleEndLabel(): string {
  */
 export const HISTORY_AND_REPORTER_CHECKOUT_URL: string | null = null;
 
+/**
+ * Ask the History and the AI Beat Reporter for a custom-site league that steps
+ * down instead of renewing, per PLAYER POOL per year (Brandon, 2026-12-31).
+ * Not the public two-for-one above, which is for new leagues.
+ */
+export const STEP_DOWN_PRICE_YEAR = 79;
+
 /** Installments cost this much more than paying the year up front. */
 export const INSTALLMENT_PREMIUM = 0.2;
 export const INSTALLMENT_COUNT = 4;

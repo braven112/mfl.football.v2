@@ -10,6 +10,8 @@
  * The League is the example, plus the pages built for Archie’s, never the AFL (Brandon, 2026-12-08 and 2026-12-30). `path`
  * is the page's path inside that league, resolved per host by the page.
  */
+import { dollars, STEP_DOWN_PRICE_YEAR } from './pricing';
+
 export interface SiteVideo {
 	/** File name under /assets/what-you-get/, for both the .mp4 and its .webp poster. */
 	file: string;
@@ -225,14 +227,24 @@ export const COMMISSIONER_TOOLS = [
 
 /** What happens when a league doesn't renew (Brandon, 2026-12-31). */
 export const NOT_RENEWING: Array<{ title: string; body: string; links?: Array<{ href: string; label: string }> }> = [
-	{ title: 'What you keep', body: 'Your league, your owners and your league history all stay on MFL, where they’ve always been. The team logos your owners made are theirs. You’d go back to paying MFL for the league yourself.' },
-	{ title: 'What turns off', body: 'The custom site and its web address, the AI and its articles, live scoring and the other custom pages, alerts and reminders, commissioner tools, new skins and support.' },
 	{
-		title: 'The middle option',
-		body: 'Keep the two best parts and play on your league’s MFL site. The AI Beat Reporter posts right on your MFL home page, with a link there to Ask the History.',
+		title: 'You get 30 days’ notice',
+		body: 'Nothing goes dark overnight. We tell you 30 days before the custom site turns off. Come back within a year and there’s no second setup fee.',
+	},
+	{
+		title: 'What you keep',
+		body: 'Your league, your owners and the history MFL stores all stay on MFL. The team logos your owners made are theirs. You’d go back to paying MFL for the league yourself. If we run your league across several MFL leagues, the combined history ends and each league keeps only its own.',
+	},
+	{
+		title: 'What turns off',
+		body: 'The custom site and its web address, live scoring, trade tools, your custom rules and pages, alerts and reminders, the AI and its articles, commissioner tools, new skins and support.',
+	},
+	{
+		title: `Or step down for ${dollars(STEP_DOWN_PRICE_YEAR)} a year`,
+		body: 'The custom site still turns off, but you keep the AI Beat Reporter posting on your MFL home page, with a link there to Ask the History. The price is per player pool, so a deluxe league with two pools pays for two.',
 		links: [
-			{ href: '/ask-the-history', label: 'Ask the History' },
 			{ href: '/ai-beat-reporter', label: 'AI Beat Reporter' },
+			{ href: '/ask-the-history', label: 'Ask the History' },
 		],
 	},
 ];
