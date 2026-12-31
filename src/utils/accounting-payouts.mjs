@@ -212,11 +212,14 @@ function indexLedger(existingRecords) {
  *
  * `insteadOf` lists descriptions this franchise can only hold INSTEAD of this
  * one (another place in the same competition). A record under any of them is a
- * conflict: paying this line too would pay the franchise twice.
+ * conflict: paying this line too would pay the franchise twice. Records that
+ * net to zero there were offset by hand (MFL has no delete) and don't count.
  */
 function buildLine({ prize, franchiseId, amount, description, ledgerIndex, detail, insteadOf = [] }) {
   const recordsFor = (text) => ledgerIndex.get(`${franchiseId}|${text.trim().toLowerCase()}`) ?? [];
-  const elsewhere = insteadOf.filter((text) => text !== description).flatMap(recordsFor);
+  const otherPlaces = insteadOf.filter((text) => text !== description).flatMap(recordsFor);
+  const stillPaid = toCents(otherPlaces.reduce((sum, record) => sum + Number(record.amount), 0)) !== 0;
+  const elsewhere = stillPaid ? otherPlaces : [];
   const matches = [...recordsFor(description), ...elsewhere];
   const exact =
     !elsewhere.length && matches.find((record) => toCents(record.amount) === toCents(amount));

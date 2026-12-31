@@ -334,6 +334,14 @@ describe('Premier League / D-League prize ties', () => {
     expect(premier(old).find((l: any) => l.franchiseId === '0015')!.status).toBe('conflict');
   });
 
+  it('clears once the wrong payment is offset by hand and the right one is there', () => {
+    const wrong = { franchiseId: '0015', description: '2021 Premier League 4th' };
+    const offset = [{ ...wrong, amount: 50 }, { ...wrong, amount: -50 }];
+    const line = (records: any[]) => premier(records).find((l: any) => l.franchiseId === '0015')!.status;
+    expect(line(offset)).toBe('payable');
+    expect(line([...offset, { franchiseId: '0015', amount: 75, description: '2021 Premier League 3rd' }])).toBe('already-paid');
+  });
+
   it('sees its own split shares as already paid on a re-run', () => {
     const paid = premier().map(({ franchiseId, amount, description }: any) => ({ franchiseId, amount, description }));
     expect(premier(paid).every((l: any) => l.status === 'already-paid')).toBe(true);
