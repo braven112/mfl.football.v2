@@ -34,7 +34,7 @@ export function styleBlocks(file, src) {
   const markup = src
     .replace(/^---\n[\s\S]*?\n---/, blank)
     .replace(/<!--[\s\S]*?-->/g, blank)
-    .replace(/<script\b[\s\S]*?<\/script>/g, blank);
+    .replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, blank);
   return [...markup.matchAll(/(^[ \t]*<style\b(?:[^>]*[^/>])?>)([\s\S]*?)<\/style>/gm)].map((m) => blank(markup.slice(0, m.index + m[1].length)) + m[2]);
 }
 
