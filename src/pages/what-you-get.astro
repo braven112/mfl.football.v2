@@ -177,12 +177,18 @@ const jsonLd = [
 		text-decoration: none;
 	}
 
+	/* The videos are phone-shaped (TourVideo is 20rem wide), so their column is
+	   exactly that wide and the words get everything else. */
 	.wyg-page {
 		display: grid;
-		grid-template-columns: 1.05fr 0.95fr;
+		grid-template-columns: minmax(0, 1fr) 20rem;
 		gap: clamp(1.75rem, 5vw, 4rem);
 		align-items: center;
 		scroll-margin-top: 1rem;
+	}
+
+	.wyg-page:nth-of-type(even) {
+		grid-template-columns: 20rem minmax(0, 1fr);
 	}
 
 	.wyg-page:nth-of-type(even) .wyg-media {
@@ -228,8 +234,24 @@ const jsonLd = [
 		color: var(--sp-muted);
 	}
 
+	@media (min-width: 861px) {
+		.wyg .sp-hero {
+			grid-template-columns: minmax(0, 1fr) 20rem;
+		}
+
+		.wyg :is(.sp-hero__copy, .wyg-copy) .sp-lede {
+			max-width: 46rem;
+			font-size: var(--sp-text-lg);
+		}
+
+		.wyg-copy .sp-list {
+			font-size: var(--sp-text-base);
+		}
+	}
+
 	@media (max-width: 860px) {
-		.wyg-page {
+		.wyg-page,
+		.wyg-page:nth-of-type(even) {
 			grid-template-columns: minmax(0, 1fr);
 		}
 
