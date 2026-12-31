@@ -259,6 +259,7 @@ export const SITE_HEADER_LINKS: Array<{ href: string; label: string }> = [
  * loosely: what we sell, onboarding, free products, then the fine print.
  */
 export const SITE_FOOTER_LINKS: Array<{ href: string; label: string }> = [
+	{ href: '/what-you-get', label: 'What you get' },
 	{ href: '/features', label: 'Features' },
 	{ href: '/pricing', label: 'Pricing' },
 	...SERVICES.map((s) => ({ href: s.path, label: s.eyebrow })),

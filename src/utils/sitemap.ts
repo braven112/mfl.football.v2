@@ -21,6 +21,7 @@ export function sharedHostSitemapEntries(): SitemapEntry[] {
 		...SERVICES.map((s) => ({ path: s.path, changefreq: 'monthly' as const, priority: 0.9 })),
 		{ path: '/pricing', changefreq: 'monthly', priority: 0.9 },
 		{ path: '/features', changefreq: 'weekly', priority: 0.9 },
+		{ path: '/what-you-get', changefreq: 'monthly', priority: 0.9 },
 		{ path: '/addons', changefreq: 'monthly', priority: 0.8 },
 		{ path: '/live', changefreq: 'weekly', priority: 0.8 },
 		{ path: '/get-started', changefreq: 'monthly', priority: 0.7 },
