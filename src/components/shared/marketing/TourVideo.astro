@@ -22,7 +22,7 @@ const src = `/assets/what-you-get/${video.file}`;
 	<video src={`${src}.mp4`} width="720" height="1280" preload="none" playsinline aria-label={label}></video>
 	<button type="button" class="tour-video__play" aria-label={`Play: ${label}`}>
 		<img src={`${src}.webp`} width="720" height="1280" alt="" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
-		<span class="tour-video__badge">
+		<span class="tour-video__cue">
 			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
 			<span>{video.seconds} sec</span>
 		</span>
@@ -68,7 +68,7 @@ const src = `/assets/what-you-get/${video.file}`;
 		display: none;
 	}
 
-	.tour-video__badge {
+	.tour-video__cue {
 		position: absolute;
 		left: 50%;
 		top: 80%;
@@ -84,7 +84,7 @@ const src = `/assets/what-you-get/${video.file}`;
 		white-space: nowrap;
 	}
 
-	.tour-video__play:hover .tour-video__badge {
+	.tour-video__play:hover .tour-video__cue {
 		background: var(--sp-red-hover);
 	}
 </style>
