@@ -16,12 +16,16 @@ export interface Props {
 
 const { video, label, eager = false } = Astro.props as Props;
 const src = `/assets/what-you-get/${video.file}`;
+// A re-recorded video keeps its file name and browsers hold /assets/ for an
+// hour or more, so each release gets its own URL.
+const release = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 8);
+const v = release ? `?v=${release}` : '';
 ---
 
 <div class="tour-video" data-tour-video>
-	<video src={`${src}.mp4`} width="720" height="1280" preload="none" playsinline aria-label={label}></video>
+	<video src={`${src}.mp4${v}`} width="720" height="1280" preload="none" playsinline aria-label={label}></video>
 	<button type="button" class="tour-video__play" aria-label={`Play: ${label}`}>
-		<img src={`${src}.webp`} width="720" height="1280" alt="" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
+		<img src={`${src}.webp${v}`} width="720" height="1280" alt="" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
 		<span class="tour-video__cue">
 			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
 			<span>{video.seconds} sec</span>
