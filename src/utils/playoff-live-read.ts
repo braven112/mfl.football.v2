@@ -4,7 +4,7 @@
  * starters, and how many starters are still to finish.
  *
  * Shared by /api/playoff-live (the bracket pages' refresh) and the
- * combined-score playoff page's first paint, so both read MFL the same way.
+ * combined-score playoff page's first paint and (readOutlookLive) the outlook's, so all read MFL the same way.
  * Starters only: a bench row would inflate the projection with points that
  * cannot score (live-scoring-view.ts, computeTeamTotals).
  *
@@ -15,6 +15,7 @@ import type { LeagueDefinition } from '../config/leagues';
 import { loadLiveScoringPayload } from './live-scoring-source';
 import { loadLeagueProjections } from './broadcast-live-source';
 import { projectPlayerRemaining } from './live-win-probability';
+import type { LiveTeamRead } from './playoff-outlook';
 
 export interface FranchiseWeekLive {
   live: number;
@@ -64,11 +65,33 @@ export async function readLeagueWeekLive(
       if ((row.secondsRemaining ?? 0) > 0) playersLeft += 1;
     }
     const live = Number(payload.scores?.[id] ?? rows.reduce((s, r) => s + r.live, 0)) || 0;
-    teams[id] = { live: Math.round(live * 100) / 100, remaining: round1(remaining), projected: round1(projected), playersLeft, starters: rows.length };
+    teams[id] = { live: Math.round(live * 100) / 100, remaining: round2(remaining), projected: round2(projected), playersLeft, starters: rows.length };
   }
   return { ok: true, teams };
 }
 
-function round1(x: number) {
-  return Math.round(x * 10) / 10;
+/**
+ * The same read for a page's FIRST paint, so a hero never prints a season-only
+ * percentage and then changes it. Capped: past `capMs` (or on a failed read)
+ * the page renders without it and the browser's refresh fills it in.
+ */
+export async function readOutlookLive(
+  league: LeagueDefinition | undefined,
+  year: number,
+  week: number | null,
+  capMs = 1500,
+): Promise<Record<string, LiveTeamRead> | null> {
+  if (!league || week === null) return null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const cap = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), capMs);
+  });
+  const read = readLeagueWeekLive(league, year, week)
+    .then((r) => (r.ok ? r.teams : null))
+    .catch(() => null);
+  return Promise.race([read, cap]).finally(() => clearTimeout(timer));
+}
+
+function round2(x: number) {
+  return Math.round(x * 100) / 100;
 }

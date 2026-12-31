@@ -15,6 +15,8 @@ import '../../../styles/playoff-accent.css';
 interface Row { id: string; name: string; icon?: string; p: number }
 
 interface Props {
+  /** The title bracket, so PlayoffOutlookLive can refresh the chips. */
+  bracketId: string;
   rows: Row[];
   myTeamId?: string;
   /** Chips shown; the viewer's team takes the last one if it is alive but outside the top. */
@@ -22,7 +24,7 @@ interface Props {
   href?: string;
 }
 
-const { rows, myTeamId, limit = 4, href } = Astro.props;
+const { bracketId, rows, myTeamId, limit = 4, href } = Astro.props;
 // One row on a phone: when the viewer's team is outside the top `limit`, it
 // takes the last chip rather than wrapping a fifth onto its own line.
 const mine = myTeamId ? rows.find((r) => r.id === myTeamId) : undefined;
@@ -32,17 +34,17 @@ const Tag = href ? 'a' : 'div';
 ---
 
 {shown.length > 1 && (
-  <Tag class="pho playoff-accent" href={href} aria-label="Chance to win it all">
+  <Tag class="pho playoff-accent" href={href} data-odds-bracket={bracketId} aria-label="Chance to win it all">
     <span class="pho__kicker">Chance to win it all</span>
     <ol class="pho__list">
       {shown.map((r) => (
-        <li class:list={['pho__chip', { 'pho__chip--mine': r.id === myTeamId }]} title={`${r.name}: ${formatOdds(r.p)}`}>
+        <li class:list={['pho__chip', { 'pho__chip--mine': r.id === myTeamId }]} title={r.name} data-odds-team={r.id}>
           {r.icon ? (
             <TeamLogo icon={r.icon} name={r.name} size={23} round label={r.name} class="pho__logo" />
           ) : (
             <span class="pho__name">{r.name}</span>
           )}
-          <span class="pho__pct">{formatOdds(r.p)}</span>
+          <span class="pho__pct" data-odds-pct>{formatOdds(r.p)}</span>
         </li>
       ))}
     </ol>

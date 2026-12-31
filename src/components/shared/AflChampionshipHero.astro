@@ -99,7 +99,7 @@ function formatRecord(wlt: string): string {
         <TeamLogo icon={al.icon} name={al.name} size={48} round />
         <span class="afl-champ-hero__name">{al.name}</span>
         <span class="afl-champ-hero__record">{formatRecord(al.record)}</span>
-        {chanceOf(al.franchiseId) != null && <span class="afl-champ-hero__win">{formatOdds(chanceOf(al.franchiseId)!)} to win it all</span>}
+        {chanceOf(al.franchiseId) != null && <span class="afl-champ-hero__win"><span data-win-team={al.franchiseId}>{formatOdds(chanceOf(al.franchiseId)!)}</span> to win it all</span>}
       </div>
     ) : (
       <div class="afl-champ-hero__side afl-champ-hero__side--tbd">
@@ -116,7 +116,7 @@ function formatRecord(wlt: string): string {
         <TeamLogo icon={nl.icon} name={nl.name} size={48} round />
         <span class="afl-champ-hero__name">{nl.name}</span>
         <span class="afl-champ-hero__record">{formatRecord(nl.record)}</span>
-        {chanceOf(nl.franchiseId) != null && <span class="afl-champ-hero__win">{formatOdds(chanceOf(nl.franchiseId)!)} to win it all</span>}
+        {chanceOf(nl.franchiseId) != null && <span class="afl-champ-hero__win"><span data-win-team={nl.franchiseId}>{formatOdds(chanceOf(nl.franchiseId)!)}</span> to win it all</span>}
       </div>
     ) : (
       <div class="afl-champ-hero__side afl-champ-hero__side--tbd">

@@ -7,8 +7,10 @@ import {
   roundName,
   seasonStrength,
   seasonWinProbability,
+  winByTeam,
   type OutlookSpec,
 } from '../src/utils/playoff-outlook';
+import { winProbability } from '../src/utils/live-win-probability';
 
 // A 4-team bracket: two semis this week (16), a final next week (17).
 const spec = (over: Partial<OutlookSpec> = {}): OutlookSpec => ({
@@ -72,11 +74,35 @@ describe('playoff outlook', () => {
     expect(Object.keys(games).sort()).toEqual(['1-1', '1-2']);
   });
 
-  it('blends this week\'s projections with season scoring for what is left', () => {
-    const read = { live: 10, remaining: 90, projected: 100 };
-    // 10 + 0.6*90 + 0.4*120*0.9
-    expect(expectedFinal(read, { mean: 120 })).toBeCloseTo(10 + 54 + 43.2, 5);
+  it('a current-week game is the live matchup page\'s number, with no season blend', () => {
+    const live = {
+      A: { live: 10, remaining: 90, projected: 100 },
+      D: { live: 0, remaining: 127.99, projected: 127.99 },
+    };
+    expect(expectedFinal(live.A, { mean: 120 })).toBe(100);
     expect(expectedFinal(undefined, { mean: 120 })).toBe(120);
+    expect(computeOutlook(spec(), live, 10).games['1-1'].homeWin).toBe(winProbability(100, 127.99, 90 + 127.99));
+  });
+
+  it('in a final, the chance to win the game and to win it all are the same number', () => {
+    // The 2026 AFL title game: three surfaces said 69, 61 and 59.
+    const final: OutlookSpec = {
+      currentWeek: 17,
+      games: [{ key: '1-1', bracketId: '1', week: 17, home: { id: 'N' }, away: { id: 'S' } }],
+      strength: { N: { mean: 149, sd: 36.7 }, S: { mean: 128, sd: 21.1 } },
+      finals: { '1': '1-1' },
+    };
+    const live = {
+      N: { live: 0, remaining: 142.06, projected: 142.06 },
+      S: { live: 0, remaining: 127.99, projected: 127.99 },
+    };
+    for (const read of [live, null]) {
+      const o = computeOutlook(final, read, 50);
+      expect(o.titleOdds['1'].N).toBe(o.games['1-1'].homeWin);
+      expect(winByTeam(final, o)).toEqual(o.titleOdds['1']);
+    }
+    const o = computeOutlook(final, live, 50);
+    expect([formatOdds(o.titleOdds['1'].N), formatOdds(o.titleOdds['1'].S)]).toEqual(['59%', '41%']);
   });
 
   it('season strength reads only regular-season weeks', () => {

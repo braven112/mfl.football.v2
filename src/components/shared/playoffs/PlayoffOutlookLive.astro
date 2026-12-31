@@ -6,7 +6,7 @@
  *
  * Any page may render it once — the bracket page, the homepage playoff cards.
  * It carries the spec as JSON; the nodes it updates are found by their
- * `data-wp-key` / `data-odds-*` hooks, wherever they are.
+ * `data-wp-key` / `data-win-team` / `data-odds-*` hooks, wherever they are.
  */
 import type { OutlookSpec } from '../../../utils/playoff-outlook';
 
@@ -29,12 +29,19 @@ const { spec, leagueId, year } = Astro.props;
 )}
 
 <script>
-  import { computeOutlook, formatOdds, formatPair, type LiveTeamRead, type OutlookSpec } from '../../../utils/playoff-outlook';
+  import { computeOutlook, formatOdds, formatPair, winByTeam, type LiveTeamRead, type OutlookSpec } from '../../../utils/playoff-outlook';
 
   const POLL_MS = 60_000;
   let timer: ReturnType<typeof setInterval> | null = null;
 
-  function paint(outlook: ReturnType<typeof computeOutlook>) {
+  function paint(spec: OutlookSpec, outlook: ReturnType<typeof computeOutlook>) {
+    const win = winByTeam(spec, outlook);
+    document.querySelectorAll<HTMLElement>('[data-win-team]').forEach((node) => {
+      const p = win[node.dataset.winTeam ?? ''];
+      if (p === undefined) return;
+      node.textContent = formatOdds(p);
+      if (node.dataset.winFav) node.classList.toggle(node.dataset.winFav, p >= 0.5);
+    });
     for (const [key, game] of Object.entries(outlook.games)) {
       if (game.homeWin === null) continue;
       document.querySelectorAll<HTMLElement>(`[data-wp-key="${key}"]`).forEach((node) => {
@@ -46,6 +53,7 @@ const { spec, leagueId, year } = Astro.props;
         const [homePct, awayPct] = formatPair(p);
         if (home) home.textContent = homePct;
         if (away) away.textContent = awayPct;
+        node.setAttribute('aria-label', `Win chance: ${node.dataset.homeLabel} ${homePct}, ${node.dataset.awayLabel} ${awayPct}`);
         if (fill) fill.style.width = `${(p * 100).toFixed(1)}%`;
       });
     }
@@ -84,7 +92,7 @@ const { spec, leagueId, year } = Astro.props;
       // is on screen rather than repaint it from nothing.
       if (!data?.ok || !data.teams) return false;
       const teams = data.teams as Record<string, LiveTeamRead>;
-      paint(computeOutlook(spec, teams));
+      paint(spec, computeOutlook(spec, teams));
       // Keep polling only while a game is actually being played.
       return Object.values(teams).some((t) => t.live > 0 && t.remaining > 0);
     } catch {
