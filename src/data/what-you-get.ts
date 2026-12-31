@@ -209,7 +209,7 @@ export const EVERY_YEAR = [
 	{ title: 'Your MFL league, paid', body: 'We pay for your league on MyFantasyLeague. That bill is off your list.' },
 	{ title: 'Hosting and your own address', body: 'We host the site, the images and the scripts, at an address with your league’s name on it.' },
 	{ title: 'Your own AI', body: 'The beat reporter, the previews, the rankings and the historian run every week of the season.' },
-	{ title: 'New skins every year', body: 'Each season you get a light skin and a dark skin made for your league, in new colors if you want them. Two holiday skins are included too: colors and decorations. Holiday logos and extra skins cost more.' },
+	{ title: 'New skins every year', body: 'Each season you get a light skin and a dark skin made for your league, in new colors if you want them. Two holiday skins are included too: colors and decorations. Owners can make their own Halloween and Christmas logos in the logo tool, or we’ll draw them for an extra fee. Extra skins cost more.' },
 	{ title: 'Your rules, kept current', body: 'New playoff format or a changed rule? Tell us and the site follows. Playing across several leagues? We handle the schedule and standings.' },
 	{ title: 'The new features you ask for', body: 'Send ideas all year and we build them into your site. When another league’s idea would help yours, you get it too. See a bug? We fix it. Big changes land in the offseason.' },
 ];

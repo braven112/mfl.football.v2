@@ -341,7 +341,7 @@ export const SEASONAL_THEME_PRICE = '$1,000';
 /** What that fee covers (Brandon, 2026-11-05). */
 export const SEASONAL_THEME_INCLUDES = 'up to 16 team logos plus 3 league or conference logos';
 /** What a custom site's renewal already covers. Logos are never part of it (Brandon, 2026-12-31). */
-export const HOLIDAY_SKINS_INCLUDED = 'Two holiday skins a year come with your renewal: new colors and decorations, with your regular logos.';
+export const HOLIDAY_SKINS_INCLUDED = 'Two holiday skins a year come with your renewal: new colors and decorations. Your logos stay as they are, or owners can make their own Halloween and Christmas versions in the logo tool.';
 
 export const LEAGUE_PACKAGE_PRICING = {
 	/** One-time setup by league size. */
