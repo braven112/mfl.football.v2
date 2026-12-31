@@ -105,34 +105,20 @@ describe('KeeperPlanner decision-support features', () => {
   });
 });
 
-describe('the Planner view carries its own copy of the roster analytics', () => {
-  // rosters.astro is duplicating (not extracting) the Analytics view's
-  // 4-card grid below the Planner's player list, ahead of the Roster/
-  // Analytics tabs eventually going away — see the Planner view's own
-  // comment. NFL/College Analysis come along too but de-emphasized behind
-  // a closed <details>, since they're "just for fun" next to age/position.
-  const plannerViewSrc =
-    ROSTERS_SRC.match(/<section class="view-container" data-view-content="planner"[\s\S]*/)?.[0] ?? '';
+describe('the Rosters page draws its analytics with the Front Office panels', () => {
+  const view = (name: string) =>
+    ROSTERS_SRC.match(new RegExp(`<section class="view-container" data-view-content="${name}"[\\s\\S]*?</section>`))?.[0] ?? '';
 
-  it('renders the 4-card analytics grid inside the owner branch of the Planner view', () => {
-    expect(plannerViewSrc).toMatch(/class="planner-analytics"/);
-    expect(plannerViewSrc).toMatch(/Position composition/);
-    expect(plannerViewSrc).toMatch(/Age by position/);
-    expect(plannerViewSrc).toMatch(/Age distribution/);
+  it.each(['analytics', 'planner'])('%s view renders the shared panels, not a copy', (name) => {
+    expect(view(name)).toContain('<RosterAnalyticsPanel');
+    expect(view(name)).toContain('<NflCollegeStacks');
+    expect(ROSTERS_SRC).not.toMatch(/donut-chart|strip-plot|nfl-teams-grid/);
   });
 
-  it('places it after (below) the KeeperPlanner component, not before', () => {
-    const keeperPlannerIdx = plannerViewSrc.indexOf('<KeeperPlanner');
-    const analyticsIdx = plannerViewSrc.indexOf('class="planner-analytics"');
-    expect(keeperPlannerIdx).toBeGreaterThan(-1);
-    expect(analyticsIdx).toBeGreaterThan(keeperPlannerIdx);
-  });
-
-  it('de-emphasizes NFL/College Analysis behind a closed <details>, not a fourth prominent card', () => {
-    const extra = plannerViewSrc.match(/<details class="planner-analytics__extra">[\s\S]*?<\/details>/)?.[0] ?? '';
-    expect(extra).toMatch(/NFL Analysis/);
-    expect(extra).toMatch(/College Analysis/);
-    expect(extra).not.toMatch(/\bopen\b/);
+  it('puts them below the planner, with the overlap lists closed', () => {
+    const planner = view('planner');
+    expect(planner.indexOf('<RosterAnalyticsPanel')).toBeGreaterThan(planner.indexOf('<KeeperPlanner'));
+    expect(planner).toContain('<NflCollegeStacks {...stacks} open={false} />');
   });
 });
 
@@ -202,7 +188,8 @@ describe('the Front Office AFL panel carries the same roster analytics', () => {
     expect(extra).toMatch(/NFL and College Stacks/);
     expect(extra).toMatch(/NFL Analysis/);
     expect(extra).toMatch(/College Analysis/);
-    expect(extra).toMatch(/<details class="fo-stacks" open>/);
+    expect(STACKS_SRC).toMatch(/open = true/);
+    expect(extra).toContain('<details class="fo-stacks" open={open}>');
   });
 
   it('the Age card can shrink a long name without pushing the page sideways', () => {

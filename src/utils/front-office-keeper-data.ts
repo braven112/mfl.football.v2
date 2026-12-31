@@ -236,7 +236,7 @@ function loadPlayersMap(leagueYearStr: string, dataPath: string): Map<string, Pl
   return map;
 }
 
-function toAnalyticsPlayer(
+export function toAnalyticsPlayer(
   p: { id: string; status: string },
   playersMap: Map<string, PlayerInfo>,
 ): AnalyticsPlayer {

@@ -339,8 +339,6 @@ html[data-league="gumbas"] {
   --badge-info-text: var(--league-palette-ink);
   --primary-content-boxshadow-color: color-mix(in srgb, var(--league-palette-accent) 16%, transparent);
   --league-phase-regular-season: var(--league-palette-ink);
-  --league-stat-fill: var(--league-palette-ink);
-  --on-league-stat-fill: var(--league-palette-on-ink);
   --league-palette-accent: #44aaff; /* Wordmark sky blue. 2.5:1 on white, so in light it is a FILL with --league-palette-on-accent (black, 8.4:1) on top, a rule, or text on the black chrome. On dark it is readable text (6.1:1 on the #262626 card). */
   --league-palette-accent-soft: #55ccff;
   --league-palette-ink: #000000;
@@ -468,9 +466,7 @@ html.dark[data-league="gumbas"] {
   --league-mini-hero-surface: var(--league-palette-ink);
   --league-phase-regular-season: var(--league-palette-accent);
   --league-selected-fill: color-mix(in srgb, var(--page-text) 9%, var(--content-bg));
-  --league-stat-fill: var(--league-palette-ink);
   --on-league-phase-regular-season: var(--league-palette-on-accent);
-  --on-league-stat-fill: var(--league-palette-on-ink);
   --league-palette-accent: #44aaff;
   --league-palette-accent-soft: #77ccff;
   --league-palette-ink: #000000;
@@ -1044,8 +1040,6 @@ html[data-league="sandbox"] {
   --badge-info-text: var(--league-palette-ink);
   --primary-content-boxshadow-color: color-mix(in srgb, var(--league-palette-accent) 16%, transparent);
   --league-phase-regular-season: var(--league-palette-ink);
-  --league-stat-fill: var(--league-palette-ink);
-  --on-league-stat-fill: var(--league-palette-on-ink);
   --league-palette-accent: #d4d4d4; /* Shield silver. Too light to be text on white, so in light it is a FILL with --league-palette-on-accent (black) on top, a rule, or text on the black chrome. On dark it deepens to #a3a3a3: readable text on the #292929 card, and a fill under white that the draft timer can deepen further. */
   --league-palette-accent-soft: #e7e7e7;
   --league-palette-ink: #000000;
@@ -1172,9 +1166,7 @@ html.dark[data-league="sandbox"] {
   --league-mini-hero-surface: var(--league-palette-ink);
   --league-phase-regular-season: var(--league-palette-accent);
   --league-selected-fill: color-mix(in srgb, var(--page-text) 9%, var(--content-bg));
-  --league-stat-fill: var(--league-palette-ink);
   --on-league-phase-regular-season: var(--league-palette-on-accent);
-  --on-league-stat-fill: var(--league-palette-on-ink);
   --league-palette-accent: #a3a3a3;
   --league-palette-accent-soft: #d4d4d4;
   --league-palette-ink: #000000;

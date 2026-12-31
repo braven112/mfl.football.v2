@@ -3967,13 +3967,7 @@ const frontOfficeCrumb = frontOfficeCurrent === 'league-planner' ? 'League Plann
     letter-spacing: 0.05em;
   }
 
-  :global(.team-group__logo) {
-    height: 2rem;
-    max-width: 3rem;
-    object-fit: contain;
-    align-self: flex-start;
-  }
-:global(.chart-card__header .team-group__logo) {
+  :global(.chart-card__header .team-logo) {
     margin-left: .75rem;
   }
   :global(.team-group__name) {
@@ -3983,19 +3977,6 @@ const frontOfficeCrumb = frontOfficeCurrent === 'league-planner' ? 'League Plann
     margin-top: 0.25rem;
     font-weight: 500;
   }
-  :global(.team-group__logo--fallback) {
-    height: 2rem;
-    width: 2rem;
-    border-radius: 0.5rem;
-    background: var(--color-gray-100, #e2e8f0);
-    color: var(--color-gray-900, #0f172a);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 1rem;
-  }
-
   :global(.team-group__players) {
     display: flex;
     flex-direction: column;
@@ -4638,6 +4619,7 @@ const frontOfficeCrumb = frontOfficeCurrent === 'league-planner' ? 'League Plann
 <script>
   import { clientSpriteUrl } from '../../utils/sprite-url-client';
   import { buildPlayerCellHTML } from '../../utils/player-cell-html';
+  import { teamLogoHtml } from '../../utils/team-logo-html';
   import {
     NFL_LOGO_ONERROR, NFL_LOGO_ONLOAD, COLLEGE_LOGO_ONERROR, COLLEGE_LOGO_ONLOAD,
     // Same canonical helpers the frontmatter uses — one definition for both
@@ -6631,7 +6613,7 @@ const frontOfficeCrumb = frontOfficeCurrent === 'league-planner' ? 'League Plann
         return `
           <div class="chart-card">
             <div class="chart-card__header">
-              <img src="${getNflLogoUrl(team)}" alt="${team}" class="team-group__logo" onerror="${NFL_LOGO_ONERROR}" onload="${NFL_LOGO_ONLOAD}" />
+              ${teamLogoHtml({ icon: getNflLogoUrl(team), name: team, size: 32, attributes: `onerror="${NFL_LOGO_ONERROR}" onload="${NFL_LOGO_ONLOAD}"` })}
               <span class="team-group__name">${getNflTeamName(team)}</span>
             </div>
             <div class="team-group__players">
@@ -6687,16 +6669,10 @@ const frontOfficeCrumb = frontOfficeCurrent === 'league-planner' ? 'League Plann
           `;
         }).join('');
 
-        const logo = collegePlayers[0]?.collegeLogo;
-        const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        const collegeLogoMarkup = logo
-          ? `<img src="${esc(logo)}" alt="${esc(college)}" class="team-group__logo" onerror="${COLLEGE_LOGO_ONERROR}" onload="${COLLEGE_LOGO_ONLOAD}" />`
-          : `<div class="team-group__logo team-group__logo--fallback">${esc(college[0] ?? '?')}</div>`;
-
         return `
           <div class="chart-card">
             <div class="chart-card__header">
-              ${collegeLogoMarkup}
+              ${teamLogoHtml({ icon: collegePlayers[0]?.collegeLogo, name: college, size: 32, attributes: `onerror="${COLLEGE_LOGO_ONERROR}" onload="${COLLEGE_LOGO_ONLOAD}"` })}
               <span class="team-group__name">${college}</span>
             </div>
             <div class="team-group__players">

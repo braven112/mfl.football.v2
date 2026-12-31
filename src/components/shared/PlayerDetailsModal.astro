@@ -14,6 +14,7 @@ import { NFL_LOGO_ONERROR, NFL_LOGO_ONLOAD, COLLEGE_LOGO_ONERROR, COLLEGE_LOGO_O
  */
 import '../../styles/player-modal-band.css';
 import '../../styles/player-news.css';
+import TeamLogo from './TeamLogo.astro';
 import WaiverClaimModal from './WaiverClaimModal.astro';
 import {
   resolveSheetTabs,
@@ -73,7 +74,7 @@ export interface PlayerDetailsPreview {
   ownerName?: string;
   /**
    * Franchise crest for the owner strip — the LIGHT artwork, as the strip is a
-   * themed surface (see `.pdm-owner__crest`). Optional, and its ABSENCE is the
+   * themed surface (see `.pdm-owner`). Optional, and its ABSENCE is the
    * case that matters: this <img> ships with no `src` (the client script sets
    * one on open), so leaving it visible paints a broken-image glyph. The
    * skeleton therefore hides it exactly as the script does for a franchise with
@@ -174,16 +175,9 @@ const spriteUrl = spriteUrlFor(Astro.url);
            already wears the franchise's colors and crest; this says whose
            they are in words. -->
       <div class="pdm-owner" id="pdm-owner" style={preview?.ownerName ? undefined : 'display: none;'}>
-        <img
-          class="pdm-owner__crest"
-          id="pdm-owner-crest"
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-          decoding="async"
-          src={preview?.ownerCrest}
-          {...(preview?.ownerCrest ? {} : { style: 'display: none;' })}
-        />
+        <span id="pdm-owner-crest" style="display: contents;">
+          {preview?.ownerName && <TeamLogo icon={preview.ownerCrest} name={preview.ownerName} size={26} />}
+        </span>
         <span class="pdm-owner__label" id="pdm-owner-label">Rostered by</span>
         <span class="pdm-owner__name" id="pdm-owner-name">{preview?.ownerName}</span>
         <!-- Your-player chip (after Yahoo's "In your RB slot"): when the strip's
@@ -688,13 +682,6 @@ const spriteUrl = spriteUrlFor(Astro.url);
      Which is also why nothing may set an inline `filter` on this img — an
      inline style beats the global rule and would ring the crest in LIGHT mode
      too. */
-  .pdm-owner__crest {
-    width: 26px;
-    height: 26px;
-    object-fit: contain;
-    flex-shrink: 0;
-  }
-
   .pdm-owner__label {
     font-size: var(--font-size-2xs);
     font-weight: 600;
@@ -1811,6 +1798,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
   // The repo's one exported HTML escaper (src/utils/player-cell-html.ts) —
   // franchise names come straight from MFL and land in innerHTML here.
   import { escapeHtml } from '../../utils/player-cell-html';
+  import { teamLogoHtml } from '../../utils/team-logo-html';
   import { ordinal } from '../../utils/ordinal.mjs';
   import { matchupTier, pointsTier, seasonAverage } from '../../utils/season-results-cells';
   import { isWatched, loadWatchList, toggleWatch, getWatchListAuth, onWatchListChange } from '../../utils/watch-list-client';
@@ -2711,33 +2699,24 @@ const spriteUrl = spriteUrlFor(Astro.url);
       var ownerBrand = getFranchiseBandBrand(playerData.franchiseId);
       var ownerRow = document.getElementById('pdm-owner');
       if (ownerRow) {
-        var ownerCrest = document.getElementById('pdm-owner-crest') as HTMLImageElement | null;
+        var ownerCrest = document.getElementById('pdm-owner-crest');
         // An opener whose page already names the team (TheLeague Rosters)
         // opts out; every other opener never sends the flag.
         if (ownerBrand && !playerData.hideOwnerStrip) {
           setText('pdm-owner-name', ownerBrand.name);
           ownerRow.style.setProperty('--pdm-owner-hue', franchiseTintHue(ownerBrand));
           if (ownerCrest) {
-            // The strip follows the theme (no ink plate — see .pdm-owner__crest),
+            // The strip follows the theme (no ink plate — see .pdm-owner),
             // so it takes the LIGHT src and leaves the artwork swap AND the
             // measured ring to the global TeamIconDarkStyles rules. Never the
             // band's inline `crestFilter`: an inline filter outranks those
             // rules and would ring the crest in light mode too.
             var stripCrest = ownerBrand.crestLight || ownerBrand.crest;
-            if (stripCrest) {
-              ownerCrest.src = stripCrest;
-              ownerCrest.style.filter = '';
-              ownerCrest.style.display = '';
-            } else {
-              ownerCrest.removeAttribute('src');
-              ownerCrest.style.filter = '';
-              ownerCrest.style.display = 'none';
-            }
+            ownerCrest.innerHTML = teamLogoHtml({ icon: stripCrest, name: ownerBrand.name, size: 26 });
           }
           ownerRow.style.display = '';
         } else {
           ownerRow.style.display = 'none';
-          if (ownerCrest) ownerCrest.removeAttribute('src');
         }
       }
 
