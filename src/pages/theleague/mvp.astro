@@ -554,7 +554,7 @@ const availablePositions = [...positionLabels];
     const overallGrid = document.getElementById('overall-mvp-grid');
     const positionMvpsSection = document.querySelector<HTMLElement>('.position-mvps');
     const positionGroups = document.querySelectorAll<HTMLElement>('.position-group');
-    const teamOfYearSeasons = document.querySelectorAll<HTMLElement>('.team-of-year-season');
+    const teamOfYearSeasons = document.querySelectorAll<HTMLElement>('#team-of-year-view .team-of-year-season');
 
     function applyFilters() {
       if (!positionFilter || !yearFilter) return;
