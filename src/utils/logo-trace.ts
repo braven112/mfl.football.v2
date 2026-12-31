@@ -63,33 +63,43 @@ export function looksLikeImage(bytes: Uint8Array): boolean {
 	return png || jpeg || webp;
 }
 
-/** Width and height as the file's header declares them, so a huge picture can be refused before it is decoded. */
+/**
+ * Width and height as the file declares them, so a huge picture can be refused
+ * before it is decoded. A JPEG or WebP gets its largest frame anywhere, found
+ * by its bytes rather than by walking the segments: a decoder skips stray bytes
+ * and frames it can't read, and opens a frame bigger than the canvas around it.
+ */
 export function declaredSize(b: Uint8Array): { width: number; height: number } | null {
 	const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
-	try {
-		if (b[0] === 0x89) return { width: v.getUint32(16), height: v.getUint32(20) };
-		if (b[0] === 0xff) {
-			for (let i = 2; b[i] === 0xff; i += 2 + v.getUint16(i + 2)) {
-				const m = b[i + 1];
-				// Every start-of-frame marker, which excludes the three table markers in its range.
-				if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
-					return { width: v.getUint16(i + 7), height: v.getUint16(i + 5) };
-				}
-			}
-			return null;
+	let width = 0;
+	let height = 0;
+	const see = (w: number, h: number) => {
+		width = Math.max(width, w);
+		height = Math.max(height, h);
+	};
+	if (b[0] === 0x89) {
+		if (b.length >= 24) see(v.getUint32(16), v.getUint32(20));
+	} else if (b[0] === 0xff) {
+		for (let i = 2; i + 9 < b.length; i++) {
+			const m = b[i + 1];
+			// 0xc4, 0xc8 and 0xcc sit in the frame range but mark tables.
+			if (b[i] !== 0xff || m < 0xc0 || m > 0xcf || m === 0xc4 || m === 0xc8 || m === 0xcc) continue;
+			if (v.getUint16(i + 2) === 8 + 3 * b[i + 9]) see(v.getUint16(i + 7), v.getUint16(i + 5));
 		}
-		const kind = String.fromCharCode(...b.subarray(12, 16));
+	} else {
 		const u24 = (at: number) => v.getUint16(at, true) | (b[at + 2] << 16);
-		if (kind === 'VP8X') return { width: u24(24) + 1, height: u24(27) + 1 };
-		if (kind === 'VP8 ') return { width: v.getUint16(26, true) & 0x3fff, height: v.getUint16(28, true) & 0x3fff };
-		if (kind === 'VP8L') {
-			const bits = v.getUint32(21, true);
-			return { width: (bits & 0x3fff) + 1, height: ((bits >>> 14) & 0x3fff) + 1 };
+		for (let i = 12; i + 18 <= b.length; i++) {
+			if (b[i] !== 0x56 || b[i + 1] !== 0x50 || b[i + 2] !== 0x38) continue; // "VP8"
+			const kind = String.fromCharCode(b[i + 3]);
+			if (kind === 'X') see(u24(i + 12) + 1, u24(i + 15) + 1);
+			if (kind === ' ' && u24(i + 11) === 0x2a019d) see(v.getUint16(i + 14, true) & 0x3fff, v.getUint16(i + 16, true) & 0x3fff);
+			if (kind === 'L' && b[i + 8] === 0x2f) {
+				const bits = v.getUint32(i + 9, true);
+				see((bits & 0x3fff) + 1, ((bits >>> 14) & 0x3fff) + 1);
+			}
 		}
-	} catch {
-		// Cut short: the header isn't all there.
 	}
-	return null;
+	return width && height ? { width, height } : null;
 }
 
 /** Every pixel fully solid or fully clear, in place. */
@@ -110,6 +120,10 @@ export function withViewBox(svg: string): string {
 export async function traceLogo(bytes: Uint8Array): Promise<{ ok: true; svg: string } | { ok: false; error: LogoTraceError }> {
 	if (bytes.length > LOGO_TRACE_MAX_BYTES) return { ok: false, error: 'too-large' };
 	if (!looksLikeImage(bytes)) return { ok: false, error: 'not-an-image' };
+	// Before decoding: a tiny file can declare a picture big enough to run the server out of memory.
+	const size = declaredSize(bytes);
+	if (!size) return { ok: false, error: 'not-an-image' };
+	if (size.width > LOGO_TRACE_MAX_SIDE || size.height > LOGO_TRACE_MAX_SIDE) return { ok: false, error: 'too-many-pixels' };
 
 	// Loaded on first use, so the native module only starts in the one
 	// function that traces.

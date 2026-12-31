@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import sharp from 'sharp';
 import { Resvg } from '@resvg/resvg-js';
-import { looksLikeImage, snapAlpha, traceLogo, withViewBox, LOGO_TRACE_MAX_BYTES } from '../src/utils/logo-trace';
+import { declaredSize, looksLikeImage, snapAlpha, traceLogo, withViewBox, LOGO_TRACE_MAX_BYTES } from '../src/utils/logo-trace';
 
 /**
  * The free logo tracer: a finished AI logo PNG in, a scalable SVG out. The
@@ -57,6 +58,29 @@ describe('traceLogo', () => {
 	it('refuses what is not an image, and what is too big', async () => {
 		expect(await traceLogo(new TextEncoder().encode('hello'))).toEqual({ ok: false, error: 'not-an-image' });
 		expect(await traceLogo(new Uint8Array(LOGO_TRACE_MAX_BYTES + 1))).toEqual({ ok: false, error: 'too-large' });
+	});
+
+	it('refuses a huge picture from its header, before decoding it', async () => {
+		const huge = Buffer.from(discPng());
+		// The checksum no longer matches, so a decoder would call this "not an image".
+		huge.writeUInt32BE(20000, 16);
+		expect(await traceLogo(huge)).toEqual({ ok: false, error: 'too-many-pixels' });
+	});
+
+	it('reads a JPEG by its largest frame, past padding, stray bytes and a decoy', () => {
+		const frame = (type: number, w: number, h: number) => [0xff, type, 0, 11, 8, h >> 8, h & 255, w >> 8, w & 255, 1, 1, 0x11, 0];
+		const size = (...parts: number[]) => declaredSize(new Uint8Array([0xff, 0xd8, ...parts]));
+		expect(size(0xff, 0xff, ...frame(0xc0, 300, 200))).toEqual({ width: 300, height: 200 });
+		expect(size(0xff, 0xe0, 0, 2, 0, 0, 0, ...frame(0xc2, 300, 200))).toEqual({ width: 300, height: 200 });
+		expect(size(...frame(0xc3, 100, 100), ...frame(0xc0, 3000, 2500))).toEqual({ width: 3000, height: 2500 });
+	});
+
+	it('reads a WebP by the frame inside it, not only the canvas around it', async () => {
+		const webp = await sharp({ create: { width: 3000, height: 2500, channels: 4, background: '#c8102e80' } }).webp().toBuffer();
+		expect(webp.toString('latin1', 12, 16)).toBe('VP8X');
+		webp.writeUIntLE(99, 24, 3);
+		webp.writeUIntLE(99, 27, 3);
+		expect(declaredSize(webp)).toEqual({ width: 3000, height: 2500 });
 	});
 });
 
