@@ -6,6 +6,7 @@
  * games where the logged-in user has rostered players, with broadcast channel.
  * Falls back to top games by projected score when unauthenticated.
  */
+import TeamLogo from '../../shared/TeamLogo.astro';
 import type { HeroState } from '../../../types/hero-state';
 import { getCurrentSeasonYear } from '../../../utils/league-year';
 import { getPlayerMap } from '../../../utils/player-map';
@@ -354,24 +355,12 @@ for (const g of displayGames) {
                 ) : (
                   <div class="matchup-hero__teams">
                     <div class="matchup-hero__team">
-                      <img
-                        src={`/assets/nfl-logos/${normalizeTeamCode(game.awayTeam)}.svg`}
-                        alt={game.awayTeam}
-                        class="matchup-hero__team-logo"
-                        width="24"
-                        height="24"
-                      />
+                      <TeamLogo icon={`/assets/nfl-logos/${normalizeTeamCode(game.awayTeam)}.svg`} name={game.awayTeam} size={24} />
                       <span class="matchup-hero__team-code">{normalizeTeamCode(game.awayTeam)}</span>
                     </div>
                     <span class="matchup-hero__at" aria-hidden="true">@</span>
                     <div class="matchup-hero__team">
-                      <img
-                        src={`/assets/nfl-logos/${normalizeTeamCode(game.homeTeam)}.svg`}
-                        alt={game.homeTeam}
-                        class="matchup-hero__team-logo"
-                        width="24"
-                        height="24"
-                      />
+                      <TeamLogo icon={`/assets/nfl-logos/${normalizeTeamCode(game.homeTeam)}.svg`} name={game.homeTeam} size={24} />
                       <span class="matchup-hero__team-code">{normalizeTeamCode(game.homeTeam)}</span>
                     </div>
                   </div>
@@ -510,9 +499,6 @@ for (const g of displayGames) {
     gap: 0.375rem;
   }
 
-  .matchup-hero__team-logo {
-    flex-shrink: 0;
-  }
 
   .matchup-hero__team-code {
     font-size: 0.8125rem;

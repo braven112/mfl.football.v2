@@ -20,6 +20,7 @@
  * survive with JavaScript off. The client script below only adds
  * convenience — it is not what makes the filters work.
  */
+import TeamLogo from '../TeamLogo.astro';
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import TransactionRecord from './TransactionRecord.astro';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
@@ -412,13 +413,13 @@ const totalLabel = visible.length === 1 ? '1 move' : `${visible.length.toLocaleS
                       </span>
                     ) : (
                       <span class="tx-card__team">
-                        {r.crest && <img class="tx-card__crest" src={r.crest} alt="" width="22" height="22" loading="lazy" decoding="async" />}
+                        <TeamLogo icon={r.crest} name={r.teamName} size={22} />
                         <span class="tx-card__team-name">{r.teamName}</span>
                         {r.division && <span class="tx-card__division">{r.division}</span>}
                       </span>
                     )}
                     <span class="tx-card__when">
-                      {r.story && r.crest && <img class="tx-card__crest" src={r.crest} alt={r.teamName} title={r.teamName} width="22" height="22" loading="lazy" decoding="async" />}
+                      {r.story && <TeamLogo icon={r.crest} name={r.teamName} size={22} label={r.teamName} />}
                       <span class="tx-card__time">{r.time}</span>
                     </span>
                   </div>
@@ -434,7 +435,7 @@ const totalLabel = visible.length === 1 ? '1 move' : `${visible.length.toLocaleS
                         <summary>See details</summary>
                         <div class="tx-card__record">
                           <span class="tx-card__team">
-                            {r.crest && <img class="tx-card__crest" src={r.crest} alt="" width="22" height="22" loading="lazy" decoding="async" />}
+                            <TeamLogo icon={r.crest} name={r.teamName} size={22} />
                             <span class="tx-card__team-name">{r.teamName}</span>
                             {r.division && <span class="tx-card__division">{r.division}</span>}
                           </span>
@@ -683,7 +684,6 @@ const totalLabel = visible.length === 1 ? '1 move' : `${visible.length.toLocaleS
   .tx-card__team { display: inline-flex; align-items: center; gap: 0.4rem; min-width: 0; }
   .tx-card__avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex: none; }
   .tx-card__byname { font-size: var(--font-size-sm, 0.875rem); font-weight: 600; }
-  .tx-card__crest { width: 22px; height: 22px; object-fit: contain; flex: none; }
   .tx-card__team-name {
     font-weight: 600;
     font-size: var(--font-size-sm, 0.875rem);

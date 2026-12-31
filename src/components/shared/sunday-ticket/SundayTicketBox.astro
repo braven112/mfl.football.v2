@@ -21,6 +21,7 @@
  * than a React copy of this markup (which is exactly the kind of fork
  * `page-fork-ratchet` exists to stop).
  */
+import TeamLogo from '../TeamLogo.astro';
 import { nflLogoUrl } from '../../../utils/live/nfl-logo-url';
 import type { ContributionPlayer, SlateBox } from '../../../utils/sunday-ticket-slate';
 import { formatKickoffZones, displayProjectionFor } from '../../../utils/sunday-ticket-slate';
@@ -106,12 +107,12 @@ const starters = (n: number) => `${n} starter${n === 1 ? '' : 's'}`;
     <header class="st-box__head">
       <div class="st-box__teams">
         <span class="st-box__team">
-          <img class="st-box__logo" src={logo(box.game.away)} alt="" width="44" height="44" loading="lazy" />
+          <TeamLogo icon={logo(box.game.away)} name={box.game.away} size={44} />
           <span class="st-box__code">{box.game.away}</span>
         </span>
         <span class="st-box__at" aria-hidden="true">@</span>
         <span class="st-box__team">
-          <img class="st-box__logo" src={logo(box.game.home)} alt="" width="44" height="44" loading="lazy" />
+          <TeamLogo icon={logo(box.game.home)} name={box.game.home} size={44} />
           <span class="st-box__code">{box.game.home}</span>
         </span>
       </div>
