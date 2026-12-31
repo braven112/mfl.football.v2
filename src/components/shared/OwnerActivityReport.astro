@@ -9,6 +9,7 @@
 // src/utils/site-adoption.ts). Both league routes are forked siblings, so a
 // derivation done HERE would be done once, but a derivation done in the routes
 // would be two copies that drift — see tests/page-fork-ratchet.test.ts.
+import TeamLogo from './TeamLogo.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import { type OwnerActivityRow, type LeagueSurfaceReport } from '../../utils/owner-activity';
 import {
@@ -230,7 +231,7 @@ const busiestDayLabel = traffic.busiest
 			{chartTeams.map((team) => (
 				<button class="chart-legend__item" data-franchise={team.id} data-active="true" type="button" title={`Toggle ${team.name}`}>
 					<span class="chart-legend__swatch" style={`background:${team.color}`}></span>
-					<img src={team.icon} alt="" class="chart-legend__icon" width="16" height="16" loading="lazy" />
+					<TeamLogo icon={team.icon} name={team.name} size={16} />
 					<span class="chart-legend__name">{team.name}</span>
 				</button>
 			))}
@@ -266,7 +267,7 @@ const busiestDayLabel = traffic.busiest
 						<td class="activity-table__td activity-table__td--rank">{i + 1}</td>
 						<td class="activity-table__td activity-table__td--team">
 							<div class="activity-team">
-								<img src={row.icon} alt="" class="activity-team__icon" width="32" height="32" loading="lazy" />
+								<TeamLogo icon={row.icon} name={row.name} size={32} class="activity-team__icon" />
 								<span class="activity-team__name">{row.name}</span>
 							</div>
 						</td>
@@ -349,7 +350,7 @@ const busiestDayLabel = traffic.busiest
 							return (
 								<details class="owner-pages-detail">
 									<summary class="owner-pages-summary">
-										<img src={team.icon} alt="" class="owner-pages-icon" width="20" height="20" loading="lazy" />
+										<TeamLogo icon={team.icon} name={team.name} size={20} />
 										<span>{team.name}</span>
 										<span class="owner-pages-total">{ownerRows.reduce((s, p) => s + p.count, 0)} views</span>
 									</summary>
@@ -608,14 +609,7 @@ const busiestDayLabel = traffic.busiest
 						</td>
 						<td class="activity-table__td activity-table__td--team">
 							<div class="activity-team">
-								<img
-									src={team.icon}
-									alt=""
-									class="activity-team__icon"
-									width="32"
-									height="32"
-									loading="lazy"
-								/>
+								<TeamLogo icon={team.icon} name={team.name} size={32} class="activity-team__icon" />
 								<span class="activity-team__name">{team.name}</span>
 							</div>
 						</td>
@@ -1178,22 +1172,6 @@ const busiestDayLabel = traffic.busiest
 		box-shadow: 0 0 0 1px color-mix(in srgb, var(--page-text, #111827) 40%, transparent);
 	}
 
-	/* ── Franchise marks: CONTAIN, never crop ──
-	   A franchise icon is a logo, not an avatar. `border-radius: 50%` shaves
-	   the corners off a square mark and `object-fit: cover` throws away the
-	   edges of a wide one, so a club whose art fills its canvas came out
-	   clipped while a club with built-in padding looked untouched — which
-	   reads as some teams having circle crops and others not. `contain` fits
-	   the whole mark in the box, the same treatment `.activity-team__icon`
-	   already used in the tables below. The round DOTS in this component
-	   (`.chart-legend__swatch`, `.activity-dot`) are marks of our own making
-	   and stay circular. */
-	.chart-legend__icon {
-		width: 1rem;
-		height: 1rem;
-		object-fit: contain;
-	}
-
 	.chart-legend__name {
 		white-space: nowrap;
 	}
@@ -1343,14 +1321,6 @@ const busiestDayLabel = traffic.busiest
 		display: flex;
 		align-items: center;
 		gap: 0.625rem;
-	}
-
-	.activity-team__icon {
-		width: 2rem;
-		height: 2rem;
-		object-fit: contain;
-		background: transparent;
-		flex-shrink: 0;
 	}
 
 	.activity-team__name {
@@ -1841,13 +1811,6 @@ const busiestDayLabel = traffic.busiest
 
 	.owner-pages-detail[open] .owner-pages-summary::before {
 		transform: rotate(90deg);
-	}
-
-	/* Contain, not cover — see `.chart-legend__icon`. */
-	.owner-pages-icon {
-		width: 1.25rem;
-		height: 1.25rem;
-		object-fit: contain;
 	}
 
 	.owner-pages-total {

@@ -15,6 +15,7 @@
  * the request list and modal contents at runtime, and Astro's scoped CSS never
  * reaches an element JS created.
  */
+import TeamLogo from '../TeamLogo.astro';
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
 import { getLeagueBySlug } from '../../../config/leagues';
@@ -58,7 +59,7 @@ const requested = (franchiseId: string, from: number, to: number) =>
 
     {me ? (
       <section class="olk-career ui-card" aria-label="Your career on record">
-        <img class="olk-career__icon" src={me.icon} alt="" width="56" height="56" />
+        <TeamLogo icon={me.icon} name={me.title} size={56} />
         <div class="olk-career__body">
           <p class="olk-career__name">{me.title}</p>
           <p class="olk-career__meta">{years(me.yearStart, me.isCurrent ? model.latestYear : me.yearEnd)} · {me.seasons} seasons · {me.record}{me.titles ? ` · ${me.titles} title${me.titles === 1 ? '' : 's'}` : ''}</p>
@@ -116,7 +117,7 @@ const requested = (franchiseId: string, from: number, to: number) =>
               hidden={t.holderOwnerId === me.ownerId}
               data-search={`${t.names.join(' ')} ${t.franchiseId} ${t.years.join(' ')} ${t.holderTitle}`.toLowerCase()}
             >
-              <img class="olk-tenure__icon" src={t.icon ?? ''} alt="" width="44" height="44" loading="lazy" />
+              <TeamLogo icon={t.icon} name={t.names.at(-1) ?? t.holderTitle} size={44} />
               <div class="olk-tenure__body">
                 <p class="olk-tenure__name">{t.names.join(' / ') || `Franchise ${t.franchiseId}`}</p>
                 <p class="olk-tenure__meta">

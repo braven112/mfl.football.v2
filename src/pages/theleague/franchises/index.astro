@@ -1,4 +1,5 @@
 ---
+import TeamLogo from '../../../components/shared/TeamLogo.astro';
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../../../components/shared/Breadcrumbs.astro';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
@@ -171,9 +172,7 @@ const identityHref = (h: (typeof historicalIdentities)[number]): string => {
         >
           <div class="card-body">
             <div class="lockup">
-              {f.currentIcon && (
-                <img class="lockup-icon" src={f.currentIcon} alt="" loading="lazy" width="64" height="64" />
-              )}
+              <TeamLogo icon={f.currentIcon} name={f.currentName} size={64} />
               <div class="lockup-text">
                 <h2 class="name">{f.currentNameMedium || f.currentName}</h2>
                 {f.currentDivision && <p class="division">{f.currentDivision} Division</p>}
@@ -242,7 +241,7 @@ const identityHref = (h: (typeof historicalIdentities)[number]): string => {
           {historicalIdentities.map((h) => (
             <li>
               <a href={identityHref(h)}>
-                {h.icon && <img class="identity-icon" src={h.icon} alt="" loading="lazy" width="32" height="32" />}
+                <TeamLogo icon={h.icon} name={h.name} size={32} round />
                 <strong>{h.name}</strong>
                 <span class="dim">{h.yearStart === h.yearEnd ? h.yearStart : `${h.yearStart}–${h.yearEnd}`}</span>
               </a>
@@ -293,12 +292,6 @@ const identityHref = (h: (typeof historicalIdentities)[number]): string => {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-  }
-  .lockup-icon {
-    width: 64px;
-    height: 64px;
-    flex-shrink: 0;
-    object-fit: contain;
   }
   .lockup-text {
     min-width: 0;
@@ -435,13 +428,5 @@ const identityHref = (h: (typeof historicalIdentities)[number]): string => {
   }
   .identity-list a strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .identity-list a .dim { flex-shrink: 0; }
-  .identity-list .identity-icon {
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
-    background: var(--content-bg, #fff);
-  }
   .identity-list a:hover { background: var(--table-row-bg-hover, #ebebeb); }
 </style>

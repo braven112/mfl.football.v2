@@ -13,6 +13,7 @@
  * Everything here reads franchise-history.json, which is owner-scoped: these
  * sections are the CURRENT owner's, matching the page's default view.
  */
+import TeamLogo from '../../shared/TeamLogo.astro';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
 import leagueConfig from '../../../data/theleague.config.json';
 import { formatTradeAsset, franchiseEraInYear } from '../../../utils/franchise-trade-asset';
@@ -462,7 +463,7 @@ const formatBid = (n: number): string => {
                   <li class="trade">
                     <div class="trade-head">
                       <a class="trade-partner" href={rivalryHref} title={`Rivalry vs ${partnerName}`}>
-                        <img src={partnerIcon} alt="" class="partner-icon" loading="lazy" />
+                        <TeamLogo icon={partnerIcon} name={partnerName} size={28} />
                         <span class="partner-name">{partnerName}</span>
                       </a>
                       <span class="dim small trade-date">{tradeDateLabel(t)}</span>
@@ -779,12 +780,6 @@ const formatBid = (n: number): string => {
   }
   .trade-partner:hover .partner-name {
     text-decoration: underline;
-  }
-  .partner-icon {
-    flex: none;
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
   }
   .partner-name {
     overflow: hidden;

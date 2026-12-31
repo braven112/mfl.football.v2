@@ -18,6 +18,7 @@
  * markup needs lives at the bottom of THIS file — see EraSeasonTable's trap-4
  * note. Nothing here relies on the host page's styles.
  */
+import TeamLogo from '../TeamLogo.astro';
 import { getLeagueBySlug, type CanonicalLeagueSlug } from '../../../config/leagues';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
 import type { Owner, OwnerTenuresFile } from '../../../types/owner-tenures';
@@ -150,9 +151,7 @@ const Heading = headingLevel;
       {entries.map((entry) => (
         <li class="previous-owners__item">
           <a class="previous-owners__link" href={entry.href}>
-            {entry.icon && (
-              <img class="previous-owners__icon" src={entry.icon} alt="" loading="lazy" width="40" height="40" />
-            )}
+            <TeamLogo icon={entry.icon} name={entry.title} size={40} />
             <span class="previous-owners__text">
               <span class="previous-owners__name">
                 {entry.title}
@@ -228,13 +227,6 @@ const Heading = headingLevel;
   .previous-owners__link:focus-visible {
     border-color: var(--content-text-muted, #999);
     transform: translateY(-1px);
-  }
-
-  .previous-owners__icon {
-    width: 40px;
-    height: 40px;
-    object-fit: contain;
-    flex-shrink: 0;
   }
 
   .previous-owners__text {
