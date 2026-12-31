@@ -717,17 +717,11 @@ html.dark .pch {
   background: var(--pch-table-bg);
   display: grid;
   grid-template-columns: 1fr 1fr;
-<<<<<<< HEAD
   gap: 0.35rem 1.5rem;
-=======
-  justify-items: center;
-  gap: 0.4rem 1rem;
->>>>>>> 6941c8e (feat(homepage): heroes show whole players, with names under the photo)
   position: relative;
   z-index: 1;
 }
 .pch .prh-mstat__col {
-<<<<<<< HEAD
   justify-content: center;
 }
 /* A phone has no room for the medium name: the short one, never an ellipsis. */
@@ -737,9 +731,6 @@ html.dark .pch {
 /* An odd row out (the seeds) sits on top, centered. */
 .pch .prh-mstat__col:first-child:nth-last-child(odd) {
   grid-column: 1 / -1;
-=======
-  gap: 0.35rem;
->>>>>>> 6941c8e (feat(homepage): heroes show whole players, with names under the photo)
 }
 .pch .prh-mstat__col b {
   color: var(--pch-table-num);
@@ -784,17 +775,12 @@ html.dark .pch {
   .pch__pl-where {
     display: none;
   }
-<<<<<<< HEAD
   .pch__team-full {
     display: none;
   }
   .pch__team-short {
     display: inline;
   }
-  .pch .prh-mstat {
-    display: flex;
-    gap: 0.35rem 1rem;
-=======
   /* One comparison per row, so each number sits under its own team. */
   .pch .prh-mstat {
     grid-template-columns: 1fr;
@@ -813,7 +799,6 @@ html.dark .pch {
   }
   .pch__ghost {
     display: none;
->>>>>>> 6941c8e (feat(homepage): heroes show whole players, with names under the photo)
   }
 }
 
