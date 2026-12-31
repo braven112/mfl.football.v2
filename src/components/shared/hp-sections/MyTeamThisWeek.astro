@@ -14,6 +14,7 @@
  * live read could not establish (`unknown`) shows no status line at all — the
  * card never says "not set" on a failed read (docs/claude/rules/lineups.md).
  */
+import TeamLogo from '../TeamLogo.astro';
 import { spriteUrlFor } from '../../../utils/sprite-url';
 const spriteUrl = spriteUrlFor(Astro.url);
 import { resolveLeaguePath } from '../../../utils/nav-utils';
@@ -126,7 +127,7 @@ const actions = [
 <section class="mtw" aria-label="My team this week" data-track-via="mtw">
   <div class="mtw__header">
     <div class="mtw__team">
-      {teamIcon && <img src={teamIcon} alt="" class="mtw__team-icon" width="28" height="28" loading="lazy" />}
+      <TeamLogo icon={teamIcon} name={teamName} size={28} />
       <div class="mtw__name">
         <h3 class="mtw__title">My Team</h3>
         <p class="mtw__sub">{teamName}</p>
@@ -235,12 +236,6 @@ const actions = [
     gap: 0.75rem;
   }
 
-  /* A crest is not a portrait: show it whole, never cropped. */
-  .mtw__team-icon {
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
-  }
 
   .mtw__title {
     font-size: var(--style-section-size, var(--font-size-xs));

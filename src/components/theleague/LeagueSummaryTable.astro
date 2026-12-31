@@ -1,4 +1,5 @@
 ---
+import TeamLogo from '../shared/TeamLogo.astro';
 import type { TeamSummary, CategoryDefinition } from '../../utils/league-summary-utils';
 
 interface Props {
@@ -63,9 +64,7 @@ const serializedData = JSON.stringify({ teams, years, categories });
           <tr class="league-summary__row" data-franchise-id={team.franchiseId}>
             <td class="league-summary__td league-summary__td--team">
               <div class="league-summary__team-cell">
-                {team.teamIcon && (
-                  <img src={team.teamIcon} alt="" class="league-summary__team-icon" loading="lazy" />
-                )}
+                <TeamLogo icon={team.teamIcon} name={team.teamName} size={40} class="league-summary__team-icon" />
                 <span class="league-summary__team-name league-summary__team-name--default">{team.teamName}</span>
                 <span class="league-summary__team-name league-summary__team-name--short">{team.teamNameShort || team.teamName}</span>
               </div>
@@ -636,13 +635,6 @@ const serializedData = JSON.stringify({ teams, years, categories });
     display: flex;
     align-items: center;
     gap: 0.5rem;
-  }
-
-  .league-summary__team-icon {
-    width: var(--team-icon-md, 40px);
-    height: var(--team-icon-md, 40px);
-    border-radius: 2px;
-    flex-shrink: 0;
   }
 
   .league-summary__team-name {

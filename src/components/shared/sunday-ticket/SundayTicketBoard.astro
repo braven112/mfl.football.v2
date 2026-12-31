@@ -12,6 +12,7 @@
  * that wraps. The trailing links ("Reset to my leagues", "Times in …") sit
  * OUTSIDE the rail so they stay on screen while the chips scroll.
  */
+import TeamLogo from '../TeamLogo.astro';
 import { nflLogoUrl } from '../../../utils/live/nfl-logo-url';
 import { formatKickoffZones, type SundayTicketSlate } from '../../../utils/sunday-ticket-slate';
 import {
@@ -201,10 +202,10 @@ const logo = (code: string) => nflLogoUrl(code, 'dark');
             <li class="st-other__game">
               <span class="st-other__day">{k[0]?.day}</span>
               <span class="st-other__teams">
-                <img class="st-other__logo" src={logo(b.game.away)} alt="" width="20" height="20" loading="lazy" />
+                <TeamLogo icon={logo(b.game.away)} name={b.game.away} size={20} />
                 {b.game.away}
                 <span class="st-box__at" aria-hidden="true">@</span>
-                <img class="st-other__logo" src={logo(b.game.home)} alt="" width="20" height="20" loading="lazy" />
+                <TeamLogo icon={logo(b.game.home)} name={b.game.home} size={20} />
                 {b.game.home}
               </span>
               <span class="st-other__time">{k.map((c) => `${c.time} ${c.label}`).join(' · ')}</span>

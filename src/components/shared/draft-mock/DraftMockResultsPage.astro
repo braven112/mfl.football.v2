@@ -13,6 +13,7 @@
  * they arrive as a prop (one conference's twelve, for the AFL).
  */
 
+import TeamLogo from '../TeamLogo.astro';
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import DraftNav from '../draft-nav/DraftNav.astro';
 import { getCurrentLeagueYear } from '../../../utils/league-year';
@@ -205,9 +206,7 @@ const createdDate = new Date(session.createdAt).toLocaleDateString('en-US', {
           return (
             <div class="results__team-card">
               <div class="results__team-header">
-                {team?.icon && (
-                  <img src={team.icon} alt="" class="results__team-icon" width="24" height="24" />
-                )}
+                <TeamLogo icon={team?.icon} name={team?.nameMedium || franchiseId} size={24} />
                 <span class="results__team-name">{team?.nameMedium || franchiseId}</span>
               </div>
               <div class="results__team-picks">
@@ -428,12 +427,6 @@ const createdDate = new Date(session.createdAt).toLocaleDateString('en-US', {
     border-bottom: 1px solid var(--color-gray-100, #f3f4f6);
   }
 
-  /* A franchise crest is not a portrait: square art with ink to its own
-   corners, so it must show whole rather than be cropped to a circle. */
-  .results__team-icon {
-    object-fit: contain;
-    object-position: center;
-  }
 
   .results__team-name {
     font-size: 0.8125rem;

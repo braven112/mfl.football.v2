@@ -16,6 +16,7 @@
  * delegated listener rather than relying on the host's. The host must mount a
  * PlayerDetailsModal somewhere on the page; both hub panels already do.
  */
+import TeamLogo from '../TeamLogo.astro';
 import PlayerCell from '../PlayerCell.astro';
 import CollegeLogoDarkStyles from '../CollegeLogoDarkStyles.astro';
 import { getNFLTeamName, getNFLTeamLogo } from '../../../utils/nfl-logo';
@@ -70,7 +71,7 @@ const getCollegeAssets = (collegeName?: string | null) => {
           {playersByNflTeam.map((group) => (
             <article class="chart-card">
               <header class="chart-card__header chart-card__header--group">
-                <img src={getNFLTeamLogo(group.key)} alt={group.key} class="team-group__logo" />
+                <TeamLogo icon={getNFLTeamLogo(group.key)} name={group.key} size={28} />
                 <span class="team-group__name">{getNFLTeamName(group.key)}</span>
               </header>
               <div class="team-group__players">
@@ -106,11 +107,7 @@ const getCollegeAssets = (collegeName?: string | null) => {
             return (
               <article class="chart-card">
                 <header class="chart-card__header chart-card__header--group">
-                  {assets?.logo ? (
-                    <img src={assets.logo} alt={group.key} class="team-group__logo" onerror={COLLEGE_LOGO_ONERROR} onload={COLLEGE_LOGO_ONLOAD} />
-                  ) : (
-                    <div class="team-group__logo team-group__logo--fallback">{group.key[0] ?? '?'}</div>
-                  )}
+                  <TeamLogo icon={assets?.logo} name={group.key} size={28} onerror={COLLEGE_LOGO_ONERROR} onload={COLLEGE_LOGO_ONLOAD} />
                   <span class="team-group__name">{group.key}</span>
                 </header>
                 <div class="team-group__players">
@@ -196,22 +193,7 @@ const getCollegeAssets = (collegeName?: string | null) => {
     gap: 0.75rem;
   }
 
-  .team-group__logo {
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
-    flex-shrink: 0;
-  }
 
-  .team-group__logo--fallback {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--content-bg-muted, #f3f4f6);
-    border-radius: 50%;
-    font-weight: 700;
-    color: var(--content-text-muted, #6b7280);
-  }
 
   .team-group__name {
     font-size: 0.8125rem;

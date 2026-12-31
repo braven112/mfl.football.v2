@@ -27,6 +27,7 @@
  * All shaping decisions live in utils/draft-results-view.ts. This file
  * renders; it does not decide.
  */
+import TeamLogo from '../TeamLogo.astro';
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import DraftNav from '../draft-nav/DraftNav.astro';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
@@ -218,7 +219,7 @@ const archiveStart = league.playerArchiveStartYear ?? null;
                 <td class="dr__pick">{p.label}</td>
                 <td>
                   <span class="dr__team">
-                    {p.teamIcon && <img src={p.teamIcon} alt="" class="dr__team-icon" loading="lazy" width="24" height="24" />}
+                    <TeamLogo icon={p.teamIcon} name={p.teamName} size={24} />
                     <span class="dr__team-name">{p.teamName}</span>
                   </span>
                 </td>
@@ -392,12 +393,6 @@ const archiveStart = league.playerArchiveStartYear ?? null;
     gap: 0.5rem;
   }
 
-  .dr__team-icon {
-    width: 24px;
-    height: 24px;
-    object-fit: contain;
-    flex: 0 0 auto;
-  }
 
   .dr__team-name {
     white-space: nowrap;

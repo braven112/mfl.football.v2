@@ -8,6 +8,7 @@
  * resolved by `afl-team-spotlight.ts` (draft slot -> last title -> playoff
  * streak -> all-time record). Guests see a team picker prompt.
  */
+import TeamLogo from '../../shared/TeamLogo.astro';
 import { spriteUrlFor } from '../../../utils/sprite-url';
 const spriteUrl = spriteUrlFor(Astro.url);
 import { loginUrlForRequest } from '../../../utils/login-redirect';
@@ -242,9 +243,7 @@ const metrics: MetricDef[] = inferredVariant === 'in-season'
   <section class="afl-snapshot" aria-label="My team snapshot">
     <div class="afl-snapshot__header">
       <div class="afl-snapshot__team">
-        {userTeam.icon && (
-          <img src={userTeam.icon} alt="" class="afl-snapshot__team-icon" width="28" height="28" loading="lazy" />
-        )}
+        <TeamLogo icon={userTeam.icon} name={userTeam.name} size={28} />
         <div class="afl-snapshot__name">
           <h3 class="afl-snapshot__title">My Team</h3>
           <p class="afl-snapshot__sub">{userTeam.nameMedium ?? userTeam.name}</p>
@@ -327,15 +326,6 @@ const metrics: MetricDef[] = inferredVariant === 'in-season'
     min-width: 0;
   }
 
-  /* A franchise crest is not a portrait: square art with ink to its own
-   corners, so it must show whole rather than be cropped to a circle. */
-  .afl-snapshot__team-icon {
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
-    object-position: center;
-    flex-shrink: 0;
-  }
 
   .afl-snapshot__name {
     display: flex;

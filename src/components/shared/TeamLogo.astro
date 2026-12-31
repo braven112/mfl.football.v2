@@ -4,7 +4,8 @@
  * The one copy: tests/ui-patterns.test.ts fails on a file that builds its own.
  *
  * Decorative by default (`alt=""`), because the team's name sits beside it.
- * Where the logo is the row's ONLY name, use TeamIconCell.
+ * Where the logo stands alone, pass `label`: screen readers say it and a mouse
+ * shows it.
  *
  * Every other attribute lands on the element, so a page can pass a `class` for
  * layout, or for a size that changes with the screen (its rule wins over the
@@ -23,19 +24,21 @@ export interface Props {
   round?: boolean;
   /** A CSS filter for the art on a team's color (`crestFilter`). */
   filter?: string;
+  /** The team, said aloud and on hover. Only where no name sits beside the logo. */
+  label?: string;
   loading?: 'lazy' | 'eager';
   class?: string;
   [attribute: string]: unknown;
 }
 
-const { icon, name, size, on = 'page', round = false, filter, loading = 'lazy', class: className, ...rest } = Astro.props;
+const { icon, name, size, on = 'page', round = false, filter, label, loading = 'lazy', class: className, ...rest } = Astro.props;
 const style = `--team-logo-size: ${size / 16}rem${icon && filter ? `; filter: ${filter}` : ''}`;
 ---
 
 {icon ? (
-  <img {...rest} class:list={['team-logo', { 'team-logo--round': round }, className]} style={style} src={icon} alt="" width={size} height={size} loading={loading} />
+  <img {...rest} class:list={['team-logo', { 'team-logo--round': round }, className]} style={style} src={icon} alt={label ?? ''} title={label} width={size} height={size} loading={loading} />
 ) : (
-  <span {...rest} class:list={['team-logo', 'team-logo--initials', `team-logo--on-${on}`, className]} style={style} aria-hidden="true">
+  <span {...rest} class:list={['team-logo', 'team-logo--initials', `team-logo--on-${on}`, className]} style={style} title={label} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
     {teamInitials(name)}
   </span>
 )}

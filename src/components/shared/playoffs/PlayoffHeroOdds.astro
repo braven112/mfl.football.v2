@@ -8,6 +8,7 @@
  *
  * Odds, never a mark: no pennant here (championship-mark rule).
  */
+import TeamLogo from '../TeamLogo.astro';
 import { formatOdds } from '../../../utils/playoff-outlook';
 import '../../../styles/playoff-accent.css';
 
@@ -37,7 +38,7 @@ const Tag = href ? 'a' : 'div';
       {shown.map((r) => (
         <li class:list={['pho__chip', { 'pho__chip--mine': r.id === myTeamId }]} title={`${r.name}: ${formatOdds(r.p)}`}>
           {r.icon ? (
-            <img class="pho__logo" src={r.icon} alt={r.name} loading="lazy" />
+            <TeamLogo icon={r.icon} name={r.name} size={23} round label={r.name} class="pho__logo" />
           ) : (
             <span class="pho__name">{r.name}</span>
           )}
@@ -88,12 +89,6 @@ const Tag = href ? 'a' : 'div';
   .pho__chip--mine {
     border-color: color-mix(in srgb, var(--playoff-gold-fill) 80%, transparent);
     background: color-mix(in srgb, var(--playoff-gold-fill) 18%, transparent);
-  }
-  .pho__logo {
-    width: 1.45rem;
-    height: 1.45rem;
-    border-radius: 50%;
-    object-fit: contain;
   }
   .pho__name {
     font-size: var(--font-size-xs, 0.75rem);

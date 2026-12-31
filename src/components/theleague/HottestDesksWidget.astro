@@ -13,6 +13,7 @@
  * The widget is the visible engine of that loop — see who's hot, go take
  * a shot.
  */
+import TeamLogo from '../shared/TeamLogo.astro';
 import { getPersonaLabels } from '../../utils/persona-server';
 import theLeagueConfig from '../../data/theleague.config.json';
 import { chooseTeamName } from '../../utils/team-names';
@@ -96,19 +97,7 @@ const labels = await getPersonaLabels('theleague');
       {rows.map((row, idx) => (
         <li class="sf-rail-hottest__item">
           <span class="sf-rail-hottest__rank" aria-hidden="true">{idx + 1}</span>
-          {row.icon ? (
-            <img
-              class="sf-rail-hottest__icon"
-              src={row.icon}
-              alt=""
-              width="18"
-              height="18"
-              loading="lazy"
-              decoding="async"
-            />
-          ) : (
-            <span class="sf-rail-hottest__icon sf-rail-hottest__icon--placeholder" aria-hidden="true"></span>
-          )}
+          <TeamLogo icon={row.icon} name={row.shortName} size={18} round class="sf-rail-hottest__icon" />
           <span class="sf-rail-hottest__name">{row.shortName}</span>
           <span
             class="sf-rail-hottest__count"
@@ -197,18 +186,8 @@ const labels = await getPersonaLabels('theleague');
   .sf-rail-hottest__icon {
     grid-row: 1;
     grid-column: 2;
-    width: 18px;
-    height: 18px;
-    border-radius: var(--radius-full, 9999px);
-    object-fit: cover;
-    background: var(--color-gray-100, #f3f4f6);
   }
 
-  .sf-rail-hottest__icon--placeholder {
-    /* renders the same 18px circle so rows stay aligned when a team
-       icon is missing in config */
-    display: inline-block;
-  }
 
   .sf-rail-hottest__name {
     grid-row: 1;

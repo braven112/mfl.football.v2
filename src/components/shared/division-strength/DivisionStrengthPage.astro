@@ -41,6 +41,7 @@
  * is why `components/shared/YearSelector.astro` is NOT used here: it
  * drives navigation from an inline `onchange`, so it dead-ends without script.
  */
+import TeamLogo from '../TeamLogo.astro';
 import { ordinal } from '../../../utils/ordinal.mjs';
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
@@ -677,7 +678,7 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
                           )}
                           {d.newOwners.map((m) => (
                             <span class="whats-changed__item">
-                              {m.icon && <img src={m.icon} alt="" loading="lazy" width="20" height="20" />}
+                              <TeamLogo icon={m.icon} name={m.nameMedium ?? m.name ?? ''} size={20} round />
                               {m.newOwners.map((o) => (
                                 <a href={ownerHref(o.slug)}><strong>{teamLabelLong(o)}</strong></a>
                               ))}
@@ -692,7 +693,7 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
                           ))}
                           {d.arrivals.filter((m) => !m.newOwner).map((m) => (
                             <span class="whats-changed__item">
-                              {m.icon && <img src={m.icon} alt="" loading="lazy" width="20" height="20" />}
+                              <TeamLogo icon={m.icon} name={m.nameMedium ?? m.name ?? ''} size={20} round />
                               <strong>{m.nameMedium ?? m.name}</strong>
                               {m.previousDivision ? <> moves in from the {m.previousDivision}</> : <> joins</>}
                             </span>
@@ -702,7 +703,7 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
                               as "leaves" would just restate it four times. */}
                           {!d.dissolved && d.departures.map((m) => (
                             <span class="whats-changed__item dim">
-                              {m.icon && <img src={m.icon} alt="" loading="lazy" width="20" height="20" />}
+                              <TeamLogo icon={m.icon} name={m.name ?? ''} size={20} round />
                               {m.name} leaves
                             </span>
                           ))}
@@ -791,9 +792,7 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
                             <span class="member-icons">
                               {members.map((m) => (
                                 <span class:list={['member-slot', { 'member-slot--new': m.newOwner }]}>
-                                  {m.icon
-                                    ? <img src={m.icon} alt={m.nameMedium ?? m.name ?? ''} title={memberTitle(m)} loading="lazy" width="24" height="24" />
-                                    : <span class="member-initials" title={memberTitle(m)}>{(m.nameMedium ?? m.name ?? '?').slice(0, 2)}</span>}
+                                  <TeamLogo icon={m.icon} name={m.nameMedium ?? m.name ?? ''} size={24} round label={memberTitle(m)} />
                                 </span>
                               ))}
                             </span>
@@ -828,9 +827,7 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
                     <span class="member-icons member-icons--alumni">
                       {alumniOf(d).map((m) => (
                         <span class:list={['member-slot', { 'member-slot--past': !m.current }]}>
-                          {m.icon
-                            ? <img src={m.icon} alt={m.nameMedium ?? m.name ?? ''} title={m.current ? (m.name ?? '') : `${m.name ?? ''} — no longer in the ${d.name}`} loading="lazy" width="20" height="20" />
-                            : <span class="member-initials" title={m.name ?? ''}>{(m.nameMedium ?? m.name ?? '?').slice(0, 2)}</span>}
+                          <TeamLogo icon={m.icon} name={m.nameMedium ?? m.name ?? ''} size={20} round label={m.current ? (m.name ?? '') : `${m.name ?? ''} — no longer in the ${d.name}`} />
                         </span>
                       ))}
                     </span>
@@ -876,9 +873,7 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
                       </span>
                       <span class="member-icons">
                         {row.era.members.map((m) => (
-                          m.icon
-                            ? <img src={m.icon} alt={m.nameMedium ?? m.name ?? ''} title={m.name ?? ''} loading="lazy" width="20" height="20" />
-                            : <span class="member-initials" title={m.name ?? ''}>{(m.nameMedium ?? m.name ?? '?').slice(0, 2)}</span>
+                          <TeamLogo icon={m.icon} name={m.nameMedium ?? m.name ?? ''} size={20} round label={m.name ?? ''} />
                         ))}
                       </span>
                       {/* The ranked figure leads: the board sorts on overall win%,
@@ -997,9 +992,7 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
                           <span class="member-icons member-icons--alumni">
                             {alumniOf(d).map((m) => (
                               <span class:list={['member-slot', { 'member-slot--past': !m.current }]}>
-                                {m.icon
-                                  ? <img src={m.icon} alt={m.nameMedium ?? m.name ?? ''} title={m.current ? (m.name ?? '') : `${m.name ?? ''} — no longer in the ${d.name}`} loading="lazy" width="24" height="24" />
-                                  : <span class="member-initials" title={m.name ?? ''}>{(m.nameMedium ?? m.name ?? '?').slice(0, 2)}</span>}
+                                <TeamLogo icon={m.icon} name={m.nameMedium ?? m.name ?? ''} size={24} round label={m.current ? (m.name ?? '') : `${m.name ?? ''} — no longer in the ${d.name}`} />
                               </span>
                             ))}
                           </span>
@@ -1130,9 +1123,7 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
                                   )}
                                   <span class="member-icons">
                                     {era.members.map((m) => (
-                                      m.icon
-                                        ? <img src={m.icon} alt={m.nameMedium ?? m.name ?? ''} title={m.name ?? ''} loading="lazy" width="20" height="20" />
-                                        : <span class="member-initials" title={m.name ?? ''}>{(m.nameMedium ?? m.name ?? '?').slice(0, 2)}</span>
+                                      <TeamLogo icon={m.icon} name={m.nameMedium ?? m.name ?? ''} size={20} round label={m.name ?? ''} />
                                     ))}
                                   </span>
                                   <span class="era-rec">
@@ -1153,7 +1144,7 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
                         <span class="owner-eras__caret" aria-hidden="true"></span>
                         <span class="owner-eras__faces" aria-hidden="true">
                           {d.owners.slice(0, 3).map((o) => (
-                            o.icon && <img src={o.icon} alt="" loading="lazy" width="24" height="24" />
+                            <TeamLogo icon={o.icon} name={teamLabel(o)} size={24} round />
                           ))}
                         </span>
                         <span class="owner-eras__label">
@@ -1197,7 +1188,7 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
                                   <tr>
                                     <th scope="row" class="owner-cell">
                                       <a href={ownerHref(o.slug)} class="owner-link">
-                                        {o.icon && <img src={o.icon} alt="" loading="lazy" width="20" height="20" />}
+                                        <TeamLogo icon={o.icon} name={teamLabel(o)} size={20} />
                                         <span>{teamLabel(o)}</span>
                                       </a>
                                       {o.sharedSeasons > 0 && <span class="pill pill--shared">Co-owned</span>}
@@ -1324,7 +1315,7 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
                   <ul class="preview-members">
                     {d.members.map((m) => (
                       <li class:list={['preview-member', { 'preview-member--new': m.newOwner }]}>
-                        {m.icon && <img src={m.icon} alt="" loading="lazy" width="26" height="26" />}
+                        <TeamLogo icon={m.icon} name={m.nameMedium ?? m.name ?? ''} size={26} />
                         {/* One label, not two. Now that an owner is labelled by
                             team, a separate owner column repeated the team name
                             on 38 of these 41 rows — so the name IS the link.
@@ -1408,7 +1399,7 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
                         <tr>
                           <th scope="row" class="team-cell">
                             <span class="team-lockup">
-                              {t.icon && <img src={t.icon} alt="" loading="lazy" width="22" height="22" />}
+                              <TeamLogo icon={t.icon} name={t.nameMedium ?? t.name ?? ''} size={22} />
                               <span class="team-name">{t.nameMedium ?? t.name}</span>
                               {t.wonDivision && <span class="tag" role="img" aria-label="Division winner" title="Division winner">🛡</span>}
                               {t.playoffResult === 'champion' && <span class="tag" role="img" aria-label="League champion" title="League champion">🏆</span>}
@@ -1640,8 +1631,6 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
      splits between them and neither column lines up. */
   .verdict-list .member-icons { margin-left: auto; flex: 0 0 auto; }
   .verdict-list .member-icons + .verdict-value { margin-left: 1rem; }
-  .verdict-list .member-icons img,
-  .verdict-list .member-initials { width: 20px; height: 20px; }
   /* A franchise that has left the division still earned part of the record,
      so it stays in the row and reads as history. Never colour alone — the
      title attribute says "no longer in the …" too. */
@@ -1843,27 +1832,12 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
      horizontal scroller, so it grows rather than squeezing the numbers. */
   .strength-table .member-cell { min-width: 8rem; }
   .member-icons { display: inline-flex; align-items: center; }
-  .member-icons img,
-  .member-initials {
-    width: 24px;
-    height: 24px;
-    border-radius: 999px;
-    object-fit: contain;
+  .member-icons .team-logo {
     background: var(--ds-surface-muted);
     border: 1px solid var(--ds-surface);
     margin-left: -5px;
   }
-  .member-icons img:first-child,
-  .member-initials:first-child { margin-left: 0; }
-  .member-initials {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.5625rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    color: var(--ds-ink-muted);
-  }
+  .member-icons .team-logo:first-child { margin-left: 0; }
   /* A slot whose holder changed for the coming season gets a ring in the
      league accent — plus the "new owner" pill and the What's Changed list, so
      the signal is never colour alone. */
@@ -1920,7 +1894,6 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
   }
   .whats-changed__div:hover { text-decoration: underline; }
   .whats-changed__item { display: inline-flex; align-items: center; gap: 0.375rem; }
-  .whats-changed__item img { width: 20px; height: 20px; object-fit: contain; border-radius: 999px; }
   .whats-changed__item a { color: inherit; }
   .whats-changed__note {
     margin: 0.5rem 0 0;
@@ -1949,7 +1922,6 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
     font-size: var(--font-size-sm);
   }
   .preview-member:last-child { border-bottom: none; }
-  .preview-member img { width: 26px; height: 26px; object-fit: contain; flex: 0 0 auto; }
   .preview-team { font-weight: 700; }
   a.preview-team { color: inherit; text-decoration: none; }
   a.preview-team:hover { text-decoration: underline; }
@@ -1980,9 +1952,6 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
     white-space: nowrap;
   }
   .era-current { margin-left: auto; }
-  /* The shared .member-icons rule sizes to 24px; the era list runs denser. */
-  .era-list .member-icons img,
-  .era-list .member-initials { width: 20px; height: 20px; }
 
   .rank-chip {
     display: inline-block;
@@ -2180,16 +2149,12 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
   }
   .owner-eras[open] .owner-eras__caret { transform: rotate(45deg); }
   .owner-eras__faces { display: inline-flex; }
-  .owner-eras__faces img {
-    width: 24px;
-    height: 24px;
-    border-radius: 999px;
-    object-fit: contain;
+  .owner-eras__faces .team-logo {
     background: var(--ds-surface-muted);
     border: 1px solid var(--ds-surface);
     margin-left: -6px;
   }
-  .owner-eras__faces img:first-child { margin-left: 0; }
+  .owner-eras__faces .team-logo:first-child { margin-left: 0; }
   .owner-eras__label { flex: 1 1 auto; }
 
   /* The 0fr → 1fr reveal needs BOTH wrappers: without `min-height: 0` on the
@@ -2244,7 +2209,6 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
     white-space: nowrap;
   }
   .owner-link:hover { text-decoration: underline; }
-  .owner-link img { width: 20px; height: 20px; object-fit: contain; flex: 0 0 auto; }
   /* Wrap BETWEEN runs, never inside one — "2011–" / "2013" on two lines is
      unreadable. */
   .stints { white-space: normal; font-variant-numeric: tabular-nums; }
@@ -2259,14 +2223,6 @@ const seasonHasNothing = !!season && season.divisions.length === 0 && !seasonPre
    * team whose name wrapped. Lay the children out inside the cell instead. */
   .team-cell { min-width: 11rem; padding-left: 0.875rem; }
   .team-lockup { display: flex; align-items: center; gap: 0.5rem; }
-  .team-lockup img {
-    width: 22px;
-    height: 22px;
-    object-fit: contain;
-    flex: 0 0 auto;
-    /* Breathing room so the crest never sits flush against the cell edge. */
-    margin-right: 0.125rem;
-  }
   .team-name { font-weight: 600; }
   .tag { font-size: 0.8125rem; }
 
