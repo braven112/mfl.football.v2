@@ -291,6 +291,22 @@ apply to it (the splash page's `<span class="cta">` and the CSS-customization
 page's `.cta-link` pills both inherited a border, an arrow and a hover before
 they were renamed).
 
+## Full width stays inside its box
+
+The site has no global `border-box`. A link, div or field that is 100% wide and
+has side padding or a border is therefore wider than its parent, and sticks out
+of the card on a phone. It shipped on the 404 page (#1795), Ask Roger, and the
+Owner Map card under every article (2026-12-31).
+
+- Anything full width with side padding or a border says
+  `box-sizing: border-box`. `.cta` already does.
+- Adding it to a box with a `max-width` narrows that box by its padding; raise
+  the `max-width` by the same amount to keep the look.
+
+Guard: `tests/box-model-guard.test.ts`, over all CSS in `src/`. It reads one
+file at a time plus the shared kits, so `scripts/launch-check.mjs` also measures
+rendered pages at phone width and fails on a control past its box.
+
 ## Component kit — `ui-badge`, `ui-card`, `ui-modal`, `ui-tabs`, `ui-table`, `ui-pill`; a page's own look is a fork
 
 Badges, cards, modals, tab bars, data tables and pills are kit components now, the same shape as CTAs: a

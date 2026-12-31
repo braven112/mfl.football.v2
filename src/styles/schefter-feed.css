@@ -152,6 +152,7 @@
 .sf-post__image {
   max-width: 250px;
   width: 100%;
+  box-sizing: border-box;
   height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
@@ -1038,6 +1039,7 @@ html.dark[data-league='afl'] .sf-post__link--external {
   flex-direction: column;
   gap: 0.5rem;
   width: 100%;
+  box-sizing: border-box;
   margin-top: 0.5rem;
   padding: 0.625rem;
   background: var(--content-bg-muted, var(--color-gray-50, #f9fafb));

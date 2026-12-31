@@ -55,6 +55,9 @@
   align-items: center;
   justify-content: center;
   gap: var(--spacing-sm);
+  /* An <a> is content-box by default, so a full-width CTA ran past its card by
+     its own padding. A <button> is already border-box; now both match. */
+  box-sizing: border-box;
   padding: 0.625rem 1.25rem;
   border: 1px solid var(--cta-border);
   border-radius: var(--radius-md);

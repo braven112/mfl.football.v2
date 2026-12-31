@@ -13,7 +13,8 @@
  *
  * Failures (exit 1): a non-2xx page, a script error, a leftover placeholder
  * or "undefined"/"NaN"/"[object Object]" on screen, a broken same-origin
- * image, or a link in the page body to a same-origin page that 404s.
+ * image, a link in the page body to a same-origin page that 404s, or a button,
+ * link or field that runs out of its box at phone width.
  * Warnings: another league's name, or a link into another league, in the
  * page body — usually a copy-paste leak, sometimes deliberate.
  *
@@ -29,6 +30,7 @@ import { isPackageLeague, packageRoutesFor } from '../src/config/package-league-
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const THEMES = ['light', 'dark'];
 export const BAD_TEXT = [/__LEAGUE_[A-Z]+__/, /\bundefined\b/, /\bNaN\b/, /\[object Object\]/];
+const PHONE = { width: 390, height: 844 };
 const MAX_LINKS = 300;
 
 /** `/brand/[team]` for `brand/[team].astro`; `/` for `index.astro`. */
@@ -103,6 +105,31 @@ export function inspectBody({ text, hrefs }, needles) {
     if (hit) warnings.push(`links into another league: ${href}`);
   }
   return { errors, warnings: [...new Set(warnings)] };
+}
+
+/**
+ * Buttons, links and fields wider than the box they sit in, at the current
+ * viewport. Runs inside the page. Skips what is placed out of its box on
+ * purpose: positioned, negative margins, or inside a sideways scroller.
+ */
+export function controlsPastTheirBox() {
+  const found = new Set();
+  for (const el of (document.querySelector('main') ?? document.body).querySelectorAll('a, button, input, select, textarea')) {
+    const css = getComputedStyle(el);
+    const box = el.getBoundingClientRect();
+    if (!box.width || css.display === 'inline' || css.visibility === 'hidden' || /absolute|fixed/.test(css.position)) continue;
+    if (parseFloat(css.marginLeft) < 0 || parseFloat(css.marginRight) < 0) continue;
+    let parent = el.parentElement;
+    while (parent && /^(inline|contents)$/.test(getComputedStyle(parent).display)) parent = parent.parentElement;
+    if (!parent) continue;
+    let scrolls = false;
+    for (let up = parent; up && !scrolls; up = up.parentElement) scrolls = /auto|scroll/.test(getComputedStyle(up).overflowX);
+    const by = Math.round(box.right - parent.getBoundingClientRect().right);
+    if (scrolls || by <= 1) continue;
+    const name = (el.innerText || el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.tagName).trim().split('\n')[0].slice(0, 40);
+    found.add(`"${name}" (${el.tagName.toLowerCase()}.${[...el.classList].join('.')}) runs ${by}px out of its box`);
+  }
+  return [...found].slice(0, 5);
 }
 
 async function main() {
@@ -193,6 +220,10 @@ async function main() {
         const file = `${page.path.replace(/^\//, '').replace(/[^\w-]+/g, '_') || 'home'}-${theme}.png`;
         await tab.screenshot({ path: path.join(out, file), fullPage: true });
         row.shots[theme] = file;
+        if (theme === THEMES[0]) {
+          await tab.setViewportSize(PHONE);
+          for (const f of await tab.evaluate(controlsPastTheirBox)) row.errors.push(`phone: ${f}`);
+        }
       }
       await tab.close();
     }

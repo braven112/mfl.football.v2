@@ -33,7 +33,8 @@ feed has any).
 3. **Read the report.** Exit 1 means at least one ✗.
    - **✗ (fails):** non-2xx (except `/forbidden`, which is a 403 by design),
      a script error, `__LEAGUE_…__` / `undefined` / `NaN` / `[object Object]`
-     on screen, a broken same-origin image, or a body link that 404s.
+     on screen, a broken same-origin image, a body link that 404s, or a button, link
+     or field that runs out of its box at phone width.
    - **! (warns):** another league's name, or a link into another league, in
      the page body (`<main>`; the shared header, nav and footer legitimately
      name every league). Usually a copy-paste leak; sometimes deliberate.
