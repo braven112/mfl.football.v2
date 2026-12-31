@@ -287,7 +287,7 @@ const availablePositions = [...positionLabels];
                 players.length > 0 && (
                   <div class="position-group-row">
                     <h3 class="position-group-title">{label}</h3>
-                    <div class={players.length === 4 ? 'position-cards-quad' : players.length > 1 ? 'position-cards-multi' : 'position-cards-single'}>
+                    <div class="mvp-grid">
                       {players.map((player) => (
                         <MvpCard
                           player={player}
@@ -323,7 +323,7 @@ const availablePositions = [...positionLabels];
               players.length > 0 && (
                 <div class="position-group-row">
                   <h3 class="position-group-title">{label}</h3>
-                  <div class={players.length === 4 ? 'position-cards-quad' : players.length > 1 ? 'position-cards-multi' : 'position-cards-single'}>
+                  <div class="mvp-grid">
                     {players.map((player) => (
                       <MvpCard
                         player={player}
@@ -483,32 +483,10 @@ const availablePositions = [...positionLabels];
     padding-bottom: 0.5rem;
   }
 
-  .position-cards-single {
-    display: flex;
-  }
-
-  .position-cards-multi {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 1.25rem;
-  }
-
-  .position-cards-quad {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.25rem;
-  }
-
-  @media (max-width: 767px) {
-    .position-cards-multi,
-    .position-cards-quad {
-      grid-template-columns: 1fr;
-    }
-  }
-
+  /* auto-fill, so a lone card is the size of the others. */
   .mvp-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
     gap: 1.5rem;
   }
 
