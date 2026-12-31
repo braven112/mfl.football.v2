@@ -5,11 +5,14 @@
  * a canvas.
  */
 import {
+  artBox,
   checkLogo,
   clearBackground,
   clearEdgeShare,
   DARK_CARD,
+  fillsItsBox,
   fitSquare,
+  frameSubject,
   ICON_SIDE,
   LIGHT_CARD,
   MASTER_SIDE,
@@ -21,8 +24,10 @@ import {
   type LogoCheck,
   type LogoFixes,
   type LogoGround,
+  type PhotoShape,
   type Pixels,
 } from './logo-check';
+import { findSubject, MASK_SIDE } from './photo-cutout';
 
 /** The side sources are worked on at: plenty for a 1024 master, and quick on a phone. */
 const WORK_SIDE = 2048;
@@ -32,6 +37,8 @@ export interface PreparedLogo {
   iconDark: Blob | null;
   master: Blob;
   checks: LogoCheck[];
+  /** It came with a background, so the owner may choose how it is shown. */
+  hadBackground: boolean;
 }
 
 function canvas(width: number, height: number) {
@@ -77,13 +84,54 @@ async function decode(blob: Blob): Promise<Pixels> {
   return read(c);
 }
 
+/** The subject of a picture, as opacity the picture's own size. Kept per file, so trying each shape is quick. */
+const subjects = new WeakMap<Blob, Promise<HTMLCanvasElement | null>>();
+function subjectOf(file: Blob, work: HTMLCanvasElement): Promise<HTMLCanvasElement | null> {
+  const found = subjects.get(file) ?? (async () => {
+    const small = canvas(MASK_SIDE, MASK_SIDE);
+    small.ctx.drawImage(work, 0, 0, MASK_SIDE, MASK_SIDE);
+    const mask = await findSubject(read(small));
+    if (!mask) return null;
+    const rgba = new Uint8ClampedArray(mask.length * 4);
+    mask.forEach((v, i) => (rgba[i * 4 + 3] = v));
+    const full = canvas(work.width, work.height);
+    full.ctx.drawImage(toCanvas({ data: rgba, width: MASK_SIDE, height: MASK_SIDE }).el, 0, 0, work.width, work.height);
+    return full.el;
+  })();
+  subjects.set(file, found);
+  // A model that didn't load is not "no subject": forget it, so the next tap tries again.
+  return found.catch((err) => {
+    console.warn('[team-logo] cut-out unavailable', err);
+    subjects.delete(file);
+    return null;
+  });
+}
+
+/** Each shape on a 100-unit square. */
+const SHAPES: Record<Exclude<PhotoShape, 'cutout'>, string> = {
+  circle: 'M50 1a49 49 0 1 1 0 98a49 49 0 1 1 0-98Z',
+  shield: 'M50 1C62 9 78 12 93 12V50C93 77 73 92 50 99C27 92 7 77 7 50V12C22 12 38 9 50 1Z',
+  square: 'M19 1H81A18 18 0 0 1 99 19V81A18 18 0 0 1 81 99H19A18 18 0 0 1 1 81V19A18 18 0 0 1 19 1Z',
+};
+
+function inShape(work: HTMLCanvasElement, subject: HTMLCanvasElement | null, shape: Exclude<PhotoShape, 'cutout'>) {
+  const box = subject && artBox(subject.getContext('2d')!.getImageData(0, 0, subject.width, subject.height));
+  const from = frameSubject(work.width, work.height, box);
+  const out = canvas(Math.round(from.side), Math.round(from.side));
+  out.ctx.drawImage(work, -from.x, -from.y);
+  out.ctx.globalCompositeOperation = 'destination-in';
+  out.ctx.scale(out.el.width / 100, out.el.width / 100);
+  out.ctx.fill(new Path2D(SHAPES[shape]));
+  return out;
+}
+
 export class LogoFileError extends Error {}
 
-export async function prepareLogo(file: Blob, ground: LogoGround): Promise<PreparedLogo> {
+export async function prepareLogo(file: Blob, ground: LogoGround, shape: PhotoShape = 'cutout'): Promise<PreparedLogo> {
   const bmp = await createImageBitmap(file).catch(() => null);
   if (!bmp) throw new LogoFileError('We couldn’t open that file. Save the picture as a PNG and try again.');
   if (Math.max(bmp.width, bmp.height) > MAX_SOURCE_SIDE) {
-    throw new LogoFileError(`That picture is over ${MAX_SOURCE_SIDE} pixels wide. Ask your AI tool for 1024 × 1024.`);
+    throw new LogoFileError(`That picture is over ${MAX_SOURCE_SIDE} pixels wide. Make it smaller and try again.`);
   }
   const scale = Math.min(1, WORK_SIDE / Math.max(bmp.width, bmp.height));
   let work = canvas(Math.max(1, Math.round(bmp.width * scale)), Math.max(1, Math.round(bmp.height * scale)));
@@ -91,13 +139,36 @@ export async function prepareLogo(file: Blob, ground: LogoGround): Promise<Prepa
   let px = read(work);
 
   const fixes: LogoFixes = {};
+  let hadBackground = false;
+  if (ground === 'cutout') {
+    // A picture with empty space around it is still a picture.
+    const box = fillsItsBox(px) && artBox(px);
+    if (box && (box.w < px.width || box.h < px.height)) {
+      const trimmed = canvas(box.w, box.h);
+      trimmed.ctx.drawImage(work.el, -box.x, -box.y);
+      work = trimmed;
+      px = read(work);
+    }
+    hadBackground = fillsItsBox(px);
+  }
+  // Art that already has clear space may just touch its edges: never sent to the photo model.
   if (ground === 'cutout' && clearEdgeShare(px) < 0.9) {
-    const cleared = clearBackground(px);
+    const cleared = shape === 'cutout' ? clearBackground(px) : null;
     if (cleared) {
-      px = cleared;
       work = toCanvas(cleared);
       fixes.backgroundCleared = true;
+    } else if (hadBackground) {
+      const subject = await subjectOf(file, work.el);
+      if (shape !== 'cutout') {
+        work = inShape(work.el, subject, shape);
+        fixes.photo = shape;
+      } else if (subject) {
+        work.ctx.globalCompositeOperation = 'destination-in';
+        work.ctx.drawImage(subject, 0, 0);
+        fixes.photo = 'cutout';
+      }
     }
+    px = read(work);
   }
   if (ground === 'full') fixes.cropped = Math.abs(px.width - px.height) > px.width * 0.02;
 
@@ -124,5 +195,5 @@ export async function prepareLogo(file: Blob, ground: LogoGround): Promise<Prepa
   const [masterBlob, iconBlob, darkBlob] = await Promise.all([encode(master), encode(icon), dark && encode(dark)]);
   // Checked on the finished files, so the answer here is the server's answer.
   const [m, i, d] = await Promise.all([decode(masterBlob), decode(iconBlob), darkBlob && decode(darkBlob)]);
-  return { master: masterBlob, icon: iconBlob, iconDark: darkBlob, checks: checkLogo({ master: m, icon: i, iconDark: d }, ground, fixes) };
+  return { master: masterBlob, icon: iconBlob, iconDark: darkBlob, hadBackground, checks: checkLogo({ master: m, icon: i, iconDark: d }, ground, fixes) };
 }

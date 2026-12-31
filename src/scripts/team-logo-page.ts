@@ -2,7 +2,7 @@
  * The Team Logo page's behavior (`TeamLogoPage.astro`): pick a file, prepare
  * and check it, show it on real pages, send it.
  */
-import { canSend, type LogoCheck, type LogoGround } from '../utils/logo-check';
+import { canSend, type LogoCheck, type LogoGround, type PhotoShape } from '../utils/logo-check';
 import { LogoFileError, prepareLogo, type PreparedLogo } from '../utils/logo-prepare';
 
 const toBase64 = (blob: Blob) =>
@@ -181,27 +181,44 @@ export function initTeamLogoPage() {
     dressFrame();
   }
 
-  async function take(file: File | undefined) {
+  const shapes = $('[data-logo-shapes]');
+  let picked: File | null = null;
+
+  async function take(file: File | undefined, shape: PhotoShape = 'cutout') {
     if (!file) return;
     const mine = ++turn;
+    if (file !== picked) shapes.hidden = true;
+    picked = file;
+    root!.querySelectorAll<HTMLElement>('[data-logo-shape]').forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.logoShape === shape)));
     logo = null;
     sendBtn.disabled = true;
     $('[data-logo-result]').hidden = true;
     say(progress, 'Checking your logo…');
+    // The first photo waits for the cut-out model to download.
+    const slow = setTimeout(() => {
+      if (mine === turn) say(progress, 'Finding the subject of your photo. The first one can take a few seconds…');
+    }, 1500);
     // Let the words paint before the pixel work holds the page.
     await new Promise((done) => setTimeout(done, 30));
     try {
-      const prepared = await prepareLogo(file, root!.dataset.ground as LogoGround);
+      const prepared = await prepareLogo(file, root!.dataset.ground as LogoGround, shape);
       if (mine !== turn) return;
       logo = prepared;
+      shapes.hidden = !prepared.hadBackground;
       showArt(prepared);
       showChecks(prepared.checks);
       say(progress, '');
     } catch (err) {
       if (mine !== turn) return;
       say(progress, err instanceof LogoFileError ? err.message : 'Something went wrong checking that file. Try again.', 'bad');
+    } finally {
+      clearTimeout(slow);
     }
   }
+
+  root.querySelectorAll<HTMLElement>('[data-logo-shape]').forEach((b) =>
+    b.addEventListener('click', () => void take(picked ?? undefined, b.dataset.logoShape as PhotoShape)));
 
   input.addEventListener('change', () => {
     void take(input.files?.[0]);
