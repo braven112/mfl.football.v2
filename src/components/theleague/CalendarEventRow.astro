@@ -1,0 +1,172 @@
+---
+/** One compact calendar event: date, icon, name and days out. Tap for the details and links. */
+import type { ResolvedLeagueEvent } from '../../types/league-events';
+import { formatEventDate, formatEventDateRange, formatEventRowDate } from '../../utils/event-date-formatter';
+import { spriteUrlFor } from '../../utils/sprite-url';
+
+export interface Props {
+  event: ResolvedLeagueEvent;
+}
+
+const { event } = Astro.props;
+const { definition, startDate, endDate, isActive, isPast, daysUntilStartCalendar: days } = event;
+const date = formatEventRowDate(startDate, definition.endDate ? endDate : startDate);
+const fullDate = definition.endDate ? formatEventDateRange(startDate, endDate) : formatEventDate(startDate);
+const links = isPast ? event.resultLinks : event.actionLinks;
+const status = isPast ? 'Done' : isActive ? 'Now' : days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `${days} days`;
+---
+
+<details class:list={['calendar-row', { 'calendar-row--past': isPast, 'calendar-row--active': isActive }]} style={`--row-accent: var(--cat-${definition.category})`}>
+  <summary class="calendar-row__summary">
+    <span class="calendar-row__date">
+      <span class="calendar-row__month">{date.month}</span>
+      <span class="calendar-row__day">{date.day}</span>
+    </span>
+    <span class="calendar-row__chip" aria-hidden="true">
+      {definition.icon && <svg class="calendar-row__icon"><use href={`${spriteUrlFor(Astro.url)}#icon-${definition.icon}`}></use></svg>}
+    </span>
+    <span class="calendar-row__main">
+      <span class="calendar-row__name">{definition.name}</span>
+      <span class="calendar-row__when">{date.detail}</span>
+    </span>
+    <span class="calendar-row__status">{status}</span>
+  </summary>
+  <div class="calendar-row__details">
+    <p class="calendar-row__full-date">{fullDate}</p>
+    <p class="calendar-row__description">{definition.description}</p>
+    {links.length > 0 && (
+      <div class="calendar-row__links">
+        {links.map((link) => (
+          <a
+            href={link.url}
+            class="cta cta--ghost"
+            target={link.external ? '_blank' : undefined}
+            rel={link.external ? 'noopener noreferrer' : undefined}
+          >{link.label}</a>
+        ))}
+      </div>
+    )}
+  </div>
+</details>
+
+<style>
+  .calendar-row {
+    --row-ink: var(--color-gray-900);
+    --row-ink-soft: var(--color-gray-600);
+    --row-accent-ink: color-mix(in srgb, var(--row-accent) 80%, black);
+    color: var(--row-ink);
+  }
+  :global(html.dark) .calendar-row {
+    --row-ink: white;
+    --row-ink-soft: color-mix(in srgb, white 70%, transparent);
+    --row-accent-ink: color-mix(in srgb, var(--row-accent) 45%, white);
+  }
+  .calendar-row--past {
+    --row-ink: var(--row-ink-soft);
+  }
+  .calendar-row + .calendar-row {
+    border-top: 1px solid var(--calendar-line);
+  }
+
+  .calendar-row__summary {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.75rem;
+    padding: 0.5rem 0.875rem;
+    list-style: none;
+    cursor: pointer;
+  }
+  .calendar-row__summary::-webkit-details-marker {
+    display: none;
+  }
+  .calendar-row__summary:hover {
+    background: color-mix(in srgb, var(--row-accent) 8%, transparent);
+  }
+  .calendar-row__summary:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+
+  .calendar-row__date,
+  .calendar-row__status {
+    flex: none;
+    font-family: var(--font-display);
+    font-weight: var(--font-weight-bold);
+    line-height: 1;
+  }
+  .calendar-row__date {
+    width: 2.375rem;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .calendar-row__month {
+    display: block;
+    font-size: var(--font-size-xs);
+    letter-spacing: 0.06em;
+    color: var(--row-ink-soft);
+  }
+  .calendar-row__day {
+    display: block;
+    font-size: var(--font-size-2xl);
+  }
+
+  .calendar-row__chip {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--row-accent) 20%, transparent);
+  }
+  .calendar-row__icon {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: var(--row-accent-ink);
+    color: var(--row-accent-ink);
+  }
+
+  .calendar-row__main {
+    flex: 1;
+    min-width: 0;
+  }
+  .calendar-row__name,
+  .calendar-row__when {
+    display: block;
+    line-height: 1.3;
+  }
+  .calendar-row__name {
+    font-weight: var(--font-weight-semibold);
+  }
+  .calendar-row__when {
+    font-size: var(--font-size-sm);
+    color: var(--row-ink-soft);
+  }
+  .calendar-row__status {
+    color: var(--row-accent-ink);
+  }
+  .calendar-row--past .calendar-row__status {
+    color: var(--row-ink-soft);
+  }
+
+  .calendar-row__details {
+    padding: 0 0.875rem 1rem 4rem;
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--row-ink-soft);
+  }
+  .calendar-row__details p {
+    margin: 0 0 0.25rem;
+  }
+  .calendar-row__full-date {
+    font-weight: var(--font-weight-semibold);
+    color: var(--row-accent-ink);
+  }
+  .calendar-row__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+</style>
