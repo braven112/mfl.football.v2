@@ -13,6 +13,7 @@ import { franchiseIdForLeague, getAuthUser } from '../../utils/auth';
 import { getPastView, getUpcomingView } from '../../utils/calendar-view';
 import { getAllResolvedEvents, getCalendarPageYear } from '../../utils/league-event-resolver';
 import { getTestDateFromSearchParams } from '../../utils/league-year';
+import { resolveLeaguePath } from '../../utils/nav-utils';
 import { getTheLeaguePreference, resolveTeamSelection } from '../../utils/team-preferences';
 
 export const prerender = false;
@@ -33,12 +34,13 @@ const pageYear = getCalendarPageYear(now);
 const years = [pageYear - 1, pageYear, pageYear + 1];
 const year = years.find((y) => String(y) === params.get('year')) ?? pageYear;
 
+const pagePath = resolveLeaguePath('/theleague/calendar', Astro.locals.hideLeaguePrefix ?? false);
 function hrefFor(show: string, forYear?: number): string {
   const query = new URLSearchParams({ show });
   if (forYear) query.set('year', String(forYear));
   const testDate = params.get('testDate');
   if (testDate) query.set('testDate', testDate);
-  return `${Astro.url.pathname}?${query}`;
+  return `${pagePath}?${query}`;
 }
 
 let large: ResolvedLeagueEvent[] = [];
