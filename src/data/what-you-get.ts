@@ -222,3 +222,17 @@ export const COMMISSIONER_TOOLS = [
 	{ title: 'What’s your version?', body: 'Tell us the job that eats your time. If it’s possible with MFL and doesn’t bring a major new cost, we build the tool and it’s part of your renewal.' },
 	{ title: 'The bigger asks', body: 'Some ideas need a new paid subscription or another major cost. Send those too. We consider every one, but we can’t guarantee them.' },
 ];
+
+/** What happens when a league doesn't renew (Brandon, 2026-12-31). */
+export const NOT_RENEWING: Array<{ title: string; body: string; links?: Array<{ href: string; label: string }> }> = [
+	{ title: 'What you keep', body: 'Your league, your owners and your league history all stay on MFL, where they’ve always been. The team logos your owners made are theirs. You’d go back to paying MFL for the league yourself.' },
+	{ title: 'What turns off', body: 'The custom site and its web address, the AI and its articles, live scoring and the other custom pages, alerts and reminders, commissioner tools, new skins and support.' },
+	{
+		title: 'The middle option',
+		body: 'Keep the two best parts and play on your league’s MFL site. The AI Beat Reporter posts right on your MFL home page, with a link there to Ask the History.',
+		links: [
+			{ href: '/ask-the-history', label: 'Ask the History' },
+			{ href: '/ai-beat-reporter', label: 'AI Beat Reporter' },
+		],
+	},
+];
