@@ -198,18 +198,18 @@ export const MORE_PAGES: Array<{ title: string; body: string; path?: string; lin
 /** What the yearly renewal covers (Brandon, 2026-12-30). No price here: /pricing is the one place for it. */
 export const RENEWAL: SiteVideo = {
 	file: 'renewal',
-	seconds: 59,
+	seconds: 77,
 	transcript:
-		'You already paid to build it. So what does the renewal get you? You get somebody who runs it. All year long. We pay for your MFL league. We host your site, your images, and your scripts. You get your own web address, with your league’s name on it. And you get your own AI, writing your previews, your power rankings, and your league news. Playing across more than one league? We handle the schedule and the standings. Changing a rule next season? Tell us, and we update the site to match. See a bug? We fix it. Got an idea? Send it, any time. And here’s the part people miss. When another league has a great idea, and it would make your league better, you get that too. So your site gets better every week, and the big changes land in the offseason. You don’t host it. You don’t update it. You don’t chase anybody. So, what should we build for you next year?',
+		'You already paid to build it. So what does the renewal get you? You get somebody who runs it. All year long. We pay for your MFL league. We host your site, your images, and your scripts. You get your own web address, with your league’s name on it. And you get your own AI, writing your previews, your power rankings, and your league news. Want new league colors? You get that too. Every year, a light skin and a dark skin, made for your league. Now, commissioner, what job eats up your time? We’ll build you a tool for it. Like this one. Your owners make their own team logos. The site checks them. You just approve. If MFL can do it, and it doesn’t take a big new cost, we’ll build it. Playing across more than one league? We handle the schedule and the standings. Changing a rule next season? Tell us, and we update the site to match. See a bug? We fix it. And here’s the part people miss. When another league has a great idea, and it would make your league better, you get that too. So your site gets better every week, and the big changes land in the offseason. You don’t host it. You don’t update it. You don’t chase anybody. So, what should we build for you next year?',
 };
 
 export const EVERY_YEAR = [
 	{ title: 'Your MFL league, paid', body: 'We pay for your league on MyFantasyLeague. That bill is off your list.' },
 	{ title: 'Hosting and your own address', body: 'We host the site, the images and the scripts, at an address with your league’s name on it.' },
 	{ title: 'Your own AI', body: 'The beat reporter, the previews, the rankings and the historian run every week of the season.' },
+	{ title: 'New colors every year', body: 'Each season you get a light skin and a dark skin made for your league. Want new league colors? They’re included.' },
 	{ title: 'Your rules, kept current', body: 'New playoff format or a changed rule? Tell us and the site follows. Playing across several leagues? We handle the schedule and standings.' },
-	{ title: 'Fixes, any time', body: 'See a bug? Tell us and we fix it, all year. You don’t manage a website.' },
-	{ title: 'Every good idea', body: 'Send yours whenever you have one. When another league’s idea would help yours, you get it too. Big changes land in the offseason.' },
+	{ title: 'Fixes and good ideas', body: 'See a bug? We fix it, all year. Send ideas any time, and when another league’s would help yours, you get it too. Big changes land in the offseason.' },
 ];
 
 /**
