@@ -211,3 +211,14 @@ export const EVERY_YEAR = [
 	{ title: 'Fixes, any time', body: 'See a bug? Tell us and we fix it, all year. You don’t manage a website.' },
 	{ title: 'Every good idea', body: 'Send yours whenever you have one. When another league’s idea would help yours, you get it too. Big changes land in the offseason.' },
 ];
+
+/**
+ * Tools built for the commissioner as part of the renewal (Brandon, 2026-12-30).
+ * The limit is his: possible with MFL, no major extra cost. Anything past it is
+ * considered, never promised.
+ */
+export const COMMISSIONER_TOOLS = [
+	{ title: 'For example: the team logo tool', body: 'You set the look and share one link. Owners make a logo with their own AI, then see it checked for size and shown on real pages before they send it. You approve the ones you like.' },
+	{ title: 'What’s your version?', body: 'Tell us the job that eats your time. If it’s possible with MFL and doesn’t bring a major new cost, we build the tool and it’s part of your renewal.' },
+	{ title: 'The bigger asks', body: 'Some ideas need a new paid subscription or another major cost. Send those too. We consider every one, but we can’t guarantee them.' },
+];

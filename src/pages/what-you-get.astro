@@ -12,7 +12,7 @@ import TourVideo from '../components/shared/marketing/TourVideo.astro';
 import { crossHostLeagueHref } from '../config/leagues';
 import { siteExampleLeagues } from '../data/league-showcase';
 import { findService } from '../data/mfl-services';
-import { EVERY_YEAR, MORE_PAGES, OVERVIEW, PAGE_TOURS, RENEWAL } from '../data/what-you-get';
+import { COMMISSIONER_TOOLS, EVERY_YEAR, MORE_PAGES, OVERVIEW, PAGE_TOURS, RENEWAL } from '../data/what-you-get';
 import { breadcrumbJsonLd, organizationJsonLd } from '../utils/structured-data';
 
 export const prerender = false;
@@ -119,6 +119,23 @@ const jsonLd = [
 					<li class="ui-card sp-card">
 						<h3>{y.title}</h3>
 						<p>{y.body}</p>
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<section class="sp-section" id="commissioner-tools" aria-labelledby="wyg-tools">
+			<div class="sp-head">
+				<div class="sp-head__title">
+					<p class="sp-eyebrow">Also in the renewal</p>
+					<h2 id="wyg-tools">Tools that help you run the league.</h2>
+				</div>
+			</div>
+			<ul class="sp-grid">
+				{COMMISSIONER_TOOLS.map((c) => (
+					<li class="ui-card sp-card">
+						<h3>{c.title}</h3>
+						<p>{c.body}</p>
 					</li>
 				))}
 			</ul>
