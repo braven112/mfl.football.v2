@@ -29,6 +29,9 @@ export interface Pixels {
 /** A cut-out sits on whatever is behind it; a full logo is a square picture filled to its edges. */
 export type LogoGround = 'cutout' | 'full';
 
+/** What becomes of a picture that came with its background, in a league whose logos stand alone. */
+export type PhotoShape = 'cutout' | 'circle' | 'shield' | 'square';
+
 /** The stored icon: sharp at the largest size a page paints a team icon on a phone. */
 export const ICON_SIDE = 512;
 /** The master kept for print and the big screens. A smaller source is kept at its own size. */
@@ -125,11 +128,37 @@ function distToSpan(p: Rgb, a: Rgb, b: Rgb): number {
 }
 const isGray = (c: Rgb) => Math.max(...c) - Math.min(...c) < 16;
 
+/** Real logos measure 0 to 0.02 here, photos and glows 0.3 and up (`tests/logo-check.test.ts`). */
+const MAX_SOFT_BORDER = 0.12;
+
+/**
+ * Did the clearing stop where the background slowly changes color, not where
+ * a drawing starts? A photo's backdrop or a glow does that, and the cut would
+ * leave ragged pieces of it behind.
+ */
+function fadesOut(src: ArrayLike<number>, cleared: Uint8Array, width: number, height: number): boolean {
+  const step = Math.max(2, Math.round(Math.max(width, height) / 350));
+  const jump = (i: number, j: number) =>
+    dist([src[i * 4], src[i * 4 + 1], src[i * 4 + 2]], [src[j * 4], src[j * 4 + 1], src[j * 4 + 2]]);
+  let border = 0, soft = 0;
+  for (let y = step; y < height - step; y++) {
+    for (let x = step; x < width - step; x++) {
+      const i = y * width + x;
+      if (cleared[i]) continue;
+      const out = [1, -1, width, -width].find((d) => cleared[i + d]);
+      if (!out) continue;
+      border++;
+      if (jump(i + out * step, i - out * step) < 24) soft++;
+    }
+  }
+  return soft > border * MAX_SOFT_BORDER;
+}
+
 /**
  * Clears a background the AI tool painted in: one flat color, or the gray
  * checkerboard tools draw when asked for "transparent". Fills inward from the
  * edges, so the same color inside the logo stays. Null when the edges are not
- * one plain background, or clearing would take the logo with it.
+ * one plain background, the background fades, or clearing would take the logo with it.
  */
 export function clearBackground(img: Pixels): Pixels | null {
   const { width, height } = img;
@@ -175,6 +204,7 @@ export function clearBackground(img: Pixels): Pixels | null {
   }
   const share = queue.length / (width * height);
   if (share < 0.03 || share > 0.97) return null;
+  if (fadesOut(src, cleared, width, height)) return null;
 
   const out = new Uint8ClampedArray(src);
   for (const i of queue) out[i * 4 + 3] = 0;
@@ -310,6 +340,19 @@ export function withOutline(img: Pixels, color: string): Pixels {
 }
 
 /**
+ * The square of a photo to show inside a shape: around the whole subject where
+ * it fits, else from just above its top, so a tall photo keeps the head.
+ */
+export function frameSubject(width: number, height: number, subject: { x: number; y: number; w: number; h: number } | null) {
+  const most = Math.min(width, height);
+  if (!subject) return { x: (width - most) / 2, y: (height - most) / 2, side: most };
+  const side = Math.min(most, Math.max(MIN_ART_SIDE * 1.25, Math.max(subject.w, subject.h) * 1.15));
+  const within = (v: number, max: number) => Math.min(Math.max(0, v), max - side);
+  const y = subject.h <= side ? subject.y + subject.h / 2 - side / 2 : subject.y - side * 0.08;
+  return { x: within(subject.x + subject.w / 2 - side / 2, width), y: within(y, height), side };
+}
+
+/**
  * How much of the logo's light-and-dark structure is gone at a phone row's
  * size: 0 keeps everything, 1 is mud. Each small cell is averaged and compared
  * with the pixels it replaced, against how much the whole logo varies.
@@ -375,6 +418,8 @@ export interface LogoFiles {
 
 export interface LogoFixes {
   backgroundCleared?: boolean;
+  /** A photo we cut the subject out of, or put in a shape. */
+  photo?: PhotoShape;
   lightOutline?: boolean;
   /** Width and height of the file the owner picked, when it was not square. */
   cropped?: boolean;
@@ -407,9 +452,16 @@ export function checkLogo(files: LogoFiles, ground: LogoGround, fixes: LogoFixes
       clear < 0.9 || fillsItsBox(icon)
         ? {
             id: 'background', label: 'No background', status: 'fail',
-            detail: 'There is a background behind the logo that we couldn’t remove cleanly.',
-            ask: 'Remove the background completely. I need a PNG with a truly transparent background: no color, no scene, no shadow and no checkerboard pattern behind the logo.',
+            detail: 'There is a background here that we couldn’t remove cleanly. Try a circle, shield or square instead, or ask your AI tool to turn it into a logo.',
+            ask: 'Make this a clean sports logo with the background removed completely. I need a PNG with a truly transparent background: no color, no scene, no shadow and no checkerboard pattern behind the logo.',
           }
+        : fixes.photo
+          ? {
+              id: 'background', label: 'No background', status: 'fixed',
+              detail: fixes.photo === 'cutout'
+                ? 'We cut it out of your picture. Check the edges in the previews.'
+                : `We put your picture in a ${fixes.photo}.`,
+            }
         : fixes.backgroundCleared
           ? { id: 'background', label: 'No background', status: 'fixed', detail: 'We removed the background. Look for leftover spots in the previews.' }
           : { id: 'background', label: 'No background', status: 'pass', detail: 'It sits cleanly on any color.' },

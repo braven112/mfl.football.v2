@@ -7,10 +7,11 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import {
-  canSend, checkLogo, circleSpill, clearBackground, clearEdgeShare, DARK_CARD, detailLoss, fillsItsBox, fitSquare,
+  canSend, checkLogo, circleSpill, clearBackground, clearEdgeShare, DARK_CARD, detailLoss, fillsItsBox, fitSquare, frameSubject,
   ICON_SIDE, innerContrast, LIGHT_CARD, MAX_DETAIL_LOSS, OUTLINE_ON_DARK, OUTLINE_ON_LIGHT, outlinesReadable,
   visibility, withOutline, type LogoCheck, type LogoGround, type Pixels,
 } from '../src/utils/logo-check';
+import { cleanMask } from '../src/utils/photo-cutout';
 
 type Rgba = [number, number, number, number];
 const CLEAR: Rgba = [0, 0, 0, 0];
@@ -50,6 +51,42 @@ describe('clearing a painted-in background', () => {
 
   it('gives up on a scene instead of tearing holes in it', () => {
     expect(clearBackground(draw(128, (x, y) => [x * 2, y * 2, (x * y) % 255, 255]))).toBeNull();
+  });
+
+  // A photo's backdrop passed for a plain background and was cut to ragged pieces.
+  it('leaves a photo with a softly fading backdrop alone', () => {
+    const backdrop = (x: number, y: number): Rgba => {
+      const k = Math.max(0, 1 - Math.hypot(x - 200, y - 150) / 330);
+      return [14 + 34 * k, 26 + 70 * k, 28 + 68 * k, 255];
+    };
+    expect(clearBackground(draw(400, (x, y) => (Math.hypot(x - 200, y - 230) < 90 ? [205, 160, 135, 255] : backdrop(x, y))))).toBeNull();
+  });
+
+  it('still clears a real logo saved as a JPEG on white', async () => {
+    const file = path.join(process.cwd(), 'public/assets/logo-maker/walruses.webp');
+    const { data, info } = await sharp(await sharp(file).flatten({ background: '#fff' }).jpeg({ quality: 80 }).toBuffer())
+      .ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const out = clearBackground({ data: new Uint8ClampedArray(data), width: info.width, height: info.height });
+    expect(out && clearEdgeShare(out)).toBe(1);
+  });
+});
+
+describe('photos', () => {
+  it('frames the whole subject when it fits, and keeps the head of a tall one', () => {
+    expect(frameSubject(1600, 1200, { x: 900, y: 300, w: 400, h: 600 })).toEqual({ x: 755, y: 255, side: 690 });
+    const tall = frameSubject(1000, 1500, { x: 200, y: 200, w: 600, h: 1300 });
+    expect(tall).toEqual({ x: 0, y: 120, side: 1000 });
+    expect(frameSubject(1000, 1400, null)).toEqual({ x: 0, y: 200, side: 1000 });
+  });
+
+  const mask = (at: (x: number, y: number) => number) => Float32Array.from({ length: 100 * 100 }, (_, i) => at(i % 100, Math.floor(i / 100)));
+  it('keeps the subject solid and drops specks away from it', () => {
+    const out = cleanMask(mask((x, y) => (Math.hypot(x - 50, y - 50) < 25 ? 0.95 : x > 95 && y > 95 ? 0.9 : 0.02)), 100)!;
+    expect([out[50 * 100 + 50], out[98 * 100 + 98], out[0]]).toEqual([255, 0, 0]);
+  });
+  it('finds nothing rather than guess', () => {
+    expect(cleanMask(mask(() => 0.1), 100)).toBeNull();
+    expect(cleanMask(mask((x) => x / 100), 100)).toBeNull();
   });
 });
 

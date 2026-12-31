@@ -191,6 +191,11 @@ invite, approvals, publish). The size and visibility rules are ONE file,
 add a check to only one side. Its thresholds are measured from approved logos
 (`tests/logo-check.test.ts`); a real logo that fails means the number is wrong.
 
+A photo is never cut by color: its backdrop fades, and `clearBackground` once
+tore one into ragged pieces. It refuses a fading background now, and
+`photo-cutout.ts` finds the subject with a small model that runs in the owner's
+browser (no cost per photo). The owner can also pick a circle, shield or square.
+
 A publish replaces the icon that `crest-dark-stroke-manifest.json` was measured
 from, so `scripts/apply-branding-edit.mjs` drops that team's entry in the same
 commit, or every published logo turns `main` red
