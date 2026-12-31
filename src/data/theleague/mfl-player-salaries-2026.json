@@ -13,7 +13,7 @@
       "sleeper": "cached",
       "nflverse": "https://github.com/nflverse/nflverse-data/releases/download/snap_counts/snap_counts_2026.csv.gz"
     },
-    "fetchedAt": "2026-12-30T02:08:05.984Z"
+    "fetchedAt": "2026-12-31T03:03:13.076Z"
   },
   "players": [
     {
@@ -54,8 +54,8 @@
           "K"
         ],
         "experience": 12,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Illness",
         "gsisId": "00-0031136"
       },
       "nflverse": {
@@ -250,8 +250,8 @@
           "RB"
         ],
         "experience": 3,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Shoulder",
         "gsisId": null
       },
       "nflverse": {
@@ -1250,8 +1250,8 @@
           "TE"
         ],
         "experience": 0,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Abdomen",
         "gsisId": null
       },
       "nflverse": {
@@ -1936,8 +1936,8 @@
           "TE"
         ],
         "experience": 4,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Knee",
         "gsisId": null
       },
       "nflverse": {
@@ -2341,8 +2341,8 @@
           "QB"
         ],
         "experience": 3,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Arm",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -2558,13 +2558,13 @@
         "active": true,
         "position": "QB",
         "depthChartPosition": "QB",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "QB"
         ],
         "experience": 13,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Knee",
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Knee - MCL",
         "gsisId": "00-0030565"
       },
       "nflverse": {
@@ -2600,12 +2600,7 @@
         ]
       },
       "gamesPlayed": 15,
-      "depthChartAhead": [
-        {
-          "id": "17467",
-          "name": "Klubnik, Cade"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "14085",
@@ -3036,8 +3031,8 @@
           "K"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -3557,7 +3552,7 @@
         "active": true,
         "position": "QB",
         "depthChartPosition": "QB",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "QB"
         ],
@@ -3587,7 +3582,12 @@
         ]
       },
       "gamesPlayed": 3,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "11150",
+          "name": "Smith, Geno"
+        }
+      ]
     },
     {
       "id": "15768",
@@ -4910,8 +4910,8 @@
           "TE"
         ],
         "experience": 0,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Illness",
         "gsisId": null
       },
       "nflverse": {
@@ -5270,8 +5270,8 @@
           "K"
         ],
         "experience": 9,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": "00-0033303"
       },
       "nflverse": {
@@ -5740,7 +5740,7 @@
           "WR"
         ],
         "experience": 1,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Thumb",
         "gsisId": null
       },
@@ -5816,8 +5816,8 @@
           "RB"
         ],
         "experience": 9,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Knee",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": "00-0033526"
       },
       "nflverse": {
@@ -6218,8 +6218,8 @@
           "TE"
         ],
         "experience": 7,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Knee",
         "gsisId": " 00-0035689"
       },
       "nflverse": {
@@ -6346,8 +6346,8 @@
           "RB"
         ],
         "experience": 5,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Knee",
         "gsisId": null
       },
       "nflverse": {
@@ -6621,12 +6621,12 @@
       "gamesPlayed": 10,
       "depthChartAhead": [
         {
-          "id": "17075",
-          "name": "Golden, Matthew"
-        },
-        {
           "id": "15789",
           "name": "Watson, Christian"
+        },
+        {
+          "id": "17075",
+          "name": "Golden, Matthew"
         }
       ]
     },
@@ -6663,7 +6663,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -8775,39 +8775,41 @@
       "status": "TAXI_SQUAD",
       "contractYear": "4",
       "points": 0,
-      "team": "MIA",
+      "team": "TEN",
       "draftYear": 2026,
       "draftTeam": "DEN",
       "birthdate": 1089345600,
       "headshot": "https://www49.myfantasyleague.com/player_photos_2014/17548_thumb.jpg",
       "externalIds": {
         "mfl": "17548",
-        "sleeper": null,
+        "sleeper": "13400",
         "gsis": null
       },
-      "sleeper": null,
-      "nflverse": {
-        "week": 16,
-        "season": "2026",
-        "player": "Justin Joly",
-        "team": "MIA",
+      "sleeper": {
+        "id": "13400",
+        "fullName": "Justin Joly",
+        "team": "TEN",
+        "age": 22,
+        "height": "75",
+        "weight": "241",
+        "number": 44,
+        "college": "NC State",
+        "birthDate": "2004-07-09",
+        "status": "Active",
+        "active": true,
         "position": "TE",
-        "offenseSnaps": 0,
-        "offenseSnapPct": 0,
-        "defenseSnaps": 0,
-        "defenseSnapPct": 0,
-        "stSnaps": 9,
-        "stSnapPct": 0.33,
-        "pfrPlayerId": "JolyJu00",
-        "gamesPlayed": 4,
-        "gamesPlayedWeeks": [
-          3,
-          14,
-          15,
-          16
-        ]
+        "depthChartPosition": null,
+        "depthChartOrder": null,
+        "fantasyPositions": [
+          "TE"
+        ],
+        "experience": 0,
+        "injuryStatus": null,
+        "injuryBodyPart": null,
+        "gsisId": null
       },
-      "gamesPlayed": 4,
+      "nflverse": null,
+      "gamesPlayed": null,
       "depthChartAhead": null
     },
     {
@@ -9530,8 +9532,8 @@
           "TE"
         ],
         "experience": 5,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Foot",
         "gsisId": null
       },
       "nflverse": {
@@ -9761,8 +9763,8 @@
           "WR"
         ],
         "experience": 5,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Calf",
         "gsisId": null
       },
       "nflverse": {
@@ -9833,7 +9835,7 @@
           "WR"
         ],
         "experience": 1,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Knee",
         "gsisId": null
       },
@@ -9912,7 +9914,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "WR"
         ],
@@ -10154,7 +10156,7 @@
         "active": true,
         "position": "QB",
         "depthChartPosition": "QB",
-        "depthChartOrder": 3,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "QB"
         ],
@@ -10232,8 +10234,8 @@
           "QB"
         ],
         "experience": 10,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": "00-0032950"
       },
       "nflverse": {
@@ -10303,8 +10305,8 @@
           "RB"
         ],
         "experience": 2,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Illness",
         "gsisId": null
       },
       "nflverse": {
@@ -10670,13 +10672,13 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 3,
+        "depthChartOrder": 4,
         "fantasyPositions": [
           "RB"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -10748,7 +10750,7 @@
           "WR"
         ],
         "experience": 4,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Concussion",
         "gsisId": null
       },
@@ -11244,8 +11246,8 @@
           "WR"
         ],
         "experience": 1,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -11393,7 +11395,7 @@
         "number": 6,
         "college": "Louisville",
         "birthDate": "1999-09-28",
-        "status": "Active",
+        "status": "Inactive",
         "active": true,
         "position": "QB",
         "depthChartPosition": "QB",
@@ -11402,7 +11404,7 @@
           "QB"
         ],
         "experience": 1,
-        "injuryStatus": "Out",
+        "injuryStatus": "IR",
         "injuryBodyPart": "Shoulder - AC Joint",
         "gsisId": null
       },
@@ -11732,12 +11734,12 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
         "experience": 12,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Achilles",
         "gsisId": "00-0031408"
       },
@@ -11770,7 +11772,12 @@
         ]
       },
       "gamesPlayed": 11,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "14136",
+          "name": "Samuel, Deebo"
+        }
+      ]
     },
     {
       "id": "14860",
@@ -11781,17 +11788,39 @@
       "status": "ROSTER",
       "contractYear": "3",
       "points": 13.4,
-      "team": "FA",
+      "team": "WAS",
       "draftYear": 2020,
       "draftTeam": "SFO",
       "birthdate": 868510800,
       "headshot": "https://www49.myfantasyleague.com/player_photos_2014/14860_thumb.jpg",
       "externalIds": {
         "mfl": "14860",
-        "sleeper": null,
+        "sleeper": "7049",
         "gsis": null
       },
-      "sleeper": null,
+      "sleeper": {
+        "id": "7049",
+        "fullName": "Jauan Jennings",
+        "team": "WAS",
+        "age": 29,
+        "height": "75",
+        "weight": "212",
+        "number": 89,
+        "college": "Tennessee",
+        "birthDate": "1997-07-10",
+        "status": "Active",
+        "active": true,
+        "position": "WR",
+        "depthChartPosition": null,
+        "depthChartOrder": null,
+        "fantasyPositions": [
+          "WR"
+        ],
+        "experience": 6,
+        "injuryStatus": null,
+        "injuryBodyPart": null,
+        "gsisId": null
+      },
       "nflverse": null,
       "gamesPlayed": null,
       "depthChartAhead": null
@@ -11834,7 +11863,7 @@
           "TE"
         ],
         "experience": 5,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Knee",
         "gsisId": null
       },
@@ -12622,8 +12651,8 @@
           "RB"
         ],
         "experience": 3,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Hip",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -12744,8 +12773,8 @@
           "RB"
         ],
         "experience": 1,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Ankle",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -13649,8 +13678,8 @@
           "RB"
         ],
         "experience": 2,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Ribs",
         "gsisId": null
       },
       "nflverse": {
@@ -13696,7 +13725,7 @@
       "id": "10976",
       "name": "Tucker, Justin",
       "position": "PK",
-      "salary": 450000,
+      "salary": 425000,
       "franchiseId": "0008",
       "status": "ROSTER",
       "contractYear": "1",
@@ -13997,7 +14026,7 @@
           "RB"
         ],
         "experience": 2,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Oblique",
         "gsisId": null
       },
@@ -15820,8 +15849,8 @@
           "RB"
         ],
         "experience": 1,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -16086,7 +16115,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 5,
+        "depthChartOrder": 6,
         "fantasyPositions": [
           "TE"
         ],
@@ -16342,12 +16371,12 @@
       "gamesPlayed": 1,
       "depthChartAhead": [
         {
-          "id": "11671",
-          "name": "Evans, Mike"
-        },
-        {
           "id": "14136",
           "name": "Samuel, Deebo"
+        },
+        {
+          "id": "11671",
+          "name": "Evans, Mike"
         },
         {
           "id": "11222",
@@ -16629,8 +16658,8 @@
           "RB"
         ],
         "experience": 3,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Knee",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -16862,7 +16891,7 @@
         "active": true,
         "position": "TE",
         "depthChartPosition": "TE",
-        "depthChartOrder": 4,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "TE"
         ],
@@ -18380,7 +18409,7 @@
           "TE"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Concussion",
         "gsisId": null
       },
@@ -19522,7 +19551,7 @@
           "RB"
         ],
         "experience": 3,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Concussion",
         "gsisId": null
       },
@@ -19909,8 +19938,8 @@
           "RB"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": null,
@@ -20981,7 +21010,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 1,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -21023,7 +21052,12 @@
         ]
       },
       "gamesPlayed": 15,
-      "depthChartAhead": null
+      "depthChartAhead": [
+        {
+          "id": "15789",
+          "name": "Watson, Christian"
+        }
+      ]
     },
     {
       "id": "13589",
@@ -21549,7 +21583,7 @@
           "TE"
         ],
         "experience": 11,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Knee",
         "gsisId": "00-0031610"
       },
@@ -22797,7 +22831,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "WR"
         ],
@@ -22839,12 +22873,7 @@
         ]
       },
       "gamesPlayed": 15,
-      "depthChartAhead": [
-        {
-          "id": "17075",
-          "name": "Golden, Matthew"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "15755",
@@ -23123,7 +23152,7 @@
           "WR"
         ],
         "experience": 4,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Quadriceps",
         "gsisId": null
       },
@@ -23292,8 +23321,8 @@
           "QB"
         ],
         "experience": 3,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Questionable",
+        "injuryBodyPart": "Chest",
         "gsisId": null
       },
       "nflverse": {
@@ -23357,13 +23386,13 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "RWR",
-        "depthChartOrder": 5,
+        "depthChartOrder": 6,
         "fantasyPositions": [
           "WR"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -23449,8 +23478,8 @@
           "QB"
         ],
         "experience": 3,
-        "injuryStatus": null,
-        "injuryBodyPart": null,
+        "injuryStatus": "Sus",
+        "injuryBodyPart": "Suspension",
         "gsisId": null
       },
       "nflverse": {
@@ -23518,8 +23547,8 @@
           "RB"
         ],
         "experience": 3,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Neck",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -23878,12 +23907,12 @@
       "gamesPlayed": 15,
       "depthChartAhead": [
         {
-          "id": "11671",
-          "name": "Evans, Mike"
-        },
-        {
           "id": "14136",
           "name": "Samuel, Deebo"
+        },
+        {
+          "id": "11671",
+          "name": "Evans, Mike"
         }
       ]
     },
@@ -24002,8 +24031,8 @@
           "WR"
         ],
         "experience": 6,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Lower Body",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": null,
@@ -24509,8 +24538,8 @@
           "WR"
         ],
         "experience": 1,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": null,
@@ -24568,7 +24597,7 @@
           "WR"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Ankle",
         "gsisId": null
       },
@@ -24845,7 +24874,7 @@
           "QB"
         ],
         "experience": 2,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Abdomen",
         "gsisId": null
       },
@@ -24915,8 +24944,8 @@
           "RB"
         ],
         "experience": 4,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Ankle",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -25012,12 +25041,12 @@
       "gamesPlayed": 1,
       "depthChartAhead": [
         {
-          "id": "11671",
-          "name": "Evans, Mike"
-        },
-        {
           "id": "14136",
           "name": "Samuel, Deebo"
+        },
+        {
+          "id": "11671",
+          "name": "Evans, Mike"
         },
         {
           "id": "11222",
@@ -25362,8 +25391,8 @@
           "WR"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -25432,7 +25461,7 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "LWR",
-        "depthChartOrder": 3,
+        "depthChartOrder": 2,
         "fantasyPositions": [
           "WR"
         ],
@@ -26666,8 +26695,8 @@
           "WR"
         ],
         "experience": 0,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Abdomen",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -26819,7 +26848,7 @@
           "WR"
         ],
         "experience": 3,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Abdomen",
         "gsisId": null
       },
@@ -27056,12 +27085,12 @@
         "active": true,
         "position": "WR",
         "depthChartPosition": "SWR",
-        "depthChartOrder": 2,
+        "depthChartOrder": 1,
         "fantasyPositions": [
           "WR"
         ],
         "experience": 7,
-        "injuryStatus": "Out",
+        "injuryStatus": "Questionable",
         "injuryBodyPart": "Shoulder",
         "gsisId": " 00-0035719"
       },
@@ -27093,12 +27122,7 @@
         ]
       },
       "gamesPlayed": 10,
-      "depthChartAhead": [
-        {
-          "id": "11671",
-          "name": "Evans, Mike"
-        }
-      ]
+      "depthChartAhead": null
     },
     {
       "id": "14109",
@@ -27638,8 +27662,8 @@
           "RB"
         ],
         "experience": 3,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Ankle",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -27755,7 +27779,7 @@
         "active": true,
         "position": "RB",
         "depthChartPosition": "RB",
-        "depthChartOrder": 3,
+        "depthChartOrder": 5,
         "fantasyPositions": [
           "RB"
         ],
@@ -28082,8 +28106,8 @@
           "WR"
         ],
         "experience": 4,
-        "injuryStatus": "Questionable",
-        "injuryBodyPart": "Hand",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": {
@@ -29133,8 +29157,8 @@
           "QB"
         ],
         "experience": 0,
-        "injuryStatus": "Out",
-        "injuryBodyPart": "Coach's Decision",
+        "injuryStatus": null,
+        "injuryBodyPart": null,
         "gsisId": null
       },
       "nflverse": null,
