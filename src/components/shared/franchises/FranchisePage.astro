@@ -20,6 +20,7 @@
  * The unknown-franchise redirect stays in the route: `Astro.redirect()` only
  * redirects from a PAGE.
  */
+import TeamLogo from '../TeamLogo.astro';
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import { formatTradeAsset, franchiseEraInYear } from '../../../utils/franchise-trade-asset';
 import {
@@ -476,9 +477,7 @@ const hasHighlights = Boolean(
                   class="ui-card rival-card"
                   href={rivalriesPage ? `/${leagueSlug}/rivalries/${canonicalRivalryPair(id!, r.opponentId)}` : undefined}
                 >
-                  {meta?.icon ? (
-                    <img src={meta.icon} alt="" class="rival-icon" loading="lazy" />
-                  ) : null}
+                  <TeamLogo icon={meta?.icon} name={opponentName(r.opponentId)} size={32} />
                   <div class="rival-text">
                     <div class="rival-name">{opponentName(r.opponentId)}</div>
                     <div class="rival-record">
@@ -517,9 +516,7 @@ const hasHighlights = Boolean(
                       href={rivalriesPage ? `/${leagueSlug}/rivalries/${canonicalRivalryPair(id!, t.partnerId)}` : undefined}
                       title={`Rivalry vs ${partner.name}`}
                     >
-                      {partner.icon ? (
-                        <img src={partner.icon} alt="" class="trade-partner__icon" loading="lazy" />
-                      ) : null}
+                      <TeamLogo icon={partner.icon} name={partner.name} size={22} />
                       {partner.name}
                     </a>
                     <span class="trade__date">{tradeDateLabel(t)}</span>
@@ -557,9 +554,7 @@ const hasHighlights = Boolean(
         <ul class="name-history__list">
           {nameEras.slice().reverse().map((era) => (
             <li class:list={['name-history__item', era.rebrandGroup && 'name-history__item--rebrand']}>
-              {era.icon ? (
-                <img class="name-history__icon" src={era.icon} alt="" loading="lazy" />
-              ) : null}
+              <TeamLogo icon={era.icon} name={era.name} size={32} />
               <div class="name-history__meta">
                 <span class="name-history__name">
                   {era.name}
@@ -948,13 +943,6 @@ const hasHighlights = Boolean(
     transform: translateX(2px);
   }
 
-  .rival-icon {
-    width: 32px;
-    height: 32px;
-    object-fit: contain;
-    flex-shrink: 0;
-  }
-
   .rival-text {
     flex: 1;
     min-width: 0;
@@ -1040,12 +1028,6 @@ const hasHighlights = Boolean(
     text-decoration: underline;
   }
 
-  .trade-partner__icon {
-    width: 22px;
-    height: 22px;
-    object-fit: contain;
-  }
-
   .trade__date {
     font-size: 0.78rem;
     color: var(--content-text-muted);
@@ -1108,15 +1090,6 @@ const hasHighlights = Boolean(
   .name-history__item--rebrand {
     border-color: var(--league-accent, #1c497c);
     background: color-mix(in srgb, var(--league-accent, #1c497c) 6%, var(--card-surface, #ffffff));
-  }
-
-  .name-history__icon {
-    width: 32px;
-    height: 32px;
-    object-fit: contain;
-    border-radius: 0.375rem;
-    background: var(--card-bg, #fff);
-    flex-shrink: 0;
   }
 
   .name-history__meta {

@@ -14,6 +14,7 @@
  * this page. The list under it carries the same pins as plain text, because a
  * WebGL canvas is invisible to a screen reader.
  */
+import TeamLogo from '../TeamLogo.astro';
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
@@ -90,7 +91,7 @@ const modes = [
 
     {mine && (
       <div class="owner-map__mine">
-        <img class="owner-map__row-icon" src={mine.icon} alt="" width="40" height="40" />
+        <TeamLogo icon={mine.icon} name={mine.teamName} size={40} />
         <p class="owner-map__mine-text">
           {mine.city ? (
             <>Your team represents <strong>{cityLabel(mine.city)}</strong>.</>
@@ -146,7 +147,7 @@ const modes = [
         {placed.map((pin) => (
           <li data-owner-map-row={pin.franchiseId}>
             <a class="owner-map__row" href={pin.href}>
-              <img class="owner-map__row-icon" src={pin.icon} alt="" width="40" height="40" loading="lazy" />
+              <TeamLogo icon={pin.icon} name={pin.teamName} size={40} />
               <span class="owner-map__row-text">
                 <span class="owner-map__row-team">{pin.teamName}</span>
                 <span class="owner-map__row-meta">{pin.ownerName} · {pin.city && cityLabel(pin.city)}</span>
@@ -176,7 +177,7 @@ const modes = [
           {unplaced.map((pin) => (
             <li>
               <a class="owner-map__row" href={pin.href}>
-                <img class="owner-map__row-icon" src={pin.icon} alt="" width="40" height="40" loading="lazy" />
+                <TeamLogo icon={pin.icon} name={pin.teamName} size={40} />
                 <span class="owner-map__row-text">
                   <span class="owner-map__row-team">{pin.teamName}</span>
                   <span class="owner-map__row-meta">{pin.ownerName}</span>
@@ -634,12 +635,6 @@ const modes = [
   .owner-map__row:hover {
     border-color: var(--league-accent);
     text-decoration: none;
-  }
-  .owner-map__row-icon {
-    flex: none;
-    width: 40px;
-    height: 40px;
-    object-fit: contain;
   }
   .owner-map__row-text {
     display: flex;

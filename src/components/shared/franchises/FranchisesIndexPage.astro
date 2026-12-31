@@ -11,6 +11,7 @@
  * and optionally `CardBadges` — the AFL's title badges, its own competition,
  * rendered by its own component with its own styles.
  */
+import TeamLogo from '../TeamLogo.astro';
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
 import { teamAccentVar } from '../../../utils/team-accent-css';
@@ -71,14 +72,7 @@ const { leagueSlug, title, heading, breadcrumbs, lede, notes, groups, CardBadges
             >
               <div class="card-body">
                 <div class="lockup">
-                  <img
-                    class="lockup-icon"
-                    src={team.icon}
-                    alt=""
-                    loading="lazy"
-                    width="64"
-                    height="64"
-                  />
+                  <TeamLogo icon={team.icon} name={team.name} size={64} />
                   <div class="lockup-text">
                     <h3 class="name">{team.nameMedium || team.name}</h3>
                     <p class="division">{subtitle}</p>
@@ -117,7 +111,7 @@ const { leagueSlug, title, heading, breadcrumbs, lede, notes, groups, CardBadges
           {historicalIdentities.map((h) => (
             <li>
               <a href={identityHref(h)}>
-                {h.icon && <img class="identity-icon" src={h.icon} alt="" loading="lazy" width="32" height="32" />}
+                <TeamLogo icon={h.icon} name={h.name} size={32} round />
                 <strong>{h.name}</strong>
                 <span class="identity-years">{h.yearStart === h.yearEnd ? h.yearStart : `${h.yearStart}–${h.yearEnd}`}</span>
               </a>
@@ -222,13 +216,6 @@ const { leagueSlug, title, heading, breadcrumbs, lede, notes, groups, CardBadges
     display: flex;
     align-items: center;
     gap: 0.75rem;
-  }
-
-  .lockup-icon {
-    width: 64px;
-    height: 64px;
-    flex-shrink: 0;
-    object-fit: contain;
   }
 
   .lockup-text {
@@ -342,15 +329,6 @@ const { leagueSlug, title, heading, breadcrumbs, lede, notes, groups, CardBadges
     /* break-word (not anywhere) — anywhere collapses the flex item to
        min-content and splits AFL's long names mid-word */
     overflow-wrap: break-word;
-  }
-
-  .identity-list .identity-icon {
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
-    background: var(--content-bg, #fff);
   }
 
   .identity-years {

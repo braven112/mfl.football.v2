@@ -62,13 +62,6 @@
   padding: var(--spacing-md);
   border-left: 3px solid var(--league-accent);
 }
-.olk-career__icon {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-full);
-  object-fit: contain;
-  background: var(--content-bg-muted);
-}
 .olk-career__name {
   margin: 0;
   font-weight: 700;
@@ -250,13 +243,6 @@
 }
 .olk-tenure:hover {
   transform: translateY(-1px);
-}
-.olk-tenure__icon {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-md);
-  object-fit: contain;
-  background: var(--content-bg-muted);
 }
 .olk-tenure__body {
   min-width: 0;

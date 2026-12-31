@@ -11,7 +11,7 @@
  * ── Trap 4 ────────────────────────────────────────────────────────────────
  * Astro scoped CSS does NOT cross into a child component. Every rule this
  * markup depends on had to move HERE with it — `.era`, `.era-header`,
- * `.era-icon`, `.current-tag`, `.prior-franchise-tag`, `.year-by-year`,
+ * `.current-tag`, `.prior-franchise-tag`, `.year-by-year`,
  * `.year-by-year-scroll`, `.row-icon`, `.div-tag`, `.era-awards`,
  * `.era-award`, `.dim`. Moving the markup and leaving the styles behind ships
  * an unstyled table that still passes every test.
@@ -22,6 +22,7 @@
  * the owner pages get them repaired at compute time. This component just
  * renders what it is handed.
  */
+import TeamLogo from '../TeamLogo.astro';
 
 export interface EraSeason {
   year: number;
@@ -127,7 +128,7 @@ const Heading = headingLevel;
 
 <div class="era" id={anchorId ?? undefined}>
   <div class="era-header">
-    {icon && <img src={icon} alt="" class="era-icon" />}
+    <TeamLogo icon={icon} name={name} size={48} />
     <div>
       <Heading>
         {name}
@@ -162,7 +163,7 @@ const Heading = headingLevel;
             <tr>
               <td>{s.year}</td>
               <td>
-                {s.icon && <img src={s.icon} alt="" class="row-icon" loading="lazy" />}
+                {s.icon && <TeamLogo icon={s.icon} name={s.nameMedium || s.name} size={18} class="row-icon" />}
                 {s.nameMedium || s.name}
                 {s.inferredFromFeed && (
                   <span class="inferred-tag" title="Name taken from the MFL season feed — no config history entry covers this year">
@@ -215,13 +216,6 @@ const Heading = headingLevel;
     align-items: center;
     gap: 0.875rem;
     margin-bottom: 0.875rem;
-  }
-  .era-icon {
-    width: 48px;
-    height: 48px;
-    object-fit: contain;
-    border-radius: 0.375rem;
-    background: var(--card-bg, #fff);
   }
   .era-header h3,
   .era-header h4 {
@@ -296,9 +290,6 @@ const Heading = headingLevel;
     background: var(--content-bg-muted, #f5f5f5);
   }
   .row-icon {
-    width: 18px;
-    height: 18px;
-    object-fit: contain;
     margin-right: 0.375rem;
     vertical-align: middle;
   }
