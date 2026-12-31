@@ -127,12 +127,14 @@ const isLiveYear = selectedYear === getLeagueYearForSlug(PAGE_LEAGUE_SLUG, testD
 // built off it can offer a player his owner already dropped. Same gate as the
 // trade bait below — only an owner ever sees the marketplace.
 // FAB balances move with every claim, so they are only ever read live: no read, no FAB section.
-const [rostersData, fab] = isAflOwner && isLiveYear
-  ? await Promise.all([
-      liveRostersFeed(committedRostersData, selectedYear, league.id),
-      readLeaguePayload(selectedYear, league.id, authUser!.id).then(readTradeFab),
-    ])
-  : [committedRostersData, null];
+// Started before the rosters read so the two run together.
+const fabRead = isAflOwner && isLiveYear
+  ? readLeaguePayload(selectedYear, league.id, authUser!.id).then(readTradeFab)
+  : null;
+const rostersData = isAflOwner && isLiveYear
+  ? await liveRostersFeed(committedRostersData, selectedYear, league.id)
+  : committedRostersData;
+const fab = await fabRead;
 
 const liveTradeBait =
   isAflOwner && isLiveYear
@@ -1459,7 +1461,7 @@ const pageConfig = {
       background: none;
       color: inherit;
       /* 16px: iOS zooms the page into anything smaller. */
-      font-size: 1rem;
+      font-size: var(--font-size-base);
       font-weight: 700;
       font-family: inherit;
       font-variant-numeric: tabular-nums;
