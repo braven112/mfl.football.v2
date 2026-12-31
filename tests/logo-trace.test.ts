@@ -66,9 +66,12 @@ describe('traceLogo', () => {
 		expect(await traceLogo(huge)).toEqual({ ok: false, error: 'too-many-pixels' });
 	});
 
-	it('reads a JPEG whose markers are padded', () => {
-		const frame = [0xc0, 0, 11, 8, 0, 200, 1, 44, 1, 1, 0x11, 0];
-		expect(declaredSize(new Uint8Array([0xff, 0xd8, 0xff, 0xff, 0xff, ...frame]))).toEqual({ width: 300, height: 200 });
+	it('reads a JPEG by its largest frame, past padding, stray bytes and a decoy', () => {
+		const frame = (type: number, w: number, h: number) => [0xff, type, 0, 11, 8, h >> 8, h & 255, w >> 8, w & 255, 1, 1, 0x11, 0];
+		const size = (...parts: number[]) => declaredSize(new Uint8Array([0xff, 0xd8, ...parts]));
+		expect(size(0xff, 0xff, ...frame(0xc0, 300, 200))).toEqual({ width: 300, height: 200 });
+		expect(size(0xff, 0xe0, 0, 2, 0, 0, 0, ...frame(0xc2, 300, 200))).toEqual({ width: 300, height: 200 });
+		expect(size(...frame(0xc3, 100, 100), ...frame(0xc0, 3000, 2500))).toEqual({ width: 3000, height: 2500 });
 	});
 });
 
