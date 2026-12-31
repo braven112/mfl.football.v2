@@ -19,5 +19,5 @@ export const Overview = {
 };
 
 export const OnePage = {
-  args: { video: PAGE_TOURS[1], label: PAGE_TOURS[1].eyebrow, eager: true },
+  args: { video: PAGE_TOURS[2], label: PAGE_TOURS[2].eyebrow, eager: true },
 };

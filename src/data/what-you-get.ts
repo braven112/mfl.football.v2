@@ -7,7 +7,7 @@
  * video, so the transcript is what a screen reader or a search engine reads:
  * re-record a clip and this text changes with it.
  *
- * Only The League is shown here, never the AFL (Brandon, 2026-12-08). `path`
+ * The League is the example, plus the pages built for Archie’s, never the AFL (Brandon, 2026-12-08 and 2026-12-30). `path`
  * is the page's path inside that league, resolved per host by the page.
  */
 export interface SiteVideo {
@@ -49,6 +49,17 @@ export const PAGE_TOURS: SitePageTour[] = [
 			'Commissioner, how many hours do you give your league every season? Chasing lineups. Answering the same rules questions. Updating that spreadsheet. What if it all just got done? Lineup not set? Your owner gets a reminder. Deadline coming? They hear about it. Rules question? Answered, straight from your league’s rules. Recaps, previews, and power rankings? Written for you. And you’re still in charge. Change a team’s name, logo, banner, or colors, and it’s live across the site in minutes. Lots of teams? Download one file, let your AI assistant fill it in, and upload it back. Pick your beat reporter’s name, picture, and voice. Keep it serious, or let it talk trash. Have news of your own? Write an announcement, and it goes on the news page and in your league chat. Name each season’s champion, and your history updates. Build next year’s schedule around the NFL bye weeks. Record dues, and pay out the season’s prizes. Now, the best part. That one job only you know how to do. The spreadsheet, the side pot, the rule nobody else has. Explain it to us once. We build it, and we run it. Nothing to install. Nothing to maintain. You be the commissioner. We’ll handle the busywork. So, what’s the first job you want off your plate?',
 	},
 	{
+		id: 'custom-pages',
+		file: 'custom-pages',
+		seconds: 55,
+		eyebrow: 'Built for your league',
+		title: 'Your rules get their own pages.',
+		body: 'The League has 16 teams, contracts and a salary cap. Archie’s has 99 teams, nine divisions and a playoff race with no bracket. Each one got pages made for the way it plays.',
+		points: ['Standings and seeding that follow your rules', 'A playoff page that fits your format, bracket or not', 'No rule is too strange to ask about'],
+		transcript:
+			'Your league isn’t like anybody else’s. So why should your site be? This is The League. 16 teams, contracts, a salary cap, and prizes to pay out. So that’s what we built. Now meet Archie’s. 99 teams. Nine divisions. A completely different league, so it got completely different pages. This is their playoff race. Nine division winners, nine runners-up, and twelve wild cards, seeded their way. And the playoffs? 30 teams. Three weeks. One combined score. Nobody gets knocked out. A bracket makes no sense for that, so we built a live race instead. You don’t squeeze your league into our site. We build the site around your league. So bring us your rules. Even the weird ones. Especially the weird ones. What does your league do that nobody else does?',
+	},
+	{
 		id: 'homepage',
 		file: 'homepage',
 		seconds: 65,
@@ -73,6 +84,19 @@ export const PAGE_TOURS: SitePageTour[] = [
 			'This is live scoring. Every matchup in your league on one screen, with projections and a win probability bar that moves as the games do. Tap a matchup to see both lineups, player by player. Watching with friends? Put the broadcast board on the TV, and it runs itself. The scores come from your league, with your scoring rules.',
 		path: '/live-scoring',
 		link: 'Open live scoring',
+	},
+	{
+		id: 'salary-cap',
+		file: 'salary-cap',
+		seconds: 60,
+		eyebrow: 'Salary cap leagues',
+		title: 'The cap math, done for you.',
+		body: 'Owners see what every player costs, this year and later, before they make a move. Extensions, tags, cuts and trades can all be tried first, with nothing filed until they say so.',
+		points: ['Cap space, contract years and dead money on the roster page', 'New salaries priced before an extension is filed', 'Three years of cap space for any mix of moves'],
+		transcript:
+			'Run a salary cap league? Then you know the math never stops. Can I afford him? What does an extension cost? What happens if I cut him? Here’s how The League handles it. The roster page is your whole cap. Every player, every salary, every year left, and your cap space right at the top. Tap a player, and see what he costs each year, and the dead money if you cut him. Thinking about an extension? Pick one year or two, and see the new salary before you commit. Or go to the front office and try it all at once. Extend one guy, tag another, cut a third, and watch three years of cap space change. Building a trade? See the cap hit before you send the offer. And when the season ends, the prizes are worked out for you. Every cap league has its own rules. Tags, rookie deals, dead money. We build the math around yours. So, what is your spreadsheet doing that your site should do instead?',
+		path: '/rosters',
+		link: 'See a salary cap roster',
 	},
 	{
 		id: 'beat-reporter',
