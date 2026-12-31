@@ -115,7 +115,9 @@ describe('shortDivision', () => {
 });
 
 describe('buildCompetitionRows (the AFL tier competition)', () => {
-  const twelve = Array.from({ length: 12 }, (_, i) => toBoardTeam(standing(String(i + 1).padStart(4, '0')), opts));
+  // Distinct all-play records: level teams split the prize money.
+  const twelve = Array.from({ length: 12 }, (_, i) =>
+    toBoardTeam(standing(String(i + 1).padStart(4, '0'), { all_play_wlt: `${60 - i}-${i}-0` }), opts));
 
   it('Premier League: the paid ranks medalled and "In the money", relegation playoff 9-10, relegated 11-12', () => {
     const rows = buildCompetitionRows(twelve, { competition: 'Premier League', leagueSlug: 'afl-fantasy' });
@@ -151,6 +153,16 @@ describe('buildCompetitionRows (the AFL tier competition)', () => {
   it('prices ranks from the league payout table', () => {
     const rows = buildCompetitionRows(twelve, { competition: 'Premier League', leagueSlug: 'afl-fantasy' });
     expect(rows[0].cells.at(-1)?.prize).toMatch(/^\$\d+/);
+  });
+
+  it('splits a tie for the last paid place, and never calls an unplayed table tied', () => {
+    const at = (id: string, wlt: string) => toBoardTeam(standing(id, { all_play_wlt: wlt }), opts);
+    const prizes = (list: ReturnType<typeof at>[]) =>
+      buildCompetitionRows(list, { competition: 'Premier League', leagueSlug: 'afl-fantasy' }).map((r) => r.cells.at(-1)?.prize);
+    expect(prizes(['50-10-0', '40-20-0', '35-25-0', '30-30-0', '30-30-0', '10-50-0'].map((r, i) => at(`000${i + 1}`, r)))).toEqual([
+      '$225', '$150', '$100', '$25', '$25', undefined,
+    ]);
+    expect(prizes(['1', '2', '3', '4', '5'].map((i) => at(`000${i}`, '0-0-0')))).toEqual(['$225', '$150', '$100', '$50', undefined]);
   });
 });
 

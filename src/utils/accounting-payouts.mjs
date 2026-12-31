@@ -32,6 +32,7 @@ import {
   isTitleBracket,
   placementFromName,
 } from './afl-bracket-kind.mjs';
+import { competitionPrizeAmounts, splitPrizes } from './prize-split.mjs';
 
 /**
  * Brackets that crown a consolation winner rather than a finishing place.
@@ -208,10 +209,20 @@ function indexLedger(existingRecords) {
 /**
  * Build one plan line, resolving it against the existing ledger.
  * Exported for tests; not part of the planner's public surface otherwise.
+ *
+ * `insteadOf` lists descriptions this franchise can only hold INSTEAD of this
+ * one (another place in the same competition). A record under any of them is a
+ * conflict: paying this line too would pay the franchise twice. Records that
+ * net to zero there were offset by hand (MFL has no delete) and don't count.
  */
-function buildLine({ prize, franchiseId, amount, description, ledgerIndex, detail }) {
-  const matches = ledgerIndex.get(`${franchiseId}|${description.trim().toLowerCase()}`) ?? [];
-  const exact = matches.find((record) => toCents(record.amount) === toCents(amount));
+function buildLine({ prize, franchiseId, amount, description, ledgerIndex, detail, insteadOf = [] }) {
+  const recordsFor = (text) => ledgerIndex.get(`${franchiseId}|${text.trim().toLowerCase()}`) ?? [];
+  const otherPlaces = insteadOf.filter((text) => text !== description).flatMap(recordsFor);
+  const stillPaid = toCents(otherPlaces.reduce((sum, record) => sum + Number(record.amount), 0)) !== 0;
+  const elsewhere = stillPaid ? otherPlaces : [];
+  const matches = [...recordsFor(description), ...elsewhere];
+  const exact =
+    !elsewhere.length && matches.find((record) => toCents(record.amount) === toCents(amount));
 
   let status = 'payable';
   if (exact) status = 'already-paid';
@@ -360,9 +371,8 @@ export function planPayouts({ year, payouts, data = {}, existingRecords = [] }) 
     }
 
     if (source.kind === 'competition-rank') {
-      const table = asArray(tierTable?.[source.competition]).map(padFranchise).filter(Boolean);
-      const franchiseId = table[source.rank - 1];
-      if (!franchiseId) {
+      const table = asArray(tierTable?.[source.competition]);
+      if (table.length < source.rank) {
         unresolved.push({
           key: prize.key,
           label: prize.label,
@@ -371,15 +381,29 @@ export function planPayouts({ year, payouts, data = {}, existingRecords = [] }) 
         });
         continue;
       }
-      lines.push(
-        buildLine({
-          prize,
-          franchiseId,
-          amount: prize.amount,
-          description: `${season} ${prize.label}`,
-          ledgerIndex,
-        })
-      );
+      // Ties split the places they cover (prize-split.mjs), so a tie for 2nd is
+      // paid entirely on the 2nd-place prize and the 3rd-place one has no lines.
+      const shares = splitPrizes(
+        table.map((row) => row.franchiseId),
+        new Map(table.map((row) => [row.franchiseId, row])),
+        competitionPrizeAmounts(payouts, source.competition)
+      ).filter((share) => share.rank === source.rank);
+      const places = (payouts?.prizes ?? [])
+        .filter((p) => p.source?.kind === 'competition-rank' && p.source.competition === source.competition)
+        .map((p) => `${season} ${p.label}`);
+      for (const { franchiseId, prize: amount } of shares) {
+        lines.push(
+          buildLine({
+            prize,
+            franchiseId: padFranchise(franchiseId),
+            amount,
+            description: `${season} ${prize.label}`,
+            ledgerIndex,
+            insteadOf: places,
+            detail: shares.length > 1 ? `Tied, split ${shares.length} ways` : undefined,
+          })
+        );
+      }
       continue;
     }
 

@@ -5,6 +5,7 @@
  * AflPlayoffPrizes) and hands the lines here.
  */
 import TeamRow from '../TeamRow.astro';
+import { prizeDollars } from '../../../utils/prize-split.mjs';
 
 export interface PrizeLine {
   label: string;
@@ -43,7 +44,7 @@ const anyProjected = lines.some((line) => line.projected);
       <p>{subtitle}</p>
       {anyProjected && <p><em>Italic</em> means it could still change.</p>}
     </div>
-    <p class="prizes__total">Total <strong>${sum(lines)}</strong></p>
+    <p class="prizes__total">Total <strong>{prizeDollars(sum(lines))}</strong></p>
   </header>
 
   {totals.length === 0 ? (
@@ -60,7 +61,7 @@ const anyProjected = lines.some((line) => line.projected);
           <small>
             {won.map((line, i) => <><span class:list={{ prizes__projected: line.projected }}>{line.label}</span>{i < won.length - 1 && '\u00a0· '}</>)}
           </small>
-          <Fragment slot="stat">${sum(won)}</Fragment>
+          <Fragment slot="stat">{prizeDollars(sum(won))}</Fragment>
         </TeamRow>
       ))}
     </ol>
@@ -71,7 +72,7 @@ const anyProjected = lines.some((line) => line.projected);
       <section>
         <header class="prizes__section-head">
           <h3>{section.title}</h3>
-          <strong>${sum(section.lines)}</strong>
+          <strong>{prizeDollars(sum(section.lines))}</strong>
         </header>
         <ol class="team-list">
           {section.lines.map((line) => (
@@ -82,7 +83,7 @@ const anyProjected = lines.some((line) => line.projected);
               sub={line.team ? [line.label, line.detail].filter(Boolean).join(' · ') : 'TBD'}
               class:list={{ prizes__projected: line.projected }}
             >
-              <Fragment slot="stat">${line.amount}</Fragment>
+              <Fragment slot="stat">{prizeDollars(line.amount)}</Fragment>
             </TeamRow>
           ))}
         </ol>

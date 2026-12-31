@@ -24,13 +24,16 @@ import { resolveCompetitionCutoffWeek } from './all-play.mjs';
 import { resolveConfigForYear } from './team-names';
 import { extractSeasonStructure, applySeasonStructure } from './afl-structure';
 
+/** Each competition's franchises, best first, with the all-play rate that decides a prize tie. */
+export type CompetitionTable = Record<string, Array<{ franchiseId: string; pct: number }>>;
+
 /** Shape the planner consumes. Every field may be absent for an unplayed season. */
 export interface PayoutSeasonData {
   bracketMeta?: unknown[];
   brackets?: Record<string, unknown>;
   awards?: Record<string, { franchiseId?: string | null } | string>;
   weeklyScores?: unknown[];
-  tierTable?: Record<string, string[]>;
+  tierTable?: CompetitionTable;
 }
 
 /** Sync read of a repo-relative league data path (`data/theleague/…json`): parsed JSON, or null when missing. */
@@ -73,7 +76,7 @@ export function franchisePaths(league: LeagueDefinition, year: number): string[]
 }
 
 /**
- * The AFL's all-play tier table, ranked, as franchise ids per tier.
+ * The AFL's all-play tier table, ranked, per tier.
  *
  * Rebuilt here from the same helpers the standings page uses rather than read
  * off a stored ranking, because there ISN'T one: MFL's all-play export is a
@@ -86,7 +89,7 @@ export function franchisePaths(league: LeagueDefinition, year: number): string[]
  * Returns an empty table (not a throw) for a league or season with no tier
  * competition; the planner then reports those prizes unresolved.
  */
-function buildTierTable(read: SeasonDataReader, league: LeagueDefinition, year: number): Record<string, string[]> {
+function buildTierTable(read: SeasonDataReader, league: LeagueDefinition, year: number): CompetitionTable {
   const standings = readJson<any>(read, feedPath(league, year, 'standings'));
   const franchises = standings?.leagueStandings?.franchise;
   if (!Array.isArray(franchises) || franchises.length === 0) return {};
@@ -117,9 +120,12 @@ function buildTierTable(read: SeasonDataReader, league: LeagueDefinition, year: 
     { preserveFeedOrder: true }
   );
 
-  const table: Record<string, string[]> = {};
+  const table: CompetitionTable = {};
   for (const group of tiers) {
-    table[group.competition] = group.teams.map((team) => String(team.id));
+    table[group.competition] = group.teams.map((team) => ({
+      franchiseId: String(team.id),
+      pct: calculatedAllPlay?.get(team.id)?.pct ?? (parseFloat(team.all_play_pct) || 0),
+    }));
   }
   return table;
 }

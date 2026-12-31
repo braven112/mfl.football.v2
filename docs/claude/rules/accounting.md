@@ -126,7 +126,7 @@ already publishes:
 | `placement` | Placement brackets. Each final decides TWO places — winner takes the bracket's place, loser the one below. |
 | `award` | The league's resolved award record (`data/afl-fantasy/awards-history.json`). |
 | `playoff-seed` | `seed` on the FIRST round of each conference bracket. |
-| `tier-rank` | The all-play tier table, rebuilt with the same helpers the standings page uses. |
+| `competition-rank` | The all-play tier table, rebuilt with the same helpers the standings page uses. |
 | `weekly-high` | Weekly results, through the week the playoffs start. |
 
 Four things that are load-bearing:
@@ -140,6 +140,15 @@ Four things that are load-bearing:
   of them stays that way.
 - **Weekly-high ties SPLIT.** Both constitutions say so. A winner-takes-all
   tiebreak quietly underpays an owner every time two teams tie.
+
+- **Premier League / D-League ties SPLIT too**, on all-play rate, across the
+  places they cover (constitution § Premier/D-League Tiebreakers; points only
+  decide promotion and relegation). `src/utils/prize-split.mjs` is the one copy:
+  the payout run, the standings board, the Prizes tab and the season finale all
+  call it. Both tied teams are described by the better place ("3rd"), and a
+  ledger record under another place in the same competition is a conflict, so a
+  season paid the old way can never be paid again on top. Until Dec 2026 the
+  planner paid by rank; 2021 ended with a real tie for 3rd.
 
 **A prize that cannot be derived is reported, never skipped.** A run that
 silently omits the NIT looks exactly like one where nobody won it.

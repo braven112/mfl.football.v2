@@ -16,6 +16,7 @@
       "rules": "docs/claude/rules/accounting.md",
       "paths": [
         "src/utils/accounting*",
+        "src/utils/prize-split.mjs",
         "src/utils/mfl-accounting*",
         "scripts/accounting-*",
         "src/pages/api/accounting/**"

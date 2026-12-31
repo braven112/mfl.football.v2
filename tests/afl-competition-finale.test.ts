@@ -6,8 +6,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  buildCompetitionFinale, finaleFacts, finaleProblems, lastPlaceNames, mergeFinaleCopy, plainFinale, splitPrizes, unsupportedNumbers, unsupportedSpans,
+  buildCompetitionFinale, finaleFacts, finaleProblems, lastPlaceNames, mergeFinaleCopy, plainFinale, unsupportedNumbers, unsupportedSpans,
 } from '../scripts/lib/afl-competition-finale.mjs';
+import { splitPrizes } from '../src/utils/prize-split.mjs';
 import { buildGroupMeAnnouncement, seasonFinaleWeek } from '../scripts/generate-pecking-order.mjs';
 import { getLeagueBySlug } from '../src/config/leagues';
 import aflConfig from '../data/afl-fantasy/afl.config.json';
