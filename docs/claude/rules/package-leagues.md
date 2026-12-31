@@ -196,6 +196,12 @@ from, so `scripts/apply-branding-edit.mjs` drops that team's entry in the same
 commit, or every published logo turns `main` red
 (`tests/team-logo-drive.test.ts`).
 
+"Put on MFL" writes `import?TYPE=franchises` with the caller's own MFL cookie
+(`src/utils/mfl-team-pictures.ts`). `OVERLAY=1` always, or MFL erases every
+name. One team goes first and is read back before the rest, because MFL answers
+OK to fields it ignores. Live logos only, or the branding sync copies MFL's
+picture over a site icon that isn't published yet.
+
 ## Review every launch and features PR with `/launch-check`
 
 `node scripts/launch-check.mjs <slug>` loads each of the league's pages in

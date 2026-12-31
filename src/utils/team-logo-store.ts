@@ -7,10 +7,11 @@
  * "try again" instead of telling 99 owners their logo is missing.
  */
 import { getRedis } from './redis-client';
-import { cleanLook, DEFAULT_LOOK, type LogoLook, type LogoSubmission } from './team-logo-round';
+import { cleanLook, DEFAULT_LOOK, type LogoLook, type LogoSubmission, type MflPicture } from './team-logo-round';
 
 const lookKey = (slug: string) => `team-logos:look:${slug}`;
 const subsKey = (slug: string) => `team-logos:sent:${slug}`;
+const mflKey = (slug: string) => `team-logos:mfl:${slug}`;
 
 const parse = (raw: unknown): unknown => {
   if (typeof raw !== 'string') return raw;
@@ -29,18 +30,29 @@ export interface LogoDrive {
   /** False until the commissioner has saved a look once. */
   started: boolean;
   submissions: Record<string, LogoSubmission>;
+  /** What we have put on the league's MFL site. */
+  onMfl: Record<string, MflPicture>;
 }
 
 export async function readLogoDrive(slug: string): Promise<LogoDrive> {
   const redis = await getRedis();
-  if (!redis) return { look: DEFAULT_LOOK, started: false, submissions: {} };
-  const [look, sent] = await Promise.all([redis.get<unknown>(lookKey(slug)), redis.hgetall<unknown>(subsKey(slug))]);
+  if (!redis) return { look: DEFAULT_LOOK, started: false, submissions: {}, onMfl: {} };
+  const [look, sent, mfl] = await Promise.all([
+    redis.get<unknown>(lookKey(slug)),
+    redis.hgetall<unknown>(subsKey(slug)),
+    redis.hgetall<unknown>(mflKey(slug)),
+  ]);
   const submissions: LogoDrive['submissions'] = {};
   for (const [fid, raw] of Object.entries(sent ?? {})) {
     const v = parse(raw);
     if (isSubmission(v)) submissions[fid] = v;
   }
-  return { look: look ? cleanLook(parse(look)) : DEFAULT_LOOK, started: !!look, submissions };
+  const onMfl: LogoDrive['onMfl'] = {};
+  for (const [fid, raw] of Object.entries(mfl ?? {})) {
+    const v = parse(raw) as MflPicture | null;
+    if (v?.art && v.was) onMfl[fid] = v;
+  }
+  return { look: look ? cleanLook(parse(look)) : DEFAULT_LOOK, started: !!look, submissions, onMfl };
 }
 
 /** False when storage is not configured. */
@@ -66,5 +78,16 @@ export async function removeLogoSubmission(slug: string, franchiseId: string): P
   const redis = await getRedis();
   if (!redis) return false;
   await redis.hdel(subsKey(slug), franchiseId);
+  return true;
+}
+
+/** Record what went to MFL; null forgets a team. False when storage is not configured. */
+export async function writeMflRecord(slug: string, rows: Record<string, MflPicture | null>): Promise<boolean> {
+  const redis = await getRedis();
+  if (!redis) return false;
+  const keep = Object.entries(rows).filter((r): r is [string, MflPicture] => !!r[1]);
+  const drop = Object.keys(rows).filter((id) => !rows[id]);
+  if (keep.length) await redis.hset(mflKey(slug), Object.fromEntries(keep.map(([id, r]) => [id, JSON.stringify(r)])));
+  if (drop.length) await redis.hdel(mflKey(slug), ...drop);
   return true;
 }

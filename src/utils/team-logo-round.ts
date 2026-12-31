@@ -81,6 +81,39 @@ export function logoPatch(sub: LogoSubmission, current: { [key: string]: unknown
   return current.iconDark ? { icon: sub.icon, iconDark: '' } : { icon: sub.icon };
 }
 
+/** What we put on MFL for a team, and what was there before, so it can go back. */
+export interface MflPicture {
+  art: string;
+  was: { icon: string; logo: string };
+  /** True once MFL was read back showing `art`. */
+  landed: boolean;
+}
+
+/**
+ * The one picture MFL gets. MFL has no separate dark-mode logo, so it gets the
+ * outlined version when there is one: that reads on light and dark pages both.
+ */
+export const mflArt = (sub: Pick<LogoSubmission, 'icon' | 'iconDark'>) => sub.iconDark ?? sub.icon;
+
+/**
+ * Live logos MFL doesn't have yet. Live only: `sync-league-branding.mjs` copies
+ * MFL's picture onto any team whose site icon isn't an upload yet.
+ */
+export function waitingForMfl(
+  teams: ReadonlyArray<{ franchiseId: string; icon?: unknown }>,
+  submissions: Record<string, LogoSubmission>,
+  onMfl: Record<string, MflPicture>,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const { franchiseId: id, icon } of teams) {
+    const sub = submissions[id];
+    if (!sub || logoStatus(sub, icon) !== 'live') continue;
+    if (onMfl[id]?.landed && onMfl[id].art === mflArt(sub)) continue;
+    out[id] = mflArt(sub);
+  }
+  return out;
+}
+
 /** "January 31", from `2027-01-31`. */
 export function dueLabel(due: string): string {
   return due ? new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${due}T00:00:00Z`)) : '';

@@ -14,7 +14,7 @@ import { DARK_CARD, LIGHT_CARD } from '../../../utils/logo-check';
 import { LOGO_STYLES } from '../../../utils/team-logo-prompt';
 import {
   DEFAULT_LOOK, DIRECTION_MAX, inviteText, logoStatus, NOTE_MAX, reminderText, STATUS_LABELS,
-  type LogoStatus,
+  waitingForMfl, type LogoStatus,
 } from '../../../utils/team-logo-round';
 import type { LogoDrive } from '../../../utils/team-logo-store';
 import TeamLogo from '../TeamLogo.astro';
@@ -27,7 +27,7 @@ interface Props {
 }
 const { leagueSlug, teams, drive } = Astro.props;
 const league = getLeagueBySlug(leagueSlug)!;
-const { look, started, submissions } = drive ?? { look: DEFAULT_LOOK, started: false, submissions: {} };
+const { look, started, submissions, onMfl } = drive ?? { look: DEFAULT_LOOK, started: false, submissions: {}, onMfl: {} };
 
 const ORDER: LogoStatus[] = ['review', 'returned', 'approved', 'publishing', 'missing', 'live'];
 const rows = teams
@@ -40,6 +40,8 @@ const count = (s: LogoStatus) => rows.filter((x) => x.status === s).length;
 const missing = rows.filter((x) => x.status === 'missing').map((x) => x.name);
 const inHand = rows.length - missing.length;
 const approved = count('approved');
+const forMfl = Object.keys(waitingForMfl(teams, submissions, onMfl)).length;
+const putOnMfl = Object.keys(onMfl).length;
 const filters = ORDER.filter((s) => count(s) > 0);
 const opening = filters[0];
 
@@ -98,6 +100,17 @@ const page = resolveLeaguePath(`/${league.slug}/team-logo`, Astro.locals.hideLea
         <div class="logo-board__publish">
           <button type="button" class="cta cta--primary" data-logo-publish>Publish {approved} approved {approved === 1 ? 'logo' : 'logos'}</button>
           <span>They go live together in about 5 minutes.</span>
+        </div>
+      )}
+      {(forMfl > 0 || putOnMfl > 0) && (
+        <div class="logo-board__publish">
+          {forMfl > 0 && (
+            <button type="button" class="cta cta--primary" data-logo-mfl="mfl" data-sure-text="Tap again to replace them on MFL">Put {forMfl} live {forMfl === 1 ? 'logo' : 'logos'} on MFL</button>
+          )}
+          {putOnMfl > 0 && (
+            <button type="button" class="cta cta--ghost" data-logo-mfl="mfl-undo" data-sure-text="Tap again to put them back">Put MFL's old pictures back</button>
+          )}
+          <span>This changes those teams' icon and logo on MyFantasyLeague.com. It needs the commissioner's MFL sign-in, and you can undo it.</span>
         </div>
       )}
       <p class="logo-board__say" role="status" aria-live="polite" data-logo-say></p>
@@ -184,6 +197,13 @@ const page = resolveLeaguePath(`/${league.slug}/team-logo`, Astro.locals.hideLea
       if (button) button.disabled = false;
       return null;
     }
+    /** Two taps on the same button: the first asks. */
+    const sure = (b: HTMLButtonElement, ask: string) => {
+      if (b.dataset.sure) return true;
+      b.dataset.sure = '1';
+      b.textContent = ask;
+      return false;
+    };
     /** Every count and message on this card is worked out on the server, so a change redraws it. */
     const redraw = () => {
       location.hash = 'team-logos';
@@ -217,12 +237,7 @@ const page = resolveLeaguePath(`/${league.slug}/team-logo`, Astro.locals.hideLea
       b.addEventListener('click', async () => {
         const row = b.closest<HTMLElement>('.logo-board__row')!;
         const action = b.dataset.logoAct!;
-        // Removing takes two taps on the same button: the first asks.
-        if (action === 'remove' && !b.dataset.sure) {
-          b.dataset.sure = '1';
-          b.textContent = 'Tap again to remove';
-          return;
-        }
+        if (action === 'remove' && !sure(b, 'Tap again to remove')) return;
         const note = row.querySelector<HTMLInputElement>('[data-logo-note]')?.value ?? '';
         const saved = await post({ action, franchiseId: row.dataset.fid, icon: row.dataset.icon, note }, b);
         if (!saved) return;
@@ -239,6 +254,13 @@ const page = resolveLeaguePath(`/${league.slug}/team-logo`, Astro.locals.hideLea
       const out = await post({ action: 'publish' }, e.currentTarget as HTMLButtonElement);
       if (out) redraw();
     });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-logo-mfl]').forEach((b) =>
+      b.addEventListener('click', async () => {
+        if (!sure(b, b.dataset.sureText ?? '')) return;
+        if (await post({ action: b.dataset.logoMfl }, b)) redraw();
+      }),
+    );
   }
   document.addEventListener('astro:page-load', initLogoBoard);
 </script>

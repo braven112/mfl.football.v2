@@ -29,18 +29,29 @@ const look = { style: 'crest', ground: 'cutout', direction: 'Thick black outline
 const args = { leagueSlug: 'archies', teams };
 
 export const BeforeItStarts = {
-  args: { ...args, drive: { look: { style: '', ground: 'cutout', direction: '', due: '' }, started: false, submissions: {} } },
+  args: { ...args, drive: { look: { style: '', ground: 'cutout', direction: '', due: '' }, started: false, submissions: {}, onMfl: {} } },
 };
 
 export const ToReview = {
   args: {
     ...args,
-    drive: { look, started: true, submissions: { '0001': sent('maryville', 'submitted'), '0003': sent('walruses', 'approved') } },
+    drive: { look, started: true, submissions: { '0001': sent('maryville', 'submitted'), '0003': sent('walruses', 'approved') }, onMfl: {} },
   },
 };
 
 export const SentBack = {
-  args: { ...args, drive: { look, started: true, submissions: { '0003': sent('walruses', 'returned', { note: 'Bigger tusks, please' }) } } },
+  args: { ...args, drive: { look, started: true, submissions: { '0003': sent('walruses', 'returned', { note: 'Bigger tusks, please' }) }, onMfl: {} } },
+};
+
+export const OnMfl = {
+  args: {
+    ...args,
+    teams: teams.map((t) => (t.name === 'Walruses' ? { ...t, icon: '/assets/logo-maker/walruses.webp' } : t)),
+    drive: {
+      look, started: true, submissions: { '0003': sent('walruses', 'approved') },
+      onMfl: { '0001': { art: 'x', was: { icon: 'y', logo: 'y' }, landed: true } },
+    },
+  },
 };
 
 export const StorageDown = { args: { ...args, drive: null } };

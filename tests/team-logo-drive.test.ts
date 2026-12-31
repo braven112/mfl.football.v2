@@ -6,12 +6,16 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LogoSubmission } from '../src/utils/team-logo-round';
 
 const h = vi.hoisted(() => ({
   user: null as Record<string, unknown> | null,
-  drive: { look: { style: '', ground: 'cutout', direction: '', due: '' }, started: true, submissions: {} as Record<string, unknown> },
+  drive: { look: { style: '', ground: 'cutout', direction: '', due: '' }, started: true, submissions: {} as Record<string, unknown>, onMfl: {} as Record<string, unknown> },
+  mfl: {} as Record<string, { name: string; icon: string; logo: string }>,
+  writes: [] as string[],
+  ignore: false,
+  cookie: '',
   published: [] as unknown[],
   puts: [] as string[],
 }));
@@ -23,7 +27,26 @@ vi.mock('../src/utils/team-logo-store', () => ({
   readLogoDrive: async () => h.drive,
   writeLogoLook: async (_s: string, look: typeof h.drive.look) => ((h.drive.look = look), true),
   writeLogoSubmissions: async (_s: string, rows: object) => (Object.assign(h.drive.submissions, rows), true),
+  writeMflRecord: async (_s: string, rows: Record<string, unknown>) => {
+    for (const [id, r] of Object.entries(rows)) r ? (h.drive.onMfl[id] = r) : delete h.drive.onMfl[id];
+    return true;
+  },
   removeLogoSubmission: async (_s: string, id: string) => (delete h.drive.submissions[id], true),
+}));
+
+// A stand-in MFL: it stores what an overlay import sends, or answers OK and ignores it.
+vi.mock('../src/utils/mfl-fetch', async (load) => ({
+  ...(await load<object>()),
+  mflFetch: async ({ url, method, body }: { url: string; method: string; body?: string }) => {
+    if (method === 'GET') {
+      return Response.json({ league: { franchises: { franchise: Object.entries(h.mfl).map(([id, t]) => ({ id, ...t })) } } });
+    }
+    expect(url).toMatch(/^https:\/\/www48\.myfantasyleague\.com\/\d{4}\/import\?TYPE=franchises&L=10105&OVERLAY=1$/);
+    const xml = new URLSearchParams(body).get('DATA')!;
+    h.writes.push(xml);
+    if (!h.ignore) for (const m of xml.matchAll(/id="(\d+)" icon="([^"]*)" logo="([^"]*)"/g)) Object.assign(h.mfl[m[1]], { icon: m[2], logo: m[3] });
+    return new Response('<status>OK</status>');
+  },
 }));
 
 import { POST as admin } from '../src/pages/api/admin/team-logos';
@@ -38,7 +61,7 @@ const OWNER = { id: 'a', name: 'Owner', role: 'owner', franchiseId: '0005', leag
 const COMMISH = { ...OWNER, name: 'Commish', role: 'commissioner', franchiseId: '0001' };
 const call = async (route: typeof admin, body: unknown, slug = 'archies') => {
   const url = new URL(`http://x/api?league=${slug}`);
-  const request = new Request(url, { method: 'POST', body: JSON.stringify(body) });
+  const request = new Request(url, { method: 'POST', body: JSON.stringify(body), headers: h.cookie ? { cookie: h.cookie } : {} });
   const res = await route({ request, url } as Parameters<typeof admin>[0]);
   return { status: res.status, body: await res.json() };
 };
@@ -54,6 +77,11 @@ beforeEach(() => {
   h.user = OWNER;
   h.drive.look = { style: '', ground: 'cutout', direction: '', due: '' };
   h.drive.submissions = {};
+  h.drive.onMfl = {};
+  h.mfl = {};
+  h.writes = [];
+  h.ignore = false;
+  h.cookie = '';
   h.published = [];
   h.puts = [];
   process.env.BLOB_READ_WRITE_TOKEN = 't';
@@ -160,6 +188,66 @@ describe('the commissioner', () => {
     expect((h.published[0] as unknown[])[1]).toEqual({ '0005': { icon: blob('i') }, '0006': { icon: blob('j'), iconDark: blob('k') } });
     expect(h.drive.submissions['0005']).toHaveProperty('publishedAt');
     expect(h.drive.submissions['0007']).not.toHaveProperty('publishedAt');
+  });
+});
+
+describe('on MFL', () => {
+  // "Live" is a submission whose icon is the one the site config already has.
+  const live = (id: string, over = {}) => sub({ status: 'approved', icon: `/assets/archies/icons/${id}.webp`, iconDark: blob(`dark${id}`), ...over });
+  const team = (name: string) => ({ name, icon: `https://mfl/${name}.png`, logo: `https://mfl/${name}-big.png` });
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout'], shouldAdvanceTime: true, advanceTimeDelta: 500 });
+    h.user = COMMISH;
+    h.cookie = 'mfl_user_id=abc';
+    h.mfl = { '0005': team('Lions'), '0006': team('Chickens'), '0007': team('Bears') };
+    h.drive.submissions = { '0005': live('0005'), '0006': live('0006'), '0007': sub({ status: 'approved' }) };
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('sends one team first, then the rest, live logos only, and can put it all back', async () => {
+    const before = structuredClone(h.mfl);
+    expect((await call(admin, { action: 'mfl' })).body).toMatchObject({ ok: true, count: 2 });
+    expect(h.writes.map((x) => x.match(/<franchise /g)!.length)).toEqual([1, 1]);
+    // MFL has one picture for light and dark, so it gets the outlined one.
+    expect(h.mfl['0005']).toEqual({ name: 'Lions', icon: blob('dark0005'), logo: blob('dark0005') });
+    expect(h.mfl['0007']).toEqual(before['0007']);
+    expect((await call(admin, { action: 'mfl' })).status).toBe(400);
+    expect((await call(admin, { action: 'mfl-undo' })).body).toMatchObject({ count: 2 });
+    expect(h.mfl).toEqual(before);
+    expect(h.drive.onMfl).toEqual({});
+  });
+
+  it('stops after one team when MFL says OK and saves nothing', async () => {
+    h.ignore = true;
+    const out = await call(admin, { action: 'mfl' });
+    expect(out.status).toBe(502);
+    expect(out.body.error).toMatch(/MFL didn’t save/);
+    expect(h.writes).toHaveLength(1);
+  });
+
+  it('undo leaves a picture someone has since changed on MFL', async () => {
+    await call(admin, { action: 'mfl' });
+    h.mfl['0005'].icon = 'https://mfl/newer.png';
+    expect((await call(admin, { action: 'mfl-undo' })).body.count).toBe(1);
+    expect(h.mfl['0005'].icon).toBe('https://mfl/newer.png');
+  });
+
+  it("a second logo from us still goes back to MFL's own picture", async () => {
+    await call(admin, { action: 'mfl' });
+    h.drive.submissions['0005'] = live('0005', { iconDark: blob('newer') });
+    expect((await call(admin, { action: 'mfl' })).body.count).toBe(1);
+    await call(admin, { action: 'mfl-undo' });
+    expect(h.mfl['0005']).toEqual(team('Lions'));
+  });
+
+  it('needs the commissioner and their own MFL sign-in', async () => {
+    h.cookie = '';
+    expect((await call(admin, { action: 'mfl' })).status).toBe(401);
+    h.user = OWNER;
+    expect((await call(admin, { action: 'mfl' })).status).toBe(403);
+    expect(h.writes).toHaveLength(0);
   });
 });
 

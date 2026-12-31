@@ -5,6 +5,8 @@
  *   { action: 'look', look }                          save the league's look and date
  *   { action: 'approve' | 'return' | 'remove', franchiseId, icon, note? }
  *   { action: 'publish' }                             every approved logo, as one deploy
+ *   { action: 'mfl' }                                 put every live logo on the league's MFL site
+ *   { action: 'mfl-undo' }                            put MFL's old pictures back
  *
  * `icon` is the picture the commissioner was looking at: if the owner has sent
  * a newer one since, the answer is 409 rather than approving art nobody saw.
@@ -19,9 +21,11 @@ import { json, JSON_HEADERS_NO_STORE } from '../../../utils/api-response';
 import { getLeagueTeamConfigs } from '../../../utils/league-team-brands';
 import { validateBrandingEdit } from '../../../utils/branding-edit.mjs';
 import { publishBrandingBatch } from '../../../utils/branding-publish';
+import { readMflTeams, writeMflPictures, type PicturesByTeam } from '../../../utils/mfl-team-pictures';
+import { getMFLCookiesFromRequest } from '../../../utils/session';
 import { cleanLogoText } from '../../../utils/team-logo-prompt';
-import { cleanLook, logoPatch, logoStatus, NOTE_MAX, type LogoSubmission } from '../../../utils/team-logo-round';
-import { readLogoDrive, removeLogoSubmission, writeLogoLook, writeLogoSubmissions } from '../../../utils/team-logo-store';
+import { cleanLook, logoPatch, logoStatus, NOTE_MAX, waitingForMfl, type LogoSubmission, type MflPicture } from '../../../utils/team-logo-round';
+import { readLogoDrive, removeLogoSubmission, writeLogoLook, writeLogoSubmissions, writeMflRecord } from '../../../utils/team-logo-store';
 
 export const prerender = false;
 
@@ -47,7 +51,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     }
 
     const teams = getLeagueTeamConfigs(slug) as Array<Record<string, unknown> & { franchiseId: string }>;
-    const { submissions } = await readLogoDrive(slug);
+    const { submissions, onMfl } = await readLogoDrive(slug);
 
     if (body.action === 'publish') {
       const edits: Record<string, Record<string, unknown>> = {};
@@ -67,6 +71,47 @@ export const POST: APIRoute = async ({ request, url }) => {
       if (failed) return fail(502, failed);
       await writeLogoSubmissions(slug, sent);
       return done({ count });
+    }
+
+    if (body.action === 'mfl' || body.action === 'mfl-undo') {
+      // MFL takes these from its own commissioner, so it is the caller's MFL sign-in or nothing.
+      const { mflUserId, mflIsCommish } = getMFLCookiesFromRequest(request);
+      if (!mflUserId) return fail(401, 'Your MFL sign-in has run out. Sign out, sign in again, then try this.');
+      const cookies = { mflUserCookie: mflUserId, ...(mflIsCommish ? { mflCommishCookie: mflIsCommish } : {}) };
+      const now = await readMflTeams(resolved.league, cookies);
+      if (!now) return fail(502, 'MFL isn’t answering right now. Nothing was changed. Try again in a few minutes.');
+
+      const rows: PicturesByTeam = {};
+      const record: Record<string, MflPicture | null> = {};
+      if (body.action === 'mfl') {
+        for (const [id, art] of Object.entries(waitingForMfl(teams, submissions, onMfl))) {
+          const there = now.pictures[id];
+          if (!there) continue;
+          rows[id] = { icon: art, logo: art };
+          // A second logo from us: what to go back to is still MFL's own picture.
+          const was = onMfl[id]?.art === there.icon ? onMfl[id].was : there;
+          record[id] = { art, was, landed: false };
+        }
+      } else {
+        for (const [id, sent] of Object.entries(onMfl)) {
+          // Someone has changed it on MFL since: theirs stays.
+          if (now.pictures[id]?.icon === sent.art) rows[id] = sent.was;
+          else record[id] = null;
+        }
+      }
+      if (!Object.keys(rows).length) {
+        await writeMflRecord(slug, record);
+        return body.action === 'mfl' ? fail(400, 'MFL already has every live logo.') : done({ count: 0 });
+      }
+      // The old pictures are saved before anything is replaced.
+      if (!(await writeMflRecord(slug, record))) return fail(503, UNAVAILABLE);
+      const out = await writeMflPictures(resolved.league, rows, now, cookies);
+      await writeMflRecord(
+        slug,
+        Object.fromEntries(out.done.map((id) => [id, body.action === 'mfl' ? { ...record[id]!, landed: true } : null])),
+      );
+      if (out.error) return fail(502, out.done.length ? `${out.done.length} saved on MFL. ${out.error}` : out.error);
+      return done({ count: out.done.length });
     }
 
     const franchiseId = String(body.franchiseId ?? '');
