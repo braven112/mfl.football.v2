@@ -42,7 +42,6 @@ import { getCachedRosters } from '../../utils/mfl-roster-cache';
 import { fetchDropLocks } from '../../utils/mfl-locked-players';
 import { waiverEventsLiveFirst } from '../../utils/live-waiver-calendar';
 import { resolveAuctionWindow } from '../../utils/auction-window';
-import { getPlayerAvatarBackground, getPlayerAvatarBorder, getPlayerAvatarRing, getPlayerAvatarRingDark, getPlayerAvatarStyleMaps } from '../../utils/nfl-team-colors';
 import { isDraftComplete } from '../../utils/draft-utils';
 import { resolveSnapCounts } from '../../utils/snap-count-season.mjs';
 import { resolveStatsSeasonYear, parseYtdPlayerScores } from '../../utils/stats-season.mjs';
@@ -705,19 +704,6 @@ const nflTeamsJson = JSON.stringify(nflTeamsList);
 const byeWeeksJson = JSON.stringify(byeWeeksByTeam(nflByeWeeksFile, nowRef));
 const defSpotlightJson = JSON.stringify(DEF_SPOTLIGHT_PLAYERS);
 
-// NFL-team gradient backdrops for player avatars (same treatment as the modal
-// band). Precomputed via the shared style maps (ESPN codes + MFL aliases) so
-// the client-side list renderer just does a lookup — no color math duplicated
-// in the browser. FA/unknown falls back to the league-neutral blue.
-const { bg: nflAvatarBg, border: nflAvatarBorder, ring: nflAvatarRing, ringDark: nflAvatarRingDark } = getPlayerAvatarStyleMaps();
-const nflAvatarBgFallback = getPlayerAvatarBackground('FA');
-const nflAvatarBorderFallback = getPlayerAvatarBorder('FA');
-const nflAvatarRingFallback = getPlayerAvatarRing('FA');
-const nflAvatarRingDarkFallback = getPlayerAvatarRingDark('FA');
-const nflAvatarBgJson = JSON.stringify(nflAvatarBg);
-const nflAvatarBorderJson = JSON.stringify(nflAvatarBorder);
-const nflAvatarRingJson = JSON.stringify(nflAvatarRing);
-const nflAvatarRingDarkJson = JSON.stringify(nflAvatarRingDark);
 
 // ── Waiver claim context ────────────────────────────────────────────────────
 // Owners can bid on a free agent without leaving for MFL. Bid rules come from
@@ -1221,7 +1207,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
 <WatchListBridge signedIn={watchSignedIn} claimVerb={claimVerb} promptSignIn={promptSignIn} />
 
 <PlayerPhotoClient />
-<script define:vars={{ snapSeasonLabel, byeWeeksJson, canClaim, promptSignIn, playerDataJson, hasProjected, hasSeasonPts, hasPpg, hasSnapCounts, nflTeamsJson, hasAuctionData, isAuctionSeason, auctionEndMs, currentYear, mflHost, mflLeagueId, mflActionYear, franchiseNamesJson, franchiseBannersJson, defSpotlightJson, nflAvatarBgJson, nflAvatarBgFallback, nflAvatarBorderJson, nflAvatarBorderFallback, nflAvatarRingJson, nflAvatarRingFallback, nflAvatarRingDarkJson, nflAvatarRingDarkFallback, logoOnerror: NFL_LOGO_ONERROR, collegeLogoOnerror: COLLEGE_LOGO_ONERROR, collegeLogoOnload: COLLEGE_LOGO_ONLOAD, rookieDraftComplete }}>
+<script define:vars={{ snapSeasonLabel, byeWeeksJson, canClaim, promptSignIn, playerDataJson, hasProjected, hasSeasonPts, hasPpg, hasSnapCounts, nflTeamsJson, hasAuctionData, isAuctionSeason, auctionEndMs, currentYear, mflHost, mflLeagueId, mflActionYear, franchiseNamesJson, franchiseBannersJson, defSpotlightJson, collegeLogoOnerror: COLLEGE_LOGO_ONERROR, collegeLogoOnload: COLLEGE_LOGO_ONLOAD, rookieDraftComplete }}>
   // define:vars creates const — copy to let so polling can update at runtime
   let _hasAuctionData = hasAuctionData;
   const players = JSON.parse(playerDataJson);
@@ -1530,39 +1516,11 @@ const spriteUrl = spriteUrlFor(Astro.url);
 
   const posOrder = { QB: 1, RB: 2, WR: 3, TE: 4, PK: 5, DEF: 6 };
 
-
-
   function getNflLogo(team) {
     // 'FA' / 'FA*' (conditional free agent) have no crest — use the shield.
     if (!team || team.indexOf('FA') === 0) return '/assets/nfl-logos/NFL.svg';
     return `/assets/nfl-logos/${team}.svg`;
   }
-
-  // Team-color gradient backdrop behind a headshot avatar (same treatment as
-  // the player modal band). Precomputed server-side; FA/unknown → neutral blue.
-  // p.team is already the normalized ESPN code here — it's the same value that
-  // feeds getNflLogo() above, so it lines up with the ESPN-keyed gradient map by
-  // construction (a mismatch would break the team logo first).
-  const nflAvatarBg = JSON.parse(nflAvatarBgJson);
-  const nflAvatarBorder = JSON.parse(nflAvatarBorderJson);
-  const nflAvatarRing = JSON.parse(nflAvatarRingJson);
-  const nflAvatarRingDark = JSON.parse(nflAvatarRingDarkJson);
-  function getAvatarBg(team) {
-    return nflAvatarBg[team] || nflAvatarBgFallback;
-  }
-  function getAvatarRing(team) {
-    return nflAvatarRing[team] || nflAvatarRingFallback;
-  }
-  function getAvatarRingDark(team) {
-    return nflAvatarRingDark[team] || nflAvatarRingDarkFallback;
-  }
-  function getAvatarBorder(team) {
-    return nflAvatarBorder[team] || nflAvatarBorderFallback;
-  }
-
-
-
-
 
   function escapeAttr(s) {
     return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -2058,6 +2016,10 @@ const spriteUrl = spriteUrlFor(Astro.url);
   }
 
   function render() {
+    if (!window.buildPlayerCellHTML) {
+      document.addEventListener('player-cell:ready', render, { once: true });
+      return;
+    }
     const tbody = document.getElementById('player-table-body');
     if (!tbody) return;
 
@@ -2080,11 +2042,9 @@ const spriteUrl = spriteUrlFor(Astro.url);
       const rank = i + 1;
       const isDef = p.position === 'DEF';
       const headshot = isDef ? getNflLogo(p.team) : window.playerPhoto.src(p.id, p.espnId);
-      const logo = getNflLogo(p.team);
-      const posLabel = p.position === 'PK' ? 'K' : p.position;
       const rosteredClass = p.rostered ? ' row--rostered' : '';
 
-      const modalJson = escapeAttr(JSON.stringify({
+      const playerData = {
         id: p.id, espnId: p.espnId || null, name: p.name,
         position: p.position, nflTeam: p.team,
         college: p.college || null, height: p.height || null,
@@ -2105,7 +2065,7 @@ const spriteUrl = spriteUrlFor(Astro.url);
         franchiseId: p.franchiseId || null,
         salary: p.salary != null ? p.salary : null,
         contractYears: p.contractYrs != null ? p.contractYrs : null,
-      }));
+      };
       const rosteredTeam = p.franchiseId ? franchiseNameMap.get(p.franchiseId) : null;
       const rosteredDot = p.rostered
         ? `<span class="rostered-dot" title="${escapeAttr(rosteredTeam ? 'Rostered by ' + rosteredTeam : 'Rostered')}"></span>`
@@ -2143,18 +2103,15 @@ const spriteUrl = spriteUrlFor(Astro.url);
       html += `<tr class="${rosteredClass}" data-pos="${p.position.toLowerCase()}" data-player-id="${p.id}">
         <td class="cell-rank">${rank}</td>
         <td class="cell-player">
-          <div class="player-cell">
-            <div class="player-cell__avatar${isDef ? ' player-cell__avatar--def' : ''}"${isDef ? '' : ` style="--player-avatar-bg: ${getAvatarBg(p.team)}; --player-avatar-border: ${getAvatarBorder(p.team)}; --player-avatar-ring: ${getAvatarRing(p.team)}; --player-avatar-ring-dark: ${getAvatarRingDark(p.team)}"`}>
-              <img src="${headshot}" alt="" loading="lazy" decoding="async"
-                onerror="${isDef ? escapeAttr(logoOnerror) : escapeAttr(window.playerPhoto.onerror(p.id, p.espnId))}" />
-            </div>
-            <div class="player-cell__info">
-              <strong class="player-cell__name player-cell__name--clickable" data-player-modal="${modalJson}" tabindex="0" role="button">${p.name}${lockMark}${rosteredDot}${watchMark}</strong>
-              <div class="player-meta">
-                ${isDef ? '' : `<img src="${escapeAttr(logo)}" alt="${escapeAttr(p.team)}" class="player-meta__logo" onerror="${escapeAttr(logoOnerror)}" />`}<span class="player-meta__pos">${posLabel}</span>
-              </div>
-            </div>
-          </div>
+          ${window.buildPlayerCellHTML({
+            name: p.name,
+            headshot,
+            position: p.position,
+            positionLabel: p.position === 'PK' ? 'K' : p.position,
+            nflTeam: p.team,
+            playerData,
+            afterName: lockMark + rosteredDot + watchMark,
+          })}
         </td>
         ${kebabCell}
         <td class="cell-age">${p.age ?? '-'}</td>

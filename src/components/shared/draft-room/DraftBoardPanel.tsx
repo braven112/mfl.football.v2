@@ -3,6 +3,7 @@ import type { DraftRoomPick, DraftRoomPlayer, DraftRoomTeam } from '../../../typ
 import { POSITION_COLORS } from '../../../types/draft-room';
 import { chooseTeamName } from '../../../utils/team-names';
 import { BoardCell } from './BoardCell';
+import { PlayerCell } from '../PlayerCell';
 
 interface DraftBoardPanelProps {
   picks: DraftRoomPick[];
@@ -115,9 +116,7 @@ export function DraftBoardPanel({
             const player = pick.playerId ? players.get(pick.playerId) : undefined;
             const isOtc = pick.overallPickNumber === currentPickNumber;
             const posColor = player ? POSITION_COLORS[player.position] || POSITION_COLORS.DEF : undefined;
-            const posClass = player
-              ? ` dr-board-row__meta--pos-${player.position.toLowerCase()}`
-              : '';
+            const teamName = team ? chooseTeamName({ fullName: team.name, nameMedium: team.nameMedium, nameShort: team.nameShort, abbrev: team.abbrev }, 'short') : 'TBD';
 
             return (
               <div
@@ -135,17 +134,21 @@ export function DraftBoardPanel({
                   </div>
                 )}
                 <div className="dr-board-row__body">
-                  <div className="dr-board-row__team">
-                    {team ? chooseTeamName({ fullName: team.name, nameMedium: team.nameMedium, nameShort: team.nameShort, abbrev: team.abbrev }, 'short') : 'TBD'}
-                  </div>
                   {player ? (
-                    <div className={`dr-board-row__meta${posClass}`}>
-                      {player.name} · {player.position}
-                    </div>
+                    <PlayerCell
+                      name={player.name}
+                      headshot={player.headshot}
+                      position={player.position}
+                      nflTeam={player.nflTeam}
+                      mflId={player.mflId}
+                      espnId={player.espnId}
+                      metaSlot={<span className="dr-board-row__by">· {teamName}</span>}
+                    />
                   ) : (
-                    <div className="dr-board-row__meta dr-board-row__meta--empty">
-                      {isOtc ? 'On the clock' : '—'}
-                    </div>
+                    <>
+                      <div className="dr-board-row__team">{teamName}</div>
+                      <div className="dr-board-row__meta">{isOtc ? 'On the clock' : '—'}</div>
+                    </>
                   )}
                 </div>
               </div>

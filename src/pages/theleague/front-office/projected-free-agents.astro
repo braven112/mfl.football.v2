@@ -15,7 +15,7 @@ import FrontOfficeNav from '../../../components/shared/front-office-nav/FrontOff
 import RelatedReports from '../../../components/theleague/RelatedReports.astro';
 import PlayerDetailsModal from '../../../components/shared/PlayerDetailsModal.astro';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
-import { NFL_LOGO_ONERROR, positionOrder } from '../../../constants/roster-constants';
+import { positionOrder } from '../../../constants/roster-constants';
 import { getCurrentLeagueYear } from '../../../utils/league-year';
 import { getPlayerMap } from '../../../utils/player-map';
 import { buildWeeklyPlayerResults } from '../../../utils/weekly-player-results';
@@ -23,9 +23,9 @@ import { parsePlayerWeekScores } from '../../../utils/player-week-scores.mjs';
 import { resolveStatsSeasonYear, parseYtdPlayerScores } from '../../../utils/stats-season.mjs';
 import { getCachedRosters } from '../../../utils/mfl-roster-cache';
 import { chooseTeamName } from '../../../utils/team-names';
-import { getPlayerAvatarBackground, getPlayerAvatarBorder, getPlayerAvatarRing, getPlayerAvatarRingDark, getPlayerAvatarStyleMaps } from '../../../utils/nfl-team-colors';
 import '../../../styles/player-cell.css';
 import leagueConfig from '../../../data/theleague.config.json';
+import TeamLogo from '../../../components/shared/TeamLogo.astro';
 import PlayerPhotoClient from '../../../components/shared/PlayerPhotoClient.astro';
 import { getLeagueBySlug } from '../../../config/leagues';
 import { loadLeagueData } from '../../../utils/league-data';
@@ -361,19 +361,6 @@ const weeklyPlayerResults = (nflScheduleData && Array.isArray(seasonWeeklyData))
 const playerDataJson = JSON.stringify(expiringPlayers);
 const posCountsJson = JSON.stringify(posCounts);
 
-// NFL-team avatar backdrops (same pattern as players.astro): precomputed in
-// frontmatter so the client-side row builder just does a lookup — no color
-// math duplicated in the browser. Maps include MFL aliases (WAS, KCC, …);
-// FA/unknown falls back to league-neutral.
-const { bg: nflAvatarBg, border: nflAvatarBorder, ring: nflAvatarRing, ringDark: nflAvatarRingDark } = getPlayerAvatarStyleMaps();
-const nflAvatarBgFallback = getPlayerAvatarBackground('FA');
-const nflAvatarBorderFallback = getPlayerAvatarBorder('FA');
-const nflAvatarRingFallback = getPlayerAvatarRing('FA');
-const nflAvatarRingDarkFallback = getPlayerAvatarRingDark('FA');
-const nflAvatarBgJson = JSON.stringify(nflAvatarBg);
-const nflAvatarBorderJson = JSON.stringify(nflAvatarBorder);
-const nflAvatarRingJson = JSON.stringify(nflAvatarRing);
-const nflAvatarRingDarkJson = JSON.stringify(nflAvatarRingDark);
 const franchiseListJson = JSON.stringify(franchiseEntries);
 
 function formatSalary(salary: number): string {
@@ -461,7 +448,7 @@ const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
             </li>
             {franchiseEntries.map((t: any) => (
               <li class="pfa-team-dropdown__item" role="option" data-value={t.id} aria-selected="false">
-                {t.icon && <img src={t.icon} alt="" class="pfa-team-dropdown__icon" loading="lazy" decoding="async" />}
+                <TeamLogo icon={t.icon} name={t.nameShort} size={22} class="pfa-team-dropdown__icon" />
                 <span class="pfa-team-dropdown__item-name">{t.nameShort}</span>
               </li>
             ))}
@@ -530,25 +517,11 @@ const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
 </TheLeagueLayout>
 
 <PlayerPhotoClient />
-<script define:vars={{ playerDataJson, posCountsJson, franchiseListJson, nflAvatarBgJson, nflAvatarBorderJson, nflAvatarBgFallback, nflAvatarBorderFallback, nflAvatarRingJson, nflAvatarRingFallback, nflAvatarRingDarkJson, nflAvatarRingDarkFallback, logoOnerror: NFL_LOGO_ONERROR }}>
+<script define:vars={{ playerDataJson, posCountsJson, franchiseListJson }}>
   // All data is server-rendered from MFL feeds — not user input.
   // escapeAttr() is applied to all interpolated values for safety.
   const players = JSON.parse(playerDataJson);
   const posCounts = JSON.parse(posCountsJson);
-  const nflAvatarBg = JSON.parse(nflAvatarBgJson);
-  const nflAvatarBorder = JSON.parse(nflAvatarBorderJson);
-  const nflAvatarRing = JSON.parse(nflAvatarRingJson);
-  const nflAvatarRingDark = JSON.parse(nflAvatarRingDarkJson);
-
-  function getAvatarStyle(team) {
-    // Not escapeAttr'd: values are precomputed hex/gradient strings from
-    // nfl-team-colors.ts — deterministic, never contain HTML special chars.
-    var bg = nflAvatarBg[team] || nflAvatarBgFallback;
-    var border = nflAvatarBorder[team] || nflAvatarBorderFallback;
-    var ring = nflAvatarRing[team] || nflAvatarRingFallback;
-    var ringDark = nflAvatarRingDark[team] || nflAvatarRingDarkFallback;
-    return ' style="--player-avatar-bg: ' + bg + '; --player-avatar-border: ' + border + '; --player-avatar-ring: ' + ring + '; --player-avatar-ring-dark: ' + ringDark + '"';
-  }
 
   let filteredPlayers = [...players];
   let currentSort = 'salary';
@@ -622,25 +595,24 @@ const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
   }
 
   function buildRow(p, index) {
-    var isDef = p.position === 'DEF';
-    var nflLogo = (p.nflTeam && p.nflTeam.indexOf('FA') !== 0)
-      ? '/assets/nfl-logos/' + p.nflTeam + '.svg'
-      : '/assets/nfl-logos/NFL.svg';
-    var avatarSrc = isDef ? nflLogo : p.headshot;
-    var avatarClass = isDef ? ' player-cell__avatar--def' : '';
-
-    var modalData = escapeAttr(JSON.stringify({
-      id: p.id,
-      espnId: p.espnId,
+    var playerCell = window.buildPlayerCellHTML({
       name: p.name,
+      headshot: p.headshot,
       position: p.position,
       nflTeam: p.nflTeam,
-      salary: p.salary,
-      contractYears: 1,
-      birthdate: p.birthdate,
-      draftYear: p.draftYear,
-      franchiseId: p.franchiseId,
-    }));
+      playerData: {
+        id: p.id,
+        espnId: p.espnId,
+        name: p.name,
+        position: p.position,
+        nflTeam: p.nflTeam,
+        salary: p.salary,
+        contractYears: 1,
+        birthdate: p.birthdate,
+        draftYear: p.draftYear,
+        franchiseId: p.franchiseId,
+      },
+    });
 
     // Rankings cells
     var rankingCells = '';
@@ -658,22 +630,10 @@ const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
       ? '<img src="' + escapeAttr(p.franchiseIcon) + '" alt="" class="pfa-team-icon" loading="lazy" decoding="async" />'
       : '';
 
-    var metaLogoHtml = isDef
-      ? ''
-      : '<img src="' + escapeAttr(nflLogo) + '" alt="' + escapeAttr(p.nflTeam) + '" class="player-meta__logo" loading="lazy" decoding="async" onerror="' + escapeAttr(logoOnerror) + '" />';
-
     return '<tr>'
       + '<td class="cell-rank">' + (index + 1) + '</td>'
       + '<td class="cell-player">'
-        + '<div class="player-cell">'
-          + '<div class="player-cell__avatar' + avatarClass + '"' + (isDef ? '' : getAvatarStyle(p.nflTeam)) + '>'
-            + '<img src="' + escapeAttr(avatarSrc) + '" alt="' + escapeAttr(p.name) + '" loading="lazy" decoding="async" onerror="' + (isDef ? escapeAttr(logoOnerror) : escapeAttr(window.playerPhoto.onerror(p.id, p.espnId))) + '" />'
-          + '</div>'
-          + '<div class="player-cell__info">'
-            + '<strong class="player-cell__name player-cell__name--clickable" data-player-modal="' + modalData + '" title="View player details" tabindex="0" role="button">' + escapeAttr(p.name) + '</strong>'
-            + '<div class="player-meta">' + metaLogoHtml + '<span class="player-meta__pos">' + escapeAttr(p.position) + '</span></div>'
-          + '</div>'
-        + '</div>'
+        + playerCell
       + '</td>'
       + '<td class="cell-team">'
         + '<div class="cell-team-inner">'
@@ -691,6 +651,10 @@ const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
   }
 
   function render() {
+    if (!window.buildPlayerCellHTML) {
+      document.addEventListener('player-cell:ready', render, { once: true });
+      return;
+    }
     var tbody = document.getElementById('pfa-tbody');
     var emptyEl = document.getElementById('pfa-empty');
     var showingEl = document.getElementById('showing-count');
@@ -797,7 +761,7 @@ const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
         var name = item.querySelector('.pfa-team-dropdown__item-name');
         var label = teamTrigger.querySelector('.pfa-team-dropdown__label');
         if (label) {
-          label.innerHTML = (icon ? '<img src="' + escapeAttr(icon.src) + '" alt="" class="pfa-team-dropdown__trigger-icon" />' : '')
+          label.innerHTML = (icon && icon.src ? '<img src="' + escapeAttr(icon.src) + '" alt="" class="pfa-team-dropdown__trigger-icon" />' : '')
             + escapeAttr(name ? name.textContent : 'All Teams');
         }
 
@@ -1189,14 +1153,6 @@ const r = (path: string) => resolveLeaguePath(path, hideLeaguePrefix);
     background: var(--color-gray-50, #f9fafb);
     font-weight: 600;
     color: var(--color-primary, #1c497c);
-  }
-
-  .pfa-team-dropdown__icon {
-    width: 22px;
-    height: 22px;
-    object-fit: contain;
-    object-position: center;
-    flex-shrink: 0;
   }
 
   .pfa-team-dropdown__item-name {
