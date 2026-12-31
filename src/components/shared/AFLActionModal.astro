@@ -666,7 +666,8 @@ const spriteUrl = spriteUrlFor(Astro.url);
   .afl-action-modal__content {
     position: relative;
     width: 100%;
-    max-width: 460px;
+    box-sizing: border-box;
+    max-width: 500px;
     max-height: 90vh;
     overflow-y: auto;
     /* Surface (ground, corner, lift) is the ui-modal kit's. */

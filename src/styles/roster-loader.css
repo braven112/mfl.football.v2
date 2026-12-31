@@ -32,7 +32,8 @@
   align-items: center;
   gap: 1rem;
   width: 100%;
-  max-width: 340px;
+  box-sizing: border-box;
+  max-width: 404px;
   padding: 1.75rem 2rem;
   text-align: center;
   background: var(--content-bg, #fff);

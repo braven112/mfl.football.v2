@@ -1189,7 +1189,8 @@
       "note": "Before writing any UI or formatting helper, run `node scripts/ui-patterns.mjs`: it lists what already exists. A new copy fails these tests.",
       "tests": [
         "tests/component-kit.test.ts",
-        "tests/ui-patterns.test.ts"
+        "tests/ui-patterns.test.ts",
+        "tests/box-model-guard.test.ts"
       ]
     },
     {

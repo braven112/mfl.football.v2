@@ -487,6 +487,7 @@ a.sp-card:is(:hover, :focus-visible) {
   justify-content: space-between;
   gap: 1.25rem;
   width: 100%;
+  box-sizing: border-box;
   max-width: 26rem;
   aspect-ratio: 1.62;
   padding: 1.5rem 1.6rem;

@@ -102,6 +102,8 @@ const bannerStyle = (b: RafterBanner) => {
   }
   .hr-item {
     display: grid;
+    /* A one-word team name must not widen its banner over the next one. */
+    grid-template-columns: minmax(0, 1fr);
   }
   .hr-banner {
     display: flex;
@@ -152,6 +154,8 @@ const bannerStyle = (b: RafterBanner) => {
     color: var(--color-white);
   }
   .hr-banner__name {
+    max-width: 100%;
+    overflow-wrap: anywhere;
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-semibold);
     line-height: 1.15;
