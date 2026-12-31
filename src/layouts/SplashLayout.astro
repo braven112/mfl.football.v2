@@ -322,6 +322,10 @@ const pageSpriteUrl = spriteUrlFor(Astro.url);
 	}
 	@media (max-width: 767px) {
 		main {
+			/* Auto side margins in the column body size main to its widest
+			   content; pin it to the screen so no section can widen the page. */
+			box-sizing: border-box;
+			width: 100%;
 			padding: 1rem 1rem 4rem;
 		}
 	}
