@@ -1,3 +1,39 @@
 {
-  "articles": []
+  "articles": [
+    {
+      "id": "sf_2026_championship_preview",
+      "league": "afl-fantasy",
+      "type": "championship-preview",
+      "at": "2026-12-31T18:08:02.191Z",
+      "sentences": 29,
+      "wrong": 0,
+      "repeats": 0,
+      "cut": 0,
+      "unread": 0,
+      "misses": []
+    },
+    {
+      "id": "sf_2026_championship_preview",
+      "league": "theleague",
+      "type": "championship-preview",
+      "at": "2026-12-31T18:07:43.473Z",
+      "sentences": 28,
+      "wrong": 2,
+      "repeats": 0,
+      "cut": 0,
+      "unread": 0,
+      "misses": [
+        {
+          "text": "Vitside Mafia, the No. 2 seed, want a second title after winning in 2022.",
+          "why": "No. 2 seed, won 2022 title; 'want a second title' is a wish/desire not on the sheet.",
+          "outcome": "rewritten"
+        },
+        {
+          "text": "Da Dangsters, the No. 5 seed, want their first after losing the 2023 and 2024 finals.",
+          "why": "No. 5 seed and lost 2023 and 2024 finals are on the sheet, but what they 'want' is not.",
+          "outcome": "rewritten"
+        }
+      ]
+    }
+  ]
 }
