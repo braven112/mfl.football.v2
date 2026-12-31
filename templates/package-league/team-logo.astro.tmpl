@@ -1,0 +1,42 @@
+---
+/**
+ * Team Logo — __LEAGUE_NAME__ (package kit; edit the TEMPLATE, then
+ * node scripts/sync-league-routes.mjs --all). Thin route: the sign-in gate and
+ * the reads stay here (a component cannot redirect); the page is the shared
+ * TeamLogoPage.
+ *
+ * An owner gets their own team. The commissioner and site admins may open any
+ * team's with ?team=<franchise id>, which is how a missing logo is filled in.
+ */
+import TeamLogoPage from '../../components/shared/team-logos/TeamLogoPage.astro';
+import { franchiseIdForLeague, getAuthUser } from '../../utils/auth';
+import { canAdministerLeague } from '../../utils/league-admin';
+import { loginUrlForRequest, forbiddenPathFor } from '../../utils/login-redirect';
+import { getLeagueTeamConfigs } from '../../utils/league-team-brands';
+import { getLeagueBySlug } from '../../config/leagues';
+import { DEFAULT_LOOK } from '../../utils/team-logo-round';
+import { readLogoDrive } from '../../utils/team-logo-store';
+
+export const prerender = false;
+const LEAGUE = getLeagueBySlug('__LEAGUE_SLUG__')!;
+
+const user = getAuthUser(Astro.request);
+if (!user) return Astro.redirect(loginUrlForRequest(Astro, LEAGUE));
+const admin = canAdministerLeague(user, LEAGUE);
+const own = franchiseIdForLeague(user, LEAGUE.id);
+const teams = getLeagueTeamConfigs(LEAGUE.slug) as Array<{ franchiseId: string; name: string; icon?: string }>;
+const wanted = (admin && Astro.url.searchParams.get('team')) || own;
+const team = teams.find((t) => t.franchiseId === wanted) ?? (admin ? teams[0] : undefined);
+if (!team) return Astro.rewrite(forbiddenPathFor(LEAGUE, 'league'));
+
+const drive = await readLogoDrive(LEAGUE.slug).catch(() => null);
+---
+
+<TeamLogoPage
+  leagueSlug="__LEAGUE_SLUG__"
+  team={team}
+  look={drive?.look ?? DEFAULT_LOOK}
+  submission={drive?.submissions[team.franchiseId]}
+  teams={admin ? [...teams].sort((a, b) => a.name.localeCompare(b.name)) : undefined}
+  storeDown={!drive}
+/>

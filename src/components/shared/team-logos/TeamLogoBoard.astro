@@ -1,0 +1,299 @@
+---
+/**
+ * The commissioner's side of the team-logo drive, on Team Branding: set the
+ * league's look, share one link, approve what comes in, see who's missing,
+ * and publish every approved logo as one deploy.
+ *
+ * Owners make their logos on `/<league>/team-logo` (`TeamLogoPage.astro`),
+ * where size and visibility are checked before a logo can be sent, so what
+ * lands here only needs a yes or a no on taste.
+ */
+import { getLeagueBySlug, leagueUrl, type CanonicalLeagueSlug } from '../../../config/leagues';
+import { resolveLeaguePath } from '../../../utils/nav-utils';
+import { DARK_CARD, LIGHT_CARD } from '../../../utils/logo-check';
+import { LOGO_STYLES } from '../../../utils/team-logo-prompt';
+import {
+  DEFAULT_LOOK, DIRECTION_MAX, inviteText, logoStatus, NOTE_MAX, reminderText, STATUS_LABELS,
+  type LogoStatus,
+} from '../../../utils/team-logo-round';
+import { readLogoDrive } from '../../../utils/team-logo-store';
+import TeamLogo from '../TeamLogo.astro';
+
+interface Props {
+  leagueSlug: CanonicalLeagueSlug;
+  teams: Array<Record<string, unknown> & { franchiseId: string; name: string }>;
+}
+const { leagueSlug, teams } = Astro.props;
+const league = getLeagueBySlug(leagueSlug)!;
+const drive = await readLogoDrive(league.slug).catch(() => null);
+const { look, started, submissions } = drive ?? { look: DEFAULT_LOOK, started: false, submissions: {} };
+
+const ORDER: LogoStatus[] = ['review', 'returned', 'approved', 'publishing', 'missing', 'live'];
+const rows = teams
+  .map((t) => {
+    const sub = submissions[t.franchiseId];
+    return { id: t.franchiseId, name: t.name, icon: t.icon as string | undefined, sub, status: logoStatus(sub, t.icon) };
+  })
+  .sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || a.name.localeCompare(b.name));
+const count = (s: LogoStatus) => rows.filter((x) => x.status === s).length;
+const missing = rows.filter((x) => x.status === 'missing').map((x) => x.name);
+const inHand = rows.length - missing.length;
+const approved = count('approved');
+const filters = ORDER.filter((s) => count(s) > 0);
+const opening = filters[0];
+
+const link = leagueUrl(league, `/${league.slug}/team-logo`);
+const page = resolveLeaguePath(`/${league.slug}/team-logo`, Astro.locals.hideLeaguePrefix ?? false);
+---
+
+<section class="logo-board" id="team-logos" data-logo-board data-league={league.slug} aria-labelledby="logo-board-title">
+  <h2 id="logo-board-title">Team logos</h2>
+  <p class="logo-board__lede">
+    Set one look for the league and share one link. Each owner makes their own logo in their own AI tool, and our page checks its size, background and visibility before they can send it. You approve the ones you like.
+  </p>
+
+  {!drive ? (
+    <p class="logo-board__say" data-tone="bad" role="alert">Logos can't be loaded right now. Reload in a few minutes.</p>
+  ) : (
+    <Fragment>
+      <details class="logo-board__look" open={!started}>
+        <summary>{started ? "Change the league's look" : "1. Set the league's look"}</summary>
+        <form data-logo-look>
+          <label>Style
+            <select name="style">
+              <option value="">Each owner picks</option>
+              {LOGO_STYLES.map((s) => <option value={s.id} selected={s.id === look.style}>{s.label}</option>)}
+            </select>
+          </label>
+          <label>Background
+            <select name="ground">
+              <option value="cutout" selected={look.ground === 'cutout'}>None, the logo stands alone</option>
+              <option value="full" selected={look.ground === 'full'}>Full square of color</option>
+            </select>
+          </label>
+          <label class="logo-board__wide">Your direction <small>Optional. Goes into every owner's prompt, like "thick black outlines and a football somewhere in every logo."</small>
+            <input name="direction" maxlength={DIRECTION_MAX} value={look.direction} />
+          </label>
+          <label>Due date <small>Optional</small>
+            <input type="date" name="due" value={look.due} />
+          </label>
+          <button type="submit" class="cta cta--primary">Save the look</button>
+        </form>
+      </details>
+
+      <div class="logo-board__share">
+        <button type="button" class="cta cta--primary" data-logo-copy={inviteText(league.shortName ?? league.name, look, link)}>Copy invite for your owners</button>
+        {started && missing.length > 0 && missing.length < rows.length && (
+          <button type="button" class="cta cta--ghost" data-logo-copy={reminderText(missing, look, link)}>Copy reminder for the other {missing.length}</button>
+        )}
+        <a class="cta-link" href={page}>See what owners see</a>
+      </div>
+
+      <div class="logo-board__count">
+        <strong>{inHand} of {rows.length}</strong> teams have sent a logo
+        <progress max={rows.length} value={inHand} aria-hidden="true"></progress>
+      </div>
+      {approved > 0 && (
+        <div class="logo-board__publish">
+          <button type="button" class="cta cta--primary" data-logo-publish>Publish {approved} approved {approved === 1 ? 'logo' : 'logos'}</button>
+          <span>They go live together in about 5 minutes.</span>
+        </div>
+      )}
+      <p class="logo-board__say" role="status" aria-live="polite" data-logo-say></p>
+
+      <div class="ui-pills" role="group" aria-label="Show">
+        {filters.map((s) => (
+          <button type="button" class="ui-pill" data-logo-filter={s} aria-pressed={s === opening ? 'true' : 'false'}>{STATUS_LABELS[s]} ({count(s)})</button>
+        ))}
+      </div>
+
+      <ul class="logo-board__list">
+        {rows.map((x) => (
+          <li class="logo-board__row" data-status={x.status} data-fid={x.id} data-icon={x.sub?.icon} data-name={x.name} hidden={x.status !== opening}>
+            {x.sub ? (
+              <div class="logo-board__art">
+                <span style={`background: ${LIGHT_CARD}`}>
+                  <img src={x.sub.icon} alt={`${x.name} logo`} width="88" height="88" loading="lazy" />
+                  <img src={x.sub.icon} alt="" width="28" height="28" loading="lazy" />
+                </span>
+                <span style={`background: ${DARK_CARD}`}>
+                  <img src={x.sub.iconDark ?? x.sub.icon} alt={`${x.name} logo in dark mode`} width="88" height="88" loading="lazy" />
+                  <img src={x.sub.iconDark ?? x.sub.icon} alt="" width="28" height="28" loading="lazy" />
+                </span>
+              </div>
+            ) : (
+              <TeamLogo icon={x.icon} name={x.name} size={40} />
+            )}
+            <div class="logo-board__body">
+              <h3>{x.name}</h3>
+              {x.sub?.warning && x.status === 'review' && <p>{x.sub.warning.split('. ')[0]}.</p>}
+              {x.sub?.note && x.status === 'returned' && <p>You asked: “{x.sub.note}”</p>}
+              {x.status === 'review' && (
+                <Fragment>
+                  <label class="logo-board__note">What should change? <small>Only if you send it back</small>
+                    <input maxlength={NOTE_MAX} data-logo-note />
+                  </label>
+                  <div class="logo-board__actions">
+                    <button type="button" class="cta cta--primary" data-logo-act="approve">Approve</button>
+                    <button type="button" class="cta cta--ghost" data-logo-act="return">Send back</button>
+                  </div>
+                </Fragment>
+              )}
+              <div class="logo-board__links">
+                {x.sub && <a class="cta-link" href={x.sub.master} target="_blank" rel="noopener">Full-size file</a>}
+                {x.status !== 'publishing' && <a class="cta-link" href={`${page}?team=${x.id}`}>{x.sub ? 'Replace it' : 'Make this one'}</a>}
+                {x.sub && x.status !== 'live' && x.status !== 'publishing' && <button type="button" class="cta-link" data-logo-act="remove">Remove</button>}
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Fragment>
+  )}
+</section>
+
+<script>
+  function initLogoBoard() {
+    const root = document.querySelector<HTMLElement>('[data-logo-board]');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+    const say = (text: string, tone = '') => {
+      const el = root.querySelector<HTMLElement>('[data-logo-say]');
+      if (!el) return;
+      el.textContent = text;
+      el.dataset.tone = tone;
+    };
+
+    async function post(body: Record<string, unknown>, button?: HTMLButtonElement | null): Promise<Record<string, unknown> | null> {
+      if (button) button.disabled = true;
+      say('Saving…');
+      try {
+        const res = await fetch(`/api/admin/team-logos?league=${encodeURIComponent(root!.dataset.league ?? '')}`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (res.ok && out.ok) return out;
+        say(out.error ?? 'That didn’t save. Try again.', 'bad');
+      } catch {
+        say('That didn’t save. Check your connection and try again.', 'bad');
+      }
+      if (button) button.disabled = false;
+      return null;
+    }
+    /** Every count and message on this card is worked out on the server, so a change redraws it. */
+    const redraw = () => {
+      location.hash = 'team-logos';
+      location.reload();
+    };
+
+    root.querySelector<HTMLFormElement>('[data-logo-look]')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget as HTMLFormElement;
+      const sent = new FormData(form);
+      const look = Object.fromEntries(['style', 'ground', 'direction', 'due'].map((k) => [k, sent.get(k)]));
+      if (await post({ action: 'look', look }, form.querySelector('button'))) redraw();
+    });
+
+    root.querySelectorAll<HTMLButtonElement>('[data-logo-copy]').forEach((b) =>
+      b.addEventListener('click', async () => {
+        const text = b.dataset.logoCopy ?? '';
+        const ok = await navigator.clipboard?.writeText(text).then(() => true, () => false);
+        say(ok ? 'Copied. Paste it in your league chat.' : text, ok ? 'ok' : '');
+      }),
+    );
+
+    root.querySelectorAll<HTMLButtonElement>('[data-logo-filter]').forEach((b) =>
+      b.addEventListener('click', () => {
+        root.querySelectorAll('[data-logo-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        root.querySelectorAll<HTMLElement>('.logo-board__row').forEach((row) => (row.hidden = row.dataset.status !== b.dataset.logoFilter));
+      }),
+    );
+
+    root.querySelectorAll<HTMLButtonElement>('[data-logo-act]').forEach((b) =>
+      b.addEventListener('click', async () => {
+        const row = b.closest<HTMLElement>('.logo-board__row')!;
+        const action = b.dataset.logoAct!;
+        // Removing takes two taps on the same button: the first asks.
+        if (action === 'remove' && !b.dataset.sure) {
+          b.dataset.sure = '1';
+          b.textContent = 'Tap again to remove';
+          return;
+        }
+        const note = row.querySelector<HTMLInputElement>('[data-logo-note]')?.value ?? '';
+        const saved = await post({ action, franchiseId: row.dataset.fid, icon: row.dataset.icon, note }, b);
+        if (!saved) return;
+        // Stay on the list: with 99 teams, a reload after every tap loses the place.
+        const words: Record<string, string> = { approve: 'approved', return: 'sent back', remove: 'removed' };
+        row.remove();
+        const left = root.querySelectorAll('.logo-board__row[data-status="review"]').length;
+        say(`${row.dataset.name} ${words[action]}.${action !== 'remove' && left ? ` ${left} left to review.` : ''}`, 'ok');
+        if (!left || action === 'remove') redraw();
+      }),
+    );
+
+    root.querySelector<HTMLButtonElement>('[data-logo-publish]')?.addEventListener('click', async (e) => {
+      const out = await post({ action: 'publish' }, e.currentTarget as HTMLButtonElement);
+      if (out) redraw();
+    });
+  }
+  document.addEventListener('astro:page-load', initLogoBoard);
+</script>
+
+<style>
+  .logo-board {
+    margin: 0 0 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid var(--content-border);
+    border-radius: 16px;
+    background: var(--card-bg);
+    scroll-margin-top: 5rem;
+  }
+  .logo-board h2 { margin: 0 0 0.25rem; font-size: var(--font-size-lg); }
+  .logo-board__lede { margin: 0 0 1rem; color: var(--content-text-muted); max-width: 62ch; }
+  .logo-board__look { margin-bottom: 1rem; padding: 0.9rem 1rem; border-radius: 12px; background: var(--content-bg-muted); }
+  .logo-board__look summary { font-weight: 700; cursor: pointer; }
+  .logo-board__look form { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.9rem; align-items: end; margin-top: 0.9rem; }
+  .logo-board__look label,
+  .logo-board__note { display: grid; gap: 0.25rem; font-weight: 600; font-size: var(--font-size-sm); }
+  .logo-board small { font-weight: 400; font-size: var(--font-size-xs); color: var(--content-text-muted); }
+  .logo-board__wide { grid-column: 1 / -1; }
+  .logo-board :is(select, input) {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--touch-target-min);
+    padding: 0 0.7rem;
+    border: 1px solid var(--content-border);
+    border-radius: 10px;
+    background: var(--content-bg);
+    color: var(--page-text);
+    font: inherit;
+  }
+  .logo-board__share,
+  .logo-board__publish,
+  .logo-board__actions,
+  .logo-board__links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+  .logo-board__count { margin: 1rem 0; font-size: var(--font-size-sm); }
+  .logo-board__count progress { display: block; width: 100%; height: 8px; margin-top: 0.4rem; accent-color: var(--color-primary); }
+  .logo-board__publish { margin-bottom: 1rem; font-size: var(--font-size-sm); color: var(--content-text-muted); }
+  .logo-board__say { margin: 0 0 0.75rem; font-size: var(--font-size-sm); color: var(--content-text-muted); overflow-wrap: anywhere; }
+  .logo-board__say:empty { display: none; }
+  .logo-board__say[data-tone='ok'] { color: var(--color-success-dark); }
+  .logo-board__say[data-tone='bad'] { color: var(--color-error-dark); }
+  .logo-board__list { display: grid; gap: 0.75rem; max-height: 70vh; margin: 0.75rem 0 0; padding: 0; overflow-y: auto; list-style: none; }
+  .logo-board__row { display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: center; padding: 0.9rem; border: 1px solid var(--content-border); border-radius: 12px; }
+  .logo-board__row[hidden] { display: none; }
+  .logo-board__art { display: flex; gap: 0.5rem; }
+  .logo-board__art span { display: flex; align-items: flex-end; gap: 0.35rem; padding: 0.5rem; border: 1px solid var(--content-border); border-radius: 10px; }
+  /* Each half is that ground in both themes, so the site's dark-mode swap stays out. */
+  .logo-board__art img { object-fit: contain; content: normal !important; filter: none !important; }
+  .logo-board__body { display: grid; flex: 1 1 14rem; gap: 0.5rem; min-width: 0; }
+  .logo-board__body h3 { margin: 0; font-size: var(--font-size-base); }
+  .logo-board__body p { margin: 0; font-size: var(--font-size-sm); color: var(--content-text-muted); overflow-wrap: anywhere; }
+  .logo-board__links { font-size: var(--font-size-sm); }
+  @media (max-width: 480px) {
+    .logo-board__art img:first-child { width: 72px; height: 72px; }
+  }
+</style>

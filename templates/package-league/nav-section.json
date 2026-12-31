@@ -82,6 +82,16 @@
       "description": "Every team on its hometown"
     },
     {
+      "id": "__LEAGUE_SLUG__-team-logo",
+      "label": "Team Logo",
+      "icon": "shield",
+      "path": "/team-logo",
+      "external": false,
+      "leagueOnly": "__LEAGUE_SLUG__",
+      "visibility": "owner",
+      "description": "Make your team's logo and see it on the site"
+    },
+    {
       "id": "__LEAGUE_SLUG__-transactions",
       "label": "Transactions",
       "icon": "transactions-2",

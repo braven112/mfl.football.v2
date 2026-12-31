@@ -1539,6 +1539,27 @@
       "note": "Both leagues have a franchise 0001, so a wrong preferred team is a real team, not a blank. The resolver must be able to answer \"nobody\", and the session belongs in authUserFranchise."
     },
     {
+      "name": "team-logo-drive",
+      "rules": "docs/claude/rules/package-leagues.md",
+      "note": "Owners make their own logos; src/utils/logo-check.ts holds the size and visibility rules and runs in the browser AND on the server. A published logo must leave the crest dark-stroke manifest.",
+      "paths": [
+        "src/utils/logo-check.ts",
+        "src/utils/logo-prepare.ts",
+        "src/utils/team-logo-*.ts",
+        "src/components/shared/team-logos/**",
+        "src/scripts/team-logo-page.ts",
+        "src/pages/api/team-logo/**",
+        "src/pages/api/admin/team-logos.ts",
+        "scripts/apply-branding-edit.mjs"
+      ],
+      "tests": [
+        "tests/logo-check.test.ts",
+        "tests/team-logo-drive.test.ts",
+        "tests/team-logo-prompt.test.ts",
+        "tests/branding-edit.test.ts"
+      ]
+    },
+    {
       "name": "package-league-kit",
       "paths": [
         "templates/package-league/**",

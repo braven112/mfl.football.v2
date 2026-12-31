@@ -230,6 +230,16 @@
           "description": "Every team on its hometown"
         },
         {
+          "id": "archies-team-logo",
+          "label": "Team Logo",
+          "icon": "shield",
+          "path": "/team-logo",
+          "external": false,
+          "leagueOnly": "archies",
+          "visibility": "owner",
+          "description": "Make your team's logo and see it on the site"
+        },
+        {
           "id": "archies-transactions",
           "label": "Transactions",
           "icon": "transactions-2",
@@ -406,6 +416,16 @@
           "leagueOnly": "sandbox",
           "visibility": "owner",
           "description": "Every team on its hometown"
+        },
+        {
+          "id": "sandbox-team-logo",
+          "label": "Team Logo",
+          "icon": "shield",
+          "path": "/team-logo",
+          "external": false,
+          "leagueOnly": "sandbox",
+          "visibility": "owner",
+          "description": "Make your team's logo and see it on the site"
         },
         {
           "id": "sandbox-transactions",

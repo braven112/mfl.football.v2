@@ -28,6 +28,28 @@ import { applyBrandingEdit, validateBrandingEdit } from '../src/utils/branding-e
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 
 /**
+ * A replaced icon leaves the dark-mode outline list. That list was measured
+ * from the old file, its CSS matches on the old src, and
+ * tests/crest-dark-stroke.test.ts fails while the two disagree, so without
+ * this every published logo would turn main red. An uploaded logo that needs
+ * help on a dark page carries its own dark version instead.
+ */
+function dropOldOutlines(root, league, before, after) {
+  const file = path.join(root, 'src/data/crest-dark-stroke-manifest.json');
+  if (!fs.existsSync(file)) return;
+  const was = new Map(before.teams.map((t) => [t.franchiseId, t]));
+  const changed = new Set(
+    after.teams
+      .filter((t) => t.icon !== was.get(t.franchiseId)?.icon || t.iconDark !== was.get(t.franchiseId)?.iconDark)
+      .map((t) => t.franchiseId),
+  );
+  const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const needsStroke = manifest.needsStroke.filter((e) => e.league !== league.navSlug || !changed.has(e.franchiseId));
+  if (needsStroke.length === manifest.needsStroke.length) return;
+  fs.writeFileSync(file, `${JSON.stringify({ ...manifest, needsStroke }, null, 2)}\n`);
+}
+
+/**
  * @param {{ leagueSlug: string, franchiseId: string, patchJson: string, dryRun?: boolean, root?: string,
  *   log?: { log: (...args: unknown[]) => void } }} opts
  */
@@ -59,6 +81,7 @@ export function runBrandingEdit({ leagueSlug, franchiseId, patchJson, dryRun = f
     return { written: false };
   }
   fs.writeFileSync(file, text);
+  dropOldOutlines(root, league, config, next);
   log.log(`Updated ${current.name} (${franchiseId}) in ${league.configPath}: ${Object.keys(checked.patch).join(', ')}`);
   return { written: true, file: league.configPath };
 }
@@ -86,7 +109,8 @@ export function runBrandingBatch({ leagueSlug, batchJson, dryRun = false, root =
   if (!batch || typeof batch !== 'object' || Array.isArray(batch)) throw new Error('BRANDING_BATCH must map franchise ids to edits.');
 
   const file = path.join(root, league.configPath);
-  let config = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const before = JSON.parse(fs.readFileSync(file, 'utf8'));
+  let config = before;
   const problems = [];
   const applied = [];
   for (const [franchiseId, input] of Object.entries(batch)) {
@@ -113,6 +137,7 @@ export function runBrandingBatch({ leagueSlug, batchJson, dryRun = false, root =
     return { written: false, teams: applied };
   }
   fs.writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
+  dropOldOutlines(root, league, before, config);
   log.log(`Updated ${applied.length} team(s) in ${league.configPath}: ${applied.join(', ')}`);
   return { written: true, file: league.configPath, teams: applied };
 }

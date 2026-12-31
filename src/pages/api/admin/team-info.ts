@@ -20,9 +20,8 @@ import { resolveAdministeredLeague } from '../../../utils/league-admin';
 import type { LeagueDefinition } from '../../../config/leagues';
 import { getLeagueTeamConfigs } from '../../../utils/league-team-brands';
 import { getRedis } from '../../../utils/redis-client';
-import { dispatchWorkflow } from '../../../utils/workflow-dispatch';
+import { publishBrandingBatch } from '../../../utils/branding-publish';
 import { json, JSON_HEADERS_NO_STORE } from '../../../utils/api-response';
-import { BRANDING_PENDING_TTL_SEC, brandingPendingKey } from '../../../utils/branding-edit.mjs';
 import { buildTeamInfoKit, readTeamInfoUpload } from '../../../utils/team-info-kit.mjs';
 import { placeFromText, readHometowns, writeHometowns } from '../../../utils/owner-hometowns';
 
@@ -118,27 +117,11 @@ export const POST: APIRoute = async ({ request, url }) => {
   // Names and colors: one workflow run, one commit, one deploy.
   const batch: Record<string, Record<string, unknown>> = {};
   for (const t of result.teams) if (t.patch) batch[t.franchiseId] = t.patch;
-  if (Object.keys(batch).length) {
-    const res = await dispatchWorkflow('branding-edit.yml', {
-      inputs: { league: slug, batch: JSON.stringify(batch), requested_by: g.by },
-    });
-    if (!res.ok) {
-      const detail = await res.json().catch(() => ({}));
-      const message = (detail as { error?: string }).error ?? 'Could not start publishing. Try again.';
-      return json({ ok: false, errors: [{ message }] }, 502, JSON_HEADERS_NO_STORE);
-    }
-  }
+  const failed = await publishBrandingBatch(slug, batch, g.by);
+  if (failed) return json({ ok: false, errors: [{ message: failed }] }, 502, JSON_HEADERS_NO_STORE);
 
   const redis = await getRedis();
   if (redis) {
-    if (Object.keys(batch).length) {
-      const at = Date.now();
-      const fields = Object.fromEntries(
-        Object.entries(batch).map(([fid, edit]) => [fid, JSON.stringify({ edit, at, by: g.by })]),
-      );
-      await redis.hset(brandingPendingKey(slug), fields).catch(() => undefined);
-      await redis.expire(brandingPendingKey(slug), BRANDING_PENDING_TTL_SEC).catch(() => undefined);
-    }
     // Notes for us: merged over what was sent before, never expire.
     const noteRows = result.teams.filter((t) => t.note);
     if (noteRows.length) {

@@ -13,6 +13,7 @@
 import { getLeagueBySlug, type CanonicalLeagueSlug } from '../../../config/leagues';
 import { BRANDING_LIMITS, EDITABLE_FIELDS } from '../../../utils/branding-edit.mjs';
 import TeamInfoKit from './TeamInfoKit.astro';
+import TeamLogoBoard from '../team-logos/TeamLogoBoard.astro';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
 import PersonaEditor from '../../schefter/PersonaEditor.astro';
 
@@ -48,6 +49,8 @@ const groups = [
     </p>
     <p><a class="cta-link" href={resolveLeaguePath(`/${league.slug}/admin/champions`, Astro.locals.hideLeaguePrefix ?? false)}>Name each season's champions →</a></p>
   </header>
+
+  <TeamLogoBoard leagueSlug={leagueSlug} teams={teams} />
 
   <TeamInfoKit leagueSlug={leagueSlug} />
 

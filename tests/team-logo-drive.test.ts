@@ -1,0 +1,180 @@
+/**
+ * The team-logo drive: the league's look, who may send and approve, and what
+ * a publish hands to the branding workflow.
+ */
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import sharp from 'sharp';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { LogoSubmission } from '../src/utils/team-logo-round';
+
+const h = vi.hoisted(() => ({
+  user: null as Record<string, unknown> | null,
+  drive: { look: { style: '', ground: 'cutout', direction: '', due: '' }, started: true, submissions: {} as Record<string, unknown> },
+  published: [] as unknown[],
+  puts: [] as string[],
+}));
+vi.mock('../src/utils/auth', async (load) => ({ ...(await load<object>()), getAuthUser: () => h.user }));
+vi.mock('../src/utils/rate-limit', () => ({ checkRateLimit: async () => ({ allowed: true }) }));
+vi.mock('../src/utils/branding-publish', () => ({ publishBrandingBatch: async (...a: unknown[]) => (h.published.push(a), null) }));
+vi.mock('@vercel/blob', () => ({ put: async (p: string) => (h.puts.push(p), { url: `https://abc.public.blob.vercel-storage.com/${p}` }) }));
+vi.mock('../src/utils/team-logo-store', () => ({
+  readLogoDrive: async () => h.drive,
+  writeLogoLook: async (_s: string, look: typeof h.drive.look) => ((h.drive.look = look), true),
+  writeLogoSubmissions: async (_s: string, rows: object) => (Object.assign(h.drive.submissions, rows), true),
+  removeLogoSubmission: async (_s: string, id: string) => (delete h.drive.submissions[id], true),
+}));
+
+import { POST as admin } from '../src/pages/api/admin/team-logos';
+import { POST as submit } from '../src/pages/api/team-logo/submit';
+import { runBrandingBatch } from '../scripts/apply-branding-edit.mjs';
+import { getLeagueBySlug } from '../src/config/leagues-data.mjs';
+import { cleanLook, inviteText, logoPatch, logoStatus, reminderText } from '../src/utils/team-logo-round';
+import { buildTeamLogoPrompt } from '../src/utils/team-logo-prompt';
+
+const league = getLeagueBySlug('archies')!;
+const OWNER = { id: 'a', name: 'Owner', role: 'owner', franchiseId: '0005', leagueId: league.id };
+const COMMISH = { ...OWNER, name: 'Commish', role: 'commissioner', franchiseId: '0001' };
+const call = async (route: typeof admin, body: unknown, slug = 'archies') => {
+  const url = new URL(`http://x/api?league=${slug}`);
+  const request = new Request(url, { method: 'POST', body: JSON.stringify(body) });
+  const res = await route({ request, url } as Parameters<typeof admin>[0]);
+  return { status: res.status, body: await res.json() };
+};
+const blob = (n: string) => `https://abc.public.blob.vercel-storage.com/branding/archies/${n}.webp`;
+const sub = (over: Partial<LogoSubmission> = {}): LogoSubmission => ({
+  icon: blob('i'), master: blob('m'), status: 'submitted', from: 'owner', at: '2027-01-01T00:00:00Z', ...over,
+});
+const art = async (svg: string, side: number) =>
+  (await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${svg}</svg>`)).resize(side, side).png().toBuffer()).toString('base64');
+const RING = '<circle cx="50" cy="50" r="44" fill="#fff"/><circle cx="50" cy="50" r="40" fill="#c8102e"/>';
+
+beforeEach(() => {
+  h.user = OWNER;
+  h.drive.look = { style: '', ground: 'cutout', direction: '', due: '' };
+  h.drive.submissions = {};
+  h.published = [];
+  h.puts = [];
+  process.env.BLOB_READ_WRITE_TOKEN = 't';
+});
+
+describe('the look', () => {
+  it('keeps only real styles and real dates', () => {
+    expect(cleanLook({ style: 'nope', ground: 'x', due: '2027-02-31' })).toEqual({ style: '', ground: 'cutout', direction: '', due: '' });
+    expect(cleanLook({ style: 'crest', ground: 'full', due: '2027-02-28', direction: 'x'.repeat(900) })).toMatchObject({ style: 'crest', ground: 'full', due: '2027-02-28' });
+    expect(cleanLook({ direction: 'x'.repeat(900) }).direction.length).toBeLessThanOrEqual(200);
+    expect(cleanLook(null).ground).toBe('cutout');
+  });
+
+  it("reaches every owner's prompt, over the owner's own style", () => {
+    const look = { style: 'badge', ground: 'full', direction: 'Thick black outlines.' };
+    const { prompt } = buildTeamLogoPrompt({ style: 'crest', kind: 'icon' }, 'Lions', look);
+    expect(prompt).toBe(buildTeamLogoPrompt({ style: 'badge', kind: 'icon' }, 'Lions', look).prompt);
+    expect(prompt).toContain('follow it closely: Thick black outlines. ');
+    expect(prompt).toContain('fills the whole square');
+    expect(prompt).not.toContain('Centered on a transparent background');
+  });
+
+  it('chat messages end on the link', () => {
+    const look = cleanLook({ due: '2027-01-20' });
+    const url = 'https://example.com/team-logo';
+    expect(inviteText("Archie's", look, url)).toMatch(/by January 20\..*team-logo$/);
+    expect(reminderText(['Lions', 'Bears'], look, url)).toMatch(/Lions, Bears\. They're due January 20\..*team-logo$/);
+  });
+});
+
+describe('where a logo stands', () => {
+  it('walks from not sent to live, and a publish that never landed can be retried', () => {
+    const now = Date.parse('2027-01-02T00:00:00Z');
+    expect(logoStatus(undefined, 'x', now)).toBe('missing');
+    expect(logoStatus(sub(), 'x', now)).toBe('review');
+    expect(logoStatus(sub({ status: 'returned' }), 'x', now)).toBe('returned');
+    expect(logoStatus(sub({ status: 'approved' }), 'x', now)).toBe('approved');
+    expect(logoStatus(sub({ status: 'approved', publishedAt: '2027-01-01T23:50:00Z' }), 'x', now)).toBe('publishing');
+    expect(logoStatus(sub({ status: 'approved', publishedAt: '2027-01-01T20:00:00Z' }), 'x', now)).toBe('approved');
+    expect(logoStatus(sub({ status: 'approved' }), blob('i'), now)).toBe('live');
+  });
+
+  it('a new logo with no dark version clears the old one', () => {
+    expect(logoPatch(sub(), { iconDark: 'old' })).toEqual({ icon: blob('i'), iconDark: '' });
+    expect(logoPatch(sub(), {})).toEqual({ icon: blob('i') });
+  });
+});
+
+describe('sending', () => {
+  it('needs a session in this league, and only takes your own team', async () => {
+    h.user = null;
+    expect((await call(submit, {})).status).toBe(401);
+    h.user = { ...OWNER, leagueId: '13522' };
+    expect((await call(submit, { franchiseId: '0005' })).status).toBe(403);
+    h.user = OWNER;
+    expect((await call(submit, { franchiseId: '0006' })).status).toBe(403);
+    expect((await call(submit, { franchiseId: '0005' }, 'theleague')).status).toBe(403);
+  });
+
+  it('checks the pixels again, then saves for review; a commissioner skips review', async () => {
+    const files = { icon: await art(RING, 512), master: await art(RING, 1024) };
+    const ok = await call(submit, { franchiseId: '0005', ...files });
+    // White ring on red: reads on the dark card by its edge, on white by its body.
+    expect(ok).toMatchObject({ status: 200, body: { status: 'submitted' } });
+    expect(h.puts).toHaveLength(2);
+    expect(h.drive.submissions['0005']).toMatchObject({ status: 'submitted', from: 'owner' });
+    h.user = COMMISH;
+    expect((await call(submit, { franchiseId: '0006', ...files })).body.status).toBe('approved');
+  });
+
+  it('refuses a logo that fails, and a file that is not a picture', async () => {
+    const square = '<rect width="100" height="100" fill="#111"/>' + RING;
+    const bad = await call(submit, { franchiseId: '0005', icon: await art(square, 512), master: await art(square, 1024) });
+    expect(bad.status).toBe(422);
+    expect(bad.body.checks.some((c: { status: string }) => c.status === 'fail')).toBe(true);
+    expect((await call(submit, { franchiseId: '0005', icon: 'aGk=', master: 'aGk=' })).status).toBe(400);
+    expect(h.puts).toHaveLength(0);
+  });
+});
+
+describe('the commissioner', () => {
+  it('is the only one who can approve or publish', async () => {
+    expect((await call(admin, { action: 'publish' })).status).toBe(403);
+    h.user = { ...COMMISH, leagueId: '13522' };
+    expect((await call(admin, { action: 'publish' })).status).toBe(403);
+  });
+
+  it('approves only the picture on screen, and sends one back with a note', async () => {
+    h.user = COMMISH;
+    h.drive.submissions = { '0005': sub() };
+    expect((await call(admin, { action: 'approve', franchiseId: '0005', icon: blob('older') })).status).toBe(409);
+    await call(admin, { action: 'return', franchiseId: '0005', icon: blob('i'), note: 'Bigger tusks' });
+    expect(h.drive.submissions['0005']).toMatchObject({ status: 'returned', note: 'Bigger tusks' });
+    await call(admin, { action: 'approve', franchiseId: '0005', icon: blob('i') });
+    expect(h.drive.submissions['0005']).toMatchObject({ status: 'approved' });
+    expect(h.drive.submissions['0005']).not.toHaveProperty('note');
+  });
+
+  it('publishes every approved logo, and only those, as one batch', async () => {
+    h.user = COMMISH;
+    h.drive.submissions = { '0005': sub({ status: 'approved' }), '0006': sub({ status: 'approved', icon: blob('j'), iconDark: blob('k') }), '0007': sub() };
+    expect((await call(admin, { action: 'publish' })).body).toMatchObject({ ok: true, count: 2 });
+    expect(h.published).toHaveLength(1);
+    expect((h.published[0] as unknown[])[1]).toEqual({ '0005': { icon: blob('i') }, '0006': { icon: blob('j'), iconDark: blob('k') } });
+    expect(h.drive.submissions['0005']).toHaveProperty('publishedAt');
+    expect(h.drive.submissions['0007']).not.toHaveProperty('publishedAt');
+  });
+});
+
+describe('a published logo', () => {
+  it("leaves the dark-mode outline list, which was measured from the old file", () => {
+    const root = mkdtempSync(path.join(tmpdir(), 'logo-'));
+    const write = (f: string, v: unknown) => {
+      mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
+      writeFileSync(path.join(root, f), JSON.stringify(v));
+    };
+    const manifest = 'src/data/crest-dark-stroke-manifest.json';
+    write(league.configPath, { teams: [{ franchiseId: '0005', name: 'Lions', icon: 'a' }, { franchiseId: '0006', name: 'Bears', icon: 'b' }] });
+    const entry = (l: string, franchiseId: string) => ({ league: l, franchiseId });
+    write(manifest, { needsStroke: [entry(league.navSlug, '0005'), entry(league.navSlug, '0006'), entry('theleague', '0005')] });
+    runBrandingBatch({ leagueSlug: 'archies', batchJson: JSON.stringify({ '0005': { icon: blob('i') } }), root, log: { log() {} } });
+    expect(JSON.parse(readFileSync(path.join(root, manifest), 'utf8')).needsStroke).toEqual([entry(league.navSlug, '0006'), entry('theleague', '0005')]);
+  });
+});
