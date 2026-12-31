@@ -125,14 +125,16 @@ export function DraftBoardPanel({
                 data-otc={isOtc ? 'true' : undefined}
                 style={posColor ? { borderLeftColor: posColor } : undefined}
               >
-                <span className="dr-board-row__pick">
-                  {pick.round}.{String(pick.pickInRound).padStart(2, '0')}
-                </span>
-                {team?.icon && (
-                  <div className="dr-board-row__avatar">
-                    <img src={team.icon} alt="" loading="lazy" />
-                  </div>
-                )}
+                <div className="dr-board-row__slot">
+                  <span className="dr-board-row__pick">
+                    {pick.round}.{String(pick.pickInRound).padStart(2, '0')}
+                  </span>
+                  {team?.icon && (
+                    <div className="dr-board-row__avatar">
+                      <img src={team.icon} alt="" loading="lazy" />
+                    </div>
+                  )}
+                </div>
                 <div className="dr-board-row__body">
                   {player ? (
                     <PlayerCell
