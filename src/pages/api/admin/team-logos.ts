@@ -8,6 +8,8 @@
  *   { action: 'mfl' }                                 put every live logo on the league's MFL site
  *   { action: 'mfl-undo' }                            put MFL's old pictures back
  *
+ * `&holiday=halloween` works on that holiday's logos instead. They never go to MFL.
+ *
  * `icon` is the picture the commissioner was looking at: if the owner has sent
  * a newer one since, the answer is 409 rather than approving art nobody saw.
  *
@@ -24,7 +26,7 @@ import { publishBrandingBatch } from '../../../utils/branding-publish';
 import { readMflTeams, writeMflPictures, type PicturesByTeam } from '../../../utils/mfl-team-pictures';
 import { getMFLCookiesFromRequest } from '../../../utils/session';
 import { cleanLogoText } from '../../../utils/team-logo-prompt';
-import { cleanLook, isOurs, logoPatch, logoStatus, NOTE_MAX, waitingForMfl, type LogoSubmission, type MflPicture } from '../../../utils/team-logo-round';
+import { cleanLook, isOurs, logoPatch, findHoliday, logoStatus, NOTE_MAX, publishedIcon, waitingForMfl, type LogoSubmission, type MflPicture } from '../../../utils/team-logo-round';
 import { readLogoDrive, removeLogoSubmission, updateLogoSubmissions, writeLogoLook, writeMflRecord } from '../../../utils/team-logo-store';
 
 export const prerender = false;
@@ -42,6 +44,10 @@ export const POST: APIRoute = async ({ request, url }) => {
   const { slug, features } = resolved.league;
   if (!features.brandingEditor) return fail(403, 'Team logos are not turned on for this league.');
 
+  const wanted = url.searchParams.get('holiday');
+  const holiday = findHoliday(resolved.league, wanted);
+  if (wanted && !holiday) return fail(400, 'Your league doesn’t have a skin for that holiday.');
+
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return fail(400, 'Bad request.');
 
@@ -52,7 +58,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     }
 
     const teams = getLeagueTeamConfigs(slug) as Array<Record<string, unknown> & { franchiseId: string }>;
-    const { submissions, onMfl } = await readLogoDrive(slug);
+    const { submissions, onMfl } = await readLogoDrive(slug, holiday?.id);
 
     if (body.action === 'publish') {
       const edits: Record<string, Record<string, unknown>> = {};
@@ -60,21 +66,22 @@ export const POST: APIRoute = async ({ request, url }) => {
       const publishedAt = new Date().toISOString();
       for (const team of teams) {
         const sub = submissions[team.franchiseId];
-        if (!sub || logoStatus(sub, team.icon) !== 'approved') continue;
-        const checked = validateBrandingEdit(logoPatch(sub, team), { leagueSlug: slug, current: team });
+        if (!sub || logoStatus(sub, publishedIcon(team, holiday)) !== 'approved') continue;
+        const checked = validateBrandingEdit(logoPatch(sub, team, holiday), { leagueSlug: slug, current: team });
         if (!checked.ok) return fail(400, `${String(team.name)}: ${checked.errors.join(' ')}`);
         edits[team.franchiseId] = checked.patch;
-        sent[team.franchiseId] = { ...sub, publishedAt, replaced: String(team.icon ?? '') };
+        sent[team.franchiseId] = { ...sub, publishedAt, replaced: String(publishedIcon(team, holiday) ?? '') };
       }
       const count = Object.keys(edits).length;
       if (!count) return fail(400, 'No approved logos are waiting.');
       const failed = await publishBrandingBatch(slug, edits, user?.name ?? 'unknown');
       if (failed) return fail(502, failed);
-      await updateLogoSubmissions(slug, sent);
+      await updateLogoSubmissions(slug, sent, holiday?.id);
       return done({ count });
     }
 
     if (body.action === 'mfl' || body.action === 'mfl-undo') {
+      if (holiday) return fail(400, 'Holiday logos stay on this site. MFL keeps the regular ones.');
       // MFL takes these from its own commissioner, so it is the caller's MFL sign-in or nothing.
       const { mflUserId, mflIsCommish } = getMFLCookiesFromRequest(request);
       if (!mflUserId) return fail(401, 'Your MFL sign-in has run out. Sign out, sign in again, then try this.');
@@ -122,14 +129,14 @@ export const POST: APIRoute = async ({ request, url }) => {
     if (!sub) return fail(404, 'That team has no logo waiting.');
     if (sub.icon !== body.icon) return fail(409, NEWER);
 
-    if (body.action === 'remove') return (await removeLogoSubmission(slug, franchiseId)) ? done() : fail(503, UNAVAILABLE);
+    if (body.action === 'remove') return (await removeLogoSubmission(slug, franchiseId, holiday?.id)) ? done() : fail(503, UNAVAILABLE);
     if (body.action !== 'approve' && body.action !== 'return') return fail(400, 'Unknown action.');
 
     const { note: _old, publishedAt: _sent, replaced: _was, ...rest } = sub;
     const note = cleanLogoText(body.note, NOTE_MAX);
     const next: LogoSubmission =
       body.action === 'approve' ? { ...rest, status: 'approved' } : { ...rest, status: 'returned', ...(note ? { note } : {}) };
-    const changed = await updateLogoSubmissions(slug, { [franchiseId]: next });
+    const changed = await updateLogoSubmissions(slug, { [franchiseId]: next }, holiday?.id);
     if (!changed) return fail(503, UNAVAILABLE);
     return changed.length ? done() : fail(409, NEWER);
   } catch (err) {

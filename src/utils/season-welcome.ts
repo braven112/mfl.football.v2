@@ -16,7 +16,8 @@
 
 import type { LeagueSlug } from '../types/nav';
 import { buildFranchiseBandBrands } from './franchise-band-brand';
-import { seasonalMarkIds, seasonalMarkSet } from './seasonal-mark-css';
+import { getLeagueTeams } from './league-config';
+import { ownSeasonalIcon, seasonalMarkIds, seasonalMarkSet } from './seasonal-mark-css';
 import { hexToRgba, mixHex } from './nfl-team-colors';
 
 type CivilDate = { y: number; m: number; d: number };
@@ -61,14 +62,15 @@ export interface SeasonWelcomeInput {
 export function buildSeasonWelcome(input: SeasonWelcomeInput): SeasonWelcome | null {
   const { league, franchiseId, season, now } = input;
   if (!franchiseId || !season?.welcome || !season.marks) return null;
-  if (!seasonalMarkIds(league, season.id).has(franchiseId)) return null;
+  const own = ownSeasonalIcon(getLeagueTeams(league).find((t) => t.franchiseId === franchiseId), season.id);
+  if (!own && !seasonalMarkIds(league, season.id).has(franchiseId)) return null;
 
   const brand = buildFranchiseBandBrands(league).teams[franchiseId];
   if (!brand?.name) return null;
 
   const set = seasonalMarkSet(league, season.id) as { _v?: Record<string, string> } | null;
   const v = set?._v?.[franchiseId];
-  const crest = `/assets/${league}/${season.marks}/${franchiseId}.png${v && /^[0-9a-f]+$/.test(v) ? `?v=${v}` : ''}`;
+  const crest = own?.icon ?? `/assets/${league}/${season.marks}/${franchiseId}.png${v && /^[0-9a-f]+$/.test(v) ? `?v=${v}` : ''}`;
 
   // The window is keyed by the year it opens in; a preview outside it still
   // names this year's return date.

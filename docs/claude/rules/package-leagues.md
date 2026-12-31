@@ -201,6 +201,11 @@ from, so `scripts/apply-branding-edit.mjs` drops that team's entry in the same
 commit, or every published logo turns `main` red
 (`tests/team-logo-drive.test.ts`).
 
+A holiday logo (`?holiday=christmas`) is a second logo, never a new `icon`: its
+own list in storage, its own config fields (`seasonIconFields`), drawn by
+`seasonal-mark-css.ts` only while the league wears that skin
+(`seasonalThemes`). It never goes to MFL.
+
 "Put on MFL" writes `import?TYPE=franchises` with the caller's own MFL cookie
 (`src/utils/mfl-team-pictures.ts`). `OVERLAY=1` always, or MFL erases every
 name. One team goes first and is read back before the rest, because MFL answers

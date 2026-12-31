@@ -10,7 +10,8 @@ import { getRedis } from './redis-client';
 import { cleanLook, DEFAULT_LOOK, type LogoLook, type LogoSubmission, type MflPicture } from './team-logo-round';
 
 const lookKey = (slug: string) => `team-logos:look:${slug}`;
-const subsKey = (slug: string) => `team-logos:sent:${slug}`;
+/** Holiday logos (`holiday` = its id) wait in their own list, so a team's regular logo is never touched. */
+const subsKey = (slug: string, holiday = '') => `team-logos:sent:${slug}${holiday && `:${holiday}`}`;
 const mflKey = (slug: string) => `team-logos:mfl:${slug}`;
 
 const parse = (raw: unknown): unknown => {
@@ -34,12 +35,12 @@ export interface LogoDrive {
   onMfl: Record<string, MflPicture>;
 }
 
-export async function readLogoDrive(slug: string): Promise<LogoDrive> {
+export async function readLogoDrive(slug: string, holiday?: string): Promise<LogoDrive> {
   const redis = await getRedis();
   if (!redis) return { look: DEFAULT_LOOK, started: false, submissions: {}, onMfl: {} };
   const [look, sent, mfl] = await Promise.all([
     redis.get<unknown>(lookKey(slug)),
-    redis.hgetall<unknown>(subsKey(slug)),
+    redis.hgetall<unknown>(subsKey(slug, holiday)),
     redis.hgetall<unknown>(mflKey(slug)),
   ]);
   const submissions: LogoDrive['submissions'] = {};
@@ -64,11 +65,11 @@ export async function writeLogoLook(slug: string, look: LogoLook): Promise<boole
 }
 
 /** Save one or many teams' new submissions, over whatever was there. False when storage is not configured. */
-export async function writeLogoSubmissions(slug: string, rows: Record<string, LogoSubmission>): Promise<boolean> {
+export async function writeLogoSubmissions(slug: string, rows: Record<string, LogoSubmission>, holiday?: string): Promise<boolean> {
   const redis = await getRedis();
   if (!redis) return false;
   if (Object.keys(rows).length) {
-    await redis.hset(subsKey(slug), Object.fromEntries(Object.entries(rows).map(([fid, s]) => [fid, JSON.stringify(s)])));
+    await redis.hset(subsKey(slug, holiday), Object.fromEntries(Object.entries(rows).map(([fid, s]) => [fid, JSON.stringify(s)])));
   }
   return true;
 }
@@ -89,19 +90,19 @@ return done`;
  * the meantime: that one stays. Returns the teams changed, or null when storage
  * is not configured.
  */
-export async function updateLogoSubmissions(slug: string, rows: Record<string, LogoSubmission>): Promise<string[] | null> {
+export async function updateLogoSubmissions(slug: string, rows: Record<string, LogoSubmission>, holiday?: string): Promise<string[] | null> {
   const redis = await getRedis();
   if (!redis) return null;
   const args = Object.entries(rows).flatMap(([fid, s]) => [fid, `"icon":${JSON.stringify(s.icon)}`, JSON.stringify(s)]);
   // The client parses what it can as JSON, so an id may come back as a number.
-  return args.length ? (await redis.eval<unknown[]>(UPDATE_IF_SAME, [subsKey(slug)], args)).map((id) => String(id).padStart(4, '0')) : [];
+  return args.length ? (await redis.eval<unknown[]>(UPDATE_IF_SAME, [subsKey(slug, holiday)], args)).map((id) => String(id).padStart(4, '0')) : [];
 }
 
 /** Take a team's logo out of the drive, as if it was never sent. */
-export async function removeLogoSubmission(slug: string, franchiseId: string): Promise<boolean> {
+export async function removeLogoSubmission(slug: string, franchiseId: string, holiday?: string): Promise<boolean> {
   const redis = await getRedis();
   if (!redis) return false;
-  await redis.hdel(subsKey(slug), franchiseId);
+  await redis.hdel(subsKey(slug, holiday), franchiseId);
   return true;
 }
 

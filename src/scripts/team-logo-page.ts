@@ -29,7 +29,7 @@ export function initTeamLogoPage() {
   if (!root || root.dataset.bound === '1') return;
   root.dataset.bound = '1';
   const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
-  const { league = '', franchise = '', icon: liveIcon = '', iconDark: liveDark = '' } = root.dataset;
+  const { league = '', franchise = '', holiday = '', icon: liveIcon = '', iconDark: liveDark = '' } = root.dataset;
 
   const input = $<HTMLInputElement>('[data-logo-file]');
   const drop = $('[data-logo-drop]');
@@ -39,7 +39,7 @@ export function initTeamLogoPage() {
   const frame = $<HTMLIFrameElement>('[data-logo-frame]');
   let logo: PreparedLogo | null = null;
   let art: { light: string; dark: string } | null = null;
-  let mode: 'light' | 'dark' = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  let mode: 'light' | 'dark' = root.dataset.darkOnly !== undefined || document.documentElement.classList.contains('dark') ? 'dark' : 'light';
   let turn = 0;
 
   const say = (el: HTMLElement, text: string, tone = '') => {
@@ -58,6 +58,9 @@ export function initTeamLogoPage() {
     const doc = frame.contentDocument;
     if (!doc?.body || !frame.getAttribute('src')) return;
     doc.documentElement.classList.toggle('dark', mode === 'dark');
+    // Dressed for the holiday this logo is for, or for none, whatever is open today.
+    if (holiday) doc.documentElement.dataset.season = holiday;
+    else delete doc.documentElement.dataset.season;
     const shown = art?.[mode];
     let first = null as HTMLImageElement | null;
     doc.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
@@ -250,7 +253,7 @@ export function initTeamLogoPage() {
         toBase64(logo.master),
         logo.iconDark ? toBase64(logo.iconDark) : undefined,
       ]);
-      const res = await fetch(`/api/team-logo/submit?league=${encodeURIComponent(league)}`, {
+      const res = await fetch(`/api/team-logo/submit?league=${encodeURIComponent(league)}${holiday && `&holiday=${holiday}`}`, {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },

@@ -14,7 +14,7 @@ import { canAdministerLeague } from '../../utils/league-admin';
 import { loginUrlForRequest, forbiddenPathFor } from '../../utils/login-redirect';
 import { getLeagueTeamConfigs } from '../../utils/league-team-brands';
 import { getLeagueBySlug } from '../../config/leagues';
-import { DEFAULT_LOOK } from '../../utils/team-logo-round';
+import { DEFAULT_LOOK, findHoliday } from '../../utils/team-logo-round';
 import { readLogoDrive } from '../../utils/team-logo-store';
 
 export const prerender = false;
@@ -29,13 +29,15 @@ const wanted = (admin && Astro.url.searchParams.get('team')) || own;
 const team = teams.find((t) => t.franchiseId === wanted) ?? (admin ? teams[0] : undefined);
 if (!team) return Astro.rewrite(forbiddenPathFor(LEAGUE, 'league'));
 
-const drive = await readLogoDrive(LEAGUE.slug).catch(() => null);
+const holiday = findHoliday(LEAGUE, Astro.url.searchParams.get('holiday'));
+const drive = await readLogoDrive(LEAGUE.slug, holiday?.id).catch(() => null);
 ---
 
 <TeamLogoPage
   leagueSlug="__LEAGUE_SLUG__"
   team={team}
   look={drive?.look ?? DEFAULT_LOOK}
+  holiday={holiday}
   submission={drive?.submissions[team.franchiseId]}
   teams={admin ? [...teams].sort((a, b) => a.name.localeCompare(b.name)) : undefined}
   storeDown={!drive}

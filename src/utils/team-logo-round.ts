@@ -5,6 +5,7 @@
  * Owners make their own logos in their own AI tool (Brandon, 2026-12-30), the
  * commissioner approves each one, and approved logos go live together.
  */
+import { nextSeasonWindow, SEASONAL_THEMES, seasonIconFields } from '../config/seasonal-themes.mjs';
 import type { LogoGround } from './logo-check';
 import { cleanLogoText, LOGO_STYLES } from './team-logo-prompt';
 
@@ -35,6 +36,54 @@ export function cleanLook(sent: unknown): LogoLook {
     due: real ? due : '',
   };
 }
+
+/** A holiday whose skin the league wears, so its teams can have a logo just for it. */
+export interface LogoHoliday {
+  id: string;
+  /** "Halloween", "Christmas". */
+  name: string;
+  /** The skin has no light mode. */
+  darkOnly: boolean;
+  /** The team config fields its logo is published to. */
+  fields: { icon: string; iconDark: string };
+}
+
+/** What each holiday lets an owner add to their colors, for the prompt. */
+const HOLIDAY_ART: Record<string, string> = {
+  halloween: 'spooky and fun, with things like jack-o’-lanterns, bats, ghosts, bandages or glowing eyes, and orange, purple and black welcome alongside the team colors',
+  christmas: 'festive and fun, with things like a Santa hat, scarf, lights, snow or holly, and red, green and gold welcome alongside the team colors',
+};
+
+export function logoHolidays(league: { seasonalThemes?: readonly string[] }): LogoHoliday[] {
+  return (league.seasonalThemes ?? []).filter((id) => HOLIDAY_ART[id]).map((id) => ({
+    id,
+    name: id[0].toUpperCase() + id.slice(1),
+    darkOnly: SEASONAL_THEMES[id].lock === 'dark',
+    fields: seasonIconFields(id),
+  }));
+}
+export const findHoliday = (league: { seasonalThemes?: readonly string[] }, id: string | null | undefined) =>
+  logoHolidays(league).find((h) => h.id === id);
+
+/** The league's look with the holiday laid over it. */
+export function holidayLook(look: LogoLook, holiday: LogoHoliday | undefined): LogoLook {
+  if (!holiday) return look;
+  const dress =
+    `This is the ${holiday.name} version of the team's regular logo. If the regular logo is attached, keep the same character, pose and shape and ` +
+    `dress it up for ${holiday.name}: ${HOLIDAY_ART[holiday.id]}`;
+  return { ...look, due: '', direction: [look.direction.replace(/[.\s]+$/, ''), dress].filter(Boolean).join('. ') };
+}
+
+/** "October 19 to November 1": when a holiday logo shows next. */
+export function holidayDates(holiday: LogoHoliday, now = new Date()): string {
+  const day = (d: { y: number; m: number; d: number }) =>
+    dueLabel(`${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`);
+  const { start, end } = nextSeasonWindow(holiday.id, now);
+  return `${day(start)} to ${day(end)}`;
+}
+
+/** The icon the site shows for a team, on a holiday or every other day. */
+export const publishedIcon = (team: Record<string, unknown>, holiday?: LogoHoliday) => team[holiday?.fields.icon ?? 'icon'];
 
 export interface LogoSubmission {
   icon: string;
@@ -81,9 +130,10 @@ export function logoStatus(sub: LogoSubmission | undefined, publishedIcon: unkno
 }
 
 /** The site edit that puts an approved logo live. '' clears an old dark version the new logo doesn't need. */
-export function logoPatch(sub: LogoSubmission, current: { [key: string]: unknown; iconDark?: unknown }): Record<string, string> {
-  if (sub.iconDark) return { icon: sub.icon, iconDark: sub.iconDark };
-  return current.iconDark ? { icon: sub.icon, iconDark: '' } : { icon: sub.icon };
+export function logoPatch(sub: LogoSubmission, current: Record<string, unknown>, holiday?: LogoHoliday): Record<string, string> {
+  const { icon, iconDark } = holiday?.fields ?? { icon: 'icon', iconDark: 'iconDark' };
+  if (sub.iconDark) return { [icon]: sub.icon, [iconDark]: sub.iconDark };
+  return current[iconDark] ? { [icon]: sub.icon, [iconDark]: '' } : { [icon]: sub.icon };
 }
 
 /** What we put on MFL for a team, and what was there before, so it can go back. */
@@ -131,12 +181,15 @@ export function dueLabel(due: string): string {
 }
 
 /** What the commissioner pastes in the league chat. The link ends the message, so no chat app swallows a period into it. */
-export function inviteText(leagueName: string, look: LogoLook, url: string): string {
+export function inviteText(leagueName: string, look: LogoLook, url: string, holiday?: LogoHoliday): string {
   const by = look.due ? ` by ${dueLabel(look.due)}` : '';
+  if (holiday) {
+    return `Time to make your ${leagueName} ${holiday.name} logo. It shows ${holidayDates(holiday)}, then your regular logo comes back. Copy the prompt into ChatGPT or Gemini with your current logo, then upload what you like: ${url}`;
+  }
   return `Time to make your ${leagueName} team logo${by}. Pick a mascot, copy the prompt into ChatGPT or Gemini, then upload what you like. It checks your logo and shows it on our site before you send it: ${url}`;
 }
 
-export function reminderText(missing: readonly string[], look: LogoLook, url: string): string {
+export function reminderText(missing: readonly string[], look: LogoLook, url: string, holiday?: LogoHoliday): string {
   const by = look.due ? ` They're due ${dueLabel(look.due)}.` : '';
-  return `Still waiting on team logos from: ${missing.join(', ')}.${by} Make yours here: ${url}`;
+  return `Still waiting on ${holiday ? holiday.name : 'team'} logos from: ${missing.join(', ')}.${by} Make yours here: ${url}`;
 }

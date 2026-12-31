@@ -1093,6 +1093,8 @@ export const LEAGUES = {
     /** The demo league (Brandon, Nov 2026): visitors' moves are kept per visitor and never reach MFL. */
     shortName: 'Sandbox',
     /** Black chrome, after the league's MFL skin. */
+    /** Seasonal themes — see TheLeague's entry. Its teams' holiday logos come from Team Branding. */
+    seasonalThemes: ['halloween', 'christmas'],
     siteTheme: 'primetime',
     themeColor: '#111111',
     /** The league's shield with an S where its MFL skin had the NFL's letters (Brandon, Nov 2026). */

@@ -11,6 +11,9 @@
  *
  * "On the site" is the league's REAL pages in a phone-sized frame with this
  * team's icon swapped, so a preview can never drift from what the site draws.
+ *
+ * `holiday` makes a second logo that shows only while that holiday's skin is
+ * on; it is kept, approved and published apart from the regular one.
  */
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import TeamLogoBuilder from '../mfl-live/TeamLogoBuilder.astro';
@@ -21,9 +24,11 @@ import { resolveLeaguePath } from '../../../utils/nav-utils';
 import { ordinal } from '../../../utils/ordinal.mjs';
 import { LOGO_STYLES } from '../../../utils/team-logo-prompt';
 import { DARK_CARD, LIGHT_CARD } from '../../../utils/logo-check';
-import { dueLabel, logoStatus, type LogoLook, type LogoSubmission } from '../../../utils/team-logo-round';
+import HolidayPills from './HolidayPills.astro';
+import { dueLabel, holidayDates, holidayLook, logoStatus, publishedIcon, type LogoHoliday, type LogoLook, type LogoSubmission } from '../../../utils/team-logo-round';
 
 interface LogoTeam {
+  [field: string]: unknown;
   franchiseId: string;
   name: string;
   icon?: string;
@@ -35,6 +40,8 @@ interface Props {
   /** The team this page is for. */
   team: LogoTeam;
   look: LogoLook;
+  /** Set when the page is making that holiday's logo. */
+  holiday?: LogoHoliday;
   submission?: LogoSubmission;
   /** For the commissioner or a site admin, who may make any team's: every team, for the picker. */
   teams?: LogoTeam[];
@@ -42,10 +49,12 @@ interface Props {
   storeDown?: boolean;
 }
 
-const { leagueSlug, team, look, submission, teams, storeDown = false } = Astro.props;
+const { leagueSlug, team, look, holiday, submission, teams, storeDown = false } = Astro.props;
 const league = getLeagueBySlug(leagueSlug)!;
 const r = (path: string) => resolveLeaguePath(`/${league.slug}${path}`, Astro.locals.hideLeaguePrefix ?? false);
-const status = logoStatus(submission, team.icon);
+const status = logoStatus(submission, publishedIcon(team, holiday));
+/** What the site shows for this team now: its holiday logo if it has one, else the regular one. */
+const nowIcon = (publishedIcon(team, holiday) as string | undefined) || team.icon;
 const styleName = LOGO_STYLES.find((s) => s.id === look.style)?.label;
 
 const STATUS_TEXT = {
@@ -75,6 +84,7 @@ const GROUNDS = [
   { id: 'dark', label: 'Dark mode', color: DARK_CARD },
   { id: 'team', label: 'Your team color', color: team.colorPrimary || '#1F2937' },
 ] as const;
+const grounds = GROUNDS.filter((g) => !(holiday?.darkOnly && g.id === 'light'));
 const place = ordinal(3);
 ---
 
@@ -85,14 +95,18 @@ const place = ordinal(3);
     data-league={league.slug}
     data-franchise={team.franchiseId}
     data-ground={look.ground}
+    data-holiday={holiday?.id}
+    data-dark-only={holiday?.darkOnly ? '' : undefined}
     data-icon={team.icon ?? ''}
     data-icon-dark={team.iconDark ?? ''}
   >
     <header class="logo-page__head">
-      <h1>Make your team logo</h1>
+      <h1>Make your {holiday ? `${holiday.name} logo` : 'team logo'}</h1>
+      <HolidayPills league={league} current={holiday} />
       <p>
+        {holiday && <strong>It shows {holidayDates(holiday)}, then your regular logo comes back. </strong>}
         Copy a prompt into your own AI tool, go back and forth until you love it, then upload it here. We check it, fix what we can, and show it on the site before you send it.
-        {look.due && <strong> Due {dueLabel(look.due)}.</strong>}
+        {!holiday && look.due && <strong> Due {dueLabel(look.due)}.</strong>}
       </p>
       {teams && (
         <label class="logo-page__team">
@@ -128,7 +142,12 @@ const place = ordinal(3);
           </p>
         </div>
       )}
-      <TeamLogoBuilder teams={[{ name: team.name, league: league.name }]} look={look} />
+      {holiday && team.icon && (
+        <p class="logo-page__hint">
+          Attach your regular logo when you paste the prompt, so the two match. <a class="cta-link" href={team.icon} target="_blank" rel="noopener">Open your logo to save it</a>
+        </p>
+      )}
+      <TeamLogoBuilder teams={[{ name: team.name, league: league.name }]} look={holidayLook(look, holiday)} />
     </section>
 
     <section class="ui-card logo-page__step">
@@ -160,21 +179,21 @@ const place = ordinal(3);
 
     <section class="ui-card logo-page__step">
       <h2><span aria-hidden="true">3</span> See it on the site</h2>
-      <p class="logo-page__hint" data-logo-showing>This is your logo today. Upload a new one to see the difference.</p>
+      <p class="logo-page__hint" data-logo-showing>{holiday && nowIcon === team.icon ? `This is your regular logo. It stays up for ${holiday.name} until you send one.` : 'This is your logo today.'} Upload a new one to see the difference.</p>
       <div class="logo-page__grounds">
-        {GROUNDS.map((g) => (
+        {grounds.map((g) => (
           <figure class="logo-page__ground" data-ground-pane={g.id} style={`--pane: ${g.color}`}>
             <figcaption>{g.label}</figcaption>
             <div class="logo-page__row">
               <span>{place}</span>
-              <TeamLogo icon={team.icon} name={team.name} size={28} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
+              <TeamLogo icon={nowIcon} name={team.name} size={28} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
               <b>{team.name}</b>
             </div>
             <div class="logo-page__sizes">
-              <TeamLogo icon={team.icon} name={team.name} size={16} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
-              <TeamLogo icon={team.icon} name={team.name} size={40} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
-              <TeamLogo icon={team.icon} name={team.name} size={40} round data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
-              <TeamLogo icon={team.icon} name={team.name} size={96} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
+              <TeamLogo icon={nowIcon} name={team.name} size={16} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
+              <TeamLogo icon={nowIcon} name={team.name} size={40} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
+              <TeamLogo icon={nowIcon} name={team.name} size={40} round data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
+              <TeamLogo icon={nowIcon} name={team.name} size={96} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
             </div>
             <small>Browser tab, phone row, chat circle, team card</small>
           </figure>
@@ -187,10 +206,12 @@ const place = ordinal(3);
           <button type="button" class="ui-pill" aria-pressed={i === 0 ? 'true' : 'false'} data-logo-page-src={r(p.path)}>{p.label}</button>
         ))}
       </div>
-      <div class="ui-pills" role="group" aria-label="Mode">
-        <button type="button" class="ui-pill" aria-pressed="false" data-logo-mode="light">Light</button>
-        <button type="button" class="ui-pill" aria-pressed="false" data-logo-mode="dark">Dark</button>
-      </div>
+      {!holiday?.darkOnly && (
+        <div class="ui-pills" role="group" aria-label="Mode">
+          <button type="button" class="ui-pill" aria-pressed="false" data-logo-mode="light">Light</button>
+          <button type="button" class="ui-pill" aria-pressed="false" data-logo-mode="dark">Dark</button>
+        </div>
+      )}
       <div class="logo-page__phone">
         <iframe name="logo-preview" title={`${team.name} logo on the site`} data-logo-frame></iframe>
       </div>
@@ -201,6 +222,7 @@ const place = ordinal(3);
       <h2><span aria-hidden="true">4</span> Send it in</h2>
       <p class="logo-page__hint">
         {teams ? 'You run this league, so your logo is approved as soon as you send it.' : 'Your commissioner takes a look, then it goes live across the site.'}
+        {holiday && ` It won't show until ${holiday.name}.`}
       </p>
       <button type="button" class="cta cta--primary" data-logo-send disabled>Send my logo</button>
       <p class="logo-page__progress" role="status" aria-live="polite" data-logo-sent>Upload a logo that passes every check first.</p>

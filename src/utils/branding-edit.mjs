@@ -15,6 +15,8 @@
  * Pure: no fs, no network. Callers load and write the file.
  */
 
+import { SEASONAL_THEMES, seasonIconFields } from '../config/seasonal-themes.mjs';
+
 /** Same limits the site's name chooser enforces (src/utils/team-names.ts). */
 export const BRANDING_LIMITS = Object.freeze({
   name: 40,
@@ -29,7 +31,10 @@ export const BRANDING_LIMITS = Object.freeze({
 
 export const NAME_FIELDS = Object.freeze(['name', 'nameMedium', 'nameShort', 'abbrev']);
 export const COLOR_FIELDS = Object.freeze(['colorPrimary', 'colorSecondary', 'colorTertiary', 'colorQuaternary']);
-export const IMAGE_FIELDS = Object.freeze(['icon', 'iconDark', 'banner']);
+export const IMAGE_FIELDS = Object.freeze([
+  'icon', 'iconDark', 'banner',
+  ...Object.keys(SEASONAL_THEMES).flatMap((id) => Object.values(seasonIconFields(id))),
+]);
 export const EDITABLE_FIELDS = Object.freeze([...NAME_FIELDS, 'aliases', ...COLOR_FIELDS, ...IMAGE_FIELDS]);
 
 /**
