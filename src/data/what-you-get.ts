@@ -129,7 +129,7 @@ export const PAGE_TOURS: SitePageTour[] = [
 		eyebrow: 'Trade builder',
 		title: 'Get the trade done.',
 		body: 'Start from the trade block, add players and picks, and see what the deal does to both teams before anyone says yes.',
-		points: ['Every player on the block, from every team', 'Value, roster and salary cap for both sides', 'Send, accept, reject or counter on the site'],
+		points: ['Every player on the block, from every team', 'Value, roster and salary cap for both sides', 'Send, accept, reject or counter on the site', 'The trade block fuels the rumor mill: list a player and your beat reporter can start the talk'],
 		transcript:
 			'Most trades die in a group text. Here’s how to get one done. Start with the trade block, and see who’s available. Pick the players and picks you want. Pick what you’d give up. Now you can see both sides: the value, the roster, and the salary cap, before anybody says yes. Look good? Send the offer. They can accept it, reject it, or counter. No spreadsheet. No guessing. What trade would you make today, if it were this easy?',
 		path: '/front-office/trade-builder',
