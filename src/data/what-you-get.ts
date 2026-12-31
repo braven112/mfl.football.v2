@@ -24,30 +24,42 @@ export interface SitePageTour extends SiteVideo {
 	title: string;
 	body: string;
 	points: string[];
-	path: string;
-	link: string;
+	/** Left out when the page needs a commissioner's sign-in. */
+	path?: string;
+	link?: string;
 }
 
 export const OVERVIEW: SiteVideo = {
 	file: 'overview',
-	seconds: 74,
+	seconds: 104,
 	transcript:
-		'Hi, I’m Brandon. I build custom websites for MyFantasyLeague leagues, and people ask me one question more than any other: what does my league actually get? Here’s a real one. This is The League, 16 teams, with every season back to 2007. The homepage changes with the week. It tells owners what needs doing today, before they have to ask. On game day, every matchup is live, with projections and win probability, on your phone or up on the TV. Your league gets its own beat reporter. It covers the trades, previews the games, and ranks every team, every week. You don’t write a word. Your whole history is here too. Every champion, every rivalry, and a historian you can ask anything. And when the playoffs start, the bracket plays out live, by your league’s rules. So what are you paying for each year? All of that, running every day. I keep it in sync with MFL, I fix what breaks, the articles keep coming, and new features show up without you asking. Your league stays on MFL. It just finally has a home of its own. Take a look at the pages below, and tell me what yours should do.',
+		'What if your owners showed up every day, not just on Sunday? And you did less work, not more? Hi, I’m Brandon. I build custom fantasy football sites. This is The League. 16 teams, 20 seasons, and this site runs it every single day. Here’s what yours could look like. Owners sign in with the league login they already have. The whole site wears your league’s own skin, in light mode and dark mode, with custom logos to match. The homepage is built around your team, and it changes every day. Waivers one night, matchup previews the next, live scores on Sunday. There’s always a reason to come back. On game day, everyone is on live scoring. All week, they check rosters and standings, pick up free agents, build trades, and submit lineups. It all syncs with your league. Then it starts to build on itself. Every team gets a brand page. Every team goes on the owner map. Every season is in your history. Your own beat reporter uses all of it, so the news is about your rivalries, your hometowns, and your titles. And it goes right to your league chat, on GroupMe, Slack, or whatever you use. Do you have to switch platforms? No. Keep playing where you play. Is it more work for you? No. We build it, we run it, and we take over the jobs you do by hand. And the building is never over. Send us ideas all year long. See a bug? We fix it. See something that could be even better? We make it better. Big changes land in the offseason, so your season runs smoothly. Take a look at the pages below. Then tell me what yours should do.',
 };
 
 export const PAGE_TOURS: SitePageTour[] = [
 	{
+		id: 'commissioner',
+		file: 'commissioner',
+		seconds: 84,
+		eyebrow: 'For commissioners',
+		title: 'Hand us the jobs you do by hand.',
+		body: 'The reminders, the rules questions and the write-ups run on their own. You still control the teams, the news and the champions. Whatever is left on your list, explain it once and we build it.',
+		points: ['Edit every team’s name, logo, banner and colors', 'Choose your reporter’s name, picture and voice', 'Your spreadsheet, side pot or house rule, built and run for you'],
+		transcript:
+			'Commissioner, how many hours do you give your league every season? Chasing lineups. Answering the same rules questions. Updating that spreadsheet. What if it all just got done? Lineup not set? Your owner gets a reminder. Deadline coming? They hear about it. Rules question? Answered, straight from your league’s rules. Recaps, previews, and power rankings? Written for you. And you’re still in charge. Change a team’s name, logo, banner, or colors, and it’s live across the site in minutes. Lots of teams? Download one file, let your AI assistant fill it in, and upload it back. Pick your beat reporter’s name, picture, and voice. Keep it serious, or let it talk trash. Have news of your own? Write an announcement, and it goes on the news page and in your league chat. Name each season’s champion, and your history updates. Build next year’s schedule around the NFL bye weeks. Record dues, and pay out the season’s prizes. Now, the best part. That one job only you know how to do. The spreadsheet, the side pot, the rule nobody else has. Explain it to us once. We build it, and we run it. Nothing to install. Nothing to maintain. You be the commissioner. We’ll handle the busywork. So, what’s the first job you want off your plate?',
+	},
+	{
 		id: 'homepage',
 		file: 'homepage',
-		seconds: 25,
+		seconds: 65,
 		eyebrow: 'The homepage',
-		title: 'A homepage that knows what day it is.',
-		body: 'The top of the page changes with your league’s week, so owners see the one thing that matters today. Below it sit the news, the standings and the next deadlines.',
-		points: ['Lineups before kickoff, free agents once waivers clear, the title game in championship week', 'Signed-in owners see their own team', 'Deadlines come from your league’s calendar'],
+		title: 'A different homepage every day.',
+		body: 'The top of the page follows your league’s calendar, so owners see the one thing that matters today. Below it sit the news, their own team, the standings and the next deadlines.',
+		points: ['Waivers, matchup previews and live scores through the week', 'Its own look for the trade deadline, the playoffs and the champion', 'Still changing in the offseason, from franchise tags to kickoff'],
 		transcript:
-			'This is your league’s homepage, and it knows what day it is. Lineups before kickoff. Free agents once waivers clear. The title game when it’s championship week. Under that, the latest league news, the standings, and the next deadlines on your calendar. When an owner signs in, it’s about their team. One look, and they know what to do next.',
+			'Why would your owners come back tomorrow? Because it won’t be the same page they saw today. This is the top of your homepage, and it changes every day. Waiver day? Claims run tonight. The next morning, here’s who is still out there. Saturday, your matchup preview is up. Sunday morning, the game of the week. Sunday afternoon, your live score. A star gets hurt? That’s your top story. And the big moments get their own look. Trade deadline day starts the clock. The playoffs show every matchup, with a win chance for each team. The title game takes over the page. And the champion gets the trophy. Then the season ends, and it keeps going. Franchise tags. The free agent auction. Bargains after the draft. The new schedule. Cut day. And the countdown to kickoff. Who has to update all that? Nobody. It follows your league’s calendar, all by itself. And if your league has a moment nobody else has, we build one for that too. So, what should your owners see tomorrow?',
 		path: '',
-		link: 'Open The League’s homepage',
+		link: 'See today’s homepage',
 	},
 	{
 		id: 'live-scoring',
@@ -81,7 +93,7 @@ export const PAGE_TOURS: SitePageTour[] = [
 		seconds: 32,
 		eyebrow: 'League History',
 		title: 'Every season you have ever played.',
-		body: 'Every champion, dynasty and season, back to your first year on MyFantasyLeague. When the pages don’t have the answer, ask Buck Archives, your league’s historian.',
+		body: 'Every champion, dynasty and season, back to your first year. When the pages don’t have the answer, ask Buck Archives, your league’s historian.',
 		points: ['Read straight from your league, nothing to upload', 'Answers come with the numbers behind them', 'Each new season adds itself'],
 		transcript:
 			'This is League History. Every champion your league has ever crowned hangs in the rafters, back to your first season on MyFantasyLeague. Below that, who built a dynasty, and how every season ended for every team. And when you want something the pages don’t show, just ask. Buck Archives, your league’s historian, reads every game on record, and answers with the numbers to back it up. You don’t upload a thing. We read it straight from your league, and each new season adds itself.',
@@ -103,20 +115,20 @@ export const PAGE_TOURS: SitePageTour[] = [
 	},
 ];
 
-/** The rest of the site, in words. No path means the page needs a sign-in. */
+/** The rest of the site, in words, most visited first. No path means the page needs a sign-in. */
 export const MORE_PAGES: Array<{ title: string; body: string; path?: string; link?: string }> = [
-	{ title: 'Lineups and trades', body: 'Owners set lineups and build trades on the site. Every move is sent straight to MyFantasyLeague.' },
 	{ title: 'Rosters', body: 'Every team’s roster on one page, with contracts and the salary cap for leagues that use them.', path: '/rosters', link: 'See the rosters' },
-	{ title: 'Players', body: 'Search and sort every player, see who owns them, and find the free agents worth a claim.', path: '/players', link: 'See the players' },
 	{ title: 'Standings', body: 'Division, playoff and all-play standings, with your league’s own tiebreakers applied.', path: '/standings', link: 'See the standings' },
+	{ title: 'Free agents', body: 'Search and sort every player, see who owns them, and find the free agents worth a claim.', path: '/players', link: 'See the players' },
+	{ title: 'Lineups and trades', body: 'Owners set lineups and build trades on the site. Every move goes straight to your league.' },
 	{ title: 'Ask Roger', body: 'Owners ask a rules question in plain English and get the answer from your league’s constitution.', path: '/rules-chat', link: 'Ask a rules question' },
 	{ title: 'League calendar', body: 'Every deadline in one place, so nobody misses the trade deadline or the draft.', path: '/calendar', link: 'See the calendar' },
 ];
 
 /** What the yearly fee pays for. Words only: every price lives in pricing.ts. */
 export const EVERY_YEAR = [
-	{ title: 'It stays in sync', body: 'Rosters, scores, standings and transactions follow MyFantasyLeague, all season and all off-season.' },
-	{ title: 'It gets fixed', body: 'When something breaks, or MyFantasyLeague changes something, we fix it. You don’t manage a website.' },
+	{ title: 'It stays in sync', body: 'Rosters, scores, standings and transactions follow your league, all season and all offseason.' },
+	{ title: 'It gets fixed', body: 'See a bug? Tell us and we fix it, any time of year. You don’t manage a website.' },
 	{ title: 'The articles keep coming', body: 'The beat reporter, the previews, the rankings and the historian run every week of the season.' },
-	{ title: 'It keeps getting better', body: 'New features reach your league during the year, without you asking.' },
+	{ title: 'It keeps getting better', body: 'Send ideas all year. Big changes land in the offseason, so your season runs smoothly.' },
 ];

@@ -5,7 +5,7 @@ import '../../src/styles/soft-premium.css';
 
 /**
  * The upright video card on /what-you-get, before it is played: the poster,
- * the play badge and the length. Nothing but the poster loads until a visitor
+ * the play cue and the length. Nothing but the poster loads until a visitor
  * presses play, so the still state is the one worth pinning.
  */
 export default {
@@ -19,5 +19,5 @@ export const Overview = {
 };
 
 export const OnePage = {
-  args: { video: PAGE_TOURS[0], label: PAGE_TOURS[0].eyebrow, eager: true },
+  args: { video: PAGE_TOURS[1], label: PAGE_TOURS[1].eyebrow, eager: true },
 };

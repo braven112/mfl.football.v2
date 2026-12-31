@@ -31,8 +31,8 @@ const jsonLd = [
 ---
 
 <MarketingShell
-	title="What your league gets: a video tour of a custom MFL site | MFL.football"
-	description="Watch a real MyFantasyLeague league’s custom site, page by page: homepage, live scoring, AI beat reporter, league history and playoffs."
+	title="What your league gets: a video tour of a custom fantasy football site | MFL.football"
+	description="Watch a real league’s custom fantasy football site, page by page: commissioner tools, homepage, live scoring, AI beat reporter, league history and playoffs."
 	canonicalPath="/what-you-get"
 	jsonLd={jsonLd}
 >
@@ -68,7 +68,7 @@ const jsonLd = [
 					<ul class="sp-list">
 						{t.points.map((p) => <li>{p}</li>)}
 					</ul>
-					<a class="cta-link" href={hrefFromHere(t.path)}>{t.link}</a>
+					{t.path !== undefined && <a class="cta-link" href={hrefFromHere(t.path)}>{t.link}</a>}
 				</div>
 				<div class="wyg-media">
 					<TourVideo video={t} label={t.eyebrow} />
@@ -84,7 +84,7 @@ const jsonLd = [
 			<div class="sp-head">
 				<div class="sp-head__title">
 					<p class="sp-eyebrow">Also on your site</p>
-					<h2 id="wyg-more">And the pages owners use all week.</h2>
+					<h2 id="wyg-more">And the pages owners use every day.</h2>
 				</div>
 			</div>
 			<ul class="sp-grid">
@@ -104,7 +104,7 @@ const jsonLd = [
 					<p class="sp-eyebrow">Every year</p>
 					<h2 id="wyg-year">What the yearly fee covers.</h2>
 				</div>
-				<p class="sp-head__note">Everything on this page, running every day. Your league stays on MyFantasyLeague.</p>
+				<p class="sp-head__note">Everything on this page, running every day. Keep playing on the platform you use now.</p>
 			</div>
 			<ul class="sp-grid sp-grid--4">
 				{EVERY_YEAR.map((y) => (
@@ -129,7 +129,7 @@ const jsonLd = [
 			)}
 		</section>
 
-		<p class="wyg-note">Videos show The League’s real site. The TV broadcast board is shown in demo mode.</p>
+		<p class="wyg-note">Videos show The League’s real site, with some commissioner screens from our test league. The league chat is an illustration, and the TV broadcast board is in demo mode.</p>
 	</article>
 </MarketingShell>
 
