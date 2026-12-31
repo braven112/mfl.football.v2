@@ -19,6 +19,8 @@ const h = vi.hoisted(() => ({
   stuck: [] as string[],
   duringPublish: undefined as (() => void) | undefined,
   cookie: '',
+  /** The list each read and write asked for: '' is the regular logos. */
+  lists: [] as string[],
   published: [] as unknown[],
   puts: [] as string[],
 }));
@@ -28,10 +30,11 @@ vi.mock('../src/utils/branding-publish', () => ({ publishBrandingBatch: async (.
 vi.mock('@vercel/blob', () => ({ put: async (p: string) => (h.puts.push(p), { url: `https://abc.public.blob.vercel-storage.com/${p}` }) }));
 vi.mock('../src/utils/team-logo-store', () => ({
   // A copy, as Redis gives: a later write must not reach what was already read.
-  readLogoDrive: async () => structuredClone(h.drive),
+  readLogoDrive: async (_s: string, holiday = '') => (h.lists.push(holiday), structuredClone(h.drive)),
   writeLogoLook: async (_s: string, look: typeof h.drive.look) => ((h.drive.look = look), true),
-  writeLogoSubmissions: async (_s: string, rows: object) => (Object.assign(h.drive.submissions, rows), true),
-  updateLogoSubmissions: async (_s: string, rows: Record<string, { icon: string }>) => {
+  writeLogoSubmissions: async (_s: string, rows: object, holiday = '') => (h.lists.push(holiday), Object.assign(h.drive.submissions, rows), true),
+  updateLogoSubmissions: async (_s: string, rows: Record<string, { icon: string }>, holiday = '') => {
+    h.lists.push(holiday);
     const now = h.drive.submissions as typeof rows;
     const same = Object.keys(rows).filter((id) => now[id]?.icon === rows[id].icon);
     for (const id of same) now[id] = rows[id];
@@ -63,15 +66,17 @@ import { POST as admin } from '../src/pages/api/admin/team-logos';
 import { POST as submit } from '../src/pages/api/team-logo/submit';
 import { runBrandingBatch } from '../scripts/apply-branding-edit.mjs';
 import { getLeagueBySlug } from '../src/config/leagues-data.mjs';
-import { cleanLook, inviteText, logoPatch, logoStatus, reminderText } from '../src/utils/team-logo-round';
+import { getLeagueTeamConfigs } from '../src/utils/league-team-brands';
+import { cleanLook, findHoliday, holidayDates, holidayLook, inviteText, logoPatch, logoStatus, reminderText } from '../src/utils/team-logo-round';
+import { buildSeasonalMarkCss } from '../src/utils/seasonal-mark-css';
 import { declaredSize } from '../src/utils/logo-trace';
 import { buildTeamLogoPrompt } from '../src/utils/team-logo-prompt';
 
 const league = getLeagueBySlug('archies')!;
 const OWNER = { id: 'a', name: 'Owner', role: 'owner', franchiseId: '0005', leagueId: league.id };
 const COMMISH = { ...OWNER, name: 'Commish', role: 'commissioner', franchiseId: '0001' };
-const call = async (route: typeof admin, body: unknown, slug = 'archies') => {
-  const url = new URL(`http://x/api?league=${slug}`);
+const call = async (route: typeof admin, body: unknown, slug = 'archies', holiday = '') => {
+  const url = new URL(`http://x/api?league=${slug}${holiday && `&holiday=${holiday}`}`);
   const request = new Request(url, { method: 'POST', body: JSON.stringify(body), headers: h.cookie ? { cookie: h.cookie } : {} });
   const res = await route({ request, url } as Parameters<typeof admin>[0]);
   return { status: res.status, body: await res.json() };
@@ -96,6 +101,7 @@ beforeEach(() => {
   h.duringPublish = undefined;
   h.cookie = '';
   h.published = [];
+  h.lists = [];
   h.puts = [];
   process.env.BLOB_READ_WRITE_TOKEN = 't';
 });
@@ -321,5 +327,63 @@ describe('a published logo', () => {
     write(manifest, { needsStroke: [entry(league.navSlug, '0005'), entry(league.navSlug, '0006'), entry('theleague', '0005')] });
     runBrandingBatch({ leagueSlug: 'archies', batchJson: JSON.stringify({ '0005': { icon: blob('i') } }), root, log: { log() {} } });
     expect(JSON.parse(readFileSync(path.join(root, manifest), 'utf8')).needsStroke).toEqual([entry(league.navSlug, '0006'), entry('theleague', '0005')]);
+  });
+});
+
+describe('holiday logos', () => {
+  const sandbox = getLeagueBySlug('sandbox')!;
+  const xmas = findHoliday(sandbox, 'christmas')!;
+
+  it('are only for a holiday the league wears', async () => {
+    expect(findHoliday(sandbox, 'easter')).toBeUndefined();
+    expect(findHoliday({}, 'christmas')).toBeUndefined();
+    expect((await call(submit, { franchiseId: '0005' }, 'archies', 'christmas')).status).toBe(400);
+    h.user = { ...COMMISH, leagueId: sandbox.id };
+    expect((await call(admin, { action: 'mfl' }, 'sandbox', 'christmas')).status).toBe(400);
+  });
+
+  it('are sent and published apart from the regular logo', async () => {
+    h.user = { ...COMMISH, leagueId: sandbox.id };
+    const files = { icon: await art(RING, 512), master: await art(RING, 1024) };
+    expect((await call(submit, { franchiseId: '0001', ...files }, 'sandbox', 'christmas')).body.status).toBe('approved');
+    expect((await call(admin, { action: 'publish' }, 'sandbox', 'christmas')).body.count).toBe(1);
+    expect(new Set(h.lists)).toEqual(new Set(['christmas']));
+    const [, edits] = h.published[0] as [string, Record<string, object>];
+    expect(Object.keys(edits['0001'])).toEqual(['iconChristmas']);
+  });
+
+  it('can come down again, and a newer one waiting for review stays', async () => {
+    h.user = { ...COMMISH, leagueId: sandbox.id };
+    expect((await call(admin, { action: 'takedown', franchiseId: '0001' }, 'sandbox', 'christmas')).status).toBe(400);
+    const team = getLeagueTeamConfigs('sandbox').find((t) => t.franchiseId === '0001') as Record<string, unknown>;
+    team.iconChristmas = blob('x');
+    try {
+      h.drive.submissions = { '0001': sub({ icon: blob('newer') }) };
+      expect((await call(admin, { action: 'takedown', franchiseId: '0001' }, 'sandbox', 'christmas')).status).toBe(200);
+      expect(h.drive.submissions).toHaveProperty('0001');
+      h.drive.submissions = { '0001': sub({ icon: blob('x'), status: 'approved' }) };
+      await call(admin, { action: 'takedown', franchiseId: '0001' }, 'sandbox', 'christmas');
+      expect(h.drive.submissions).not.toHaveProperty('0001');
+      expect((h.published[1] as unknown[])[1]).toEqual({ '0001': { iconChristmas: null, iconChristmasDark: null } });
+    } finally {
+      delete team.iconChristmas;
+    }
+  });
+
+  it('show only while the holiday skin is on, over the regular icon', () => {
+    const css = buildSeasonalMarkCss('sandbox', ['christmas'], [
+      { franchiseId: '0001', icon: '/a.png', iconChristmas: blob('x'), iconChristmasDark: blob('d') },
+      { franchiseId: '0002', icon: '/b.png' },
+    ] as Parameters<typeof buildSeasonalMarkCss>[2]);
+    expect(css).toContain('html[data-league="sandbox"][data-season="christmas"] img[src="/a.png"]');
+    expect(css).toContain('html.dark[data-league="sandbox"][data-season="christmas"] img[src="/a.png"]');
+    expect(css).toContain(`url("${blob('x')}")`);
+    expect(css).not.toContain('/b.png');
+  });
+
+  it('the prompt dresses the regular logo, and the dates are the next window', () => {
+    const { prompt } = buildTeamLogoPrompt({ kind: 'icon' }, 'Lions', holidayLook(cleanLook({ direction: 'Thick outlines.' }), xmas));
+    expect(prompt).toContain('Thick outlines. This is the Christmas version');
+    expect(holidayDates(xmas, new Date('2026-12-31T20:00:00Z'))).toBe('December 21 to December 27');
   });
 });

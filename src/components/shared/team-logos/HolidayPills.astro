@@ -1,0 +1,29 @@
+---
+/** Regular, Halloween, Christmas: which of a team's logos the page is about. Nothing for a league with no holiday skins. */
+import { logoHolidays, type LogoHoliday } from '../../../utils/team-logo-round';
+
+interface Props {
+  league: { seasonalThemes?: readonly string[] };
+  current?: LogoHoliday;
+  hash?: string;
+}
+const { league, current, hash = '' } = Astro.props;
+const holidays = logoHolidays(league);
+const href = (id?: string) => {
+  const url = new URL(Astro.url);
+  if (id) url.searchParams.set('holiday', id);
+  else url.searchParams.delete('holiday');
+  return `${url.search || '?'}${hash}`;
+};
+---
+
+{holidays.length > 0 && (
+  <nav class="ui-pills logo-holidays" aria-label="Which logo">
+    <a class="ui-pill" href={href()} aria-current={current ? undefined : 'page'}>Regular</a>
+    {holidays.map((h) => <a class="ui-pill" href={href(h.id)} aria-current={current?.id === h.id ? 'page' : undefined}>{h.name}</a>)}
+  </nav>
+)}
+
+<style>
+  .logo-holidays { margin: 0.5rem 0 1rem; }
+</style>

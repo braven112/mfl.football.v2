@@ -46,6 +46,7 @@ export const SEASONAL_THEMES = {
     lock: 'dark',
     /** Franchise marks: public/assets/<navSlug>/<marks>/<franchiseId>.png. */
     marks: 'halloween-marks',
+    name: 'Halloween',
     /**
      * Two NFL weeks, each Tuesday through its Monday night game (owner's rule,
      * Oct 2026). Halloween on a Thursday or later falls inside a game week, so
@@ -114,6 +115,17 @@ export const SEASONAL_THEMES = {
  */
 export const SURFACE_SEASONAL_THEMES = { mfl: ['halloween', 'christmas'] };
 
+/**
+ * Where a team's own holiday logo lives in the league config, for the leagues
+ * whose owners make theirs (`/team-logo?holiday=`): `iconHalloween`,
+ * `iconHalloweenDark`. It outranks a drawn mark.
+ * @param {string} id
+ */
+export const seasonIconFields = (id) => {
+  const icon = `icon${id[0].toUpperCase()}${id.slice(1)}`;
+  return { icon, iconDark: `${icon}Dark` };
+};
+
 /** The calendar date `now` falls on in the league's zone. */
 function zonedDate(now) {
   const parts = Object.fromEntries(
@@ -146,6 +158,17 @@ export function activeSeasonalTheme(seasonalThemes, now = new Date(), preview = 
     if (ord(today) >= ord(start) && ord(today) <= ord(end)) return season;
   }
   return null;
+}
+
+/**
+ * The window of `id` that is open now, or the next one.
+ * @param {string} id
+ * @param {Date} [now]
+ */
+export function nextSeasonWindow(id, now = new Date()) {
+  const today = zonedDate(now);
+  const window = SEASONAL_THEMES[id].window(today.y);
+  return ord(today) <= ord(window.end) ? window : SEASONAL_THEMES[id].window(today.y + 1);
 }
 
 /**

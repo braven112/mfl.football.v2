@@ -13,19 +13,22 @@ import { resolveLeaguePath } from '../../../utils/nav-utils';
 import { DARK_CARD, LIGHT_CARD } from '../../../utils/logo-check';
 import { LOGO_STYLES } from '../../../utils/team-logo-prompt';
 import {
-  DEFAULT_LOOK, DIRECTION_MAX, inviteText, logoStatus, NOTE_MAX, reminderText, STATUS_LABELS,
-  waitingForMfl, type LogoStatus,
+  DEFAULT_LOOK, DIRECTION_MAX, holidayDates, inviteText, logoStatus, NOTE_MAX, publishedIcon, reminderText, STATUS_LABELS,
+  waitingForMfl, type LogoHoliday, type LogoStatus,
 } from '../../../utils/team-logo-round';
 import type { LogoDrive } from '../../../utils/team-logo-store';
 import TeamLogo from '../TeamLogo.astro';
+import HolidayPills from './HolidayPills.astro';
 
 interface Props {
   leagueSlug: CanonicalLeagueSlug;
   teams: Array<Record<string, unknown> & { franchiseId: string; name: string }>;
+  /** Set when the board is about that holiday's logos. */
+  holiday?: LogoHoliday;
   /** Null when storage could not be read. */
   drive: LogoDrive | null;
 }
-const { leagueSlug, teams, drive } = Astro.props;
+const { leagueSlug, teams, holiday, drive } = Astro.props;
 const league = getLeagueBySlug(leagueSlug)!;
 const { look, started, submissions, onMfl } = drive ?? { look: DEFAULT_LOOK, started: false, submissions: {}, onMfl: {} };
 
@@ -33,25 +36,33 @@ const ORDER: LogoStatus[] = ['review', 'returned', 'approved', 'publishing', 'mi
 const rows = teams
   .map((t) => {
     const sub = submissions[t.franchiseId];
-    return { id: t.franchiseId, name: t.name, icon: t.icon as string | undefined, sub, status: logoStatus(sub, t.icon) };
+    return { id: t.franchiseId, name: t.name, icon: t.icon as string | undefined, sub, status: logoStatus(sub, publishedIcon(t, holiday)), onSite: !!holiday && !!publishedIcon(t, holiday) };
   })
   .sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || a.name.localeCompare(b.name));
 const count = (s: LogoStatus) => rows.filter((x) => x.status === s).length;
 const missing = rows.filter((x) => x.status === 'missing').map((x) => x.name);
 const inHand = rows.length - missing.length;
 const approved = count('approved');
-const forMfl = Object.keys(waitingForMfl(teams, submissions, onMfl)).length;
-const putOnMfl = Object.keys(onMfl).length;
+const forMfl = holiday ? 0 : Object.keys(waitingForMfl(teams, submissions, onMfl)).length;
+const putOnMfl = holiday ? 0 : Object.keys(onMfl).length;
 const filters = ORDER.filter((s) => count(s) > 0);
 const opening = filters[0];
 
-const link = leagueUrl(league, `/${league.slug}/team-logo`);
-const page = resolveLeaguePath(`/${league.slug}/team-logo`, Astro.locals.hideLeaguePrefix ?? false);
+const query = holiday ? `?holiday=${holiday.id}` : '';
+const link = leagueUrl(league, `/${league.slug}/team-logo`) + query;
+const page = resolveLeaguePath(`/${league.slug}/team-logo`, Astro.locals.hideLeaguePrefix ?? false) + query;
+const forTeam = (id: string) => `${page}${query ? '&' : '?'}team=${id}`;
 ---
 
-<section class="logo-board" id="team-logos" data-logo-board data-league={league.slug} aria-labelledby="logo-board-title">
+<section class="logo-board" id="team-logos" data-logo-board data-league={league.slug} data-holiday={holiday?.id} aria-labelledby="logo-board-title">
   <h2 id="logo-board-title">Team logos</h2>
-  <p class="logo-board__lede">
+  <HolidayPills league={league} current={holiday} hash="#team-logos" />
+  {holiday && (
+    <p class="logo-board__lede">
+      A second logo for each team that shows {holidayDates(holiday)}, then the regular one comes back on its own. Teams without one keep their regular logo. You approve and publish these the same way.
+    </p>
+  )}
+  <p class="logo-board__lede" hidden={!!holiday}>
     Set one look for the league and share one link. Each owner makes their own logo in their own AI tool, and our page checks its size, background and visibility before they can send it. You approve the ones you like.
   </p>
 
@@ -59,7 +70,7 @@ const page = resolveLeaguePath(`/${league.slug}/team-logo`, Astro.locals.hideLea
     <p class="logo-board__say" data-tone="bad" role="alert">Logos can't be loaded right now. Reload in a few minutes.</p>
   ) : (
     <Fragment>
-      <details class="logo-board__look" open={!started}>
+      <details class="logo-board__look" open={!started} hidden={!!holiday}>
         <summary>{started ? "Change the league's look" : "1. Set the league's look"}</summary>
         <form data-logo-look>
           <label>Style
@@ -85,9 +96,9 @@ const page = resolveLeaguePath(`/${league.slug}/team-logo`, Astro.locals.hideLea
       </details>
 
       <div class="logo-board__share">
-        <button type="button" class="cta cta--primary" data-logo-copy={inviteText(league.shortName ?? league.name, look, link)}>Copy invite for your owners</button>
+        <button type="button" class="cta cta--primary" data-logo-copy={inviteText(league.shortName ?? league.name, look, link, holiday)}>Copy invite for your owners</button>
         {started && missing.length > 0 && missing.length < rows.length && (
-          <button type="button" class="cta cta--ghost" data-logo-copy={reminderText(missing, look, link)}>Copy reminder for the other {missing.length}</button>
+          <button type="button" class="cta cta--ghost" data-logo-copy={reminderText(missing, holiday ? { ...look, due: '' } : look, link, holiday)}>Copy reminder for the other {missing.length}</button>
         )}
         <a class="cta-link" href={page}>See what owners see</a>
       </div>
@@ -99,7 +110,7 @@ const page = resolveLeaguePath(`/${league.slug}/team-logo`, Astro.locals.hideLea
       {approved > 0 && (
         <div class="logo-board__publish">
           <button type="button" class="cta cta--primary" data-logo-publish>Publish {approved} approved {approved === 1 ? 'logo' : 'logos'}</button>
-          <span>They go live together in about 5 minutes.</span>
+          <span>{holiday ? `They're saved in about 5 minutes and show when the ${holiday.name} skin is on.` : 'They go live together in about 5 minutes.'}</span>
         </div>
       )}
       {(forMfl > 0 || putOnMfl > 0) && (
@@ -163,8 +174,9 @@ const page = resolveLeaguePath(`/${league.slug}/team-logo`, Astro.locals.hideLea
               )}
               <div class="logo-board__links">
                 {x.sub && <a class="cta-link" href={x.sub.master} target="_blank" rel="noopener">Full-size file</a>}
-                {x.status !== 'publishing' && <a class="cta-link" href={`${page}?team=${x.id}`}>{x.sub ? 'Replace it' : 'Make this one'}</a>}
+                {x.status !== 'publishing' && <a class="cta-link" href={forTeam(x.id)}>{x.sub ? 'Replace it' : 'Make this one'}</a>}
                 {x.sub && x.status !== 'live' && x.status !== 'publishing' && <button type="button" class="cta-link" data-logo-act="remove">Remove</button>}
+                {x.onSite && x.status !== 'publishing' && <button type="button" class="cta-link" data-logo-act="takedown">Take {holiday!.name} logo down</button>}
               </div>
             </div>
           </li>
@@ -190,7 +202,7 @@ const page = resolveLeaguePath(`/${league.slug}/team-logo`, Astro.locals.hideLea
       if (button) button.disabled = true;
       say('Saving…');
       try {
-        const res = await fetch(`/api/admin/team-logos?league=${encodeURIComponent(root!.dataset.league ?? '')}`, {
+        const res = await fetch(`/api/admin/team-logos?league=${encodeURIComponent(root!.dataset.league ?? '')}${root!.dataset.holiday ? `&holiday=${root!.dataset.holiday}` : ''}`, {
           method: 'POST',
           credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
@@ -246,6 +258,14 @@ const page = resolveLeaguePath(`/${league.slug}/team-logo`, Astro.locals.hideLea
         const row = b.closest<HTMLElement>('.logo-board__row')!;
         const action = b.dataset.logoAct!;
         if (action === 'remove' && !sure(b, 'Tap again to remove')) return;
+        if (action === 'takedown') {
+          if (!sure(b, 'Tap again to take it down')) return;
+          if (await post({ action, franchiseId: row.dataset.fid }, b)) {
+            b.disabled = true;
+            say(`${row.dataset.name}: the regular logo comes back in about 5 minutes.`, 'ok');
+          }
+          return;
+        }
         const note = row.querySelector<HTMLInputElement>('[data-logo-note]')?.value ?? '';
         const saved = await post({ action, franchiseId: row.dataset.fid, icon: row.dataset.icon, note }, b);
         if (!saved) return;
@@ -285,6 +305,7 @@ const page = resolveLeaguePath(`/${league.slug}/team-logo`, Astro.locals.hideLea
   .logo-board h2 { margin: 0 0 0.25rem; font-size: var(--font-size-lg); }
   .logo-board__lede { margin: 0 0 1rem; color: var(--content-text-muted); max-width: 62ch; }
   .logo-board__look { margin-bottom: 1rem; padding: 0.9rem 1rem; border-radius: 12px; background: var(--content-bg-muted); }
+  .logo-board__look[hidden] { display: none; }
   .logo-board__look summary { font-weight: 700; cursor: pointer; }
   .logo-board__look form { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.9rem; align-items: end; margin-top: 0.9rem; }
   .logo-board__look label,

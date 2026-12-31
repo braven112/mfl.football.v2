@@ -185,7 +185,8 @@ describe('opted-in leagues', () => {
         const teams = getLeagueTeams(league.navSlug);
         const css = buildSeasonalMarkCss(league.navSlug, [id], teams, league.logo);
         const selectors = css.split('\n').flatMap((line) => line.split(/,\s*/)).filter((s) => /\] img\[(src|data-seasonal-franchise)=/.test(s) && !s.includes(':has('));
-        expect(selectors.length).toBeGreaterThan(0);
+        // A league whose owners make their own marks may have none yet.
+        if (seasonalMarkIds(league.navSlug, id).size) expect(selectors.length).toBeGreaterThan(0);
         for (const sel of selectors) {
           expect(sel, sel).toContain(':not([data-brand-book] img)');
           // A League History banner keeps the logo it was won under.

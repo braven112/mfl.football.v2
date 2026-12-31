@@ -11,6 +11,8 @@
  * same checks run again here on the decoded pixels, against the look the
  * league saved, so a hand-made request meets the same rules.
  *
+ * `&holiday=halloween` sends the logo for a holiday the league wears.
+ *
  * The league comes from the session; `?league=` is a check, never an input,
  * except for a platform admin (both leagues have a franchise 0001).
  */
@@ -24,7 +26,7 @@ import { checkRateLimit } from '../../../utils/rate-limit';
 import { declaredSize, looksLikeImage } from '../../../utils/logo-trace';
 import { canSend, checkLogo, ICON_SIDE, MASTER_SIDE, type Pixels } from '../../../utils/logo-check';
 import { readLogoDrive, writeLogoSubmissions } from '../../../utils/team-logo-store';
-import type { LogoSubmission } from '../../../utils/team-logo-round';
+import { findHoliday, type LogoSubmission } from '../../../utils/team-logo-round';
 
 export const prerender = false;
 
@@ -69,6 +71,10 @@ export const POST: APIRoute = async ({ request, url }) => {
   const own = franchiseIdForLeague(user, league.id);
   if (!admin && !own) return fail(403, "You're signed in to a different league than this page.");
 
+  const wanted = url.searchParams.get('holiday');
+  const holiday = findHoliday(league, wanted);
+  if (wanted && !holiday) return fail(400, 'Your league doesn’t have a skin for that holiday.');
+
   const text = await request.text();
   if (text.length > MAX_BODY) return fail(413, 'That logo is too big to send. Try a simpler version.');
   let body: { franchiseId?: unknown; icon?: unknown; iconDark?: unknown; master?: unknown };
@@ -87,7 +93,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     return fail(429, 'That’s a lot of logos for one hour. Try again a little later.');
   }
 
-  const drive = await readLogoDrive(league.slug).catch(() => null);
+  const drive = await readLogoDrive(league.slug, holiday?.id).catch(() => null);
   if (!drive) return fail(503, 'Logos can’t be saved right now. Try again in a few minutes.');
 
   const [icon, iconDark, master] = await Promise.all([
@@ -105,7 +111,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     const { put } = await import('@vercel/blob');
     const at = Date.now();
     const save = async (name: string, p: Picture) =>
-      (await put(`branding/${league.slug}/${franchiseId}/logo-${name}-${at}.${p.ext}`, p.bytes, { access: 'public', contentType: p.type })).url;
+      (await put(`branding/${league.slug}/${franchiseId}/${holiday ? `${holiday.id}-` : ''}logo-${name}-${at}.${p.ext}`, p.bytes, { access: 'public', contentType: p.type })).url;
     const [iconUrl, masterUrl, darkUrl] = await Promise.all([
       save('icon', icon),
       save('master', master),
@@ -121,7 +127,7 @@ export const POST: APIRoute = async ({ request, url }) => {
     };
     const warning = checks.find((c) => c.status === 'warn');
     if (warning) submission.warning = warning.detail;
-    if (!(await writeLogoSubmissions(league.slug, { [franchiseId]: submission }))) {
+    if (!(await writeLogoSubmissions(league.slug, { [franchiseId]: submission }, holiday?.id))) {
       return fail(503, 'Logos can’t be saved right now. Try again later.');
     }
     return json({ ok: true, status: submission.status }, 200, JSON_HEADERS_NO_STORE);

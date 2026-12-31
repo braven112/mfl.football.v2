@@ -16,6 +16,9 @@
  * franchise keeps its normal crest for the season. Nothing is converted
  * automatically (owner's call, Oct 2026).
  *
+ * A team's OWN holiday logo (`seasonIconFields` in the league config, made by
+ * its owner on `/team-logo?holiday=`) outranks a drawn mark.
+ *
  * The league's own logo swaps the same way: a set's `_logo` names a file in
  * the marks directory, and every <img> showing the league's registry logo
  * (header, nav drawer) renders it instead. Drawn on the logo's own viewBox,
@@ -61,7 +64,7 @@
  * header plate (`.rhdr__plate[data-franchise]`); the season's stylesheet
  * decides how to draw them.
  */
-import { SEASONAL_THEMES, SURFACE_SEASONAL_THEMES } from '../config/seasonal-themes.mjs';
+import { SEASONAL_THEMES, seasonIconFields, SURFACE_SEASONAL_THEMES } from '../config/seasonal-themes.mjs';
 import { iconSrcVariants, type DarkIconTeamLike } from './team-icon-dark-css';
 
 /** Every current-identity mark a franchise renders: its icon, dark icon and GroupMe avatar (both themes). Era crests are history and keep their art. */
@@ -76,6 +79,13 @@ const MARK_SETS = import.meta.glob<Record<string, unknown>>('../data/seasonal-ma
 /** The raw set file for `navSlug` and `seasonId`, or null — the Brand Book lists every file it names. */
 export function seasonalMarkSet(navSlug: string, seasonId: string): Record<string, unknown> | null {
   return MARK_SETS[`../data/seasonal-marks/${navSlug}-${seasonId}.json`] ?? null;
+}
+
+/** The holiday logo a team's owner made for `seasonId`, or null. */
+export function ownSeasonalIcon(team: object | undefined, seasonId: string): { icon: string; iconDark?: string } | null {
+  const fields = seasonIconFields(seasonId);
+  const { [fields.icon]: icon, [fields.iconDark]: dark } = (team ?? {}) as Record<string, unknown>;
+  return typeof icon === 'string' && icon ? { icon, ...(typeof dark === 'string' && dark ? { iconDark: dark } : {}) } : null;
 }
 
 /** Franchise ids with a drawn mark in `navSlug`'s set for `seasonId`. */
@@ -231,7 +241,8 @@ export function buildSeasonalMarkCss(
           `html[data-league="${navSlug}"][data-season="${id}"] .rhdr__plate[data-franchise="${team.franchiseId}"] { --rhdr-trim-top: url("${dir}-top.png?v=${trim.top}"); --rhdr-trim-bottom: url("${dir}-bottom.png?v=${trim.bottom}"); }`,
         );
       }
-      if (!team?.franchiseId || !drawn.has(team.franchiseId)) continue;
+      const own = ownSeasonalIcon(team, id);
+      if (!team?.franchiseId || !(own || drawn.has(team.franchiseId))) continue;
       const srcs = new Set<string>([`/assets/${navSlug}/icons/${team.franchiseId}.png`]);
       for (const field of MARK_FIELDS) {
         const src = team[field];
@@ -244,6 +255,13 @@ export function buildSeasonalMarkCss(
         // League pages only: both leagues have a franchise 0013.
         ...(scope === navSlug ? [`html[data-league="${scope}"][data-season="${id}"] img[data-seasonal-franchise="${team.franchiseId}"]${NOT_BRAND_BOOK}`] : []),
       ]);
+      if (own) {
+        rules.push(`${selectors.join(',\n')} { content: url("${esc(own.icon)}"); filter: none; border-radius: 0; }`);
+        if (own.iconDark) {
+          rules.push(`${selectors.map((sel) => sel.replace('html[', 'html.dark[')).join(',\n')} { content: url("${esc(own.iconDark)}"); }`);
+        }
+        continue;
+      }
       const scale = markScale(navSlug, id, team.franchiseId);
       rules.push(
         `${selectors.join(',\n')} { content: url("/assets/${navSlug}/${marks}/${team.franchiseId}.png${markVersion(navSlug, id, team.franchiseId)}"); filter: none; border-radius: 0;${scale ? ` scale: ${scale};` : ''} }`,
