@@ -60,7 +60,7 @@ export function claimLeagueYear(league: LeagueDefinition): number {
  * leagues' export is public, but a private league outside this site (the phone
  * app serves any MFL league) answers it only to a signed-in member.
  */
-async function readLeaguePayload(year: number, leagueId: string, cookie: string): Promise<Record<string, any> | null> {
+export async function readLeaguePayload(year: number, leagueId: string, cookie: string): Promise<Record<string, any> | null> {
   try {
     const res = await mflFetch({
       url: `https://api.myfantasyleague.com/${year}/export?TYPE=league&L=${leagueId}&JSON=1&_=${Date.now()}`,

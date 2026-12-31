@@ -35,10 +35,9 @@ export default function PendingTradeCard({
   const [processing, setProcessing] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  // Determine what the user gives/receives based on perspective
-  const isOfferedBy = trade.offeredBy === userFranchiseId;
-  const userGivesUp = isOfferedBy ? trade.willGiveUp : trade.willReceive;
-  const userReceives = isOfferedBy ? trade.willReceive : trade.willGiveUp;
+  // /api/trades/pending answers from the viewer's side, sent or received.
+  const userGivesUp = trade.willGiveUp;
+  const userReceives = trade.willReceive;
 
   const giveParsed = parseAssets(userGivesUp);
   const receiveParsed = parseAssets(userReceives);

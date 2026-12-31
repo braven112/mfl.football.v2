@@ -64,3 +64,31 @@ export function buildTradeBuilderPath({
 export function leagueHasTradeBuilder(scope: RankingsScope): boolean {
   return scope in DIALECTS;
 }
+
+/**
+ * The query that opens the SHARED builder with a received offer already in it:
+ * `to` is the club that sent it, `give`/`get` are MFL asset codes (players,
+ * picks, FAB). `/api/trades/pending` answers from the VIEWER's side, so
+ * `willGiveUp` is what the owner answering would give. TheLeague's own builder
+ * speaks another dialect (`thmBuildTradeBuilderUrl`).
+ */
+export function counterOfferQuery(trade: { offeredBy: string; willGiveUp: string; willReceive: string }): string {
+  const params = new URLSearchParams({ to: trade.offeredBy });
+  if (trade.willGiveUp) params.set('give', trade.willGiveUp);
+  if (trade.willReceive) params.set('get', trade.willReceive);
+  return params.toString();
+}
+
+/**
+ * The codes in `give`/`get` this side can still offer. Anything else (a player
+ * since dropped, a pick since traded) is counted, so the page can say so
+ * rather than quietly open a different trade.
+ */
+export function readOfferCodes(
+  raw: string | null | undefined,
+  canOffer: (code: string) => boolean,
+): { codes: string[]; missing: number } {
+  const all = [...new Set((raw ?? '').split(',').map((c) => c.trim()).filter(Boolean))];
+  const codes = all.filter(canOffer);
+  return { codes, missing: all.length - codes.length };
+}

@@ -10,6 +10,7 @@ import { describe, it, expect } from 'vitest';
 import { getTeamMaps } from '../src/pages/api/trades/pending';
 import { getLeagueYearForMflId } from '../src/utils/league-year';
 import { LEAGUES } from '../src/config/leagues';
+import { getLeagueTeamConfigs } from '../src/utils/league-team-brands';
 
 describe('trades/pending per-league team maps', () => {
   it('resolves AFL franchise IDs to AFL team names', () => {
@@ -24,6 +25,15 @@ describe('trades/pending per-league team maps', () => {
     expect(teamLookup.get('0001')?.name).toBe('Pacific Pigskins');
   });
 
+  it('resolves every registry league to its own teams', () => {
+    // Archie's owners saw The League's club names on their offers until 2026-12-31.
+    for (const league of Object.values(LEAGUES)) {
+      const [team] = getLeagueTeamConfigs(league.slug);
+      if (!team) continue;
+      expect(getTeamMaps(league.id).teamLookup.get(team.franchiseId)?.name, league.slug).toBe(team.name);
+    }
+  });
+
   it('falls back to TheLeague maps for unknown league ids', () => {
     const { teamLookup } = getTeamMaps('99999');
     expect(teamLookup.get('0001')?.name).toBe('Pacific Pigskins');
@@ -34,6 +44,7 @@ describe('trades/pending per-league team maps', () => {
     expect(afl.teamNameMap.get('team minty fresh')).toBe('0003');
     const theleague = getTeamMaps(LEAGUES.theleague.id);
     expect(theleague.teamNameMap.get('pacific pigskins')).toBe('0001');
+    expect(theleague.teamNameMap.get('the music city mafia')).toBe('0006');
   });
 });
 
