@@ -18,6 +18,7 @@
  * usually the same club and occasionally not, and when they differ the reader
  * needs to find both.
  */
+import TeamLogo from '../TeamLogo.astro';
 import type { HeaderGroup } from '../../../utils/roster-header-data';
 
 interface Props {
@@ -131,11 +132,7 @@ const radioName = `rhdr-conf-${Math.random().toString(36).slice(2, 9)}`;
                   data-team-id={team.franchiseId}
                   aria-current={team.franchiseId === activeFranchiseId ? 'page' : undefined}
                 >
-                  {team.icon ? (
-                    <img src={team.icon} alt="" width="34" height="34" loading="lazy" decoding="async" />
-                  ) : (
-                    <span class="rhdr-teams__fallback" aria-hidden="true">{team.shortName.slice(0, 2)}</span>
-                  )}
+                  <TeamLogo icon={team.icon} name={team.name} size={34} />
                   {/* The link's accessible name. Visually hidden, never a
                       tooltip — and never a `title` attribute either, which
                       does not surface on touch and reads late on a screen
@@ -316,22 +313,8 @@ const radioName = `rhdr-conf-${Math.random().toString(36).slice(2, 9)}`;
      circle mask ate the corners of every one that is not. `contain` in a
      square box shows the whole mark, with a small radius on the BOX only so
      the ring below has something to follow. */
-  .rhdr-teams__crest img,
-  .rhdr-teams__fallback {
-    width: 34px;
-    height: 34px;
+  .rhdr-teams__crest :global(.team-logo) {
     border-radius: 6px;
-    object-fit: contain;
-  }
-  .rhdr-teams__fallback {
-    display: grid;
-    place-items: center;
-    font-size: var(--font-size-2xs);
-    font-weight: 700;
-    line-height: 1;
-    text-transform: uppercase;
-    color: var(--content-text-muted);
-    background: var(--color-surface-3);
   }
 
   .rhdr-teams__crest:hover { transform: translateY(-2px); }
@@ -344,14 +327,12 @@ const radioName = `rhdr-conf-${Math.random().toString(36).slice(2, 9)}`;
      The inner 2px of row surface is the gap that keeps the ring off the
      artwork; the ring follows the box's radius, so it is square-ish like the
      mark rather than a circle drawn around one. */
-  .rhdr-teams__crest[aria-current='page'] img,
-  .rhdr-teams__crest[aria-current='page'] .rhdr-teams__fallback {
+  .rhdr-teams__crest[aria-current='page'] :global(.team-logo) {
     box-shadow:
       0 0 0 2px var(--content-bg-muted),
       0 0 0 5px var(--rhdr-ring, var(--page-text));
   }
-  :global(html.dark) .rhdr-teams__crest[aria-current='page'] img,
-  :global(html.dark) .rhdr-teams__crest[aria-current='page'] .rhdr-teams__fallback {
+  :global(html.dark) .rhdr-teams__crest[aria-current='page'] :global(.team-logo) {
     box-shadow:
       0 0 0 2px var(--content-bg-muted),
       0 0 0 5px var(--rhdr-ring-dark, var(--page-text));

@@ -15,6 +15,8 @@
  * src/utils/waiver-order.ts for the full reasoning.
  */
 
+import { escapeHtml } from './escape-html.mjs';
+import { teamLogoHtml } from './team-logo-html';
 import { rankWithinConference } from './waiver-order';
 import type { WaiverOrderEntry } from './waiver-order';
 import { clockZonesFromCookie, formatMomentOrDevice } from './viewer-clock';
@@ -27,13 +29,6 @@ export interface WaiverPriorityRenderTeam {
    *  the dark-variant stylesheet keys on the exact relative src. */
   icon?: string;
 }
-
-const esc = (s: unknown) =>
-  String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 
 /**
  * `<li>` rows for an `<ol>`, ranked 1..N within the teams given.
@@ -56,14 +51,12 @@ export function renderWaiverPriorityRows(
     .map(({ franchiseId, rank }) => {
       const team = byId.get(franchiseId);
       const isMe = franchiseId === myFranchiseId;
-      const icon = team?.icon
-        ? `<img class="${prefix}__icon" src="${esc(team.icon)}" alt="" loading="lazy" decoding="async" />`
-        : `<span class="${prefix}__icon ${prefix}__icon--blank" aria-hidden="true"></span>`;
+      const name = team?.name ?? franchiseId;
       return (
         `<li class="${prefix}${isMe ? ` ${prefix}--me` : ''}">` +
         `<span class="${prefix}__rank">${rank}</span>` +
-        icon +
-        `<span class="${prefix}__name">${esc(team?.name ?? franchiseId)}</span>` +
+        teamLogoHtml({ icon: team?.icon, name, size: 24 }) +
+        `<span class="${prefix}__name">${escapeHtml(name)}</span>` +
         (isMe ? `<span class="${prefix}__you">You</span>` : '') +
         `</li>`
       );

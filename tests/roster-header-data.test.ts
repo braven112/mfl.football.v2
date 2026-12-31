@@ -511,7 +511,7 @@ describe('the crest row shows the clubs at full strength, in their own colour', 
 
   it('never fades a crest', () => {
     // The hover LABEL still fades in; the artwork never does.
-    const crestRules = CSS.split('}').filter((rule) => /\.rhdr-teams__(crest|fallback)\b/.test(rule));
+    const crestRules = CSS.split('}').filter((rule) => /\.rhdr-teams__crest\b/.test(rule));
     for (const rule of crestRules) {
       expect(rule, 'a dimmed crest hides the only thing identifying the link')
         .not.toMatch(/opacity:\s*0?\.\d/);
@@ -522,16 +522,17 @@ describe('the crest row shows the clubs at full strength, in their own colour', 
     // The box that HOLDS the artwork, not the "your team" dot below it, which
     // is a circle on purpose. `::after` rules are excluded by name.
     const boxRules = CSS.split('}')
-      .filter((rule) => /\.rhdr-teams__(crest|fallback)\b/.test(rule) && !rule.includes('::after'));
+      .filter((rule) => /\.rhdr-teams__crest\b/.test(rule) && !rule.includes('::after'));
     for (const rule of boxRules) {
       expect(rule, 'a 50% radius eats the corners of every non-circular mark')
         .not.toMatch(/border-radius:\s*50%/);
     }
-    expect(STYLE, 'the mark is shown whole inside its box').toMatch(/object-fit:\s*contain/);
+    // TeamLogo shows a mark whole unless it is asked for a circle.
+    expect(ROW.match(/<TeamLogo\b[^>]*>/)?.[0], 'the mark is shown whole inside its box').not.toMatch(/\bround\b/);
   });
 
   it('rings the viewed club in its own colour, never the accent', () => {
-    const active = CSS.slice(CSS.indexOf("[aria-current='page'] img"));
+    const active = CSS.slice(CSS.indexOf("[aria-current='page'] :global(.team-logo)"));
     const rules = active.slice(0, active.indexOf('.rhdr-teams__crest[data-mine'));
     expect(rules).toMatch(/--rhdr-ring/);
     expect(rules, '--color-accent is green here, same as a win on the rail above')

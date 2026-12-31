@@ -4,6 +4,7 @@
  * by each demo league's `/demo-start` route, which owns the sign-in, cookies
  * and redirect (src/utils/demo-start.ts). This only renders.
  */
+import TeamLogo from '../TeamLogo.astro';
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 
 export interface DemoStartTeam {
@@ -47,7 +48,7 @@ const expiresOn = link
             {teams.map((team) => (
               <button type="submit" name="franchise" value={team.franchiseId} class="demo-start__team">
                 {team.icon ? (
-                  <img src={team.icon} alt="" width="64" height="64" loading="lazy" />
+                  <TeamLogo icon={team.icon} name={team.name} size={64} />
                 ) : (
                   <span class="demo-start__swatch" style={`background:${team.colorPrimary};color:${team.colorSecondary}`}>{team.abbrev}</span>
                 )}

@@ -154,8 +154,8 @@ export const ONE_COPY = [
   {
     id: 'team-logo',
     use: "a team's logo beside its name; in a list, use TeamRow, which draws both",
-    reach: 'TeamLogo.astro or TeamRow.astro in src/components/shared/ (TeamIconCell where the logo is the only name)',
-    owners: ['src/components/shared/TeamLogo.astro', 'src/components/shared/TeamIconCell.astro', 'src/components/shared/PlayerCell.astro'],
+    reach: 'TeamLogo.astro or TeamRow.astro in src/components/shared/ (TeamIconCell where the logo is the only name); teamLogoHtml() in src/utils/team-logo-html.ts for rows built in the browser',
+    owners: ['src/components/shared/TeamLogo.astro', 'src/utils/team-logo-html.ts', 'src/components/shared/TeamIconCell.astro', 'src/components/shared/PlayerCell.astro'],
     // Astro only (`class=`, not `className=`): there is no React TeamLogo yet.
     copy: /<img\b[^>]*\b(?:logo|crest|icon)\b[^>]*>(?:(?!<img\b)[\s\S]){0,260}?<(?:span|strong|a|b|div|p)\b[^>]*\bclass=["'][^"']*(?:name|team)[^>]*>/gi,
   },

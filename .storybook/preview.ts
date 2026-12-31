@@ -22,6 +22,7 @@ import '../src/styles/modal.css';
 import '../src/styles/tabs.css';
 import '../src/styles/table.css';
 import '../src/styles/pill.css';
+import '../src/styles/team-logo.css';
 
 /**
  * The global rules TheLeagueLayout owns, which a story never gets: the fonts

@@ -11,6 +11,7 @@
  * layout, or for a size that changes with the screen (its rule wins over the
  * size here).
  */
+import '../../styles/team-logo.css';
 import { teamInitials } from '../../utils/team-initials';
 
 export interface Props {
@@ -42,27 +43,3 @@ const style = `--team-logo-size: ${size / 16}rem${icon && filter ? `; filter: ${
     {teamInitials(name)}
   </span>
 )}
-
-<style is:global>
-  .team-logo {
-    flex: none;
-    width: var(--team-logo-size);
-    height: var(--team-logo-size);
-    object-fit: contain;
-  }
-  .team-logo--round {
-    border-radius: 50%;
-    object-fit: cover;
-  }
-  .team-logo--initials {
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: var(--history-gold-wash);
-    font-size: max(var(--font-size-2xs), calc(var(--team-logo-size) * 0.32));
-    font-weight: var(--font-weight-bold);
-  }
-  .team-logo--on-color {
-    background: color-mix(in srgb, var(--color-white) 18%, transparent);
-  }
-</style>
