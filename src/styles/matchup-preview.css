@@ -66,11 +66,6 @@ html.dark .mpv-theme {
 }
 
 /* Drawn whole, never masked to a circle: square marks lost their corners. */
-.mpv-logo {
-  flex: none;
-  object-fit: contain;
-}
-
 /* ── Streak pill + result chips ── */
 .mpv-streak {
   font-size: var(--font-size-2xs, 0.6875rem);

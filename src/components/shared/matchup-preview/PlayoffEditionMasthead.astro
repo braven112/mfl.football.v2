@@ -9,6 +9,7 @@
  * card), so its ink is literal, never a theme token. Logos are drawn whole
  * (object-fit: contain), never masked, and never clipped.
  */
+import TeamLogo from '../TeamLogo.astro';
 import type { MatchupVisuals, PlayoffBracketGame, PlayoffBracketSide } from '../../../types/schefter';
 import type { MatchupTeam } from './MatchupPreviewSection.astro';
 import { aflBadgeSvgs, aflPageSeasonId } from '../../../utils/afl-badge-art';
@@ -66,7 +67,7 @@ const pts = (x: number | null) => (x == null ? '' : x.toFixed(1));
                         s.franchiseId ? (
                           <div class={sideClass(g, s)}>
                             <span class="pem-seed">{s.seed ?? ''}</span>
-                            {teamOf(s.franchiseId).icon && <img src={teamOf(s.franchiseId).icon} alt="" width="20" height="20" loading="lazy" />}
+                            <TeamLogo icon={teamOf(s.franchiseId).icon} name={teamOf(s.franchiseId).name} size={20} />
                             <span class="pem-name">{tag(s.franchiseId)}</span>
                             {g.winner && <span class="pem-pts">{pts(s.points)}</span>}
                           </div>
@@ -91,7 +92,7 @@ const pts = (x: number | null) => (x == null ? '' : x.toFixed(1));
                 {i === 1 && <span class="pem-final-vs">vs</span>}
                 {s.franchiseId ? (
                   <span class={sideClass(bracket.final!, s)}>
-                    {teamOf(s.franchiseId).icon && <img src={teamOf(s.franchiseId).icon} alt="" width="28" height="28" loading="lazy" />}
+                    <TeamLogo icon={teamOf(s.franchiseId).icon} name={teamOf(s.franchiseId).name} size={28} />
                     <span class="pem-name">{teamOf(s.franchiseId).short}</span>
                   </span>
                 ) : (

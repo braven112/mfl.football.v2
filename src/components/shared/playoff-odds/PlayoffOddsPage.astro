@@ -9,6 +9,7 @@
  * tab reads — so the three never disagree. The route owns the data import
  * (a static specifier) and passes the lazy file map in.
  */
+import TeamIconCell from '../TeamIconCell.astro';
 import PlayoffRaceBoard from '../matchup-preview/PlayoffRaceBoard.astro';
 import type { MatchupTeam } from '../matchup-preview/MatchupPreviewSection.astro';
 import {
@@ -121,11 +122,9 @@ const scenarios = odds ? (scenarioSnapshot(odds) as PlayoffScenarioSet | null) :
           <h2 class="pop-title">Chance at a first-round bye</h2>
           <ul class="pop-list">
             {byeLeaders.map((t) => (
-              <li style={`--prb-team: ${teamAccentVar(t.franchiseId)}`}>
+              <li title={teamOf(t.franchiseId).name}>
                 {/* Logos, not names (Brandon, 2026-12-09), like the scenario table. */}
-                {teamOf(t.franchiseId).icon
-                  ? <img class="pop-logo" src={teamOf(t.franchiseId).icon} alt={teamOf(t.franchiseId).name} title={teamOf(t.franchiseId).name} width="36" height="36" loading="lazy" />
-                  : <span class="pop-name" title={teamOf(t.franchiseId).name}>{teamOf(t.franchiseId).short}</span>}
+                <TeamIconCell icon={teamOf(t.franchiseId).icon} name={teamOf(t.franchiseId).name} />
                 <span class="pop-val prb-num">{formatOdds(t.bye)}</span>
               </li>
             ))}
@@ -274,20 +273,11 @@ const scenarios = odds ? (scenarioSnapshot(odds) as PlayoffScenarioSet | null) :
     gap: 0.5rem;
   }
   .pop-list li {
+    --team-icon-size: 2.25rem;
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 0.75rem;
-  }
-  .pop-logo {
-    width: 36px;
-    height: 36px;
-    object-fit: contain;
-    flex: none;
-  }
-  .pop-name {
-    font-weight: 700;
-    color: var(--prb-team);
   }
   .pop-val {
     font-weight: 700;

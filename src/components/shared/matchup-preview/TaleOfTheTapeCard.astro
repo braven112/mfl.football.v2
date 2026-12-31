@@ -7,6 +7,7 @@
  * the higher scorer. Luck is actual wins minus all-play expected wins
  * (matchup-preview-visuals.mjs#sideSnapshot), drawn on a fixed ±3 track.
  */
+import TeamLogo from '../TeamLogo.astro';
 import type { MatchupVisualsSide, MatchupVisualsSeries } from '../../../types/schefter';
 import { teamAccentVar } from '../../../utils/team-accent-css';
 import type { MatchupTeam } from './MatchupPreviewSection.astro';
@@ -92,7 +93,7 @@ else if (!series.disputed) {
     {sides.map(({ side, team, key, spark: sp }) => (
       <div class="tape__col">
         <div class="tape__id">
-          {team.icon && <img class="mpv-logo" src={team.icon} alt="" width="36" height="36" loading="lazy" />}
+          <TeamLogo icon={team.icon} name={team.name} size={36} />
           <div class="tape__id-text">
             <span class={`tape__name tape__name--${key}`}>{team.short}</span>
             {side.ppg != null && <small class="mpv-num">{side.ppg.toFixed(1)} PPG</small>}

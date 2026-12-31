@@ -27,18 +27,8 @@
 
 /* A faint light edge, so a dark mark still reads on the dark banner. */
 .cpv-crest {
-  display: grid;
-  place-items: center;
-  width: 5.25rem;
-  height: 5.25rem;
   margin-bottom: 0.3rem;
-}
-
-.cpv-crest img {
   filter: drop-shadow(0 0 1px rgba(248, 250, 252, 0.6));
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
 }
 
 .cpv-name {

@@ -19,7 +19,7 @@ export interface Props {
   size: number;
   /** The ground it sits on: the page, or a team's own color. */
   on?: 'page' | 'color';
-  /** The league's logos are circle crops, so frame them round. */
+  /** The league's logos are circle crops, so frame them round. Never on a matchup card: a square mark lost its corners there (owner's rule, Nov 2026). */
   round?: boolean;
   /** A CSS filter for the art on a team's color (`crestFilter`). */
   filter?: string;

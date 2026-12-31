@@ -8,6 +8,7 @@
  * record for a disputed series — the snapshot builder already refuses to
  * pick one as the Game of the Week.
  */
+import TeamLogo from '../TeamLogo.astro';
 import type { MatchupVisualsSide, MatchupVisualsSeries } from '../../../types/schefter';
 import { teamAccentVar } from '../../../utils/team-accent-css';
 import type { MatchupTeam } from './MatchupPreviewSection.astro';
@@ -64,7 +65,7 @@ const bars = meetings.map((m, i) => {
 <div class="gotw" style={`--mpv-a: ${accentA}; --mpv-b: ${accentB};`}>
   <div class="gotw__head">
     <div class="gotw__team">
-      {teamA.icon && <img class="mpv-logo" src={teamA.icon} alt="" width="52" height="52" loading="lazy" />}
+      <TeamLogo icon={teamA.icon} name={teamA.name} size={52} />
       <span class="gotw__name gotw__name--a">{teamA.short}</span>
       <span class="gotw__rec">{record(a)}{a.streak && <> · {a.streak}</>}</span>
     </div>
@@ -75,7 +76,7 @@ const bars = meetings.map((m, i) => {
       <span class="mpv-cap">All-time series{series.ties ? ` · ${series.ties} tie${series.ties > 1 ? 's' : ''}` : ''}</span>
     </div>
     <div class="gotw__team">
-      {teamB.icon && <img class="mpv-logo" src={teamB.icon} alt="" width="52" height="52" loading="lazy" />}
+      <TeamLogo icon={teamB.icon} name={teamB.name} size={52} />
       <span class="gotw__name gotw__name--b">{teamB.short}</span>
       <span class="gotw__rec">{record(b)}{b.streak && <> · {b.streak}</>}</span>
     </div>

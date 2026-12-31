@@ -200,15 +200,6 @@ html.dark .sgc {
   text-align: center;
 }
 
-/* Team logos are drawn whole, never masked to a circle: a square mark lost
-   its corners here (owner's rule, Nov 2026). */
-.sgc-team img {
-  width: 2.5rem;
-  height: 2.5rem;
-  object-fit: contain;
-  flex: none;
-}
-
 .sgc-id {
   display: block;
   width: 100%;
