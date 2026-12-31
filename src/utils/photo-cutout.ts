@@ -70,9 +70,20 @@ export function cleanMask(raw: ArrayLike<number>, side = MASK_SIDE): Uint8Clampe
 }
 
 let worker: Worker | null = null;
+let last: Promise<unknown> = Promise.resolve();
 
-/** The subject's opacity on a MASK_SIDE square, or null when there is no clear subject or the model can't run here. */
-export async function findSubject(small: Pixels): Promise<Uint8ClampedArray | null> {
+/**
+ * The subject's opacity on a MASK_SIDE square, or null when there is no clear
+ * subject. Throws when the model can't run. One photo at a time: the worker is
+ * shared, and an answer does not say which photo it is for.
+ */
+export function findSubject(small: Pixels): Promise<Uint8ClampedArray | null> {
+  const mine = last.then(() => ask(small));
+  last = mine.catch(() => {});
+  return mine;
+}
+
+async function ask(small: Pixels): Promise<Uint8ClampedArray | null> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const w = (worker ??= new Worker(new URL('./photo-cutout.worker.ts', import.meta.url), { type: 'module' }));
@@ -84,10 +95,9 @@ export async function findSubject(small: Pixels): Promise<Uint8ClampedArray | nu
     });
     return cleanMask(raw);
   } catch (err) {
-    console.warn('[team-logo] cut-out unavailable', err);
     worker?.terminate();
     worker = null;
-    return null;
+    throw err;
   } finally {
     clearTimeout(timer);
   }

@@ -39,7 +39,7 @@ export const MASTER_SIDE = 1024;
 /** Smallest artwork accepted, measured on the drawing itself, not its empty margin. */
 export const MIN_ART_SIDE = 400;
 /** Largest source side the browser opens. */
-export const MAX_SOURCE_SIDE = 4096;
+export const MAX_SOURCE_SIDE = 8192;
 
 /** The solid behind a card: `--card-surface` in tokens.css and tokens-dark.css. */
 export const LIGHT_CARD = '#FFFFFF';
@@ -148,7 +148,10 @@ function fadesOut(src: ArrayLike<number>, cleared: Uint8Array, width: number, he
       const out = [1, -1, width, -width].find((d) => cleared[i + d]);
       if (!out) continue;
       border++;
-      if (jump(i + out * step, i - out * step) < 24) soft++;
+      // Every pixel across the edge, so an outline thinner than the step still counts as a drawing.
+      let sharpest = 0;
+      for (let s = step - 1; s >= -step; s--) sharpest = Math.max(sharpest, jump(i + out * step, i + out * s));
+      if (sharpest < 24) soft++;
     }
   }
   return soft > border * MAX_SOFT_BORDER;

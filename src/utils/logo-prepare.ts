@@ -99,7 +99,12 @@ function subjectOf(file: Blob, work: HTMLCanvasElement): Promise<HTMLCanvasEleme
     return full.el;
   })();
   subjects.set(file, found);
-  return found;
+  // A model that didn't load is not "no subject": forget it, so the next tap tries again.
+  return found.catch((err) => {
+    console.warn('[team-logo] cut-out unavailable', err);
+    subjects.delete(file);
+    return null;
+  });
 }
 
 /** Each shape on a 100-unit square. */
@@ -126,7 +131,7 @@ export async function prepareLogo(file: Blob, ground: LogoGround, shape: PhotoSh
   const bmp = await createImageBitmap(file).catch(() => null);
   if (!bmp) throw new LogoFileError('We couldn’t open that file. Save the picture as a PNG and try again.');
   if (Math.max(bmp.width, bmp.height) > MAX_SOURCE_SIDE) {
-    throw new LogoFileError(`That picture is over ${MAX_SOURCE_SIDE} pixels wide. Ask your AI tool for 1024 × 1024.`);
+    throw new LogoFileError(`That picture is over ${MAX_SOURCE_SIDE} pixels wide. Make it smaller and try again.`);
   }
   const scale = Math.min(1, WORK_SIDE / Math.max(bmp.width, bmp.height));
   let work = canvas(Math.max(1, Math.round(bmp.width * scale)), Math.max(1, Math.round(bmp.height * scale)));
@@ -144,14 +149,15 @@ export async function prepareLogo(file: Blob, ground: LogoGround, shape: PhotoSh
       work = trimmed;
       px = read(work);
     }
-    hadBackground = clearEdgeShare(px) < 0.9;
+    hadBackground = fillsItsBox(px);
   }
-  if (hadBackground) {
+  // Art that already has clear space may just touch its edges: never sent to the photo model.
+  if (ground === 'cutout' && clearEdgeShare(px) < 0.9) {
     const cleared = shape === 'cutout' ? clearBackground(px) : null;
     if (cleared) {
       work = toCanvas(cleared);
       fixes.backgroundCleared = true;
-    } else {
+    } else if (hadBackground) {
       const subject = await subjectOf(file, work.el);
       if (shape !== 'cutout') {
         work = inShape(work.el, subject, shape);

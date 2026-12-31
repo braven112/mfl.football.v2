@@ -62,6 +62,15 @@ describe('clearing a painted-in background', () => {
     expect(clearBackground(draw(400, (x, y) => (Math.hypot(x - 200, y - 230) < 90 ? [205, 160, 135, 255] : backdrop(x, y))))).toBeNull();
   });
 
+  it('clears around a white logo with a thin outline', () => {
+    const art = draw(1024, (x, y) => {
+      const r = Math.hypot(x - 512, y - 512);
+      return r > 350 && r < 352 ? NAVY : r < 80 ? RED : WHITE;
+    });
+    const out = clearBackground(art)!;
+    expect([alphaAt(out, 5, 5), alphaAt(out, 512, 700)]).toEqual([0, 255]);
+  });
+
   it('still clears a real logo saved as a JPEG on white', async () => {
     const file = path.join(process.cwd(), 'public/assets/logo-maker/walruses.webp');
     const { data, info } = await sharp(await sharp(file).flatten({ background: '#fff' }).jpeg({ quality: 80 }).toBuffer())
