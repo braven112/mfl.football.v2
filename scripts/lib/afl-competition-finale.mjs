@@ -21,6 +21,7 @@ import { playerLabel } from './pecking-order-stories.mjs';
 import { DLEAGUE, PREMIER, byAllPlay, computeAllPlayThroughCutoff, computeCompetitionMovement } from './afl-competition-standings.mjs';
 import { buildAttributor } from '../../src/utils/owner-tenures.mjs';
 import { ordinal } from '../../src/utils/ordinal.mjs';
+import { competitionPrizeAmounts, prizeDollars, splitPrizes } from '../../src/utils/prize-split.mjs';
 
 export const FINALE_SECTIONS = ['money', 'dleague', 'up', 'down', 'rename'];
 const HEADLINE_MAX = 100;
@@ -31,36 +32,8 @@ const f1 = (n) => Number(n).toFixed(1);
 const f2 = (n) => Number(n).toFixed(2);
 const round2 = (n) => Math.round(n * 100) / 100;
 export const recordText = (r) => `${r.wins}-${r.losses}${r.ties ? `-${r.ties}` : ''}`;
-export const dollars = (n) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+export const dollars = prizeDollars;
 const list = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
-
-/** Prize per rank of one competition, from the registry's payout table. */
-function prizesOf(payouts, competition) {
-  const out = [];
-  for (const p of payouts?.prizes ?? []) {
-    if (p.source.kind === 'competition-rank' && p.source.competition === competition) out[p.source.rank - 1] = p.amount;
-  }
-  return out;
-}
-
-/**
- * Who is paid what. Prize ties split the money for the places they cover
- * (constitution § Premier/D-League Tiebreakers); points only break a tie for
- * promotion or relegation. A tie on the last paid place pays everyone in it.
- */
-export function splitPrizes(ranked, records, prizes) {
-  const paid = [];
-  for (let i = 0; i < ranked.length && i < prizes.length; ) {
-    let end = i + 1;
-    while (end < ranked.length && records.get(ranked[end])?.pct === records.get(ranked[i])?.pct) end++;
-    const pool = prizes.slice(i, end).reduce((sum, amount) => sum + (amount ?? 0), 0);
-    for (const id of ranked.slice(i, end)) {
-      paid.push({ franchiseId: id, rank: i + 1, tied: end - i > 1, prize: round2(pool / (end - i)) });
-    }
-    i = end;
-  }
-  return paid;
-}
 
 /** Each team's weeks: score, place among every score that week, and all-play wins. */
 function weeksOf(weeklyResults, throughWeek) {
@@ -300,8 +273,8 @@ export function buildCompetitionFinale({ year, throughWeek, history, weeklyResul
     pastNames: lastPlaceNames(configTeams, year),
   };
 
-  const money = splitPrizes(premier, records, prizesOf(payouts, PREMIER)).map(paidRow);
-  const dleagueChampions = splitPrizes(dleague, records, prizesOf(payouts, DLEAGUE)).map(paidRow);
+  const money = splitPrizes(premier, records, competitionPrizeAmounts(payouts, PREMIER)).map(paidRow);
+  const dleagueChampions = splitPrizes(dleague, records, competitionPrizeAmounts(payouts, DLEAGUE)).map(paidRow);
   const involved = new Set([
     ...[...money, ...dleagueChampions, ...promoted, ...relegated, ...(swing ?? [])].map((r) => r.franchiseId),
     lastId,

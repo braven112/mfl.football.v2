@@ -809,7 +809,7 @@ function Payouts({
             <div className="acct__error" role="alert">
               <p>
                 {conflicts.length} prize{conflicts.length === 1 ? ' has a' : 's have'} ledger record
-                {conflicts.length === 1 ? '' : 's'} at a different amount. Nothing will be paid until you
+                {conflicts.length === 1 ? '' : 's'} at a different amount or place. Nothing will be paid until you
                 review {conflicts.length === 1 ? 'it' : 'them'} in MFL.
               </p>
               <ul className="acct__results">

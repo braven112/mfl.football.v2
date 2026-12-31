@@ -9,7 +9,10 @@
  * Bracket meaning comes from `bracketKind`, never an id: ids 2 and 3 are the
  * AL/NL brackets only from 2018 on (src/utils/afl-bracket-kind.mjs).
  */
-import { getCompetitionAllPlayStandings } from '../../utils/standings';
+import { getLeagueBySlug } from '../../config/leagues';
+import { fetchPayoutSeasonData } from '../../utils/accounting-season-loader';
+import { competitionPrizeAmounts, splitPrizes } from '../../utils/prize-split.mjs';
+import { ordinal } from '../../utils/ordinal.mjs';
 import { getCurrentWeekForYear } from '../../utils/current-week';
 import { isNitTitleBracket } from '../../utils/afl-bracket-kind.mjs';
 import PrizesCard from '../shared/playoffs/PrizesCard.astro';
@@ -55,11 +58,6 @@ const aflPayouts = {
   conferenceChampionship: 150,
   divisionChampionship: 150, // per division
   wildCard: 100, // per wild card
-  premierChampion: 225,
-  premier2nd: 150,
-  premier3rd: 100,
-  premier4th: 50,
-  dLeagueChampion: 50,
   nitChampion: 50,
 };
 
@@ -80,17 +78,15 @@ const getTeamDisplay = (franchiseId?: string) => {
 };
 
 
-// Get Premier League and D-League standings
-const tierAllPlayStandings = getCompetitionAllPlayStandings(franchises, yearResolvedConfig, undefined, undefined, {
-  preserveFeedOrder: true,
-});
-const premierLeague = tierAllPlayStandings.find(t => t.competition === 'Premier League');
-const dLeague = tierAllPlayStandings.find(t => t.competition === 'D-League');
+// The all-play tables the payout run pays from, so this tab and the money agree.
+const afl = getLeagueBySlug('afl-fantasy')!;
+const { tierTable = {} } = await fetchPayoutSeasonData(afl, selectedYear);
 
 type PrizeLine = {
   label: string;
   amount: number;
   teamId?: string;
+  detail?: string;
   isOfficial?: boolean;
 };
 
@@ -218,23 +214,28 @@ if (nitChampionId) {
   });
 }
 
-// Premier League places, then the D-League champion
-const tierPrizes: Array<[string, number, string | undefined]> = [
-  ['Premier League Champion', aflPayouts.premierChampion, premierLeague?.teams[0]?.id],
-  ['Premier League 2nd Place', aflPayouts.premier2nd, premierLeague?.teams[1]?.id],
-  ['Premier League 3rd Place', aflPayouts.premier3rd, premierLeague?.teams[2]?.id],
-  ['Premier League 4th Place', aflPayouts.premier4th, premierLeague?.teams[3]?.id],
-  ['D-League Champion', aflPayouts.dLeagueChampion, dLeague?.teams[0]?.id],
-];
-const premierPrizes: PrizeLine[] = tierPrizes
-  .filter(([, , teamId]) => teamId)
-  .map(([label, amount, teamId]) => ({ label, amount, teamId, isOfficial: isPremierDLeagueOfficial }));
+// Premier League places, then the D-League champion. Teams tied on all-play split the money.
+const premierPrizes: PrizeLine[] = ['Premier League', 'D-League'].flatMap((competition) => {
+  const table = tierTable[competition] ?? [];
+  return splitPrizes(
+    table.map((row) => row.franchiseId),
+    new Map(table.map((row) => [row.franchiseId, row])),
+    competitionPrizeAmounts(afl.payouts, competition),
+  ).map((share) => ({
+    label: share.rank === 1 ? `${competition} Champion` : `${competition} ${ordinal(share.rank)} Place`,
+    amount: share.prize,
+    teamId: share.franchiseId,
+    detail: share.tied ? 'tied, split' : undefined,
+    isOfficial: isPremierDLeagueOfficial,
+  }));
+});
 
 const section = (title: string, lines: PrizeLine[]) => ({
   title,
   lines: lines.map((line) => ({
     label: line.label,
     amount: line.amount,
+    detail: line.detail,
     team: getTeamDisplay(line.teamId),
     projected: !line.isOfficial,
   })),

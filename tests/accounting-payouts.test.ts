@@ -305,3 +305,37 @@ describe('2025 season, real feeds', () => {
     expect(byKey['dleague-champion']).toEqual({ id: '0017', amount: 50 });
   });
 });
+
+describe('Premier League / D-League prize ties', () => {
+  // 2021 really ended this way: 0006 and 0015 level on all-play for 3rd.
+  const league = LEAGUES['afl-fantasy'];
+  const data = loadPayoutSeasonData(league, 2021, readFromDisk);
+  const premier = (existingRecords: any[] = []) =>
+    planPayouts({ year: 2021, payouts: league.payouts!, data, existingRecords }).lines.filter((l: any) =>
+      l.key.startsWith('premier-league')
+    );
+
+  it('splits 3rd and 4th between the two tied teams instead of ranking them on points', () => {
+    expect(premier().map((l: any) => [l.franchiseId, l.amount, l.description])).toEqual([
+      ['0002', 225, '2021 Premier League Champion'],
+      ['0013', 150, '2021 Premier League 2nd'],
+      ['0006', 75, '2021 Premier League 3rd'],
+      ['0015', 75, '2021 Premier League 3rd'],
+    ]);
+  });
+
+  it('is not an unresolved 4th place', () => {
+    const plan = planPayouts({ year: 2021, payouts: league.payouts!, data });
+    expect(plan.unresolved.filter((u: any) => u.key.startsWith('premier-league'))).toEqual([]);
+  });
+
+  it('stops when a tied team was already paid for the other place', () => {
+    const old = [{ franchiseId: '0015', amount: 50, description: '2021 Premier League 4th' }];
+    expect(premier(old).find((l: any) => l.franchiseId === '0015')!.status).toBe('conflict');
+  });
+
+  it('sees its own split shares as already paid on a re-run', () => {
+    const paid = premier().map(({ franchiseId, amount, description }: any) => ({ franchiseId, amount, description }));
+    expect(premier(paid).every((l: any) => l.status === 'already-paid')).toBe(true);
+  });
+});

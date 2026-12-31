@@ -17,6 +17,7 @@
  * Rows arrive in all-play order from the producer and are never re-sorted.
  */
 import { getLeaguePayouts } from '../config/leagues';
+import { competitionPrizeAmounts, prizeDollars, splitPrizes } from './prize-split.mjs';
 import { formatRecord, type BoardTeam, type GroupRow } from './standings-board';
 
 export const PREMIER_LEAGUE_NAME = 'Premier League';
@@ -36,16 +37,6 @@ export interface CompetitionBoardOptions {
   promotionCutoff?: number;
   /** The league whose payout table prices each rank. */
   leagueSlug: string;
-}
-
-/** Prize label per rank (index 0 = rank 1) from the league's payout table. */
-export function competitionPrizes(leagueSlug: string, tier: string): string[] {
-  const prizes: string[] = [];
-  for (const prize of getLeaguePayouts(leagueSlug)?.prizes ?? []) {
-    if (prize.source.kind !== 'competition-rank' || prize.source.competition !== tier) continue;
-    prizes[prize.source.rank - 1] = `$${prize.amount}`;
-  }
-  return prizes;
 }
 
 type Zone = { zone: NonNullable<GroupRow['zone']>; label: string };
@@ -83,10 +74,13 @@ function medals(opts: CompetitionBoardOptions): number {
 }
 
 export function buildCompetitionRows(teams: BoardTeam[], opts: CompetitionBoardOptions): GroupRow[] {
-  const prizes = competitionPrizes(opts.leagueSlug, opts.competition);
+  const amounts = competitionPrizeAmounts(getLeaguePayouts(opts.leagueSlug), opts.competition);
+  // Per row, not per rank: teams tied on all-play split the money.
+  const prizes = splitPrizes(teams.map((t) => t.id), new Map(teams.map((t) => [t.id, t.allPlay])), amounts).map((s) =>
+    s.prize ? prizeDollars(s.prize) : '',
+  );
   // A medal tier medals every paid rank (the AFL pays four), not just three.
-  const paid = prizes.findIndex((p) => !p);
-  const paidCount = paid === -1 ? prizes.length : paid;
+  const paidCount = amounts.length;
   const medalCount = medals(opts) ? Math.max(medals(opts), paidCount) : 0;
   let previousZone: string | null = null;
   return teams.map((team, i) => {
