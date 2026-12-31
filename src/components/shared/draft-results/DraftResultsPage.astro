@@ -436,8 +436,8 @@ const archiveStart = league.playerArchiveStartYear ?? null;
       font-size: 1.35rem;
     }
 
-    /* One card per pick instead of a sideways-scrolling table: the pick on
-       the left, the player first, then who took him and whose pick it was. */
+    /* One card per pick instead of a sideways-scrolling table: the pick with
+       its team below it on the left, the player on the right. */
     .dr__table,
     .dr__table tbody,
     .dr__caption {
@@ -449,14 +449,14 @@ const archiveStart = league.playerArchiveStartYear ?? null;
     }
     .dr__table tbody tr {
       display: grid;
-      grid-template-columns: 2.75rem minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
       grid-template-areas:
         'pick player'
-        '. team'
-        '. via';
+        'team player'
+        'via player';
       align-items: center;
       column-gap: 0.75rem;
-      row-gap: 0.3rem;
+      row-gap: 0.25rem;
       padding: 0.75rem;
       border-bottom: 1px solid var(--dres-border);
     }
@@ -477,12 +477,19 @@ const archiveStart = league.playerArchiveStartYear ?? null;
       grid-area: player;
       min-width: 0;
     }
+    /* Half a phone is too narrow for a long name: wrap it, never cut it. */
+    .dr__player-cell :global(.player-cell__name) {
+      white-space: normal;
+      overflow: visible;
+    }
     .dr__team-cell {
       grid-area: team;
       min-width: 0;
     }
     .dr__team-name {
       white-space: normal;
+      font-size: 0.8rem;
+      line-height: 1.25;
     }
     .dr__via {
       grid-area: via;
