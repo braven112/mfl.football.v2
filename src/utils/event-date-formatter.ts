@@ -44,7 +44,7 @@ export function formatEventDate(date: Date): string {
  * - Same day: just the single date
  */
 export function formatEventDateRange(start: Date, end: Date): string {
-  if (start.getTime() === end.getTime()) {
+  if (start.toDateString() === end.toDateString()) {
     return formatEventDate(start);
   }
 
@@ -57,6 +57,24 @@ export function formatEventDateRange(start: Date, end: Date): string {
   }
 
   return `${startDay}, ${startMonth} ${start.getDate()} - ${endMonth} ${end.getDate()}`;
+}
+
+/**
+ * A compact row's date block and the line under its name:
+ * - Several days: "to Mar 7"
+ * - One day: "Monday", or "Monday, 8:45 PM PT" if a time is set
+ */
+export function formatEventRowDate(start: Date, end: Date): { month: string; day: number; detail: string } {
+  const time = formatEventDate(start).split(', ')[2];
+  const weekday = start.toLocaleDateString('en-US', { weekday: 'long' });
+  return {
+    month: MONTH_NAMES[start.getMonth()],
+    day: start.getDate(),
+    detail:
+      start.toDateString() !== end.toDateString()
+        ? `to ${MONTH_NAMES[end.getMonth()]} ${end.getDate()}`
+        : [weekday, time].filter(Boolean).join(', '),
+  };
 }
 
 /**

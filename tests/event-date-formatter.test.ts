@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   formatEventDate,
   formatEventDateRange,
+  formatEventRowDate,
   formatCountdown,
   getStatusText,
 } from '../src/utils/event-date-formatter';
@@ -49,6 +50,20 @@ describe('formatEventDateRange', () => {
   it('should format same day as single date', () => {
     const date = new Date(2026, 1, 15);
     expect(formatEventDateRange(date, date)).toBe('Sun, Feb 15');
+  });
+
+  it('should format a range that ends later the same day as single date', () => {
+    expect(formatEventDateRange(new Date(2026, 11, 14), new Date(2026, 11, 14, 20, 45))).toBe('Mon, Dec 14');
+  });
+});
+
+describe('formatEventRowDate', () => {
+  it('names the end date, the weekday, or the weekday and time', () => {
+    const feb1 = new Date(2027, 1, 1);
+    expect(formatEventRowDate(feb1, new Date(2027, 2, 7))).toEqual({ month: 'Feb', day: 1, detail: 'to Mar 7' });
+    expect(formatEventRowDate(feb1, feb1).detail).toBe('Monday');
+    const timed = new Date(2027, 1, 1, 20, 45);
+    expect(formatEventRowDate(timed, timed).detail).toBe('Monday, 8:45 PM PT');
   });
 });
 

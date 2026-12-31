@@ -1,337 +1,198 @@
 ---
 /**
- * League Calendar — full grid of all league events grouped by category.
- * Linked from the "What's Next" section on the homepage.
- *
- * Pre-renders events for both the current and next league year, with a
- * dropdown to toggle between them. The next year's events are hidden by
- * default and shown via client-side JS.
+ * League Calendar. Upcoming (the default) shows the most pressing events as
+ * large cards and everything after them as compact rows. Past lists newest
+ * first. All shows one year, grouped by category.
  */
 import TheLeagueLayout from '../../layouts/TheLeagueLayout.astro';
 import CalendarEventCard from '../../components/theleague/CalendarEventCard.astro';
+import CalendarEventRow from '../../components/theleague/CalendarEventRow.astro';
+import { getLeagueBySlug } from '../../config/leagues';
+import { CATEGORY_LABELS, CATEGORY_ORDER, type ResolvedLeagueEvent } from '../../types/league-events';
+import { franchiseIdForLeague, getAuthUser } from '../../utils/auth';
+import { getPastView, getUpcomingView } from '../../utils/calendar-view';
 import { getAllResolvedEvents, getCalendarPageYear } from '../../utils/league-event-resolver';
-import { CATEGORY_LABELS, CATEGORY_ORDER } from '../../types/league-events';
+import { getTestDateFromSearchParams } from '../../utils/league-year';
+import { resolveLeaguePath } from '../../utils/nav-utils';
+import { getTheLeaguePreference, resolveTeamSelection } from '../../utils/team-preferences';
 
 export const prerender = false;
 
-const calendarYear = getCalendarPageYear();
-const prevCalendarYear = calendarYear - 1;
-const nextCalendarYear = calendarYear + 1;
-
-const prevYearEvents = getAllResolvedEvents({ leagueYear: prevCalendarYear });
-const currentYearEvents = getAllResolvedEvents({ leagueYear: calendarYear });
-const nextYearEvents = getAllResolvedEvents({ leagueYear: nextCalendarYear });
-
-function groupByCategory(events: typeof currentYearEvents) {
-  return CATEGORY_ORDER.map((category) => ({
-    category,
-    label: CATEGORY_LABELS[category],
-    events: events.filter((e) => e.definition.category === category),
-  })).filter((group) => group.events.length > 0);
+interface Section {
+  title: string;
+  note?: string;
+  events: ResolvedLeagueEvent[];
 }
 
-const prevYearGroups = groupByCategory(prevYearEvents);
-const currentYearGroups = groupByCategory(currentYearEvents);
-const nextYearGroups = groupByCategory(nextYearEvents);
+const params = Astro.url.searchParams;
+const now = getTestDateFromSearchParams(params) ?? new Date();
+const views = { upcoming: 'Upcoming', past: 'Past', all: 'All' };
+const requested = params.get('show');
+const view = requested === 'past' || requested === 'all' ? requested : 'upcoming';
+
+const pageYear = getCalendarPageYear(now);
+const years = [pageYear - 1, pageYear, pageYear + 1];
+const year = years.find((y) => String(y) === params.get('year')) ?? pageYear;
+
+const pagePath = resolveLeaguePath('/theleague/calendar', Astro.locals.hideLeaguePrefix ?? false);
+function hrefFor(show: string, forYear?: number): string {
+  const query = new URLSearchParams({ show });
+  if (forYear) query.set('year', String(forYear));
+  const testDate = params.get('testDate');
+  if (testDate) query.set('testDate', testDate);
+  return `${pagePath}?${query}`;
+}
+
+let large: ResolvedLeagueEvent[] = [];
+let sections: Section[];
+if (view === 'upcoming') {
+  const upcoming = getUpcomingView(now);
+  large = upcoming.large;
+  sections = [
+    { title: 'Also now', events: upcoming.alsoNow },
+    ...upcoming.later.map((group, i) => ({
+      title: i === 0 ? 'Coming up' : 'Next year',
+      note: String(group.year),
+      events: group.events,
+    })),
+  ];
+} else if (view === 'past') {
+  sections = getPastView(now).map((group) => ({ title: String(group.year), events: group.events }));
+} else {
+  const events = getAllResolvedEvents({ leagueYear: year, referenceDate: now });
+  sections = CATEGORY_ORDER.map((category) => ({
+    title: CATEGORY_LABELS[category],
+    events: events.filter((e) => e.definition.category === category),
+  }));
+}
+sections = sections.filter((section) => section.events.length > 0);
+
+// Links to "your roster" name the viewer's team, or open the plain page.
+const teamId = resolveTeamSelection({
+  myTeamParam: params.get('myteam'),
+  cookiePreference: getTheLeaguePreference(Astro.cookies)?.franchiseId,
+  authUserFranchise: franchiseIdForLeague(getAuthUser(Astro.request), getLeagueBySlug('theleague')!.id),
+});
+function forViewer(event: ResolvedLeagueEvent): ResolvedLeagueEvent {
+  const actionLinks = event.actionLinks.map((link) => ({
+    ...link,
+    url: link.url.replace('?myteam={franchiseId}', teamId ? `?myteam=${teamId}` : ''),
+  }));
+  return { ...event, actionLinks };
+}
 ---
 
 <TheLeagueLayout title="League Calendar">
   <div class="calendar-page">
     <header class="calendar-hero">
       <h1 class="calendar-hero__title">League Calendar</h1>
-      <div class="calendar-hero__controls">
-        <div class="calendar-hero__control-group">
-          <label class="calendar-hero__label">Show</label>
-          <div class="ui-pills calendar-filter" role="radiogroup" aria-label="Filter events by status">
-            <button class="ui-pill calendar-filter__chip" data-filter="all" role="radio" aria-checked="true">All</button>
-            <button class="ui-pill calendar-filter__chip" data-filter="upcoming" role="radio" aria-checked="false">Upcoming</button>
-            <button class="ui-pill calendar-filter__chip" data-filter="past" role="radio" aria-checked="false">Past</button>
-          </div>
-        </div>
-        <div class="calendar-hero__control-group">
-          <label for="year-select" class="calendar-hero__label">Year</label>
-          <select id="year-select" class="calendar-hero__select">
-            <option value="prev">{prevCalendarYear}</option>
-            <option value="current" selected>{calendarYear}</option>
-            <option value="next">{nextCalendarYear}</option>
-          </select>
-        </div>
-      </div>
+      <nav class="ui-pills" aria-label="Events to show">
+        {Object.entries(views).map(([key, label]) => (
+          <a class="ui-pill" href={hrefFor(key)} aria-current={key === view ? 'true' : undefined}>{label}</a>
+        ))}
+      </nav>
+      {view === 'all' && (
+        <nav class="ui-pills" aria-label="Year">
+          {years.map((y) => (
+            <a class="ui-pill" href={hrefFor('all', y)} aria-current={y === year ? 'true' : undefined}>{y}</a>
+          ))}
+        </nav>
+      )}
     </header>
 
-    <div id="calendar-prev" class="calendar-year" style="display: none;">
-      {prevYearGroups.map((group) => (
-        <section class="calendar-section">
-          <h2 class="calendar-section__heading">{group.label}</h2>
-          <div class="calendar-section__grid">
-            {group.events.map((event) => (
-              <CalendarEventCard event={event} />
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
+    {large.length > 0 && (
+      <div class="calendar-large">
+        {large.map((event) => <CalendarEventCard event={forViewer(event)} />)}
+      </div>
+    )}
 
-    <div id="calendar-current" class="calendar-year">
-      {currentYearGroups.map((group) => (
-        <section class="calendar-section">
-          <h2 class="calendar-section__heading">{group.label}</h2>
-          <div class="calendar-section__grid">
-            {group.events.map((event) => (
-              <CalendarEventCard event={event} />
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
-
-    <div id="calendar-next" class="calendar-year" style="display: none;">
-      {nextYearGroups.map((group) => (
-        <section class="calendar-section">
-          <h2 class="calendar-section__heading">{group.label}</h2>
-          <div class="calendar-section__grid">
-            {group.events.map((event) => (
-              <CalendarEventCard event={event} />
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
+    {sections.map((section) => (
+      <section class="calendar-section">
+        <h2 class="calendar-section__heading">
+          {section.title}
+          {section.note && <span class="calendar-section__note">{section.note}</span>}
+        </h2>
+        <div class="calendar-list">
+          {section.events.map((event) => <CalendarEventRow event={forViewer(event)} />)}
+        </div>
+      </section>
+    ))}
   </div>
 </TheLeagueLayout>
-
-<script>
-  /**
-   * Year selector — toggle between pre-rendered year event grids.
-   */
-  function initYearSelect() {
-    const select = document.getElementById('year-select') as HTMLSelectElement | null;
-    const yearDivs = {
-      prev: document.getElementById('calendar-prev'),
-      current: document.getElementById('calendar-current'),
-      next: document.getElementById('calendar-next'),
-    };
-
-    if (!select || !yearDivs.prev || !yearDivs.current || !yearDivs.next) return;
-
-    select.addEventListener('change', () => {
-      Object.entries(yearDivs).forEach(([key, div]) => {
-        if (div) div.style.display = key === select.value ? '' : 'none';
-      });
-    });
-  }
-
-  /**
-   * Resolve {franchiseId} placeholders in calendar event links.
-   * Reads from theleague_team_pref cookie or ?myteam URL param.
-   */
-  function resolveCalendarLinks() {
-    const myTeamParam = new URLSearchParams(window.location.search).get('myteam');
-
-    let franchiseId = myTeamParam;
-    if (!franchiseId) {
-      try {
-        const cookie = document.cookie
-          .split('; ')
-          .find((row) => row.startsWith('theleague_team_pref='));
-        if (cookie) {
-          const pref = JSON.parse(decodeURIComponent(cookie.split('=')[1]));
-          franchiseId = pref?.franchiseId || null;
-        }
-      } catch {
-        // Cookie parse failed — leave links as-is
-      }
-    }
-
-    if (!franchiseId) return;
-
-    // Normalize to 4-digit zero-padded format
-    franchiseId = /^\d+$/.test(franchiseId) ? franchiseId.padStart(4, '0') : franchiseId;
-
-    // Type at the query: a JSDoc cast is inert in an .astro script block
-    // (it is TypeScript, not JS), so `link` stayed `Element` and every
-    // `.href` read below it failed to compile.
-    const links = document.querySelectorAll<HTMLAnchorElement>('.calendar-card__link');
-    links.forEach((anchor) => {
-      if (anchor.href.includes('%7BfranchiseId%7D') || anchor.href.includes('{franchiseId}')) {
-        anchor.href = anchor.href
-          .replace(/%7BfranchiseId%7D/g, franchiseId)
-          .replace(/\{franchiseId\}/g, franchiseId);
-      }
-    });
-  }
-
-  /**
-   * Event status filter — toggle between All, Upcoming, and Past events.
-   * Hides cards that don't match the filter and hides empty category sections.
-   */
-  function initEventFilter() {
-    const buttons = document.querySelectorAll<HTMLButtonElement>('.calendar-filter__chip');
-    if (!buttons.length) return;
-
-    function applyFilter(filter: string) {
-      // Update button states
-      buttons.forEach((btn) => {
-        const isSelected = btn.dataset.filter === filter;
-        btn.setAttribute('aria-checked', String(isSelected));
-      });
-
-      // Filter cards across all year containers
-      const cards = document.querySelectorAll<HTMLElement>('.calendar-card');
-      cards.forEach((card) => {
-        const status = card.dataset.eventStatus;
-        if (filter === 'all') {
-          card.style.display = '';
-        } else if (filter === 'upcoming') {
-          card.style.display = status === 'past' ? 'none' : '';
-        } else if (filter === 'past') {
-          card.style.display = status === 'past' ? '' : 'none';
-        }
-      });
-
-      // Hide category sections that have no visible cards
-      const sections = document.querySelectorAll<HTMLElement>('.calendar-section');
-      sections.forEach((section) => {
-        const visibleCards = section.querySelectorAll('.calendar-card:not([style*="display: none"])');
-        section.style.display = visibleCards.length === 0 ? 'none' : '';
-      });
-    }
-
-    buttons.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const filter = btn.dataset.filter || 'all';
-        applyFilter(filter);
-      });
-    });
-  }
-
-  // Run after DOM is ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-      initYearSelect();
-      initEventFilter();
-      resolveCalendarLinks();
-    });
-  } else {
-    initYearSelect();
-    initEventFilter();
-    resolveCalendarLinks();
-  }
-</script>
 
 <style>
   .calendar-page {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
+    gap: 1.5rem;
   }
 
-  /* Hero */
   .calendar-hero {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
+    gap: 1rem 1.25rem;
     padding: 1.5rem 2rem;
-    background: var(--content-bg, #fff);
-    border-radius: 0.75rem;
-    box-shadow: var(--box-shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.1));
+    background: var(--content-bg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--box-shadow-lg);
   }
-
   .calendar-hero__title {
-    font-size: 2rem;
+    margin: 0 auto 0 0;
+    font-size: var(--font-size-3xl);
     font-weight: 800;
-    color: var(--primary-link-default-text-color, #1c497c);
-    margin: 0;
+    color: var(--primary-link-default-text-color);
   }
 
-  .calendar-hero__controls {
-    display: flex;
-    align-items: center;
+  .calendar-large {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
     gap: 1.25rem;
   }
 
-  .calendar-hero__control-group {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  /* Filter pills — the chip itself is the pill kit (ui-pill). */
-  .calendar-filter {
-    display: flex;
-    gap: 0.35rem;
-  }
-
-  .calendar-hero__label {
-    font-size: 0.85rem;
-    font-weight: 600;
-    color: var(--content-text-muted, #64748b);
-  }
-
-  .calendar-hero__select {
-    font-size: 0.9rem;
-    font-weight: 600;
-    padding: 0.4rem 0.75rem;
-    border: 1px solid var(--color-gray-300, #d1d5db);
-    border-radius: 0.375rem;
-    background: var(--content-bg, #fff);
-    color: var(--primary-link-default-text-color, #1c497c);
-    cursor: pointer;
-  }
-
-  .calendar-hero__select:focus {
-    outline: 2px solid var(--color-primary, #1c497c);
-    outline-offset: 2px;
-  }
-
-  /* Year containers */
-  .calendar-year {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-  }
-
-  /* Category sections */
   .calendar-section {
     display: flex;
     flex-direction: column;
     gap: 1rem;
   }
-
   .calendar-section__heading {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--primary-link-default-text-color, #1c497c);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
     margin: 0;
     padding-bottom: 0.5rem;
-    border-bottom: 2px solid var(--color-gray-200, #e5e7eb);
+    border-bottom: 2px solid var(--color-gray-200);
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--primary-link-default-text-color);
+  }
+  .calendar-section__note {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--content-text-muted);
   }
 
-  .calendar-section__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1.5rem;
+  .calendar-list {
+    --calendar-line: var(--content-border);
+    overflow: hidden;
+    background: var(--content-bg);
+    border: 1px solid var(--calendar-line);
+    border-radius: var(--radius-lg);
+  }
+  /* Same navy surface the large cards wear in dark. */
+  :global(html.dark) .calendar-list {
+    --calendar-line: color-mix(in srgb, white 14%, transparent);
+    background: var(--hero-ink);
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     .calendar-hero {
       flex-direction: column;
-      gap: 1rem;
-      padding: 1.5rem 1rem;
-      text-align: center;
+      align-items: flex-start;
+      padding: 1rem;
     }
-
     .calendar-hero__title {
-      font-size: 1.5rem;
-    }
-
-    .calendar-hero__controls {
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    .calendar-section__grid {
-      grid-template-columns: 1fr;
+      font-size: var(--font-size-2xl);
     }
   }
 </style>
