@@ -163,7 +163,7 @@ const Heading = headingLevel;
             <tr>
               <td>{s.year}</td>
               <td>
-                {s.icon && <TeamLogo icon={s.icon} name={s.nameMedium || s.name} size={18} class="row-icon" />}
+                {s.icon && <TeamLogo icon={s.icon} name={s.nameMedium || s.name || name} size={18} class="row-icon" />}
                 {s.nameMedium || s.name}
                 {s.inferredFromFeed && (
                   <span class="inferred-tag" title="Name taken from the MFL season feed — no config history entry covers this year">
