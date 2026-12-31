@@ -1,0 +1,34 @@
+---
+/**
+ * The shared player row, from a past season's salary row. The photo and name
+ * come from the all-seasons player map, because award winners go back to
+ * players no current feed lists; the NFL team is the one he had that season.
+ */
+import PlayerCell from '../shared/PlayerCell.astro';
+import { getNflLogoUrl } from '../../constants/roster-constants';
+import { getGlobalPlayerMap } from '../../utils/player-map';
+import { displayName } from '../../utils/live/mfl-players';
+
+interface Props {
+  player: { id: string; name: string; position: string; team?: string };
+  size?: 'default' | 'compact';
+}
+
+const { player, size } = Astro.props;
+const identity = getGlobalPlayerMap().get(player.id);
+// Salary files mark a pending free agent "FA*".
+const nflTeam = (player.team ?? '').replace(/[^A-Za-z]/g, '');
+---
+
+<PlayerCell
+  name={identity?.name ?? displayName(player.name)}
+  headshot={identity?.headshot}
+  position={player.position}
+  nflTeam={nflTeam}
+  nflLogo={getNflLogoUrl(nflTeam)}
+  mflId={player.id}
+  espnId={identity?.espnId ?? undefined}
+  size={size}
+>
+  <slot name="meta" slot="meta" />
+</PlayerCell>

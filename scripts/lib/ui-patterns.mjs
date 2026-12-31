@@ -144,6 +144,14 @@ export const ONE_COPY = [
     copy: /\bclass(?:Name)?=["'][^"']*?(?:__|-)empty(?:-state)?(?=[\s"'])/g,
   },
   {
+    id: 'player-row',
+    use: 'a player: photo on his team color, name, NFL logo and position; a defense shows its logo. Stats go in the meta slot',
+    reach: 'PlayerCell.astro / .tsx (src/components/shared/), or buildPlayerCellHTML in src/utils/player-cell-html.ts',
+    owners: ['src/components/shared/PlayerCell.astro', 'src/components/shared/PlayerCell.tsx', 'src/utils/player-cell-html.ts'],
+    // A photo, then a name before the next picture.
+    copy: /<img\b(?:[^>]|=>)*?(?:headshot|photo)(?:[^>]|=>)*>(?:(?!<img\b|<\/article>)[\s\S]){0,400}?(?:\bclass(?:Name)?=["'{`][^"'`>]*name\b|>\s*\{\w+\??\.name\b)/gi,
+  },
+  {
     id: 'team-logo',
     use: "a team's logo beside its name; in a list, use TeamRow, which draws both",
     reach: 'TeamLogo.astro or TeamRow.astro in src/components/shared/ (TeamIconCell where the logo is the only name)',
@@ -165,5 +173,4 @@ export const GUARDED = [
   { use: 'a call to action', reach: 'cta cta--primary / cta--ghost / cta-link (src/styles/cta.css)', test: 'tests/cta-pattern.test.ts' },
   { use: "a page's icon", reach: 'pageIcon() (src/utils/page-icon.ts)', test: 'tests/page-icons.test.ts' },
   { use: 'a page two leagues have', reach: 'one component in src/components/shared/, a thin route per league', test: 'tests/page-fork-ratchet.test.ts' },
-  { use: 'a player in a row', reach: 'PlayerCell.astro / .tsx (src/components/shared/), or buildPlayerCellHTML', test: 'tests/player-cell-chip-sizing-guard.test.ts' },
 ];

@@ -5,6 +5,7 @@
  * with a panel of tagged players (on-navy rows: headshot + name/pos + the
  * tagging franchise). Gracefully handles the empty state before any tags.
  */
+import PlayerCell from '../shared/PlayerCell.astro';
 import EventHeroShell from './EventHeroShell.astro';
 import type { HeroFranchiseBackdrop } from '../../utils/hero-franchise-backdrop';
 import type { HeroState } from '../../types/hero-state';
@@ -50,11 +51,7 @@ const summary = hasPlayers
       <>
         {displayPlayers.map((p) => (
           <div class="tl-hero-panel__row tps-row">
-            <img class="tps-row__head" src={p.headshot} alt="" width="30" height="30" loading="eager" />
-            <div class="tps-row__id">
-              <span class="tps-row__name">{p.playerName}</span>
-              <span class="tps-row__meta">{[p.position, p.nflTeam].filter(Boolean).join(' · ')}</span>
-            </div>
+            <PlayerCell name={p.playerName} headshot={p.headshot} position={p.position} nflTeam={p.nflTeam} mflId={p.playerId} size="compact" />
             {p.franchiseIcon && (
               <img class="tps-row__fran" src={p.franchiseIcon} alt={`Tagged by ${p.franchiseName}`} width="18" height="18" loading="eager" />
             )}
@@ -81,30 +78,14 @@ const summary = hasPlayers
     gap: 0.55rem;
   }
   /* Inherits the --ev-* theme vars from EventHeroShell (light/dark aware). */
-  .tps-row__head {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: var(--ev-tile-hover-bg, rgba(255, 255, 255, 0.1));
-    flex-shrink: 0;
-  }
-  .tps-row__id {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+  .tps-row :global(.player-cell) {
     flex: 1;
+    min-width: 0;
   }
-  .tps-row__name {
-    font-size: 0.8125rem;
-    font-weight: 700;
+  .tps-row :global(.player-cell__name) {
     color: var(--ev-ink, #fff);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
-  .tps-row__meta {
-    font-size: 0.7rem;
+  .tps-row :global(.player-meta) {
     color: var(--ev-ink-faint, rgba(255, 255, 255, 0.5));
   }
   .tps-row__fran {

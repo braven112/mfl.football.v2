@@ -1,19 +1,12 @@
 ---
 import TheLeagueLayout from '../../layouts/TheLeagueLayout.astro';
 import Breadcrumbs from '../../components/shared/Breadcrumbs.astro';
+import MvpCard from '../../components/theleague/MvpCard.astro';
 import RelatedReports from '../../components/theleague/RelatedReports.astro';
 import leagueConfig from '../../data/theleague.config.json';
-import { NFL_LOGO_ONERROR, NFL_LOGO_ONLOAD, getNflLogoUrl } from '../../constants/roster-constants';
-import { headshotAttrs } from '../../utils/player-photo';
-import { getGlobalPlayerMap } from '../../utils/player-map';
 import { getCurrentSeasonYear } from '../../utils/league-year';
 import { getTeamIdentityForYear, chooseTeamName } from '../../utils/team-names';
 import { listLeagueData, loadLeagueData } from '../../utils/league-data';
-
-// The all-seasons map: MVPs go back to players no current feed lists.
-const allPlayers = getGlobalPlayerMap();
-const photo = (p: { id: string; team: string }) =>
-  headshotAttrs({ ...allPlayers.get(p.id), mflId: p.id, nflTeam: p.team });
 
 // Every season is read: the MVP table spans the league's whole history.
 const playerModules: Record<string, unknown> = Object.fromEntries(
@@ -229,26 +222,6 @@ const overallMvpIds = new Set(overallCandidates.map(p => `${p.id}-${p.season}`))
 
 // Get available positions for filter
 const availablePositions = [...positionLabels];
-const currencyFormatter = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  maximumFractionDigits: 0,
-});
-const formatCurrency = (value: number) => {
-  if (!Number.isFinite(value)) return '$0';
-  return currencyFormatter.format(Math.round(value));
-};
-const formatContract = (salary: number, years: number) => {
-  const base = formatCurrency(salary);
-  const normalizedYears = Number.isFinite(years) ? Number(years) : 0;
-  return normalizedYears > 1 ? `${base} x ${normalizedYears}` : base;
-};
-const formatPoints = (value: number) =>
-  Number.isFinite(value) ? value.toFixed(1) : '0.0';
-// Shared helper: normalizes every MFL/legacy alias and shields FA/FA*/UFA —
-// the hand-rolled map this replaced rendered /assets/nfl-logos/FA*.svg
-// verbatim for conditional free agents in the salary snapshots.
-const getNflLogo = (team: string) => getNflLogoUrl(team);
 ---
 
 <TheLeagueLayout title="MFL MVPs">
@@ -315,48 +288,14 @@ const getNflLogo = (team: string) => getNflLogoUrl(team);
                   <div class="position-group-row">
                     <h3 class="position-group-title">{label}</h3>
                     <div class={players.length === 4 ? 'position-cards-quad' : players.length > 1 ? 'position-cards-multi' : 'position-cards-single'}>
-                      {players.map(player => {
-                        const franchise = player.franchiseId ? getFranchiseForYear(player.franchiseId, player.season) : null;
-                        const nflLogo = player.team ? getNflLogo(player.team) : null;
-                        const isLeagueMvp = overallMvpIds.has(`${player.id}-${player.season}`);
-                        const slotLabel = player.slotLabel ?? label;
-                        return (
-                          <article class="ui-card mvp-card team-of-year-card">
-                            <div class="slot-label">{slotLabel}</div>
-                            <header>
-                              <div class="card-header-top">
-                                <div class="season-badge-row">
-                                  <p class="mvp-season">{player.season}</p>
-                                  {isLeagueMvp && <span class="ui-badge league-mvp-badge">MVP</span>}
-                                </div>
-                                {franchise?.icon && (
-                                  <img src={franchise.icon} alt={franchise?.name ?? 'Franchise'} class="franchise-icon" loading="lazy" />
-                                )}
-                              </div>
-                              <div class="player-info">
-                                <img
-                                  {...photo(player)}
-                                  alt={`${player.name} headshot`}
-                                  class="player-headshot"
-                                  loading="lazy"
-                                />
-                                <div>
-                                  <h2 class="player-info__headline">{player.name}</h2>
-                                  <p class="mvp-meta">
-                                    {nflLogo && <img src={nflLogo} alt={`${player.team ?? 'FA'} logo`} class="nfl-icon" loading="lazy" onerror={NFL_LOGO_ONERROR} onload={NFL_LOGO_ONLOAD} />}
-                                    <span>{player.position}</span>
-                                  </p>
-                                </div>
-                              </div>
-                            </header>
-                            <dl>
-                              <div><dt>Points</dt><dd>{formatPoints(player.points)}</dd></div>
-                              <div><dt>Contract</dt><dd>{formatContract(player.salary, player.contractYears)}</dd></div>
-                              <div><dt>Efficiency</dt><dd>{formatCurrency(1 / player.efficiency)} / pt</dd></div>
-                            </dl>
-                          </article>
-                        );
-                      })}
+                      {players.map((player) => (
+                        <MvpCard
+                          player={player}
+                          franchise={player.franchiseId ? getFranchiseForYear(player.franchiseId, player.season) : null}
+                          isLeagueMvp={overallMvpIds.has(`${player.id}-${player.season}`)}
+                          slotLabel={player.slotLabel ?? label}
+                        />
+                      ))}
                     </div>
                   </div>
                 )
@@ -385,48 +324,14 @@ const getNflLogo = (team: string) => getNflLogoUrl(team);
                 <div class="position-group-row">
                   <h3 class="position-group-title">{label}</h3>
                   <div class={players.length === 4 ? 'position-cards-quad' : players.length > 1 ? 'position-cards-multi' : 'position-cards-single'}>
-                    {players.map(player => {
-                      const franchise = player.franchiseId ? getFranchiseForYear(player.franchiseId, player.season) : null;
-                      const nflLogo = player.team ? getNflLogo(player.team) : null;
-                      const isLeagueMvp = overallMvpIds.has(`${player.id}-${player.season}`);
-                      const slotLabel = player.slotLabel ?? label;
-                      return (
-                        <article class="ui-card mvp-card team-of-year-card">
-                          <div class="slot-label">{slotLabel}</div>
-                          <header>
-                            <div class="card-header-top">
-                              <div class="season-badge-row">
-                                <p class="mvp-season">{player.season}</p>
-                                {isLeagueMvp && <span class="ui-badge league-mvp-badge">MVP</span>}
-                              </div>
-                              {franchise?.icon && (
-                                <img src={franchise.icon} alt={franchise?.name ?? 'Franchise'} class="franchise-icon" loading="lazy" />
-                              )}
-                            </div>
-                            <div class="player-info">
-                              <img
-                                {...photo(player)}
-                                alt={`${player.name} headshot`}
-                                class="player-headshot"
-                                loading="lazy"
-                              />
-                              <div>
-                                <h2>{player.name}</h2>
-                                <p class="mvp-meta">
-                                  {nflLogo && <img src={nflLogo} alt={`${player.team ?? 'FA'} logo`} class="nfl-icon" loading="lazy" onerror={NFL_LOGO_ONERROR} onload={NFL_LOGO_ONLOAD} />}
-                                  <span>{player.position}</span>
-                                </p>
-                              </div>
-                            </div>
-                          </header>
-                          <dl>
-                            <div><dt>Points</dt><dd>{formatPoints(player.points)}</dd></div>
-                            <div><dt>Contract</dt><dd>{formatContract(player.salary, player.contractYears)}</dd></div>
-                            <div><dt>Efficiency</dt><dd>{formatCurrency(1 / player.efficiency)} / pt</dd></div>
-                          </dl>
-                        </article>
-                      );
-                    })}
+                    {players.map((player) => (
+                      <MvpCard
+                        player={player}
+                        franchise={player.franchiseId ? getFranchiseForYear(player.franchiseId, player.season) : null}
+                        isLeagueMvp={overallMvpIds.has(`${player.id}-${player.season}`)}
+                        slotLabel={player.slotLabel ?? label}
+                      />
+                    ))}
                   </div>
                 </div>
               )
@@ -440,67 +345,12 @@ const getNflLogo = (team: string) => getNflLogoUrl(team);
 
     <div class="mvp-grid" id="overall-mvp-grid" style="display: none;">
       {overallCandidates.length ? (
-        overallCandidates.map((player) => {
-          const franchise = player.franchiseId
-            ? getFranchiseForYear(player.franchiseId, player.season)
-            : null;
-          const nflLogo = player.team ? getNflLogo(player.team) : null;
-          return (
-            <article class="ui-card mvp-card" data-year={player.season} data-position={player.position}>
-              <header>
-                <div class="card-header-top">
-                  <p class="mvp-season">{player.season}</p>
-                  {franchise?.icon && (
-                    <img
-                      src={franchise.icon}
-                      alt={franchise?.name ?? 'Franchise'}
-                      class="franchise-icon"
-                      loading="lazy"
-                    />
-                  )}
-                </div>
-                <div class="player-info">
-                  <img
-                    {...photo(player)}
-                    alt={`${player.name} headshot`}
-                    class="player-headshot"
-                    loading="lazy"
-                  />
-                  <div>
-                    <h2>{player.name}</h2>
-                    <p class="mvp-meta">
-                      {nflLogo && (
-                        <img
-                          src={nflLogo}
-                          alt={`${player.team ?? 'FA'} logo`}
-                          class="nfl-icon"
-                          loading="lazy"
-                          onerror={NFL_LOGO_ONERROR}
-                          onload={NFL_LOGO_ONLOAD}
-                        />
-                      )}
-                      <span>{player.position}</span>
-                    </p>
-                  </div>
-                </div>
-              </header>
-              <dl>
-                <div>
-                  <dt>Points</dt>
-                  <dd>{formatPoints(player.points)}</dd>
-                </div>
-                <div>
-                  <dt>Contract</dt>
-                  <dd>{formatContract(player.salary, player.contractYears)}</dd>
-                </div>
-                <div>
-                  <dt>Efficiency</dt>
-                  <dd>{formatCurrency(1 / player.efficiency)} / pt</dd>
-                </div>
-              </dl>
-            </article>
-          );
-        })
+        overallCandidates.map((player) => (
+          <MvpCard
+            player={player}
+            franchise={player.franchiseId ? getFranchiseForYear(player.franchiseId, player.season) : null}
+          />
+        ))
       ) : (
         <p>No MVP data available yet.</p>
       )}
@@ -514,73 +364,13 @@ const getNflLogo = (team: string) => getNflLogoUrl(team);
             <h3>{label}</h3>
             <div class="mvp-grid">
               {list.length ? (
-                list.map((player) => {
-                  const franchise = player.franchiseId
-                    ? getFranchiseForYear(player.franchiseId, player.season)
-                    : null;
-                  const nflLogo = player.team ? getNflLogo(player.team) : null;
-                  const isLeagueMvp = overallMvpIds.has(`${player.id}-${player.season}`);
-                  return (
-                    <article class="ui-card mvp-card" data-year={player.season} data-position={player.position}>
-                      <header>
-                        <div class="card-header-top">
-                          <div class="season-badge-row">
-                            <p class="mvp-season">{player.season}</p>
-                            {isLeagueMvp && (
-                              <span class="ui-badge league-mvp-badge">MVP</span>
-                            )}
-                          </div>
-                          {franchise?.icon && (
-                            <img
-                              src={franchise.icon}
-                              alt={franchise?.name ?? 'Franchise'}
-                              class="franchise-icon"
-                              loading="lazy"
-                            />
-                          )}
-                        </div>
-                        <div class="player-info">
-                          <img
-                            {...photo(player)}
-                            alt={`${player.name} headshot`}
-                            class="player-headshot"
-                            loading="lazy"
-                          />
-                          <div>
-                            <h2>{player.name}</h2>
-                            <p class="mvp-meta">
-                              {nflLogo && (
-                                <img
-                                  src={nflLogo}
-                                  alt={`${player.team ?? 'FA'} logo`}
-                                  class="nfl-icon"
-                                  loading="lazy"
-                                  onerror={NFL_LOGO_ONERROR}
-                                  onload={NFL_LOGO_ONLOAD}
-                                />
-                              )}
-                              <span>{player.position}</span>
-                            </p>
-                          </div>
-                        </div>
-                      </header>
-                      <dl>
-                        <div>
-                          <dt>Points</dt>
-                          <dd>{formatPoints(player.points)}</dd>
-                        </div>
-                        <div>
-                          <dt>Contract</dt>
-                          <dd>{formatContract(player.salary, player.contractYears)}</dd>
-                        </div>
-                        <div>
-                          <dt>Efficiency</dt>
-                          <dd>{formatCurrency(1 / player.efficiency)} / pt</dd>
-                        </div>
-                      </dl>
-                    </article>
-                  );
-                })
+                list.map((player) => (
+                  <MvpCard
+                    player={player}
+                    franchise={player.franchiseId ? getFranchiseForYear(player.franchiseId, player.season) : null}
+                    isLeagueMvp={overallMvpIds.has(`${player.id}-${player.season}`)}
+                  />
+                ))
               ) : (
                 <p class="empty-state">No MVP data yet.</p>
               )}
@@ -709,26 +499,6 @@ const getNflLogo = (team: string) => getNflLogoUrl(team);
     gap: 1.25rem;
   }
 
-  .team-of-year-card {
-    position: relative;
-  }
-
-  .slot-label {
-    position: absolute;
-    top: -0.5rem;
-    left: 1rem;
-    background: #3b82f6;
-    color: #fff;
-    padding: 0.25rem 0.75rem;
-    border-radius: 0.375rem;
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    z-index: 10;
-    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
-  }
-
   @media (max-width: 767px) {
     .position-cards-multi,
     .position-cards-quad {
@@ -736,121 +506,10 @@ const getNflLogo = (team: string) => getNflLogoUrl(team);
     }
   }
 
-  .season-badge-row {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .league-mvp-badge {
-    /* Kit: ui-badge supplies the shared badge shape; what follows is this badge's own look. */
-    display: inline-block;
-    padding: 0.25rem 0.5rem;
-    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
-    color: #fff;
-    font-size: var(--font-size-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.025em;
-    border-radius: 0.375rem;
-    box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
-  }
-
   .mvp-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
     gap: 1.5rem;
-  }
-
-  .mvp-card {
-    /* Kit: ui-card supplies the shared card surface; what follows is this card's own look. */
-    border-radius: 1rem;
-    padding: 1.25rem;
-    box-shadow: var(--shadow-lg);
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .mvp-card header {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.5rem;
-  }
-
-  .card-header-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-  }
-
-  .franchise-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 0.5rem;
-    object-fit: contain;
-  }
-
-  .player-info {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    width: 100%;
-  }
-  .player-info__headline {
-    min-width: 240px;
-  }
-
-  .player-headshot {
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: var(--content-bg-muted, #f3f4f6);
-    flex-shrink: 0;
-  }
-
-  .mvp-season {
-    margin: 0;
-    font-weight: 600;
-    color: var(--content-text-muted, #6b7280);
-  }
-
-  .mvp-meta {
-    margin: 0;
-    color: var(--content-text-muted, #4b5563);
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    flex-wrap: wrap;
-  }
-
-  .nfl-icon {
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
-  }
-
-  dl {
-    margin: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.85rem;
-  }
-
-  dt {
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    color: var(--content-text-muted, #6b7280);
-    margin-bottom: 0.25rem;
-  }
-
-  dd {
-    margin: 0;
-    font-size: 1.1rem;
-    font-weight: 600;
   }
 
   .position-mvps h2 {
@@ -883,11 +542,6 @@ const getNflLogo = (team: string) => getNflLogoUrl(team);
   :global(html.dark) .cross-link {
     --cta-link-ink: var(--color-error, #f87171);
     --cta-link-ink-hover: color-mix(in srgb, var(--color-error, #f87171) 80%, white);
-  }
-
-  :global(html.dark[data-league='theleague']) .slot-label {
-    background: var(--color-primary-fill, var(--color-primary));
-    box-shadow: var(--shadow-sm);
   }
 </style>
 
