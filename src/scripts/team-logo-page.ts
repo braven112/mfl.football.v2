@@ -71,6 +71,8 @@ export function initTeamLogoPage() {
       if (!shown || img.src === shown) return;
       img.dataset.logoWas = src;
       img.removeAttribute('srcset');
+      // The holiday skin repaints these by team, whatever their src.
+      delete img.dataset.seasonalFranchise;
       img.src = shown;
     });
     $('[data-logo-frame-note]').textContent = first

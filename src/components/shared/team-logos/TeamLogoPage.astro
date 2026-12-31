@@ -54,7 +54,9 @@ const league = getLeagueBySlug(leagueSlug)!;
 const r = (path: string) => resolveLeaguePath(`/${league.slug}${path}`, Astro.locals.hideLeaguePrefix ?? false);
 const status = logoStatus(submission, publishedIcon(team, holiday));
 /** What the site shows for this team now: its holiday logo if it has one, else the regular one. */
-const nowIcon = (publishedIcon(team, holiday) as string | undefined) || team.icon;
+const ownHoliday = holiday && (publishedIcon(team, holiday) as string | undefined);
+const nowIcon = ownHoliday || team.icon;
+const nowDark = (ownHoliday ? (team[holiday.fields.iconDark] as string | undefined) : team.iconDark) || nowIcon;
 const styleName = LOGO_STYLES.find((s) => s.id === look.style)?.label;
 
 const STATUS_TEXT = {
@@ -186,14 +188,14 @@ const place = ordinal(3);
             <figcaption>{g.label}</figcaption>
             <div class="logo-page__row">
               <span>{place}</span>
-              <TeamLogo icon={nowIcon} name={team.name} size={28} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
+              <TeamLogo icon={g.id === 'light' ? nowIcon : nowDark} name={team.name} size={28} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
               <b>{team.name}</b>
             </div>
             <div class="logo-page__sizes">
-              <TeamLogo icon={nowIcon} name={team.name} size={16} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
-              <TeamLogo icon={nowIcon} name={team.name} size={40} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
-              <TeamLogo icon={nowIcon} name={team.name} size={40} round data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
-              <TeamLogo icon={nowIcon} name={team.name} size={96} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
+              <TeamLogo icon={g.id === 'light' ? nowIcon : nowDark} name={team.name} size={16} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
+              <TeamLogo icon={g.id === 'light' ? nowIcon : nowDark} name={team.name} size={40} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
+              <TeamLogo icon={g.id === 'light' ? nowIcon : nowDark} name={team.name} size={40} round data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
+              <TeamLogo icon={g.id === 'light' ? nowIcon : nowDark} name={team.name} size={96} data-logo-art={g.id === 'light' ? 'light' : 'dark'} />
             </div>
             <small>Browser tab, phone row, chat circle, team card</small>
           </figure>
@@ -330,6 +332,7 @@ const place = ordinal(3);
   .logo-page__ground[data-ground-pane='light'] { color: #1f2937; }
   .logo-page__ground figcaption { font-weight: 700; font-size: var(--font-size-sm); }
   .logo-page__ground small { font-size: var(--font-size-2xs); }
+  :global(html[data-season]) .logo-page__status img { content: normal !important; }
   .logo-page__ground :global(img) { content: normal !important; filter: none !important; }
   .logo-page__row { display: flex; align-items: center; gap: 0.6rem; font-size: var(--font-size-sm); min-width: 0; }
   .logo-page__row b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

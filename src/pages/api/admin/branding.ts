@@ -22,11 +22,11 @@ import { getLeagueTeamConfigs } from '../../../utils/league-team-brands';
 import { getRedis } from '../../../utils/redis-client';
 import { dispatchWorkflow } from '../../../utils/workflow-dispatch';
 import { json, JSON_HEADERS_NO_STORE } from '../../../utils/api-response';
+import { markPublishing, parsePending, type PendingEdit } from '../../../utils/branding-publish';
 import { placeFromText, readHometowns, writeHometown } from '../../../utils/owner-hometowns';
 import {
   EDITABLE_FIELDS,
   BRANDING_LIMITS,
-  BRANDING_PENDING_TTL_SEC,
   brandingPendingKey,
   validateBrandingEdit,
 } from '../../../utils/branding-edit.mjs';
@@ -35,7 +35,6 @@ export const prerender = false;
 
 /** Edits in flight, by franchise. Cleared once the published config matches. */
 const pendingKey = brandingPendingKey;
-const PENDING_TTL_SEC = BRANDING_PENDING_TTL_SEC;
 
 type Gate = { ok: true; league: LeagueDefinition; by: string } | { ok: false; response: Response };
 
@@ -58,13 +57,6 @@ function publishedTeams(slug: string) {
     for (const f of EDITABLE_FIELDS) if (t[f] !== undefined) out[f] = t[f];
     return out;
   });
-}
-
-type Pending = { edit: Record<string, unknown>; at: number; by: string };
-
-function parsePending(raw: unknown): Pending | null {
-  const v = typeof raw === 'string' ? (() => { try { return JSON.parse(raw); } catch { return null; } })() : raw;
-  return v && typeof v === 'object' && (v as Pending).edit ? (v as Pending) : null;
 }
 
 /**
@@ -91,7 +83,7 @@ export const GET: APIRoute = async ({ request, url }) => {
   const teams = publishedTeams(g.league.slug);
   const byId = new Map(teams.map((t) => [t.franchiseId as string, t]));
 
-  const pending: Record<string, Pending> = {};
+  const pending: Record<string, PendingEdit> = {};
   const redis = await getRedis();
   if (redis) {
     const all = ((await redis.hgetall(pendingKey(g.league.slug)).catch(() => null)) ?? {}) as Record<string, unknown>;
@@ -166,12 +158,7 @@ export const PUT: APIRoute = async ({ request, url }) => {
     );
   }
 
-  const pending: Pending = { edit: checked.patch, at: Date.now(), by: g.by };
-  const redis = await getRedis();
-  if (redis) {
-    await redis.hset(pendingKey(g.league.slug), { [franchiseId]: JSON.stringify(pending) }).catch(() => undefined);
-    await redis.expire(pendingKey(g.league.slug), PENDING_TTL_SEC).catch(() => undefined);
-  }
+  const { [franchiseId]: pending } = await markPublishing(g.league.slug, { [franchiseId]: checked.patch }, g.by);
   if (hometown) {
     const saved = await writeHometown(g.league.slug, franchiseId, hometown.place, 'commissioner').catch(() => false);
     if (!saved) {

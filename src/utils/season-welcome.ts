@@ -70,7 +70,8 @@ export function buildSeasonWelcome(input: SeasonWelcomeInput): SeasonWelcome | n
 
   const set = seasonalMarkSet(league, season.id) as { _v?: Record<string, string> } | null;
   const v = set?._v?.[franchiseId];
-  const crest = own?.icon ?? `/assets/${league}/${season.marks}/${franchiseId}.png${v && /^[0-9a-f]+$/.test(v) ? `?v=${v}` : ''}`;
+  // The band is dark in both themes.
+  const crest = own?.iconDark ?? own?.icon ?? `/assets/${league}/${season.marks}/${franchiseId}.png${v && /^[0-9a-f]+$/.test(v) ? `?v=${v}` : ''}`;
 
   // The window is keyed by the year it opens in; a preview outside it still
   // names this year's return date.

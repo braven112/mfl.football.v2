@@ -66,6 +66,7 @@ import { POST as admin } from '../src/pages/api/admin/team-logos';
 import { POST as submit } from '../src/pages/api/team-logo/submit';
 import { runBrandingBatch } from '../scripts/apply-branding-edit.mjs';
 import { getLeagueBySlug } from '../src/config/leagues-data.mjs';
+import { getLeagueTeamConfigs } from '../src/utils/league-team-brands';
 import { cleanLook, findHoliday, holidayDates, holidayLook, inviteText, logoPatch, logoStatus, reminderText } from '../src/utils/team-logo-round';
 import { buildSeasonalMarkCss } from '../src/utils/seasonal-mark-css';
 import { declaredSize } from '../src/utils/logo-trace';
@@ -349,6 +350,24 @@ describe('holiday logos', () => {
     expect(new Set(h.lists)).toEqual(new Set(['christmas']));
     const [, edits] = h.published[0] as [string, Record<string, object>];
     expect(Object.keys(edits['0001'])).toEqual(['iconChristmas']);
+  });
+
+  it('can come down again, and a newer one waiting for review stays', async () => {
+    h.user = { ...COMMISH, leagueId: sandbox.id };
+    expect((await call(admin, { action: 'takedown', franchiseId: '0001' }, 'sandbox', 'christmas')).status).toBe(400);
+    const team = getLeagueTeamConfigs('sandbox').find((t) => t.franchiseId === '0001') as Record<string, unknown>;
+    team.iconChristmas = blob('x');
+    try {
+      h.drive.submissions = { '0001': sub({ icon: blob('newer') }) };
+      expect((await call(admin, { action: 'takedown', franchiseId: '0001' }, 'sandbox', 'christmas')).status).toBe(200);
+      expect(h.drive.submissions).toHaveProperty('0001');
+      h.drive.submissions = { '0001': sub({ icon: blob('x'), status: 'approved' }) };
+      await call(admin, { action: 'takedown', franchiseId: '0001' }, 'sandbox', 'christmas');
+      expect(h.drive.submissions).not.toHaveProperty('0001');
+      expect((h.published[1] as unknown[])[1]).toEqual({ '0001': { iconChristmas: null, iconChristmasDark: null } });
+    } finally {
+      delete team.iconChristmas;
+    }
   });
 
   it('show only while the holiday skin is on, over the regular icon', () => {

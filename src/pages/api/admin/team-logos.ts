@@ -4,6 +4,7 @@
  *
  *   { action: 'look', look }                          save the league's look and date
  *   { action: 'approve' | 'return' | 'remove', franchiseId, icon, note? }
+ *   { action: 'takedown', franchiseId }               holiday only: the team goes back to its regular logo
  *   { action: 'publish' }                             every approved logo, as one deploy
  *   { action: 'mfl' }                                 put every live logo on the league's MFL site
  *   { action: 'mfl-undo' }                            put MFL's old pictures back
@@ -126,6 +127,17 @@ export const POST: APIRoute = async ({ request, url }) => {
 
     const franchiseId = String(body.franchiseId ?? '');
     const sub = submissions[franchiseId];
+
+    if (body.action === 'takedown') {
+      const team = teams.find((t) => t.franchiseId === franchiseId);
+      const live = team && publishedIcon(team, holiday);
+      if (!holiday || !live) return fail(400, 'That team has no holiday logo on the site.');
+      const failed = await publishBrandingBatch(slug, { [franchiseId]: { [holiday.fields.icon]: null, [holiday.fields.iconDark]: null } }, user?.name ?? 'unknown');
+      if (failed) return fail(502, failed);
+      // A newer one still waiting for review stays.
+      if (sub?.icon === live) await removeLogoSubmission(slug, franchiseId, holiday.id);
+      return done();
+    }
     if (!sub) return fail(404, 'That team has no logo waiting.');
     if (sub.icon !== body.icon) return fail(409, NEWER);
 

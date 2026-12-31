@@ -36,7 +36,7 @@ const ORDER: LogoStatus[] = ['review', 'returned', 'approved', 'publishing', 'mi
 const rows = teams
   .map((t) => {
     const sub = submissions[t.franchiseId];
-    return { id: t.franchiseId, name: t.name, icon: t.icon as string | undefined, sub, status: logoStatus(sub, publishedIcon(t, holiday)) };
+    return { id: t.franchiseId, name: t.name, icon: t.icon as string | undefined, sub, status: logoStatus(sub, publishedIcon(t, holiday)), onSite: !!holiday && !!publishedIcon(t, holiday) };
   })
   .sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || a.name.localeCompare(b.name));
 const count = (s: LogoStatus) => rows.filter((x) => x.status === s).length;
@@ -176,6 +176,7 @@ const forTeam = (id: string) => `${page}${query ? '&' : '?'}team=${id}`;
                 {x.sub && <a class="cta-link" href={x.sub.master} target="_blank" rel="noopener">Full-size file</a>}
                 {x.status !== 'publishing' && <a class="cta-link" href={forTeam(x.id)}>{x.sub ? 'Replace it' : 'Make this one'}</a>}
                 {x.sub && x.status !== 'live' && x.status !== 'publishing' && <button type="button" class="cta-link" data-logo-act="remove">Remove</button>}
+                {x.onSite && x.status !== 'publishing' && <button type="button" class="cta-link" data-logo-act="takedown">Take {holiday!.name} logo down</button>}
               </div>
             </div>
           </li>
@@ -257,6 +258,14 @@ const forTeam = (id: string) => `${page}${query ? '&' : '?'}team=${id}`;
         const row = b.closest<HTMLElement>('.logo-board__row')!;
         const action = b.dataset.logoAct!;
         if (action === 'remove' && !sure(b, 'Tap again to remove')) return;
+        if (action === 'takedown') {
+          if (!sure(b, 'Tap again to take it down')) return;
+          if (await post({ action, franchiseId: row.dataset.fid }, b)) {
+            b.disabled = true;
+            say(`${row.dataset.name}: the regular logo comes back in about 5 minutes.`, 'ok');
+          }
+          return;
+        }
         const note = row.querySelector<HTMLInputElement>('[data-logo-note]')?.value ?? '';
         const saved = await post({ action, franchiseId: row.dataset.fid, icon: row.dataset.icon, note }, b);
         if (!saved) return;
