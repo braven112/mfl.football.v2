@@ -70,6 +70,8 @@ export function declaredSize(b: Uint8Array): { width: number; height: number } |
 		if (b[0] === 0x89) return { width: v.getUint32(16), height: v.getUint32(20) };
 		if (b[0] === 0xff) {
 			for (let i = 2; b[i] === 0xff; i += 2 + v.getUint16(i + 2)) {
+				// Extra 0xff bytes before a marker are padding.
+				while (b[i + 1] === 0xff) i++;
 				const m = b[i + 1];
 				// Every start-of-frame marker, which excludes the three table markers in its range.
 				if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
@@ -110,6 +112,10 @@ export function withViewBox(svg: string): string {
 export async function traceLogo(bytes: Uint8Array): Promise<{ ok: true; svg: string } | { ok: false; error: LogoTraceError }> {
 	if (bytes.length > LOGO_TRACE_MAX_BYTES) return { ok: false, error: 'too-large' };
 	if (!looksLikeImage(bytes)) return { ok: false, error: 'not-an-image' };
+	// Before decoding: a tiny file can declare a picture big enough to run the server out of memory.
+	const size = declaredSize(bytes);
+	if (!size) return { ok: false, error: 'not-an-image' };
+	if (size.width > LOGO_TRACE_MAX_SIDE || size.height > LOGO_TRACE_MAX_SIDE) return { ok: false, error: 'too-many-pixels' };
 
 	// Loaded on first use, so the native module only starts in the one
 	// function that traces.
@@ -121,7 +127,6 @@ export async function traceLogo(bytes: Uint8Array): Promise<{ ok: true; svg: str
 	} catch {
 		return { ok: false, error: 'not-an-image' };
 	}
-	if (image.width > LOGO_TRACE_MAX_SIDE || image.height > LOGO_TRACE_MAX_SIDE) return { ok: false, error: 'too-many-pixels' };
 
 	snapAlpha(image.pixels);
 	const raw = await vectorizeRaw(image.pixels, { width: image.width, height: image.height }, {

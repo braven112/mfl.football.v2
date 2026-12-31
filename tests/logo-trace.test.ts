@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { Resvg } from '@resvg/resvg-js';
-import { looksLikeImage, snapAlpha, traceLogo, withViewBox, LOGO_TRACE_MAX_BYTES } from '../src/utils/logo-trace';
+import { declaredSize, looksLikeImage, snapAlpha, traceLogo, withViewBox, LOGO_TRACE_MAX_BYTES } from '../src/utils/logo-trace';
 
 /**
  * The free logo tracer: a finished AI logo PNG in, a scalable SVG out. The
@@ -57,6 +57,18 @@ describe('traceLogo', () => {
 	it('refuses what is not an image, and what is too big', async () => {
 		expect(await traceLogo(new TextEncoder().encode('hello'))).toEqual({ ok: false, error: 'not-an-image' });
 		expect(await traceLogo(new Uint8Array(LOGO_TRACE_MAX_BYTES + 1))).toEqual({ ok: false, error: 'too-large' });
+	});
+
+	it('refuses a huge picture from its header, before decoding it', async () => {
+		const huge = Buffer.from(discPng());
+		// The checksum no longer matches, so a decoder would call this "not an image".
+		huge.writeUInt32BE(20000, 16);
+		expect(await traceLogo(huge)).toEqual({ ok: false, error: 'too-many-pixels' });
+	});
+
+	it('reads a JPEG whose markers are padded', () => {
+		const frame = [0xc0, 0, 11, 8, 0, 200, 1, 44, 1, 1, 0x11, 0];
+		expect(declaredSize(new Uint8Array([0xff, 0xd8, 0xff, 0xff, 0xff, ...frame]))).toEqual({ width: 300, height: 200 });
 	});
 });
 
