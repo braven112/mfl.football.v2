@@ -19,6 +19,7 @@ import { HISTORIAN } from './historian';
 import { HOLIDAY_SKINS_INCLUDED, SEASONAL_THEME_INCLUDES, SEASONAL_THEME_PRICE } from './products';
 import {
 	BEAT_REPORTER_PRICE_YEAR,
+	BUNDLE_SALE_TERMS,
 	CUSTOM_FROM_SETUP,
 	HISTORY_AND_REPORTER_SALE_PRICE,
 	HISTORY_PRICE_YEAR,
@@ -90,10 +91,10 @@ export interface Service {
  * server start, so it switches on the next deploy or cold start after the date.
  */
 const BUNDLE_ON = isBundleSaleOn();
-const BUNDLE_NOTE_HISTORY = BUNDLE_ON ? `Add the AI Beat Reporter: two for the price of one, both for ${dollars(HISTORY_AND_REPORTER_SALE_PRICE)} a year` : undefined;
-const BUNDLE_NOTE_REPORTER = BUNDLE_ON ? `Add Ask the History: two for the price of one, both for ${dollars(HISTORY_AND_REPORTER_SALE_PRICE)} a year` : undefined;
+const BUNDLE_NOTE_HISTORY = BUNDLE_ON ? `Add the AI Beat Reporter: two for the price of one, both for ${dollars(HISTORY_AND_REPORTER_SALE_PRICE)} a year, new customers only` : undefined;
+const BUNDLE_NOTE_REPORTER = BUNDLE_ON ? `Add Ask the History: two for the price of one, both for ${dollars(HISTORY_AND_REPORTER_SALE_PRICE)} a year, new customers only` : undefined;
 const bundleCostLine = (other: string) =>
-	BUNDLE_ON ? ` Add ${other} and you get both for ${dollars(HISTORY_AND_REPORTER_SALE_PRICE)} a year, two for the price of one.` : '';
+	BUNDLE_ON ? ` Add ${other} and you get both for ${dollars(HISTORY_AND_REPORTER_SALE_PRICE)} a year, two for the price of one. ${BUNDLE_SALE_TERMS}` : '';
 
 export const SERVICES: Service[] = [
 	{
