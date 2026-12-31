@@ -94,6 +94,11 @@ function resolveDate(rule, year) {
       return weekStart(year, PLAYOFFS_START_WEEK);
     case 'championship-week':
       return weekStart(year, CHAMPIONSHIP_WEEK);
+    case 'championship-week-last-day': {
+      // Carried so the two resolvers answer every rule id identically.
+      const [y, m, d] = nflWeekEndIsoDate(year, CHAMPIONSHIP_WEEK).split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
     case 'second-sunday-february':
       // Super Bowl Sunday (AFL IR-to-active deadline). NFL moved to 2nd Sunday in Feb starting 2022.
       return getNthDayOfMonth(year, 1, 0, 2);

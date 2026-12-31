@@ -4,6 +4,9 @@ import {
   resolveAllEvents,
   selectWhatsNextTimeline,
   getNthDayOfMonth,
+  getAllResolvedEvents,
+  getAllResolvedAflEvents,
+  getCalendarPageYear,
 } from '../src/utils/league-event-resolver';
 import { THE_LEAGUE_EVENTS } from '../src/data/theleague/league-events';
 import type { LinkTemplateVars } from '../src/types/league-events';
@@ -282,11 +285,14 @@ describe('selectWhatsNextTimeline', () => {
   });
 
   it('should handle end-of-year gracefully', () => {
-    // December 31 at 11pm - after all events (deadlines default to 8:45 PM PT).
     // With no future events left in the year, the forward-looking timeline is
     // empty rather than surfacing a stale completed event. (In production the
     // merged-year resolver still surfaces next year's events.)
-    const timeline = getTimeline(new Date(2026, 11, 31, 23, 0));
+    // The title game is still being played on the week's opening night...
+    expect(getTimeline(new Date(2026, 11, 31, 23, 0)).current?.definition.id).toBe('league-championship');
+
+    // ...and nothing is left once its Monday night is over (Jan 4, 2027).
+    const timeline = getTimeline(new Date(2027, 0, 5, 0, 30));
 
     expect(timeline.current).toBeNull();
     expect(timeline.next).toBeNull();
@@ -310,5 +316,36 @@ describe('selectWhatsNextTimeline', () => {
 
     expect(timeline.referenceDate).toEqual(ref);
     expect(timeline.leagueYear).toBe(2026);
+  });
+});
+
+describe('championship week stays live until its Monday night', () => {
+  const status = (events: ReturnType<typeof getAllResolvedEvents>, id: string) => {
+    const event = events.find((e) => e.definition.id === id)!;
+    return event.isActive ? 'active' : event.isPast ? 'past' : 'upcoming';
+  };
+  // Week 17 of 2026 runs Thu Dec 31 to Mon Jan 4.
+  const CASES: [string, string][] = [
+    ['2026-12-30T12:00:00', 'upcoming'],
+    ['2026-12-31T21:00:00', 'active'],
+    ['2027-01-01T00:30:00', 'active'],
+    ['2027-01-04T22:00:00', 'active'],
+    ['2027-01-05T00:30:00', 'past'],
+  ];
+
+  it.each(CASES)('at %s both title games are %s', (when, expected) => {
+    const referenceDate = new Date(when);
+    expect(status(getAllResolvedEvents({ leagueYear: 2026, referenceDate }), 'league-championship')).toBe(expected);
+    expect(status(getAllResolvedAflEvents({ leagueYear: 2026, referenceDate }), 'afl-championship-week')).toBe(expected);
+  });
+
+  it.each([
+    ['2026-12-31T21:00:00', 2026],
+    ['2027-01-01T00:30:00', 2026],
+    ['2027-01-04T22:00:00', 2026],
+    ['2027-01-05T00:30:00', 2027],
+    ['2027-07-01T12:00:00', 2027],
+  ])('at %s the calendar page opens on %i', (when, year) => {
+    expect(getCalendarPageYear(new Date(when))).toBe(year);
   });
 });

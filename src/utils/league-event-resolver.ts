@@ -178,6 +178,14 @@ function resolveComputedDate(rule: string, year: number): Date {
     case 'championship-week':
       return weekStart(year, CHAMPIONSHIP_WEEK);
 
+    case 'championship-week-last-day': {
+      // Both leagues' title games run the whole NFL week, so the event ends on
+      // its Monday night, which is in January. Without an end date it read
+      // "Completed" at 8:45 PM on the week's opening night.
+      const [y, m, d] = nflWeekEndIsoDate(year, CHAMPIONSHIP_WEEK).split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
     default:
       return new Date(year, 0, 1);
   }
@@ -511,6 +519,18 @@ export function getAllResolvedEvents(options?: {
   };
 
   return resolveAllEvents(THE_LEAGUE_EVENTS, year, now, vars);
+}
+
+/**
+ * The year TheLeague's calendar page opens on: the calendar year, except in
+ * the first days of January while last year's championship is still being
+ * played. Then last year stays up until its final event is over.
+ */
+export function getCalendarPageYear(referenceDate?: Date): number {
+  const now = referenceDate || new Date();
+  const lastYear = now.getFullYear() - 1;
+  const stillPlaying = getAllResolvedEvents({ leagueYear: lastYear, referenceDate: now }).some((e) => !e.isPast);
+  return stillPlaying ? lastYear : lastYear + 1;
 }
 
 // ── AFL Fantasy variants ─────────────────────────────────────────────────────

@@ -9,12 +9,12 @@
  */
 import TheLeagueLayout from '../../layouts/TheLeagueLayout.astro';
 import CalendarEventCard from '../../components/theleague/CalendarEventCard.astro';
-import { getAllResolvedEvents } from '../../utils/league-event-resolver';
+import { getAllResolvedEvents, getCalendarPageYear } from '../../utils/league-event-resolver';
 import { CATEGORY_LABELS, CATEGORY_ORDER } from '../../types/league-events';
 
 export const prerender = false;
 
-const calendarYear = new Date().getFullYear();
+const calendarYear = getCalendarPageYear();
 const prevCalendarYear = calendarYear - 1;
 const nextCalendarYear = calendarYear + 1;
 

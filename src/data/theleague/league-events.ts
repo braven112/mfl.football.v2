@@ -272,6 +272,7 @@ export const THE_LEAGUE_EVENTS: LeagueEventDefinition[] = [
     icon: 'champ',
     category: 'regular-season',
     startDate: { type: 'computed', rule: 'championship-week' },
+    endDate: { type: 'computed', rule: 'championship-week-last-day', time: '23:59' },
     actionLinks: [
       {
         label: 'Playoff Bracket',
