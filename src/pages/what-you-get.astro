@@ -12,7 +12,7 @@ import TourVideo from '../components/shared/marketing/TourVideo.astro';
 import { crossHostLeagueHref } from '../config/leagues';
 import { siteExampleLeagues } from '../data/league-showcase';
 import { findService } from '../data/mfl-services';
-import { COMMISSIONER_TOOLS, EVERY_YEAR, MORE_PAGES, NOT_RENEWING, OVERVIEW, PAGE_TOURS, RENEWAL } from '../data/what-you-get';
+import { COMMISSIONER_TOOLS, EVERY_YEAR, NOT_RENEWING, OVERVIEW, PAGE_TOURS, RENEWAL } from '../data/what-you-get';
 import { breadcrumbJsonLd, organizationJsonLd } from '../utils/structured-data';
 
 export const prerender = false;
@@ -79,24 +79,6 @@ const jsonLd = [
 				</div>
 			</section>
 		))}
-
-		<section class="sp-section" aria-labelledby="wyg-more">
-			<div class="sp-head">
-				<div class="sp-head__title">
-					<p class="sp-eyebrow">Also on your site</p>
-					<h2 id="wyg-more">And more pages your owners will love.</h2>
-				</div>
-			</div>
-			<ul class="sp-grid">
-				{MORE_PAGES.map((m) => (
-					<li class="ui-card sp-card">
-						<h3>{m.title}</h3>
-						<p>{m.body}</p>
-						{m.path && <a class="sp-card__more" href={hrefFromHere(m.path)}>{m.link}</a>}
-					</li>
-				))}
-			</ul>
-		</section>
 
 		<section class="sp-section wyg-page" id="every-year" aria-labelledby="wyg-year">
 			<div class="wyg-copy">

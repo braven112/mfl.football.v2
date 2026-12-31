@@ -26,7 +26,7 @@ export interface SitePageTour extends SiteVideo {
 	title: string;
 	body: string;
 	points: string[];
-	/** Left out when the page needs a commissioner's sign-in. */
+	/** Left out when only signed-in members or the commissioner can open the page. */
 	path?: string;
 	link?: string;
 }
@@ -164,6 +164,19 @@ export const PAGE_TOURS: SitePageTour[] = [
 		link: 'See a salary cap roster',
 	},
 	{
+		id: 'draft',
+		file: 'draft',
+		seconds: 36,
+		eyebrow: 'Draft',
+		title: 'Draft day, done right.',
+		body: 'Practice in a mock draft, follow every pick as it happens, and put the board on the TV. Afterward, every draft is saved.',
+		points: ['Mock drafts against teams that pick on their own', 'A Draft Room with every pick and who’s on the clock', 'A TV board where each pick takes over the screen in that team’s colors', 'Results from past drafts, pick by pick'],
+		transcript:
+			'Draft day is the best day of the year. Your site should treat it like one. Start with a mock draft. Pick your spot, and practice against teams that pick on their own. When it’s time for the real thing, the Draft Room shows every pick as it happens, and who’s on the clock. Getting everyone together? Put the draft on the TV. Every pick takes over the screen in that team’s colors. And when it’s over, it’s saved. Every draft your league has ever held, pick by pick. Who was the best pick your league ever made?',
+		path: '/draft',
+		link: 'See the draft page',
+	},
+	{
 		id: 'beat-reporter',
 		file: 'beat-reporter',
 		seconds: 26,
@@ -190,6 +203,32 @@ export const PAGE_TOURS: SitePageTour[] = [
 		link: 'Walk through a league’s history',
 	},
 	{
+		id: 'record-book',
+		file: 'record-book',
+		seconds: 41,
+		eyebrow: 'Record Book',
+		title: 'Who owns the highest score of all time?',
+		body: 'Every record your league has, back to your first season on record, and who came close. It keeps itself up to date.',
+		points: ['Single game, season, career and playoff records', 'How each record grew, and who held it before', 'Save any record as a picture for the group chat'],
+		transcript:
+			'Somebody in your league owns the highest score of all time. Everybody should know who. This is your Record Book. The most points in a game. The biggest win. The longest streak. The best season. Single game, season, career, and playoffs. Tap a record, and see who held it before, and how close anyone has come since. Then save it as a picture, and drop it in the group chat. It goes back to your first season on record, and it keeps itself up to date. So every Sunday, somebody has a shot at history. Which record is yours?',
+		path: '/history/record-book',
+		link: 'Open the Record Book',
+	},
+	{
+		id: 'rivalries',
+		file: 'rivalries',
+		seconds: 33,
+		eyebrow: 'Rivalries',
+		title: 'Prove who owns who.',
+		body: 'Every rivalry in your league, ranked by how often the teams play, how close the games are and what was at stake.',
+		points: ['Every team’s rivals, with the all-time record', 'Every game two teams have ever played', 'The history shows up in your matchup previews'],
+		transcript:
+			'Every league has that one matchup. Now you can prove it. This is your Rivalries page. It ranks every rivalry in your league by how often they play, how close the games are, and how much was on the line. Pick your team, and see who you own, and who owns you. Tap any two teams, and there’s every game they’ve ever played. Your beat reporter knows it too. So when rivals meet, the preview brings the history. Who’s your biggest rival, and what’s the record?',
+		path: '/rivalries',
+		link: 'See the rivalries',
+	},
+	{
 		id: 'playoffs',
 		file: 'playoffs',
 		seconds: 25,
@@ -202,16 +241,43 @@ export const PAGE_TOURS: SitePageTour[] = [
 		path: '/playoffs',
 		link: 'Open the playoff bracket',
 	},
-];
-
-/** The rest of the site, in words, most visited first. No path means the page needs a sign-in. */
-export const MORE_PAGES: Array<{ title: string; body: string; path?: string; link?: string }> = [
-	{ title: 'Ask Roger', body: 'Owners ask a rules question in plain English and get the answer from your league’s constitution.', path: '/rules-chat', link: 'Ask a rules question' },
-	{ title: 'Draft', body: 'Practice in a mock draft, follow every pick live, put the board on the TV, and look back at every draft you’ve held.', path: '/draft', link: 'See the draft page' },
-	{ title: 'Record Book', body: 'The highest scores, the biggest wins and the longest streaks, back to your first season on record.', path: '/history/record-book', link: 'Open the Record Book' },
-	{ title: 'Rivalries', body: 'Your league’s hottest rivalries, ranked, with every game two teams have ever played.', path: '/rivalries', link: 'See the rivalries' },
-	{ title: 'Team brand pages', body: 'Every team’s logos and colors in one place, ready to download, in light mode and dark mode.', path: '/brand', link: 'See the brand pages' },
-	{ title: 'Owner Map', body: 'Every owner picks a hometown, and their team’s logo goes on the city. Only your league can see it.' },
+	{
+		id: 'ask-roger',
+		file: 'ask-roger',
+		seconds: 33,
+		eyebrow: 'Rules and Ask Roger',
+		title: 'Every rule, one question away.',
+		body: 'Your full rulebook is on your site, and owners can ask it questions in plain English. The commissioner always has the final say.',
+		points: ['Your league’s full rulebook, on your site', 'Answers come from your league’s written rules', 'Ask any time of day'],
+		transcript:
+			'Every rule in your league, one question away. Your full rulebook lives right on your site. And when an owner has a question, they can ask Roger. He’s your league’s own rules expert, and he’s read every word. Ask it the way you’d say it. How does a tie get broken? When do trades close? Roger answers from your league’s written rules, any time of day. The commissioner always has the final say. There’s just a lot less to say. What question do your owners ask every year?',
+		path: '/rules-chat',
+		link: 'See Ask Roger',
+	},
+	{
+		id: 'team-brand-pages',
+		file: 'team-brand-pages',
+		seconds: 39,
+		eyebrow: 'Team brand pages',
+		title: 'Your team is a franchise.',
+		body: 'Every team gets its own page of logos and colors, ready to download. The same look follows the team across the whole site.',
+		points: ['Logos and banners for light mode and dark mode', 'Download any of it for a shirt, a trophy or the group chat', 'Teams that left the league, with the logos they wore'],
+		transcript:
+			'Your team isn’t a line on a list. It’s a franchise. Every team gets its own brand page. The logo. The colors. The banner. How it looks in light mode and in dark mode. Download any of it, for a shirt, a trophy, or the group chat. Teams that left the league are here too, with the logos they wore. And it’s not just one page. Those same logos and colors show up on your matchups, your standings, your draft, and your news. The whole site knows who you are. What would your team look like as a real franchise?',
+		path: '/brand',
+		link: 'See the brand pages',
+	},
+	{
+		id: 'owner-map',
+		file: 'owner-map',
+		seconds: 34,
+		eyebrow: 'Owner Map',
+		title: 'Your league, on the map.',
+		body: 'Every owner picks a hometown, and their team’s logo goes on the city. Only your league can see the page.',
+		points: ['Each owner chooses the city', 'Matchup previews show the line between two teams and the miles apart', 'See your division, your rivals or the whole league'],
+		transcript:
+			'Your league lives all over the map. Now you can see it. This is your Owner Map. Every owner picks a hometown, and their team’s logo goes right on the city. Then your site puts it to work. When two teams play, the matchup preview draws the line between them, and tells you how many miles apart they are. Now it’s not just a game. It’s one city against another. Only your league can see this page, and each owner chooses the city. Where would your team put its flag?',
+	},
 ];
 
 /** What the yearly renewal covers (Brandon, 2026-12-30). No price here: /pricing is the one place for it. */
