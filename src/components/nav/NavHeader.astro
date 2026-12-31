@@ -16,7 +16,6 @@
  * @example
  * <NavHeader
  *   league="theleague"
- *   logoUrl="/assets/logos/theleague-logo.svg"
  *   currentPath="/theleague/rosters"
  *   isCollapsed={false}
  * />
@@ -25,6 +24,7 @@
 import type { LeagueSlug, NavHeaderProps } from '../../types/nav';
 import { isDemoDeploy } from '../../utils/deploy-environment';
 import { getLeagueByNavSlug } from '../../config/leagues';
+import LeagueLogo from '../shared/LeagueLogo.astro';
 import { resolveLeaguePath, getLeagueSwitchTargets } from '../../utils/nav-utils';
 
 interface Props extends NavHeaderProps {
@@ -36,24 +36,16 @@ interface Props extends NavHeaderProps {
 
 const {
   league,
-  logoUrl,
   currentPath,
   hideLeaguePrefix = false,
 } = Astro.props;
 
-// NOTE (add-a-league checklist): the home URL comes from the registry, but
-// the logo files, dark-logo swap, and wordmark markup below are still
-// two-league ternaries — a third league needs its own assets and branches
-// there (the switcher itself already scales).
 const currentLeagueDef = getLeagueByNavSlug(league);
 const leagueHome = resolveLeaguePath(`/${currentLeagueDef.slug}`, hideLeaguePrefix);
 
 // Display name for screen readers and the dropdown's current-league row,
 // from the registry so it matches the switch targets' labels.
 const leagueName = currentLeagueDef.name;
-
-// Logo alt text
-const logoAlt = `${leagueName} Logo`;
 
 // Single chevron glyph shared by both switcher modes (direct link + dropdown
 // toggle) so the icon can't drift between them.
@@ -89,20 +81,7 @@ const directTarget = switchTargets[0];
       class="nav-header__logo-link"
       aria-label={`Go to ${leagueName} home`}
     >
-      <img
-        src={logoUrl}
-        alt={logoAlt}
-        class="nav-header__logo nav-header__logo--light"
-        width="48"
-        height="48"
-      />
-      <img
-        src={pkg ? pkg.logo!.dark : league === 'afl' ? '/assets/logos/afl-logo-dark.svg' : league === 'keeper' ? '/assets/logos/keeper-logo-dark.svg' : league === 'bb1' ? '/assets/logos/bestball-logo-dark.svg' : '/assets/logos/theleague-logo-dark.svg'}
-        alt={logoAlt}
-        class="nav-header__logo nav-header__logo--dark"
-        width="48"
-        height="48"
-      />
+      <LeagueLogo logo={currentLeagueDef.logo} />
       <span class="nav-header__league-name">
         {pkg ? (
           pkg.wordmark
@@ -235,6 +214,7 @@ const directTarget = switchTargets[0];
   }
 
   .nav-header__logo-link {
+    --league-logo-height: 36px;
     display: flex;
     align-items: center;
     gap: var(--nav-spacing-md, 12px);
@@ -258,30 +238,6 @@ const directTarget = switchTargets[0];
   .nav-header__wordmark {
     height: 28px;
     width: auto;
-    display: block;
-  }
-
-  .nav-header__logo {
-    /* Height-based sizing with natural aspect ratio — identical proportions
-       to the main header logo (which is height + width:auto), just smaller.
-       The old fixed 48x48 box letterboxed the non-square mark. */
-    height: 36px;
-    width: auto;
-    object-fit: contain;
-    flex-shrink: 0;
-  }
-
-  /* Theme-driven logo swap — mirrors the main header: original blue mark in
-     light, bright variant in dark, driven by CSS so live toggles apply. */
-  .nav-header__logo--dark {
-    display: none;
-  }
-
-  :global(html.dark) .nav-header__logo--light {
-    display: none;
-  }
-
-  :global(html.dark) .nav-header__logo--dark {
     display: block;
   }
 
@@ -509,9 +465,8 @@ const directTarget = switchTargets[0];
 
   /* Responsive adjustments */
   @media (max-width: 768px) {
-    .nav-header__logo {
-      height: 32px;
-      width: auto;
+    .nav-header__logo-link {
+      --league-logo-height: 32px;
     }
 
     .nav-header__league-name {

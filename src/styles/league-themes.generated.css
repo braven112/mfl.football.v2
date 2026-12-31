@@ -87,7 +87,6 @@ html[data-league="keeper"] {
   --nav-active-bg: rgba(28, 73, 124, 0.1);
   --nav-active-text: var(--color-primary, #1c497c);
   --nav-bg: var(--content-bg, #ffffff);
-  --nav-bg-subtle: #f9fafb;
   --nav-border: #d0d2d6;
   --nav-border-subtle: #f3f4f6;
   --nav-focus-ring: 0 0 0 2px var(--color-primary, #1c497c);
@@ -191,7 +190,6 @@ html.dark[data-league="keeper"] {
   --header-nav-label-color: var(--league-accent);
   --header-nav-label-hover-color: var(--league-accent);
   --logo-name-primary-color: #ffffff;
-  --logo-secondary-color: #10b981;
   --hero-ink: #0f1e2e;
   --hero-surface: #002244;
   --hero-accent: #9dc0dd;
@@ -209,7 +207,6 @@ html.dark[data-league="keeper"] {
   --nav-active-bg: rgba(37, 99, 235, 0.15);
   --nav-active-text: #3b82f6;
   --nav-bg: #16283c;
-  --nav-bg-subtle: #122132;
   --nav-border: #2e4560;
   --nav-border-subtle: #24374d;
   --nav-focus-ring: 0 0 0 2px #3b82f6;
@@ -323,7 +320,6 @@ html[data-league="gumbas"] {
   --nav-active-bg: color-mix(in srgb, var(--league-palette-accent) 18%, transparent);
   --nav-active-text: var(--league-palette-ink);
   --nav-bg: var(--content-bg, #ffffff);
-  --nav-bg-subtle: #f9fafb;
   --nav-border: #d0d2d6;
   --nav-border-subtle: #f3f4f6;
   --nav-focus-ring: 0 0 0 2px var(--league-palette-accent);
@@ -434,7 +430,6 @@ html.dark[data-league="gumbas"] {
   --header-nav-label-color: var(--league-palette-accent);
   --header-nav-label-hover-color: var(--league-palette-accent-soft);
   --logo-name-primary-color: var(--league-palette-accent);
-  --logo-secondary-color: var(--league-palette-accent);
   --hero-ink: var(--league-palette-ink);
   --hero-surface: var(--hero-ink);
   --hero-accent: var(--league-palette-accent);
@@ -452,7 +447,6 @@ html.dark[data-league="gumbas"] {
   --nav-active-bg: color-mix(in srgb, var(--page-text) 9%, transparent);
   --nav-active-text: var(--league-palette-accent);
   --nav-bg: #1e1e1e;
-  --nav-bg-subtle: #181818;
   --nav-border: #3a3a3a;
   --nav-border-subtle: #2e2e2e;
   --nav-focus-ring: 0 0 0 2px var(--league-palette-accent);
@@ -573,7 +567,6 @@ html[data-league="bb1"] {
   --nav-active-bg: rgba(28, 73, 124, 0.1);
   --nav-active-text: var(--color-primary, #1c497c);
   --nav-bg: var(--content-bg, #ffffff);
-  --nav-bg-subtle: #f9fafb;
   --nav-border: #d0d2d6;
   --nav-border-subtle: #f3f4f6;
   --nav-focus-ring: 0 0 0 2px var(--color-primary, #1c497c);
@@ -672,7 +665,6 @@ html.dark[data-league="bb1"] {
   --header-nav-label-color: var(--league-accent);
   --header-nav-label-hover-color: var(--league-accent);
   --logo-name-primary-color: #ffffff;
-  --logo-secondary-color: #10b981;
   --hero-ink: #0a3326;
   --hero-surface: var(--hero-ink);
   --hero-accent: #34d399;
@@ -690,7 +682,6 @@ html.dark[data-league="bb1"] {
   --nav-active-bg: rgba(37, 99, 235, 0.15);
   --nav-active-text: #3b82f6;
   --nav-bg: #1e1e1e;
-  --nav-bg-subtle: #181818;
   --nav-border: #3a3a3a;
   --nav-border-subtle: #2e2e2e;
   --nav-focus-ring: 0 0 0 2px #3b82f6;
@@ -802,7 +793,6 @@ html[data-league="mfl"] {
   --nav-active-bg: rgba(196, 30, 58, 0.1);
   --nav-active-text: var(--color-primary, #1c497c);
   --nav-bg: var(--content-bg, #ffffff);
-  --nav-bg-subtle: #f9fafb;
   --nav-border: #d0d2d6;
   --nav-border-subtle: #f3f4f6;
   --nav-focus-ring: 0 0 0 2px var(--color-primary, #1c497c);
@@ -905,7 +895,6 @@ html.dark[data-league="mfl"] {
   --header-nav-label-color: var(--league-accent);
   --header-nav-label-hover-color: var(--league-accent);
   --logo-name-primary-color: #ffffff;
-  --logo-secondary-color: #10b981;
   --hero-ink: var(--mfl-ink-deep);
   --hero-surface: var(--hero-ink);
   --hero-accent: #ef5350;
@@ -923,7 +912,6 @@ html.dark[data-league="mfl"] {
   --nav-active-bg: rgba(216, 27, 65, 0.15);
   --nav-active-text: #ef5350;
   --nav-bg: #1e2126;
-  --nav-bg-subtle: #17191e;
   --nav-border: #3a3f47;
   --nav-border-subtle: #2d323a;
   --nav-focus-ring: 0 0 0 2px #ef5350;
@@ -1037,7 +1025,6 @@ html[data-league="sandbox"] {
   --nav-active-bg: color-mix(in srgb, var(--league-palette-accent) 18%, transparent);
   --nav-active-text: var(--league-palette-ink);
   --nav-bg: var(--content-bg, #ffffff);
-  --nav-bg-subtle: #f9fafb;
   --nav-border: #d0d2d6;
   --nav-border-subtle: #f3f4f6;
   --nav-focus-ring: 0 0 0 2px var(--league-palette-accent);
@@ -1147,7 +1134,6 @@ html.dark[data-league="sandbox"] {
   --header-nav-label-color: var(--league-palette-accent);
   --header-nav-label-hover-color: var(--league-palette-accent-soft);
   --logo-name-primary-color: var(--league-palette-accent);
-  --logo-secondary-color: var(--league-palette-accent);
   --hero-ink: var(--league-palette-ink);
   --hero-surface: var(--hero-ink);
   --hero-accent: var(--league-palette-accent);
@@ -1165,7 +1151,6 @@ html.dark[data-league="sandbox"] {
   --nav-active-bg: color-mix(in srgb, var(--page-text) 9%, transparent);
   --nav-active-text: var(--league-palette-accent);
   --nav-bg: #1e1e1e;
-  --nav-bg-subtle: #181818;
   --nav-border: #3a3a3a;
   --nav-border-subtle: #2e2e2e;
   --nav-focus-ring: 0 0 0 2px var(--league-palette-accent);
@@ -1276,7 +1261,6 @@ html:not([data-league]) {
   --nav-active-bg: rgba(28, 73, 124, 0.1);
   --nav-active-text: var(--color-primary, #1c497c);
   --nav-bg: var(--content-bg, #ffffff);
-  --nav-bg-subtle: #f9fafb;
   --nav-border: #d0d2d6;
   --nav-border-subtle: #f3f4f6;
   --nav-focus-ring: 0 0 0 2px var(--color-primary, #1c497c);
@@ -1378,7 +1362,6 @@ html.dark:not([data-league]) {
   --header-nav-icon-color: #ffffff;
   --header-nav-icon-hover-color: var(--color-secondary);
   --logo-name-primary-color: #6fae8c;
-  --logo-secondary-color: #6fae8c;
   --hero-ink: #0f1e2e;
   --hero-surface: #0f1e2e;
   --hero-accent: #9ab6d9;
@@ -1390,7 +1373,6 @@ html.dark:not([data-league]) {
   --nav-active-bg: rgb(111 148 194 / 0.15);
   --nav-active-text: #6f94c2;
   --nav-bg: #1e1e1e;
-  --nav-bg-subtle: #181818;
   --nav-border: #3a3a3a;
   --nav-border-subtle: #2e2e2e;
   --nav-focus-ring: 0 0 0 2px #6f94c2;
@@ -1485,7 +1467,6 @@ html[data-league="theleague"][data-season="christmas"] {
   --header-nav-label-color: #f4eee1;
   --header-nav-label-hover-color: #d4b26a;
   --logo-name-primary-color: #f4eee1;
-  --logo-secondary-color: #d4b26a;
   --hero-ink: #0b2219;
   --hero-surface: #0f2b20;
   --hero-accent: #86672a; /* Leading-score text on the live hero: gold dark enough for the white card in light, bright gold on pine in dark. */
@@ -1501,7 +1482,6 @@ html[data-league="theleague"][data-season="christmas"] {
   --nav-active-bg: rgba(180, 34, 50, 0.08);
   --nav-active-text: #b42232;
   --nav-bg: #fffdf8;
-  --nav-bg-subtle: #faf6ec;
   --nav-border: #e3d6b8;
   --nav-border-subtle: #efe8d8;
   --nav-focus-ring: 0 0 0 2px #b42232;
@@ -1607,7 +1587,6 @@ html.dark[data-league="theleague"][data-season="christmas"] {
   --header-nav-label-color: #f4eee1;
   --header-nav-label-hover-color: #d4b26a;
   --logo-name-primary-color: #f4eee1;
-  --logo-secondary-color: #d4b26a;
   --hero-ink: #071a12;
   --hero-surface: #0f2b20;
   --hero-accent: #d4b26a;
@@ -1624,7 +1603,6 @@ html.dark[data-league="theleague"][data-season="christmas"] {
   --nav-active-bg: rgba(212, 178, 106, 0.14);
   --nav-active-text: #e6c987;
   --nav-bg: #0f2d22;
-  --nav-bg-subtle: #0b2219;
   --nav-border: #2a5040;
   --nav-border-subtle: #214536;
   --nav-focus-ring: 0 0 0 2px #d4b26a;
@@ -1721,7 +1699,6 @@ html[data-league="theleague"][data-season="halloween"] {
   --nav-active-bg: rgba(194, 65, 12, 0.1);
   --nav-active-text: var(--color-primary, #c2410c);
   --nav-bg: var(--content-bg, #ffffff);
-  --nav-bg-subtle: #f9fafb;
   --nav-border: #d0d2d6;
   --nav-border-subtle: #f3f4f6;
   --nav-focus-ring: 0 0 0 2px var(--color-primary, #c2410c);
@@ -1825,7 +1802,6 @@ html.dark[data-league="theleague"][data-season="halloween"] {
   --header-nav-icon-color: #f3f1ec;
   --header-nav-icon-hover-color: #ff7a1a;
   --logo-name-primary-color: #ff7a1a;
-  --logo-secondary-color: #ff7a1a;
   --hero-ink: #000000;
   --hero-surface: #000000;
   --hero-accent: #ff8f3f;
@@ -1835,7 +1811,6 @@ html.dark[data-league="theleague"][data-season="halloween"] {
   --nav-active-bg: rgba(255, 122, 26, 0.16);
   --nav-active-text: #ff8f3f;
   --nav-bg: #101012;
-  --nav-bg-subtle: #0b0b0c;
   --nav-border: #2b2b30;
   --nav-border-subtle: #222226;
   --nav-focus-ring: 0 0 0 2px #ff7a1a;
