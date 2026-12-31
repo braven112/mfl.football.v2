@@ -241,7 +241,7 @@ export const NOT_RENEWING: Array<{ title: string; body: string; links?: Array<{ 
 	},
 	{
 		title: `Or step down for ${dollars(STEP_DOWN_PRICE_YEAR)} a year`,
-		body: 'The custom site still turns off, but you keep the AI Beat Reporter posting on your MFL home page, with a link there to Ask the History. The price is per player pool, so a deluxe league with two pools pays for two.',
+		body: 'The custom site still turns off, but you keep the AI Beat Reporter posting on your MFL home page, with a link there to Ask the History. The price is per player pool, so a deluxe league with two pools pays for two. It isn’t available when we combine several MFL leagues into one site.',
 		links: [
 			{ href: '/ai-beat-reporter', label: 'AI Beat Reporter' },
 			{ href: '/ask-the-history', label: 'Ask the History' },
