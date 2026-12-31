@@ -15,18 +15,28 @@ const h = vi.hoisted(() => ({
   mfl: {} as Record<string, { name: string; icon: string; logo: string }>,
   writes: [] as string[],
   ignore: false,
+  /** Teams whose pictures MFL answers OK to and never saves. */
+  stuck: [] as string[],
+  duringPublish: undefined as (() => void) | undefined,
   cookie: '',
   published: [] as unknown[],
   puts: [] as string[],
 }));
 vi.mock('../src/utils/auth', async (load) => ({ ...(await load<object>()), getAuthUser: () => h.user }));
 vi.mock('../src/utils/rate-limit', () => ({ checkRateLimit: async () => ({ allowed: true }) }));
-vi.mock('../src/utils/branding-publish', () => ({ publishBrandingBatch: async (...a: unknown[]) => (h.published.push(a), null) }));
+vi.mock('../src/utils/branding-publish', () => ({ publishBrandingBatch: async (...a: unknown[]) => (h.published.push(a), h.duringPublish?.(), null) }));
 vi.mock('@vercel/blob', () => ({ put: async (p: string) => (h.puts.push(p), { url: `https://abc.public.blob.vercel-storage.com/${p}` }) }));
 vi.mock('../src/utils/team-logo-store', () => ({
-  readLogoDrive: async () => h.drive,
+  // A copy, as Redis gives: a later write must not reach what was already read.
+  readLogoDrive: async () => structuredClone(h.drive),
   writeLogoLook: async (_s: string, look: typeof h.drive.look) => ((h.drive.look = look), true),
   writeLogoSubmissions: async (_s: string, rows: object) => (Object.assign(h.drive.submissions, rows), true),
+  updateLogoSubmissions: async (_s: string, rows: Record<string, { icon: string }>) => {
+    const now = h.drive.submissions as typeof rows;
+    const same = Object.keys(rows).filter((id) => now[id]?.icon === rows[id].icon);
+    for (const id of same) now[id] = rows[id];
+    return same;
+  },
   writeMflRecord: async (_s: string, rows: Record<string, unknown>) => {
     for (const [id, r] of Object.entries(rows)) r ? (h.drive.onMfl[id] = r) : delete h.drive.onMfl[id];
     return true;
@@ -44,7 +54,7 @@ vi.mock('../src/utils/mfl-fetch', async (load) => ({
     expect(url).toMatch(/^https:\/\/www48\.myfantasyleague\.com\/\d{4}\/import\?TYPE=franchises&L=10105&OVERLAY=1$/);
     const xml = new URLSearchParams(body).get('DATA')!;
     h.writes.push(xml);
-    if (!h.ignore) for (const m of xml.matchAll(/id="(\d+)" icon="([^"]*)" logo="([^"]*)"/g)) Object.assign(h.mfl[m[1]], { icon: m[2], logo: m[3] });
+    if (!h.ignore) for (const m of xml.matchAll(/id="(\d+)" icon="([^"]*)" logo="([^"]*)"/g)) if (!h.stuck.includes(m[1])) Object.assign(h.mfl[m[1]], { icon: m[2], logo: m[3] });
     return new Response('<status>OK</status>');
   },
 }));
@@ -54,6 +64,7 @@ import { POST as submit } from '../src/pages/api/team-logo/submit';
 import { runBrandingBatch } from '../scripts/apply-branding-edit.mjs';
 import { getLeagueBySlug } from '../src/config/leagues-data.mjs';
 import { cleanLook, inviteText, logoPatch, logoStatus, reminderText } from '../src/utils/team-logo-round';
+import { declaredSize } from '../src/utils/logo-trace';
 import { buildTeamLogoPrompt } from '../src/utils/team-logo-prompt';
 
 const league = getLeagueBySlug('archies')!;
@@ -81,6 +92,8 @@ beforeEach(() => {
   h.mfl = {};
   h.writes = [];
   h.ignore = false;
+  h.stuck = [];
+  h.duringPublish = undefined;
   h.cookie = '';
   h.published = [];
   h.puts = [];
@@ -122,6 +135,10 @@ describe('where a logo stands', () => {
     expect(logoStatus(sub({ status: 'approved', publishedAt: '2027-01-01T23:50:00Z' }), 'x', now)).toBe('publishing');
     expect(logoStatus(sub({ status: 'approved', publishedAt: '2027-01-01T20:00:00Z' }), 'x', now)).toBe('approved');
     expect(logoStatus(sub({ status: 'approved' }), blob('i'), now)).toBe('live');
+    // It went live, then the commissioner put up another one: this one must not come back by itself.
+    const out = sub({ status: 'approved', publishedAt: '2027-01-01T20:00:00Z', replaced: 'x' });
+    expect(logoStatus(out, 'x', now)).toBe('approved');
+    expect(logoStatus(out, blob('newer'), now)).toBe('changed');
   });
 
   it('a new logo with no dark version clears the old one', () => {
@@ -160,6 +177,17 @@ describe('sending', () => {
     expect((await call(submit, { franchiseId: '0005', icon: 'aGk=', master: 'aGk=' })).status).toBe(400);
     expect(h.puts).toHaveLength(0);
   });
+
+  it('reads a picture’s size from its header, so a huge one is refused before it is decoded', async () => {
+    const base = sharp({ create: { width: 300, height: 200, channels: 4, background: '#c8102e80' } });
+    for (const f of [base.clone().png(), base.clone().jpeg(), base.clone().webp(), base.clone().webp({ lossless: true }), base.clone().removeAlpha().webp()]) {
+      expect(declaredSize(await f.toBuffer())).toEqual({ width: 300, height: 200 });
+    }
+    expect(declaredSize(new Uint8Array([0x89, 0x50]))).toBeNull();
+    const huge = await sharp({ create: { width: 20, height: 20, channels: 4, background: '#fff' } }).png().toBuffer();
+    huge.writeUInt32BE(20000, 16);
+    expect((await call(submit, { franchiseId: '0005', icon: huge.toString('base64'), master: huge.toString('base64') })).status).toBe(400);
+  });
 });
 
 describe('the commissioner', () => {
@@ -189,6 +217,14 @@ describe('the commissioner', () => {
     expect(h.drive.submissions['0005']).toHaveProperty('publishedAt');
     expect(h.drive.submissions['0007']).not.toHaveProperty('publishedAt');
   });
+
+  it('a logo sent while a publish is starting is kept for review', async () => {
+    h.user = COMMISH;
+    h.drive.submissions = { '0005': sub({ status: 'approved' }) };
+    h.duringPublish = () => void (h.drive.submissions['0005'] = sub({ icon: blob('newer') }));
+    expect((await call(admin, { action: 'publish' })).status).toBe(200);
+    expect(h.drive.submissions['0005']).toEqual(sub({ icon: blob('newer') }));
+  });
 });
 
 describe('on MFL', () => {
@@ -196,14 +232,15 @@ describe('on MFL', () => {
   const live = (id: string, over = {}) => sub({ status: 'approved', icon: `/assets/archies/icons/${id}.webp`, iconDark: blob(`dark${id}`), ...over });
   const team = (name: string) => ({ name, icon: `https://mfl/${name}.png`, logo: `https://mfl/${name}-big.png` });
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['setTimeout'], shouldAdvanceTime: true, advanceTimeDelta: 500 });
+    // The waits between looks at MFL pass at once.
+    vi.spyOn(globalThis, 'setTimeout').mockImplementation(((fn: () => void) => (queueMicrotask(fn), 0)) as unknown as typeof setTimeout);
     h.user = COMMISH;
     h.cookie = 'mfl_user_id=abc';
     h.mfl = { '0005': team('Lions'), '0006': team('Chickens'), '0007': team('Bears') };
     h.drive.submissions = { '0005': live('0005'), '0006': live('0006'), '0007': sub({ status: 'approved' }) };
   });
   afterEach(() => {
-    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it('sends one team first, then the rest, live logos only, and can put it all back', async () => {
@@ -219,12 +256,32 @@ describe('on MFL', () => {
     expect(h.drive.onMfl).toEqual({});
   });
 
-  it('stops after one team when MFL says OK and saves nothing', async () => {
+  it('stops after two single teams when MFL says OK and saves nothing', async () => {
     h.ignore = true;
     const out = await call(admin, { action: 'mfl' });
     expect(out.status).toBe(502);
-    expect(out.body.error).toMatch(/MFL didn’t save/);
-    expect(h.writes).toHaveLength(1);
+    expect(out.body.error).toMatch(/MFL didn’t save 2 teams/);
+    expect(h.writes.map((x) => x.match(/<franchise /g)!.length)).toEqual([1, 1]);
+  });
+
+  it("one team MFL won't update doesn't block the others", async () => {
+    h.stuck = ['0005'];
+    h.drive.submissions['0007'] = live('0007');
+    const out = await call(admin, { action: 'mfl' });
+    expect(out.body.error).toMatch(/2 saved on MFL\. MFL didn’t save one team/);
+    expect(h.mfl['0005']).toEqual(team('Lions'));
+    expect(h.mfl['0007'].icon).toBe(blob('dark0007'));
+  });
+
+  it("a second logo that never lands doesn't lose MFL's own picture", async () => {
+    await call(admin, { action: 'mfl' });
+    h.drive.submissions['0005'] = live('0005', { iconDark: blob('newer') });
+    h.ignore = true;
+    await call(admin, { action: 'mfl' });
+    await call(admin, { action: 'mfl' });
+    h.ignore = false;
+    expect((await call(admin, { action: 'mfl-undo' })).body.count).toBe(2);
+    expect(h.mfl['0005']).toEqual(team('Lions'));
   });
 
   it('undo leaves a picture someone has since changed on MFL', async () => {

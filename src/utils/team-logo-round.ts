@@ -50,9 +50,11 @@ export interface LogoSubmission {
   at: string;
   /** Set when it went out with a publish. */
   publishedAt?: string;
+  /** The site's icon when it was published. Any third picture there now means someone changed it since. */
+  replaced?: string;
 }
 
-export type LogoStatus = 'missing' | 'review' | 'returned' | 'approved' | 'publishing' | 'live';
+export type LogoStatus = 'missing' | 'review' | 'returned' | 'approved' | 'publishing' | 'live' | 'changed';
 
 export const STATUS_LABELS: Record<LogoStatus, string> = {
   missing: 'Not sent yet',
@@ -61,6 +63,7 @@ export const STATUS_LABELS: Record<LogoStatus, string> = {
   approved: 'Approved',
   publishing: 'Publishing',
   live: 'Live',
+  changed: 'Changed since',
 };
 
 /** A publish that hasn't landed by now didn't work, so the logo can be published again. */
@@ -72,6 +75,8 @@ export function logoStatus(sub: LogoSubmission | undefined, publishedIcon: unkno
   if (sub.status === 'returned') return 'returned';
   if (sub.status === 'submitted') return 'review';
   if (sub.icon === publishedIcon) return 'live';
+  // A newer picture went up another way. The next publish must not bring this one back.
+  if (sub.replaced !== undefined && String(publishedIcon ?? '') !== sub.replaced) return 'changed';
   return sub.publishedAt && now - Date.parse(sub.publishedAt) < PUBLISH_WAIT_MS ? 'publishing' : 'approved';
 }
 
@@ -87,7 +92,13 @@ export interface MflPicture {
   was: { icon: string; logo: string };
   /** True once MFL was read back showing `art`. */
   landed: boolean;
+  /** Until `art` lands, the earlier logo of ours MFL still shows. */
+  prior?: string;
 }
+
+/** Is the picture MFL shows one we put there? */
+export const isOurs = (sent: MflPicture | undefined, icon: string): sent is MflPicture =>
+  !!sent && (icon === sent.art || icon === sent.prior);
 
 /**
  * The one picture MFL gets. MFL has no separate dark-mode logo, so it gets the

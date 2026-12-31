@@ -43,6 +43,14 @@ export const SentBack = {
   args: { ...args, drive: { look, started: true, submissions: { '0003': sent('walruses', 'returned', { note: 'Bigger tusks, please' }) }, onMfl: {} } },
 };
 
+export const ChangedSince = {
+  args: {
+    ...args,
+    teams: teams.slice(2, 3),
+    drive: { look, started: true, submissions: { '0003': sent('walruses', 'approved', { publishedAt: '2027-01-05T18:00:00Z', replaced: 'old' }) }, onMfl: {} },
+  },
+};
+
 export const OnMfl = {
   args: {
     ...args,

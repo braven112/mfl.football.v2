@@ -6,7 +6,8 @@
  * MFL answers OK to fields it then ignores (docs/claude/insights/domains/
  * mfl-api.md, waiver order), so its answer proves nothing: every write is read
  * back, and ONE team goes first. If that team doesn't come back with the new
- * picture and every team name intact, no other team is touched.
+ * picture, one other team is tried, so a single stuck team can't block the
+ * league. The rest go only once a team has come back right with every name intact.
  */
 import type { LeagueDefinition } from '../config/leagues';
 import { escapeHtml } from './escape-html.mjs';
@@ -83,10 +84,13 @@ export async function writeMflPictures(
   cookies: MflCookies,
   pause = 1500,
 ): Promise<PicturesResult> {
-  const ids = Object.keys(rows).sort();
+  // Teams going back to no picture last: MFL may skip an empty field, which would say nothing about the rest.
+  const blank = (id: string) => Number(!rows[id].icon || !rows[id].logo);
+  const left = Object.keys(rows).sort((a, b) => blank(a) - blank(b) || a.localeCompare(b));
   const done: string[] = [];
-  for (const batch of [ids.slice(0, 1), ids.slice(1)]) {
-    if (!batch.length) continue;
+  let missed = 0;
+  while (left.length && (done.length || missed < 2)) {
+    const batch = left.splice(0, done.length ? left.length : 1);
     const refused = await writeOnce(league, Object.fromEntries(batch.map((id) => [id, rows[id]])), cookies);
     if (refused) return { done, error: refused };
 
@@ -102,9 +106,9 @@ export async function writeMflPictures(
     if (Object.entries(before.names).some(([id, name]) => after!.names[id] !== name)) {
       return { done, error: 'Stopped: a team name on MFL changed while we were saving. Check the team names on MFL.' };
     }
-    if (landed.length < batch.length) {
-      return { done, error: `MFL didn’t save ${batch.length - landed.length === 1 ? 'one team’s picture' : `${batch.length - landed.length} teams’ pictures`}. Try again in a few minutes.` };
-    }
+    missed += batch.length - landed.length;
   }
-  return { done };
+  if (!missed) return { done };
+  const stuck = missed + left.length;
+  return { done, error: `MFL didn’t save ${stuck === 1 ? 'one team’s picture' : `${stuck} teams’ pictures`}. Try again in a few minutes.` };
 }

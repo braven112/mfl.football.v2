@@ -63,7 +63,7 @@ export async function writeLogoLook(slug: string, look: LogoLook): Promise<boole
   return true;
 }
 
-/** Save one or many teams' submissions. False when storage is not configured. */
+/** Save one or many teams' new submissions, over whatever was there. False when storage is not configured. */
 export async function writeLogoSubmissions(slug: string, rows: Record<string, LogoSubmission>): Promise<boolean> {
   const redis = await getRedis();
   if (!redis) return false;
@@ -71,6 +71,30 @@ export async function writeLogoSubmissions(slug: string, rows: Record<string, Lo
     await redis.hset(subsKey(slug), Object.fromEntries(Object.entries(rows).map(([fid, s]) => [fid, JSON.stringify(s)])));
   }
   return true;
+}
+
+const UPDATE_IF_SAME = `
+local done = {}
+for i = 1, #ARGV, 3 do
+  local now = redis.call('HGET', KEYS[1], ARGV[i])
+  if now and string.find(now, ARGV[i + 1], 1, true) then
+    redis.call('HSET', KEYS[1], ARGV[i], ARGV[i + 2])
+    done[#done + 1] = ARGV[i]
+  end
+end
+return done`;
+
+/**
+ * Change submissions already read, unless the owner has sent a newer logo in
+ * the meantime: that one stays. Returns the teams changed, or null when storage
+ * is not configured.
+ */
+export async function updateLogoSubmissions(slug: string, rows: Record<string, LogoSubmission>): Promise<string[] | null> {
+  const redis = await getRedis();
+  if (!redis) return null;
+  const args = Object.entries(rows).flatMap(([fid, s]) => [fid, `"icon":${JSON.stringify(s.icon)}`, JSON.stringify(s)]);
+  // The client parses what it can as JSON, so an id may come back as a number.
+  return args.length ? (await redis.eval<unknown[]>(UPDATE_IF_SAME, [subsKey(slug)], args)).map((id) => String(id).padStart(4, '0')) : [];
 }
 
 /** Take a team's logo out of the drive, as if it was never sent. */

@@ -91,16 +91,24 @@ export function clearEdgeShare({ data, width, height }: Pixels): number {
 }
 
 /**
- * Is the drawing a solid rectangle? Then it is a picture with its background
- * still on. Clear edges alone cannot say so, because fitting a full picture
- * inside the circle leaves empty space around it.
+ * Is the drawing a solid rectangle, corners and all? Then it is a picture with
+ * its background still on. Clear edges alone cannot say so, because fitting a
+ * full picture inside the circle leaves empty space around it. Rounded corners
+ * mean a badge somebody drew, which is fine.
  */
 export function fillsItsBox(img: Pixels): boolean {
   const box = artBox(img);
   if (!box) return false;
+  const solid = (x: number, y: number) => img.data[(y * img.width + x) * 4 + 3] >= SOLID;
+  // A step in from each corner, past the soft edge that resizing leaves.
+  const dx = Math.round(box.w * 0.02);
+  const dy = Math.round(box.h * 0.02);
+  const xs = [box.x + dx, box.x + box.w - 1 - dx];
+  const ys = [box.y + dy, box.y + box.h - 1 - dy];
+  if (!xs.every((x) => ys.every((y) => solid(x, y)))) return false;
   let n = 0;
   for (let y = box.y; y < box.y + box.h; y++) {
-    for (let x = box.x; x < box.x + box.w; x++) if (img.data[(y * img.width + x) * 4 + 3] >= SOLID) n++;
+    for (let x = box.x; x < box.x + box.w; x++) if (solid(x, y)) n++;
   }
   return n / (box.w * box.h) > 0.95;
 }

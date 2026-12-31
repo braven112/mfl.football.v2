@@ -29,7 +29,7 @@ const { leagueSlug, teams, drive } = Astro.props;
 const league = getLeagueBySlug(leagueSlug)!;
 const { look, started, submissions, onMfl } = drive ?? { look: DEFAULT_LOOK, started: false, submissions: {}, onMfl: {} };
 
-const ORDER: LogoStatus[] = ['review', 'returned', 'approved', 'publishing', 'missing', 'live'];
+const ORDER: LogoStatus[] = ['review', 'returned', 'approved', 'publishing', 'missing', 'changed', 'live'];
 const rows = teams
   .map((t) => {
     const sub = submissions[t.franchiseId];
@@ -142,6 +142,14 @@ const page = resolveLeaguePath(`/${league.slug}/team-logo`, Astro.locals.hideLea
               <h3>{x.name}</h3>
               {x.sub?.warning && x.status === 'review' && <p>{x.sub.warning.split('. ')[0]}.</p>}
               {x.sub?.note && x.status === 'returned' && <p>You asked: “{x.sub.note}”</p>}
+              {x.status === 'changed' && (
+                <Fragment>
+                  <p>This one was published, then the team's logo was changed another way.</p>
+                  <div class="logo-board__actions">
+                    <button type="button" class="cta cta--ghost" data-logo-act="approve">Use this one again</button>
+                  </div>
+                </Fragment>
+              )}
               {x.status === 'review' && (
                 <Fragment>
                   <label class="logo-board__note">What should change? <small>Only if you send it back</small>

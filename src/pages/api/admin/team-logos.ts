@@ -24,11 +24,12 @@ import { publishBrandingBatch } from '../../../utils/branding-publish';
 import { readMflTeams, writeMflPictures, type PicturesByTeam } from '../../../utils/mfl-team-pictures';
 import { getMFLCookiesFromRequest } from '../../../utils/session';
 import { cleanLogoText } from '../../../utils/team-logo-prompt';
-import { cleanLook, logoPatch, logoStatus, NOTE_MAX, waitingForMfl, type LogoSubmission, type MflPicture } from '../../../utils/team-logo-round';
-import { readLogoDrive, removeLogoSubmission, writeLogoLook, writeLogoSubmissions, writeMflRecord } from '../../../utils/team-logo-store';
+import { cleanLook, isOurs, logoPatch, logoStatus, NOTE_MAX, waitingForMfl, type LogoSubmission, type MflPicture } from '../../../utils/team-logo-round';
+import { readLogoDrive, removeLogoSubmission, updateLogoSubmissions, writeLogoLook, writeMflRecord } from '../../../utils/team-logo-store';
 
 export const prerender = false;
 
+const NEWER = 'This team just sent a newer logo. Reload the page to see it.';
 const UNAVAILABLE = 'That can’t be saved right now. Try again in a few minutes.';
 
 export const POST: APIRoute = async ({ request, url }) => {
@@ -63,13 +64,13 @@ export const POST: APIRoute = async ({ request, url }) => {
         const checked = validateBrandingEdit(logoPatch(sub, team), { leagueSlug: slug, current: team });
         if (!checked.ok) return fail(400, `${String(team.name)}: ${checked.errors.join(' ')}`);
         edits[team.franchiseId] = checked.patch;
-        sent[team.franchiseId] = { ...sub, publishedAt };
+        sent[team.franchiseId] = { ...sub, publishedAt, replaced: String(team.icon ?? '') };
       }
       const count = Object.keys(edits).length;
       if (!count) return fail(400, 'No approved logos are waiting.');
       const failed = await publishBrandingBatch(slug, edits, user?.name ?? 'unknown');
       if (failed) return fail(502, failed);
-      await writeLogoSubmissions(slug, sent);
+      await updateLogoSubmissions(slug, sent);
       return done({ count });
     }
 
@@ -89,13 +90,15 @@ export const POST: APIRoute = async ({ request, url }) => {
           if (!there) continue;
           rows[id] = { icon: art, logo: art };
           // A second logo from us: what to go back to is still MFL's own picture.
-          const was = onMfl[id]?.art === there.icon ? onMfl[id].was : there;
-          record[id] = { art, was, landed: false };
+          const sent = onMfl[id];
+          record[id] = isOurs(sent, there.icon)
+            ? { art, was: sent.was, landed: false, prior: there.icon }
+            : { art, was: there, landed: false };
         }
       } else {
         for (const [id, sent] of Object.entries(onMfl)) {
           // Someone has changed it on MFL since: theirs stays.
-          if (now.pictures[id]?.icon === sent.art) rows[id] = sent.was;
+          if (isOurs(sent, now.pictures[id]?.icon ?? '')) rows[id] = sent.was;
           else record[id] = null;
         }
       }
@@ -108,7 +111,7 @@ export const POST: APIRoute = async ({ request, url }) => {
       const out = await writeMflPictures(resolved.league, rows, now, cookies);
       await writeMflRecord(
         slug,
-        Object.fromEntries(out.done.map((id) => [id, body.action === 'mfl' ? { ...record[id]!, landed: true } : null])),
+        Object.fromEntries(out.done.map((id) => [id, body.action === 'mfl' ? { ...record[id]!, landed: true, prior: undefined } : null])),
       );
       if (out.error) return fail(502, out.done.length ? `${out.done.length} saved on MFL. ${out.error}` : out.error);
       return done({ count: out.done.length });
@@ -117,16 +120,18 @@ export const POST: APIRoute = async ({ request, url }) => {
     const franchiseId = String(body.franchiseId ?? '');
     const sub = submissions[franchiseId];
     if (!sub) return fail(404, 'That team has no logo waiting.');
-    if (sub.icon !== body.icon) return fail(409, 'This team just sent a newer logo. Reload the page to see it.');
+    if (sub.icon !== body.icon) return fail(409, NEWER);
 
     if (body.action === 'remove') return (await removeLogoSubmission(slug, franchiseId)) ? done() : fail(503, UNAVAILABLE);
     if (body.action !== 'approve' && body.action !== 'return') return fail(400, 'Unknown action.');
 
-    const { note: _old, publishedAt: _sent, ...rest } = sub;
+    const { note: _old, publishedAt: _sent, replaced: _was, ...rest } = sub;
     const note = cleanLogoText(body.note, NOTE_MAX);
     const next: LogoSubmission =
       body.action === 'approve' ? { ...rest, status: 'approved' } : { ...rest, status: 'returned', ...(note ? { note } : {}) };
-    return (await writeLogoSubmissions(slug, { [franchiseId]: next })) ? done() : fail(503, UNAVAILABLE);
+    const changed = await updateLogoSubmissions(slug, { [franchiseId]: next });
+    if (!changed) return fail(503, UNAVAILABLE);
+    return changed.length ? done() : fail(409, NEWER);
   } catch (err) {
     console.error('[team-logos] failed:', err instanceof Error ? err.message : err);
     return fail(503, UNAVAILABLE);

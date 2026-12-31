@@ -21,7 +21,7 @@ import { canAdministerLeague } from '../../../utils/league-admin';
 import { json, JSON_HEADERS_NO_STORE } from '../../../utils/api-response';
 import { getLeagueTeamConfigs } from '../../../utils/league-team-brands';
 import { checkRateLimit } from '../../../utils/rate-limit';
-import { looksLikeImage } from '../../../utils/logo-trace';
+import { declaredSize, looksLikeImage } from '../../../utils/logo-trace';
 import { canSend, checkLogo, ICON_SIDE, MASTER_SIDE, type Pixels } from '../../../utils/logo-check';
 import { readLogoDrive, writeLogoSubmissions } from '../../../utils/team-logo-store';
 import type { LogoSubmission } from '../../../utils/team-logo-round';
@@ -43,6 +43,9 @@ async function readPicture(data: unknown, maxSide: number): Promise<Picture | nu
   if (typeof data !== 'string' || !data) return null;
   const bytes = Buffer.from(data, 'base64');
   if (!looksLikeImage(bytes)) return null;
+  // Checked before decoding: a tiny file can declare a picture big enough to run the server out of memory.
+  const size = declaredSize(bytes);
+  if (!size || size.width > maxSide || size.height > maxSide) return null;
   const { readImage } = await import('@neplex/vectorizer');
   const image = await readImage(bytes).catch(() => null);
   if (!image || image.width > maxSide || image.height > maxSide) return null;

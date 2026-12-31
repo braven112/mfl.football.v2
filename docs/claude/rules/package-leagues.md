@@ -199,7 +199,9 @@ commit, or every published logo turns `main` red
 "Put on MFL" writes `import?TYPE=franchises` with the caller's own MFL cookie
 (`src/utils/mfl-team-pictures.ts`). `OVERLAY=1` always, or MFL erases every
 name. One team goes first and is read back before the rest, because MFL answers
-OK to fields it ignores. Live logos only, or the branding sync copies MFL's
+OK to fields it ignores; one other team is tried if that one doesn't stick.
+MFL's own pictures are kept until undo, so a record may only take `was` from
+MFL when the picture there isn't ours (`isOurs`). Live logos only, or the branding sync copies MFL's
 picture over a site icon that isn't published yet.
 
 ## Review every launch and features PR with `/launch-check`

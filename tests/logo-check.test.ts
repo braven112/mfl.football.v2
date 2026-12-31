@@ -94,6 +94,12 @@ describe('the checks', () => {
     const picture = draw(ICON_SIDE, (x, y) => (Math.min(x, y) > 75 && Math.max(x, y) < 437 ? [x & 255, y & 255, 90, 255] : CLEAR));
     expect(clearEdgeShare(picture)).toBe(1);
     expect(fillsItsBox(picture)).toBe(true);
+    // A solid badge with rounded corners covers as much of its box, and is a finished logo.
+    const badge = draw(300, (x, y) => {
+      const dx = Math.max(30 - x, x - 269, 0), dy = Math.max(30 - y, y - 269, 0);
+      return Math.hypot(dx, dy) <= 30 ? WHITE : CLEAR;
+    });
+    expect(fillsItsBox(badge)).toBe(false);
     expect(status(check(picture), 'background')).toBe('fail');
   });
 
