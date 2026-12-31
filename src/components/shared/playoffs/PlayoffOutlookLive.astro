@@ -6,7 +6,7 @@
  *
  * Any page may render it once — the bracket page, the homepage playoff cards.
  * It carries the spec as JSON; the nodes it updates are found by their
- * `data-wp-key` / `data-win-team` / `data-odds-*` hooks, wherever they are.
+ * `data-wp-key` / `data-win-team` / `data-proj-team` / `data-odds-*` hooks, wherever they are.
  */
 import type { OutlookSpec } from '../../../utils/playoff-outlook';
 
@@ -29,7 +29,7 @@ const { spec, leagueId, year } = Astro.props;
 )}
 
 <script>
-  import { computeOutlook, formatOdds, formatPair, winByTeam, type LiveTeamRead, type OutlookSpec } from '../../../utils/playoff-outlook';
+  import { computeOutlook, formatOdds, formatPair, projByTeam, winByTeam, type LiveTeamRead, type OutlookSpec } from '../../../utils/playoff-outlook';
 
   const POLL_MS = 60_000;
   let timer: ReturnType<typeof setInterval> | null = null;
@@ -93,6 +93,11 @@ const { spec, leagueId, year } = Astro.props;
       if (!data?.ok || !data.teams) return false;
       const teams = data.teams as Record<string, LiveTeamRead>;
       paint(spec, computeOutlook(spec, teams));
+      const proj = projByTeam(teams);
+      document.querySelectorAll<HTMLElement>('[data-proj-team]').forEach((node) => {
+        const p = proj[node.dataset.projTeam ?? ''];
+        if (p !== undefined) node.textContent = p.toFixed(1);
+      });
       // Keep polling only while a game is actually being played.
       return Object.values(teams).some((t) => t.live > 0 && t.remaining > 0);
     } catch {

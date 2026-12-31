@@ -320,6 +320,16 @@ export function winByTeam(spec: OutlookSpec, outlook: Outlook): Record<string, n
   return win;
 }
 
+/**
+ * Franchise id → projected final this week, the live matchup page's "Proj"
+ * (live points + projection still to come). Only teams MFL has projections for.
+ */
+export function projByTeam(live: Record<string, LiveTeamRead> | null): Record<string, number> {
+  return Object.fromEntries(
+    Object.entries(live ?? {}).filter(([, t]) => t.projected > 0).map(([id, t]) => [id, t.live + t.remaining]),
+  );
+}
+
 /** "62%", with the ends held off 0 and 100 while anything is left to play. */
 export function formatOdds(p: number): string {
   if (p >= 1) return '100%';

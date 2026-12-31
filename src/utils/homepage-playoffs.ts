@@ -10,7 +10,7 @@
  * that the bracket's seeds are projections, which belong on the Playoffs page
  * (and the Playoff Odds page), not the homepage.
  */
-import { buildOutlookSpec, computeOutlook, roundName, winByTeam, type Outlook, type OutlookSpec } from './playoff-outlook';
+import { buildOutlookSpec, computeOutlook, roundName, projByTeam, winByTeam, type Outlook, type OutlookSpec } from './playoff-outlook';
 import { readOutlookLive } from './playoff-live-read';
 import type { BracketView, MatchupView } from './playoff-bracket-views';
 import { loadTheLeagueSeasonBrackets } from './theleague-playoff-brackets';
@@ -42,6 +42,8 @@ export interface HomepagePlayoffGame {
 export interface PlayoffHeroOdds {
   /** Franchise id → chance to win THIS week's game (current-week games only). */
   win: Record<string, number>;
+  /** Franchise id → projected final, Live Scoring's number; empty when MFL could not be read. */
+  proj: Record<string, number>;
   /** The title race: the bracket's name and the teams still alive, best first. */
   title: { bracketId: string; name: string; rows: Array<{ id: string; name: string; icon?: string; p: number }> } | null;
   /** Title bracket seed → franchise id, for a hero whose own bracket feed still says "Seed N". */
@@ -127,7 +129,8 @@ export async function homepagePlayoffsFrom(args: {
   const firstWeek = Math.min(...views.flatMap((b) => b.rounds.map((r) => r.week)).filter(Boolean));
   if (!force && !lastRegularWeekPlayed(weeklyResultsFeed, firstWeek)) return null;
 
-  const initial = computeOutlook(spec, await readOutlookLive(league, year, spec.currentWeek));
+  const live = await readOutlookLive(league, year, spec.currentWeek);
+  const initial = computeOutlook(spec, live);
   const titleBracket = views.find((b) => b.id === titleBracketId);
   const odds = initial.titleOdds[titleBracketId];
 
@@ -170,6 +173,7 @@ export async function homepagePlayoffsFrom(args: {
   }
   const heroOdds: PlayoffHeroOdds = {
     win,
+    proj: projByTeam(live),
     seeds,
     title: titleBracket && odds
       ? {
@@ -247,16 +251,19 @@ export async function loadAflHomepagePlayoffs(year: number, myTeamId?: string | 
   const season = await loadAflSeasonBrackets(year);
   if (!season) return null;
   const nit = (getLeagueBySlug('afl-fantasy') as any)?.playoffPreview?.nit;
+  const titleBracketId = season.bracketViews.find((b) => season.bracketKind(b.id) === 'championship')?.id ?? '1';
   return homepagePlayoffsFrom({
     leagueSlug: 'afl-fantasy',
     year,
     views: season.bracketViews,
     weeklyResultsFeed: season.weeklyResultsFeed,
     myTeamId,
-    titleBracketId: season.bracketViews.find((b) => season.bracketKind(b.id) === 'championship')?.id ?? '1',
+    titleBracketId,
     stakesFor: (b) => (season.bracketKind(b.id) === 'nit' && nit ? nitStakesLine(nit) : undefined),
     side: { is: (b) => season.bracketKind(b.id) === 'nit', name: 'The NIT', view: 'toilet' },
-    titlePath: (b) => ['al', 'nl', 'championship'].includes(season.bracketKind(b.id)),
+    // By id, not kind: 'championship' also covers the 3rd/5th place games, and
+    // counting those made title week read as a three-game "Conference Playoffs".
+    titlePath: (b) => b.id === titleBracketId || ['al', 'nl'].includes(season.bracketKind(b.id)),
     force,
   });
 }

@@ -7,6 +7,7 @@ import {
   roundName,
   seasonStrength,
   seasonWinProbability,
+  projByTeam,
   winByTeam,
   type OutlookSpec,
 } from '../src/utils/playoff-outlook';
@@ -103,6 +104,14 @@ describe('playoff outlook', () => {
     }
     const o = computeOutlook(final, live, 50);
     expect([formatOdds(o.titleOdds['1'].N), formatOdds(o.titleOdds['1'].S)]).toEqual(['59%', '41%']);
+  });
+
+  it('projected finals are live points plus what is left, and skip teams without projections', () => {
+    expect(projByTeam({
+      N: { live: 20, remaining: 100.5, projected: 142.06 },
+      X: { live: 0, remaining: 0, projected: 0 },
+    })).toEqual({ N: 120.5 });
+    expect(projByTeam(null)).toEqual({});
   });
 
   it('season strength reads only regular-season weeks', () => {

@@ -719,9 +719,22 @@ html.dark .pch {
   border-top: 1px solid var(--pch-table-border);
   border-radius: 0 0 14px 14px;
   background: var(--pch-table-bg);
-  gap: 2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem 1.5rem;
   position: relative;
   z-index: 1;
+}
+.pch .prh-mstat__col {
+  justify-content: center;
+}
+/* A phone has no room for the medium name: the short one, never an ellipsis. */
+.pch__team-short {
+  display: none;
+}
+/* An odd row out (the seeds) sits on top, centered. */
+.pch .prh-mstat__col:first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
 }
 .pch .prh-mstat__col b {
   color: var(--pch-table-num);
@@ -763,8 +776,15 @@ html.dark .pch {
     gap: 0.9rem;
     flex-wrap: wrap;
   }
+  .pch__team-full {
+    display: none;
+  }
+  .pch__team-short {
+    display: inline;
+  }
   .pch .prh-mstat {
-    gap: 1rem;
+    display: flex;
+    gap: 0.35rem 1rem;
   }
 }
 
