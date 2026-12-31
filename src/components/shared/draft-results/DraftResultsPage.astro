@@ -437,7 +437,7 @@ const archiveStart = league.playerArchiveStartYear ?? null;
     }
 
     /* One card per pick instead of a sideways-scrolling table: the pick with
-       its team below it on the left, the player on the right. */
+       its team's logo below it on the left, the player on the right. */
     .dr__table,
     .dr__table tbody,
     .dr__caption {
@@ -449,11 +449,11 @@ const archiveStart = league.playerArchiveStartYear ?? null;
     }
     .dr__table tbody tr {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      grid-template-columns: 2.75rem minmax(0, 1fr);
       grid-template-areas:
         'pick player'
         'team player'
-        'via player';
+        '. via';
       align-items: center;
       column-gap: 0.75rem;
       row-gap: 0.25rem;
@@ -477,7 +477,7 @@ const archiveStart = league.playerArchiveStartYear ?? null;
       grid-area: player;
       min-width: 0;
     }
-    /* Half a phone is too narrow for a long name: wrap it, never cut it. */
+    /* A long name wraps, it is never cut. */
     .dr__player-cell :global(.player-cell__name) {
       white-space: normal;
       overflow: visible;
@@ -486,13 +486,22 @@ const archiveStart = league.playerArchiveStartYear ?? null;
       grid-area: team;
       min-width: 0;
     }
-    .dr__team-name {
-      white-space: normal;
-      font-size: var(--font-size-sm);
-      line-height: 1.25;
+    .dr__pick,
+    .dr__team {
+      justify-content: center;
+      text-align: center;
     }
-    .dr__via {
+    /* The logo stands for the team here; screen readers still get the name. */
+    .dr__team-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .dr__table td.dr__via {
       grid-area: via;
+      color: var(--dres-ink-muted);
     }
     .dr__via::before {
       content: 'Via ';
