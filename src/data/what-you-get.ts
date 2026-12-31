@@ -86,6 +86,56 @@ export const PAGE_TOURS: SitePageTour[] = [
 		link: 'Open live scoring',
 	},
 	{
+		id: 'standings',
+		file: 'standings',
+		seconds: 33,
+		eyebrow: 'Standings',
+		title: 'Who’s in, who’s out, who’s lucky.',
+		body: 'Division, playoff and all-play standings on one page, with your league’s own tiebreakers already applied. Playoff odds update every week as the race tightens.',
+		points: ['Every team’s odds to make the playoffs or earn a bye', 'A luck score, from each team’s record against everybody', 'Every past season, back to your first year'],
+		transcript:
+			'Who’s in? Who’s out? And who’s just lucky? Your standings should answer all three. See your divisions. See the playoff picture, with your league’s own tiebreakers already applied. See every team’s odds to make it, and to earn a bye. Then check all-play: your record if you played everybody, every week. That’s where the excuses end. Want to settle an old argument? Go back and pull up a past season. So, who’s the luckiest team in your league?',
+		path: '/standings',
+		link: 'See the standings',
+	},
+	{
+		id: 'set-lineup',
+		file: 'set-lineup',
+		seconds: 42,
+		eyebrow: 'Set lineup',
+		title: 'A full lineup in one tap.',
+		body: 'Owners see projections and matchups beside every player, fill the best lineup with one tap, and save it straight to your league. Auto-sub covers the starter who gets ruled out late.',
+		points: ['One tap fills the best projected lineup', 'Shake the phone to undo a change', 'Pick a backup for each starter, and he goes in if yours is out'],
+		transcript:
+			'How long does it take to set your lineup? It should take one tap. Here’s your team, with projections and matchups right next to every player. Tap Set Optimal, and the best projected lineup fills itself in. Like your own gut better? Tap a player, and see everyone who can take that spot. Change your mind? Shake your phone to undo it. Then save, and it goes straight to your league. And if a starter gets ruled out while you’re asleep? That’s auto-sub. You pick a backup for each starter. If your guy is out, your backup goes in, and you get a message on your phone. No empty spots. No Sunday morning panic. What would your owners do with fewer excuses?',
+	},
+	{
+		id: 'free-agents',
+		file: 'free-agents',
+		seconds: 30,
+		eyebrow: 'Free agents',
+		title: 'Find him before they do.',
+		body: 'Search, filter and sort every player, watch the ones you like, and put in a claim without leaving the page.',
+		points: ['Filter by position, age, experience and more', 'A watch list that keeps up with each player’s news', 'Bid and choose who to drop on one form'],
+		transcript:
+			'The player who wins your league might be sitting on waivers right now. Can you find him? Search every player. Filter by position, age, or experience. Sort by what matters to you. Not ready to make a move? Add him to your watch list, and keep an eye on his news. Ready? Put in your bid, pick who you’d drop, and you’re done. You never leave the page. So who’s going to find him first, you or the team you play this week?',
+		path: '/players',
+		link: 'See the free agents',
+	},
+	{
+		id: 'trade-builder',
+		file: 'trade-builder',
+		seconds: 32,
+		eyebrow: 'Trade builder',
+		title: 'Get the trade done.',
+		body: 'Start from the trade block, add players and picks, and see what the deal does to both teams before anyone says yes.',
+		points: ['Every player on the block, from every team', 'Value, roster and salary cap for both sides', 'Send, accept, reject or counter on the site'],
+		transcript:
+			'Most trades die in a group text. Here’s how to get one done. Start with the trade block, and see who’s available. Pick the players and picks you want. Pick what you’d give up. Now you can see both sides: the value, the roster, and the salary cap, before anybody says yes. Look good? Send the offer. They can accept it, reject it, or counter. No spreadsheet. No guessing. What trade would you make today, if it were this easy?',
+		path: '/front-office/trade-builder',
+		link: 'Open the trade builder',
+	},
+	{
 		id: 'salary-cap',
 		file: 'salary-cap',
 		seconds: 60,
@@ -141,10 +191,6 @@ export const PAGE_TOURS: SitePageTour[] = [
 
 /** The rest of the site, in words, most visited first. No path means the page needs a sign-in. */
 export const MORE_PAGES: Array<{ title: string; body: string; path?: string; link?: string }> = [
-	{ title: 'Rosters', body: 'Every team’s roster on one page, with contracts and the salary cap for leagues that use them.', path: '/rosters', link: 'See the rosters' },
-	{ title: 'Standings', body: 'Division, playoff and all-play standings, with your league’s own tiebreakers applied.', path: '/standings', link: 'See the standings' },
-	{ title: 'Free agents', body: 'Search and sort every player, see who owns them, and find the free agents worth a claim.', path: '/players', link: 'See the players' },
-	{ title: 'Lineups and trades', body: 'Owners set lineups and build trades on the site. Every move goes straight to your league.' },
 	{ title: 'Ask Roger', body: 'Owners ask a rules question in plain English and get the answer from your league’s constitution.', path: '/rules-chat', link: 'Ask a rules question' },
 	{ title: 'League calendar', body: 'Every deadline in one place, so nobody misses the trade deadline or the draft.', path: '/calendar', link: 'See the calendar' },
 ];
