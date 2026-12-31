@@ -16,16 +16,17 @@ import {
   DEFAULT_LOOK, DIRECTION_MAX, inviteText, logoStatus, NOTE_MAX, reminderText, STATUS_LABELS,
   type LogoStatus,
 } from '../../../utils/team-logo-round';
-import { readLogoDrive } from '../../../utils/team-logo-store';
+import type { LogoDrive } from '../../../utils/team-logo-store';
 import TeamLogo from '../TeamLogo.astro';
 
 interface Props {
   leagueSlug: CanonicalLeagueSlug;
   teams: Array<Record<string, unknown> & { franchiseId: string; name: string }>;
+  /** Null when storage could not be read. */
+  drive: LogoDrive | null;
 }
-const { leagueSlug, teams } = Astro.props;
+const { leagueSlug, teams, drive } = Astro.props;
 const league = getLeagueBySlug(leagueSlug)!;
-const drive = await readLogoDrive(league.slug).catch(() => null);
 const { look, started, submissions } = drive ?? { look: DEFAULT_LOOK, started: false, submissions: {} };
 
 const ORDER: LogoStatus[] = ['review', 'returned', 'approved', 'publishing', 'missing', 'live'];

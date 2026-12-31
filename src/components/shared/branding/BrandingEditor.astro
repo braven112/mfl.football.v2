@@ -14,6 +14,7 @@ import { getLeagueBySlug, type CanonicalLeagueSlug } from '../../../config/leagu
 import { BRANDING_LIMITS, EDITABLE_FIELDS } from '../../../utils/branding-edit.mjs';
 import TeamInfoKit from './TeamInfoKit.astro';
 import TeamLogoBoard from '../team-logos/TeamLogoBoard.astro';
+import { readLogoDrive } from '../../../utils/team-logo-store';
 import { resolveLeaguePath } from '../../../utils/nav-utils';
 import PersonaEditor from '../../schefter/PersonaEditor.astro';
 
@@ -50,7 +51,7 @@ const groups = [
     <p><a class="cta-link" href={resolveLeaguePath(`/${league.slug}/admin/champions`, Astro.locals.hideLeaguePrefix ?? false)}>Name each season's champions →</a></p>
   </header>
 
-  <TeamLogoBoard leagueSlug={leagueSlug} teams={teams} />
+  <TeamLogoBoard leagueSlug={leagueSlug} teams={teams} drive={await readLogoDrive(league.slug).catch(() => null)} />
 
   <TeamInfoKit leagueSlug={leagueSlug} />
 

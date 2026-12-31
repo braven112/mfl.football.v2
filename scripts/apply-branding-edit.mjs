@@ -36,14 +36,20 @@ const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
  */
 function dropOldOutlines(root, league, before, after) {
   const file = path.join(root, 'src/data/crest-dark-stroke-manifest.json');
-  if (!fs.existsSync(file)) return;
+  let text;
+  try {
+    text = fs.readFileSync(file, 'utf8');
+  } catch (err) {
+    if (err.code === 'ENOENT') return;
+    throw err;
+  }
   const was = new Map(before.teams.map((t) => [t.franchiseId, t]));
   const changed = new Set(
     after.teams
       .filter((t) => t.icon !== was.get(t.franchiseId)?.icon || t.iconDark !== was.get(t.franchiseId)?.iconDark)
       .map((t) => t.franchiseId),
   );
-  const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const manifest = JSON.parse(text);
   const needsStroke = manifest.needsStroke.filter((e) => e.league !== league.navSlug || !changed.has(e.franchiseId));
   if (needsStroke.length === manifest.needsStroke.length) return;
   fs.writeFileSync(file, `${JSON.stringify({ ...manifest, needsStroke }, null, 2)}\n`);
