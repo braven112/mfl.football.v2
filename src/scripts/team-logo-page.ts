@@ -182,7 +182,7 @@ export function initTeamLogoPage() {
       img.src = src;
       el.replaceWith(img);
     });
-    $('[data-logo-showing]').textContent = 'This is your new logo. Only you can see it until you send it.';
+    $('[data-logo-showing]').textContent = 'This is your new logo. Only you can see it until you confirm it.';
     dressFrame();
   }
 
@@ -248,7 +248,7 @@ export function initTeamLogoPage() {
   sendBtn.addEventListener('click', async () => {
     if (!logo) return;
     sendBtn.disabled = true;
-    say(sent, 'Sending…');
+    say(sent, 'Saving…');
     try {
       const [icon, master, iconDark] = await Promise.all([
         toBase64(logo.icon),
@@ -263,7 +263,7 @@ export function initTeamLogoPage() {
       });
       const out = await res.json().catch(() => ({}));
       if (res.ok && out.ok) {
-        say(sent, out.status === 'approved' ? 'Saved and approved. Publish it from Team Branding.' : 'Sent. Your commissioner will take a look.', 'ok');
+        say(sent, out.status === 'approved' ? 'Saved and approved. Publish it from Team Branding.' : 'Logo confirmed. Your commissioner takes a look before it goes live.', 'ok');
         return;
       }
       say(sent, out.error ?? 'Your logo didn’t go through. Try again.', 'bad');

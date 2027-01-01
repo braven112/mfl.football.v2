@@ -32,7 +32,7 @@ import { readLogoDrive, removeLogoSubmission, updateLogoSubmissions, writeLogoLo
 
 export const prerender = false;
 
-const NEWER = 'This team just sent a newer logo. Reload the page to see it.';
+const NEWER = 'This team just confirmed a newer logo. Reload the page to see it.';
 const UNAVAILABLE = 'That can’t be saved right now. Try again in a few minutes.';
 
 export const POST: APIRoute = async ({ request, url }) => {

@@ -534,7 +534,7 @@ export function checkLogo(files: LogoFiles, ground: LogoGround, fixes: LogoFixes
       ? { id: 'small', label: 'Reads when tiny', status: 'pass', detail: 'The shapes hold up in a phone’s standings row.' }
       : {
           id: 'small', label: 'Reads when tiny', status: 'warn',
-          detail: 'There is a lot of fine detail that turns to mud in a phone’s standings row. You can send it, but a simpler version will look better.',
+          detail: 'There is a lot of fine detail that turns to mud in a phone’s standings row. You can use it, but a simpler version will look better.',
           ask: 'Simplify the logo: fewer, bigger shapes, thicker outlines, and no fine lines, texture or shading. It must read clearly at 28 pixels wide.',
         },
   );

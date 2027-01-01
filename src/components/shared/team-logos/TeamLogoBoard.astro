@@ -63,7 +63,7 @@ const forTeam = (id: string) => `${page}${query ? '&' : '?'}team=${id}`;
     </p>
   )}
   <p class="logo-board__lede" hidden={!!holiday}>
-    Set one look for the league and share one link. Each owner makes their own logo in their own AI tool, and our page checks its size, background and visibility before they can send it. You approve the ones you like.
+    Set one look for the league and share one link. Each owner makes their own logo in their own AI tool, and our page checks its size, background and visibility before they can confirm it. You approve the ones you like.
   </p>
 
   {!drive ? (
@@ -104,7 +104,7 @@ const forTeam = (id: string) => `${page}${query ? '&' : '?'}team=${id}`;
       </div>
 
       <div class="logo-board__count">
-        <strong>{inHand} of {rows.length}</strong> teams have sent a logo
+        <strong>{inHand} of {rows.length}</strong> teams have confirmed a logo
         <progress max={rows.length} value={inHand} aria-hidden="true"></progress>
       </div>
       {approved > 0 && (
