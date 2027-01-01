@@ -7,8 +7,10 @@
  * video, so the transcript is what a screen reader or a search engine reads:
  * re-record a clip and this text changes with it.
  *
- * The League is the example, plus the pages built for Archie’s, never the AFL (Brandon, 2026-12-08 and 2026-12-30). `path`
- * is the page's path inside that league, resolved per host by the page.
+ * The League is the live example. The format video also shows the AFL's keeper
+ * and promotion pages, and no prospect is ever named or shown as a customer
+ * (Brandon, 2026-12-31). `path` is the page's path inside The League, resolved
+ * per host by the page.
  */
 import { dollars, STEP_DOWN_PRICE_YEAR } from './pricing';
 
@@ -53,13 +55,13 @@ export const PAGE_TOURS: SitePageTour[] = [
 	{
 		id: 'custom-pages',
 		file: 'custom-pages',
-		seconds: 55,
-		eyebrow: 'Built for your league',
-		title: 'Your rules get their own pages.',
-		body: 'The League has 16 teams, contracts and a salary cap. Archie’s has 99 teams, nine divisions and a playoff race with no bracket. Each one got pages made for the way it plays.',
-		points: ['Standings and seeding that follow your rules', 'A playoff page that fits your format, bracket or not', 'No rule is too strange to ask about'],
+		seconds: 65,
+		eyebrow: 'Built for your format',
+		title: 'Any format. Any rule.',
+		body: 'Salary cap, keeper, dynasty, redraft, or a format your league made up. We do our best work on the rules MyFantasyLeague doesn’t support on its own. Explain the rule once, and your site follows it all season.',
+		points: ['Salary caps, contracts and keepers', 'Promotion and relegation, side competitions and your own tiebreakers', 'Big leagues with many divisions, and playoffs with no bracket'],
 		transcript:
-			'Your league isn’t like anybody else’s. So why should your site be? This is The League. 16 teams, contracts, a salary cap, and prizes to pay out. So that’s what we built. Now meet Archie’s. 99 teams. Nine divisions. A completely different league, so it got completely different pages. This is their playoff race. Nine division winners, nine runners-up, and twelve wild cards, seeded their way. And the playoffs? 30 teams. Three weeks. One combined score. Nobody gets knocked out. A bracket makes no sense for that, so we built a live race instead. You don’t squeeze your league into our site. We build the site around your league. So bring us your rules. Even the weird ones. Especially the weird ones. What does your league do that nobody else does?',
+			'However your league plays, your site plays it that way too. Salary cap league? You get contracts, extensions, and cap space for every team. Keeper league? Your owners move the players they’re keeping above the line. Everybody else goes back in the draft. Promotion and relegation? Your standings show who’s moving up, who’s moving down, and who’s fighting to stay. Almost a hundred teams? Nine divisions, with division winners, runners-up, and wild cards, all seeded your way. No bracket? Thirty teams, three weeks, one combined score, in one live race. And here’s where we do our best work. The rules MyFantasyLeague doesn’t support on its own. Your tiebreakers. Your playoff format. Your side competition. Explain the rule to us once, and your site follows it all season. Redraft, keeper, dynasty, or a format you made up yourselves. Bring us your rules, even the weird ones. Especially the weird ones. So, which rule makes your league yours?',
 	},
 	{
 		id: 'homepage',
