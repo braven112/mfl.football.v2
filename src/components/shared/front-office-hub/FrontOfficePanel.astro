@@ -67,6 +67,7 @@ const {
   playersByCollege,
   contracts,
   canAct,
+  untaggableIds,
   veteranExtensions,
   keepers,
 } = Astro.props;
@@ -178,6 +179,7 @@ const clientConfig = {
             season={contracts.extensionSeason}
             franchiseId={selectedTeamId}
             showActions={canAct}
+            untaggableIds={untaggableIds}
           />
         </ChartCard>
       </div>

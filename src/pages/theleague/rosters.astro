@@ -1149,7 +1149,7 @@ const frozenSalaryAverages = salaryAveragesBySeason[extensionSeason] as {
   teamOptionSalaries?: Record<string, number>;
 } | undefined;
 
-const { eligibilityByTeam } = resolveEligibility({
+const { eligibilityByTeam, lateSeasonDropIds } = resolveEligibility({
   eligibilityYear,
   isCurrentLeagueYear: eligIsCurrentLeagueYear,
   staticTransactions: eligStaticTransactions,
@@ -1692,6 +1692,7 @@ const serializedConfig = JSON.stringify({
   trendWeeks,
   hideLeaguePrefix: Astro.locals.hideLeaguePrefix ?? false,
   eligibilityByTeam,
+  lateSeasonDropIds,
   declarationsByPlayer,
   // Registry-sourced defaults for client-side fallbacks (never hardcode
   // these client-side — see CLAUDE.md League registry section).
@@ -2526,7 +2527,7 @@ const frontOfficeCrumb = frontOfficeCurrent === 'league-planner' ? 'League Plann
           <h2 class="planner-section__title">Extensions</h2>
           <div class="chart-grid">
             <ChartCard title={`Franchise Tag Options (${currentLeagueYear + 1})`} subtitle="Potential franchise tag candidates">
-              <FranchiseOptions players={initialAllPlayers} salaryAverages={salaryAveragesBySeason} season={extensionSeason} franchiseId={defaultTeamId} embedPlayers={false} />
+              <FranchiseOptions untaggableIds={lateSeasonDropIds} players={initialAllPlayers} salaryAverages={salaryAveragesBySeason} season={extensionSeason} franchiseId={defaultTeamId} embedPlayers={false} />
             </ChartCard>
             <ChartCard title="Veteran Extension Candidates" subtitle="Potential contract extension candidates">
               <VeteranExtensionCandidates players={initialAllPlayers} salaryAverages={salaryAveragesBySeason} season={extensionSeason} franchiseId={defaultTeamId} embedPlayers={false} />
@@ -6844,6 +6845,7 @@ const frontOfficeCrumb = frontOfficeCurrent === 'league-planner' ? 'League Plann
           contractInfo,
           isRookieContract,
           displayTag: rawPlayer.displayTag,
+          lateSeasonDrop: (config.lateSeasonDropIds ?? []).includes(String(playerId)),
           declareType: allowDeclare ? playerElig.type : null,
           declareYearOptions: allowDeclare ? (playerElig.yearOptions || null) : null,
           deadlineTimestamp: allowDeclare ? playerElig.deadlineTimestamp : undefined,

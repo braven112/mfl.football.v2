@@ -24,6 +24,7 @@
  * that decides what it is fed.
  */
 import { getTeamEligibility } from '../contract-eligibility';
+import { lateSeasonDropIds } from '../late-season-drop.mjs';
 import { mergeTransactionRows } from '../mfl-transactions-cache';
 import type { RosterPlayer, MFLPlayerInfo } from '../../types/contract-eligibility';
 
@@ -72,6 +73,8 @@ export interface EligibilityResult {
   franchises: EligibilityFranchise[];
   /** True when the Redis snapshot supplied the rosters rather than the feed. */
   usedLiveRosters: boolean;
+  /** Players the late-season drop rule bars from a tag (late-season-drop.mjs). */
+  lateSeasonDropIds: string[];
 }
 
 /** MFL gives one player as an object and many as an array. */
@@ -176,5 +179,10 @@ export function resolveEligibility({
     }
   }
 
-  return { eligibilityByTeam, franchises, usedLiveRosters };
+  return {
+    eligibilityByTeam,
+    franchises,
+    usedLiveRosters,
+    lateSeasonDropIds: [...lateSeasonDropIds(rawTransactions, eligibilityYear)],
+  };
 }

@@ -1,3 +1,11 @@
+## 2026-12-31 - The Late-Season Drop Rule Is Read From Transactions, And Enforced In The Declare Endpoint
+
+**Context:** A.J. Brown was dropped the Monday night of Week 14, picked up in Week 17, and the site offered a five-year contract.
+
+**Insight:** MFL carries no flag for [this rule](https://www.theleague.us/rules#in-season-free-agent-blind-bidding-process), so `src/utils/late-season-drop.mjs` derives it from the league year's transactions. It follows the player, not the team. The drop can be weeks older than the pickup, so the three-day live cache alone cannot answer it; `late-season-drop-server.ts` merges the synced feed and says when either source was unreadable.
+
+**Recommendation:** Put any new contract rule in `/api/contracts/declare` as well as the UI. `apply-pending-contracts.mjs` writes whatever was declared to MFL with no commissioner review. Guard: `tests/late-season-drop.test.ts`.
+
 ## 2026-03-08 - Team Options Follow Contract State, Not The Generic Submission Window
 
 **Context:** The roster page and declaration API both need to support first-round team option planning without blocking owners until a narrow offseason-only window.

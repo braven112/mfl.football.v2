@@ -151,8 +151,9 @@ export function leagueMoves(declarations, leagueId) {
  *
  * @param {any} rostersFeed MFL `rosters` export
  * @param {Map<string, {name: string, position?: string}>} players
+ * @param {ReadonlySet<string>} [lateDropIds] untaggable (src/utils/late-season-drop.mjs)
  */
-export function tagCandidates(rostersFeed, players) {
+export function tagCandidates(rostersFeed, players, lateDropIds = new Set()) {
   const franchises = rostersFeed?.rosters?.franchise ?? [];
   const list = Array.isArray(franchises) ? franchises : [franchises];
   const out = [];
@@ -161,6 +162,7 @@ export function tagCandidates(rostersFeed, players) {
     for (const r of rows) {
       if (String(r.status ?? '').toUpperCase().startsWith('TAXI')) continue;
       if (Number(r.contractYear) !== 1) continue;
+      if (lateDropIds.has(String(r.id))) continue;
       const info = String(r.contractInfo ?? '').trim().toUpperCase();
       if (info === 'F' || info === 'RC' || info === 'TO') continue;
       const p = players.get(String(r.id));
