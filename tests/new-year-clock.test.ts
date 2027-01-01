@@ -81,6 +81,6 @@ describe('files that address MFL never take the year from the calendar', () => {
     'scripts/schefter-scan.mjs',
   ])('%s', (file) => {
     const code = readFileSync(file, 'utf8').replace(/^\s*(\/\/|\*).*$/gm, '');
-    expect(code).not.toMatch(/=\s*(config\.year \|\| |year \?\? )?new Date\(\)\.getFullYear\(\)/);
+    expect(code).not.toMatch(/=\s*[^;\n]*new Date\(\)\.getFullYear\(\)/);
   });
 });

@@ -34,8 +34,8 @@
 
 import { getRedisConfig, redisCommand } from './lib/redis.mjs';
 import { mflFetch, loginToMFL } from './lib/mfl-api.mjs';
-import { leagueYearFor } from './lib/schefter-league-year.mjs';
-import { DEFAULT_LEAGUE_ID, defaultMflWriteHost, getLeagueById } from '../src/config/leagues-data.mjs';
+import { getCurrentYears } from './lib/league-years.mjs';
+import { DEFAULT_LEAGUE_ID, defaultMflWriteHost } from '../src/config/leagues-data.mjs';
 import { isFranchiseTagWritable } from '../src/utils/franchise-tag-window.mjs';
 
 const REDIS_KEY = 'contract-declarations';
@@ -63,7 +63,8 @@ async function saveDeclaration(redis, declaration) {
 // ── MFL write (mflFetch + loginToMFL now shared — see scripts/lib/mfl-api.mjs) ──
 
 async function writeContractToMFL({ leagueId, cookies, declaration }) {
-  const year = leagueYearFor(getLeagueById(leagueId));
+  // Flips Feb 14 at 8:45 PM PT, the same minute the site's contract writer does.
+  const { currentLeagueYear: year } = getCurrentYears();
   const url = `${MFL_WRITE_HOST}/${year}/import?TYPE=salaries&L=${leagueId}&APPEND=1`;
   const salary = String(declaration.requestedSalary ?? declaration.currentSalary);
   const contractYear = String(declaration.requestedYears);
