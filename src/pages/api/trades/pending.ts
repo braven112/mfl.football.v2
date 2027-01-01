@@ -13,8 +13,8 @@ import { fetchPendingTradeRows, resolveTradeProposer } from '../../../utils/mfl-
 import { parseAssets } from '../../../utils/trade-asset-parsing';
 import type { PendingTrade } from '../../../types/trade-builder';
 import { LEAGUES } from '../../../config/leagues';
-import theleagueConfig from '../../../data/theleague.config.json';
-import aflConfig from '../../../../data/afl-fantasy/afl.config.json';
+import { getLeagueTeamConfigs } from '../../../utils/league-team-brands';
+import { formatFabDollars } from '../../../utils/trade-fab';
 import { getPlayerMap } from '../../../utils/player-map';
 import { reportOwnerTrades } from '../../../utils/owner-trade-reports';
 import { JSON_HEADERS_NO_STORE as JSON_HEADERS } from '../../../utils/api-response';
@@ -78,10 +78,7 @@ function resolveAssets(
   }
 
   if (blindBid !== null) {
-    const formatted = blindBid >= 1_000_000
-      ? `$${(blindBid / 1_000_000).toFixed(1)}M`
-      : `$${Math.round(blindBid / 1_000).toLocaleString()}K`;
-    resolved.push({ type: 'bbid', label: `${formatted} BBID` });
+    resolved.push({ type: 'bbid', label: `${formatFabDollars(blindBid)} FAB` });
   }
 
   return resolved;
@@ -102,6 +99,8 @@ function buildTeamMaps(teams: any[]): TeamMaps {
   for (const team of teams) {
     if (team.name && team.franchiseId) {
       teamNameMap.set(team.name.toLowerCase(), team.franchiseId);
+      // MFL's own name for a club can carry an article ours drops ("The Music City Mafia").
+      teamNameMap.set(`the ${team.name.toLowerCase()}`, team.franchiseId);
     }
     if (team.franchiseId) {
       teamLookup.set(team.franchiseId, {
@@ -115,10 +114,9 @@ function buildTeamMaps(teams: any[]): TeamMaps {
   return { teamNameMap, teamLookup };
 }
 
-const TEAM_MAPS_BY_LEAGUE: Record<string, TeamMaps> = {
-  [LEAGUES.theleague.id]: buildTeamMaps((theleagueConfig as any).teams ?? []),
-  [LEAGUES['afl-fantasy'].id]: buildTeamMaps((aflConfig as any).teams ?? []),
-};
+const TEAM_MAPS_BY_LEAGUE: Record<string, TeamMaps> = Object.fromEntries(
+  Object.values(LEAGUES).map((league) => [league.id, buildTeamMaps(getLeagueTeamConfigs(league.slug))]),
+);
 
 /** Exported for tests — resolves the team maps for an MFL league id. */
 export function getTeamMaps(leagueId: string): TeamMaps {
@@ -126,7 +124,8 @@ export function getTeamMaps(leagueId: string): TeamMaps {
 }
 
 /** Parse raw MFL trade array into resolved trade objects */
-function processTrades(
+/** Exported for tests. */
+export function processTrades(
   tradeArray: any[],
   userFranchiseId: string,
   playerMap: Map<string, { name: string; position: string; team: string; espnId: string }>,
@@ -135,8 +134,11 @@ function processTrades(
   return tradeArray.map((t: any) => {
     const offeredBy = resolveTradeProposer(t, userFranchiseId, teamNameMap);
     const offeredTo = (t.offeredto || t.franchise2 || '').padStart(4, '0');
-    const willGiveUp = (t.will_give_up || t.franchise1_gave_up || '').replace(/,\s*$/, '');
-    const willReceive = (t.will_receive || t.franchise2_gave_up || '').replace(/,\s*$/, '');
+    // Always the VIEWER's side. MFL's owner view (`will_give_up`) already is;
+    // its approval-queue shape is the proposer's, so it flips for a recipient.
+    const flip = offeredTo === userFranchiseId;
+    const willGiveUp = (t.will_give_up || (flip ? t.franchise2_gave_up : t.franchise1_gave_up) || '').replace(/,\s*$/, '');
+    const willReceive = (t.will_receive || (flip ? t.franchise1_gave_up : t.franchise2_gave_up) || '').replace(/,\s*$/, '');
 
     const offeredByTeam = teamLookup.get(offeredBy);
     const offeredToTeam = teamLookup.get(offeredTo);

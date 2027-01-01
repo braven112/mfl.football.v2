@@ -77,7 +77,7 @@ export const EXTRAS: Door[] = [
     slug: 'league-domain',
     name: 'Your league’s own address',
     who: 'For any MFL league',
-    body: 'yourleague.mfl.football, or a domain of your own, pointed at your MFL league. When MFL starts a new season, it follows your league for you.',
+    body: 'mfl.football/yourleague, or a domain of your own, pointed at your MFL league. When MFL starts a new season, it follows your league for you.',
     note: 'A small yearly subscription. Leave your email and we’ll tell you when it opens.',
   },
   {

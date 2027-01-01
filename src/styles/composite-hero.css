@@ -45,13 +45,13 @@
   --cmh-crest-opacity: 0.26;
   --cmh-crest-w-mobile: min(70%, 15rem);
   --cmh-crest-opacity-mobile: 0.14;
-  /* Mobile: the model shrinks to a faint watermark and the text reclaims the
-     full width. The What's New card overrides this with `cmh--crop` — see the
+  /* Mobile: the model stands in the corner and the text runs the full width
+     above him. The What's New card overrides this with `cmh--crop` — see the
      mobile block at the foot of this file. */
   --cmh-min-h-mobile: var(--cmh-min-h);
-  --cmh-model-w-mobile: 170px;
+  --cmh-model-w-mobile: 172px;
   --cmh-model-right-mobile: -1.5rem;
-  --cmh-model-opacity-mobile: 0.4;
+  --cmh-model-opacity-mobile: 1;
 
   /* ── Accent tokens. The `blue` family is the default; the modifiers below
         override only what actually differs. Every blue-family value reads a
@@ -700,9 +700,19 @@ html.dark .cmh--red {
     flex-wrap: wrap;
   }
 
-  /* DEFAULT — fade: the cutout drops to a faint watermark behind the copy and
-     the text reclaims the full width. Four of the five spotlight heroes do
-     this; it is the safe treatment for a card whose copy runs long. */
+  /* DEFAULT — corner: the cutout stands in the bottom-right corner at full
+     strength, the copy runs the full width above him, and the footer keeps to
+     his left. (He used to be faded to 40%, which read as a washed-out photo
+     with buttons across his face.) */
+  .cmh--has-model:not(.cmh--crop, .cmh--no-model) :is(.cmh__footer, .cmh__chips--block) {
+    max-width: calc(100% - 7.5rem);
+  }
+
+  /* The count and the button now stack, so there is nothing to divide. */
+  .cmh--has-model:not(.cmh--crop) .cmh__divider {
+    display: none;
+  }
+
   .cmh__model {
     width: var(--cmh-model-w-mobile);
     right: var(--cmh-model-right-mobile);

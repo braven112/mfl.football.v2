@@ -1,0 +1,262 @@
+---
+/**
+ * /what-you-get: the answer to "what does my league actually get?" (Brandon,
+ * 2026-12-30). An overview video, then every main page of a custom site with a
+ * short video and the same thing in words. Words: src/data/what-you-get.ts.
+ *
+ * Shared host only, like /features. On a league apex the middleware rewrites
+ * this path under the league's prefix, where no route claims it.
+ */
+import MarketingShell from '../components/shared/marketing/MarketingShell.astro';
+import TourVideo from '../components/shared/marketing/TourVideo.astro';
+import { crossHostLeagueHref } from '../config/leagues';
+import { siteExampleLeagues } from '../data/league-showcase';
+import { findService } from '../data/mfl-services';
+import { COMMISSIONER_TOOLS, EVERY_YEAR, NOT_RENEWING, OVERVIEW, PAGE_TOURS, RENEWAL } from '../data/what-you-get';
+import { breadcrumbJsonLd, organizationJsonLd } from '../utils/structured-data';
+
+export const prerender = false;
+
+const league = siteExampleLeagues()[0];
+const hrefFromHere = (path: string) => (league ? crossHostLeagueHref(Astro.url.hostname, `/${league.slug}${path}`) : '/');
+const { cta } = findService('league-website');
+
+const jsonLd = [
+	organizationJsonLd(),
+	breadcrumbJsonLd([
+		{ name: 'MFL.football', path: '/' },
+		{ name: 'What you get', path: '/what-you-get' },
+	]),
+];
+---
+
+<MarketingShell
+	title="What your league gets: a video tour of a custom fantasy football site | MFL.football"
+	description="Watch a real league’s custom fantasy football site, page by page: homepage, live scoring, salary cap, AI beat reporter, league history and more."
+	canonicalPath="/what-you-get"
+	jsonLd={jsonLd}
+>
+	<article class="wyg">
+		<header class="sp-hero">
+			<div class="sp-hero__copy">
+				<p class="sp-eyebrow">What you get</p>
+				<h1>What does my league actually get?</h1>
+				<p class="sp-lede">
+					A website of its own, at its own address, running every day of the year. Watch the overview, then see each page on a real
+					league’s site.
+				</p>
+				<nav class="wyg-jump" aria-label="Pages on this tour">
+					{PAGE_TOURS.map((t) => <a href={`#${t.id}`}>{t.eyebrow}</a>)}
+					<a href="#every-year">What the yearly fee covers</a>
+				</nav>
+			</div>
+			<div class="wyg-media">
+				<TourVideo video={OVERVIEW} label="What your league gets, an overview by Brandon" eager />
+				<details class="wyg-words">
+					<summary>Read the overview instead</summary>
+					<p>{OVERVIEW.transcript}</p>
+				</details>
+			</div>
+		</header>
+
+		{PAGE_TOURS.map((t) => (
+			<section class="sp-section wyg-page" id={t.id} aria-labelledby={`${t.id}-h`}>
+				<div class="wyg-copy">
+					<p class="sp-eyebrow">{t.eyebrow}</p>
+					<h2 id={`${t.id}-h`}>{t.title}</h2>
+					<p class="sp-lede">{t.body}</p>
+					<ul class="sp-list">
+						{t.points.map((p) => <li>{p}</li>)}
+					</ul>
+					{t.path !== undefined && <a class="cta-link" href={hrefFromHere(t.path)}>{t.link}</a>}
+				</div>
+				<div class="wyg-media">
+					<TourVideo video={t} label={t.eyebrow} />
+					<details class="wyg-words">
+						<summary>Read what the video says</summary>
+						<p>{t.transcript}</p>
+					</details>
+				</div>
+			</section>
+		))}
+
+		<section class="sp-section wyg-page" id="every-year" aria-labelledby="wyg-year">
+			<div class="wyg-copy">
+				<p class="sp-eyebrow">Every year</p>
+				<h2 id="wyg-year">What the renewal covers.</h2>
+				<p class="sp-lede">Your league gets better every year. We host the site, write for it, fix it and build the new features you ask for, all year long.</p>
+			</div>
+			<div class="wyg-media">
+				<TourVideo video={RENEWAL} label="What the yearly renewal covers" />
+				<details class="wyg-words">
+					<summary>Read what the video says</summary>
+					<p>{RENEWAL.transcript}</p>
+				</details>
+			</div>
+		</section>
+
+		<section class="sp-section" aria-label="What the renewal covers, item by item">
+			<ul class="sp-grid">
+				{EVERY_YEAR.map((y) => (
+					<li class="ui-card sp-card">
+						<h3>{y.title}</h3>
+						<p>{y.body}</p>
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<section class="sp-section" id="commissioner-tools" aria-labelledby="wyg-tools">
+			<div class="sp-head">
+				<div class="sp-head__title">
+					<p class="sp-eyebrow">Also in the renewal</p>
+					<h2 id="wyg-tools">Tools that help you run the league.</h2>
+				</div>
+			</div>
+			<ul class="sp-grid">
+				{COMMISSIONER_TOOLS.map((c) => (
+					<li class="ui-card sp-card">
+						<h3>{c.title}</h3>
+						<p>{c.body}</p>
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<section class="sp-section" id="not-renewing" aria-labelledby="wyg-leave">
+			<div class="sp-head">
+				<div class="sp-head__title">
+					<p class="sp-eyebrow">No surprises</p>
+					<h2 id="wyg-leave">If you don’t renew.</h2>
+				</div>
+			</div>
+			<ul class="sp-grid sp-grid--4">
+				{NOT_RENEWING.map((n) => (
+					<li class="ui-card sp-card">
+						<h3>{n.title}</h3>
+						<p>{n.body}</p>
+						{n.links?.map((l) => <a class="sp-card__more" href={l.href}>{l.label}</a>)}
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<section class="sp-band sp-band--cta" aria-labelledby="wyg-cta">
+			<div class="sp-band__copy">
+				<p class="sp-eyebrow">Your league</p>
+				<h2 id="wyg-cta">What should yours do?</h2>
+				<p>Tell us how your league plays and we will show you what we would build. <a href="/pricing">See the pricing</a>.</p>
+			</div>
+			{cta.kind === 'interest' ? (
+				<button type="button" class="cta cta--primary" data-interest={cta.product} data-interest-name={cta.name}>{cta.label}</button>
+			) : (
+				<a class="cta cta--primary" href={cta.href}>{cta.label}</a>
+			)}
+		</section>
+
+		<p class="wyg-note">Videos show The League’s real site and pages we built for Archie’s, with some commissioner screens from our test league. The league chat is an illustration, the lineup changes, bid and trade offers are examples, and the TV broadcast board is in demo mode.</p>
+	</article>
+</MarketingShell>
+
+<style>
+	/* Page layout only; surfaces, type and color come from soft-premium.css. */
+	.wyg-jump {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.wyg-jump a {
+		padding: 0.55rem 0.95rem;
+		border-radius: 999px;
+		background: var(--sp-surface);
+		box-shadow: var(--sp-shadow);
+		color: var(--sp-ink);
+		font-size: var(--sp-text-sm);
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	/* The videos are phone-shaped (TourVideo is 20rem wide), so their column is
+	   exactly that wide and the words get everything else. */
+	.wyg-page {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 20rem;
+		gap: clamp(1.75rem, 5vw, 4rem);
+		align-items: center;
+		scroll-margin-top: 1rem;
+	}
+
+	.wyg-page:nth-of-type(even) {
+		grid-template-columns: 20rem minmax(0, 1fr);
+	}
+
+	.wyg-page:nth-of-type(even) .wyg-media {
+		order: -1;
+	}
+
+	.wyg-copy {
+		display: grid;
+		gap: 1.1rem;
+		justify-items: start;
+		min-width: 0;
+	}
+
+	.wyg-media {
+		display: grid;
+		gap: 0.9rem;
+		min-width: 0;
+	}
+
+	.wyg-words {
+		width: min(100%, 20rem);
+		margin-inline: auto;
+		font-size: var(--sp-text-sm);
+		color: var(--sp-muted);
+	}
+
+	.wyg-words summary {
+		min-height: 2.75rem;
+		display: grid;
+		place-items: center;
+		cursor: pointer;
+		font-weight: 600;
+		color: var(--sp-ink);
+	}
+
+	.wyg-words p {
+		line-height: 1.6;
+	}
+
+	.wyg-note {
+		margin-top: 1.25rem;
+		font-size: var(--sp-text-xs);
+		color: var(--sp-muted);
+	}
+
+	@media (min-width: 861px) {
+		.wyg .sp-hero {
+			grid-template-columns: minmax(0, 1fr) 20rem;
+		}
+
+		.wyg :is(.sp-hero__copy, .wyg-copy) .sp-lede {
+			max-width: 46rem;
+			font-size: var(--sp-text-lg);
+		}
+
+		.wyg-copy .sp-list {
+			font-size: var(--sp-text-base);
+		}
+	}
+
+	@media (max-width: 860px) {
+		.wyg-page,
+		.wyg-page:nth-of-type(even) {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.wyg-page:nth-of-type(even) .wyg-media {
+			order: 0;
+		}
+	}
+</style>

@@ -1,0 +1,121 @@
+---
+/**
+ * One upright, captioned video on /what-you-get. Nothing downloads until the
+ * visitor presses play: the poster is the only thing the page loads.
+ * Starting one video pauses any other on the page.
+ */
+import type { SiteVideo } from '../../../data/what-you-get';
+
+export interface Props {
+	video: SiteVideo;
+	/** What the video shows, for a screen reader. */
+	label: string;
+	/** The first video's poster is above the fold. */
+	eager?: boolean;
+}
+
+const { video, label, eager = false } = Astro.props as Props;
+const src = `/assets/what-you-get/${video.file}`;
+// A re-recorded video keeps its file name and browsers hold /assets/ for an
+// hour or more, so each release gets its own URL.
+const release = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 8);
+const v = release ? `?v=${release}` : '';
+---
+
+<div class="tour-video" data-tour-video>
+	<video src={`${src}.mp4${v}`} width="720" height="1280" preload="none" playsinline aria-label={label}></video>
+	<button type="button" class="tour-video__play" aria-label={`Play: ${label}`}>
+		<img src={`${src}.webp${v}`} width="720" height="1280" alt="" loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} />
+		<span class="tour-video__cue">
+			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
+			<span>{video.seconds} sec</span>
+		</span>
+	</button>
+</div>
+
+<style>
+	.tour-video {
+		position: relative;
+		width: min(100%, 20rem);
+		aspect-ratio: 9 / 16;
+		margin-inline: auto;
+		border-radius: var(--sp-radius);
+		overflow: hidden;
+		background: var(--sp-band);
+		box-shadow: var(--sp-shadow), 0 0 0 1px var(--sp-line);
+	}
+
+	.tour-video video,
+	.tour-video__play,
+	.tour-video__play img {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+
+	.tour-video__play {
+		padding: 0;
+		border: 0;
+		background: none;
+		cursor: pointer;
+	}
+
+	.tour-video__play:focus-visible {
+		outline: 3px solid var(--sp-red);
+		outline-offset: -3px;
+		border-radius: var(--sp-radius);
+	}
+
+	.tour-video.is-started .tour-video__play {
+		display: none;
+	}
+
+	.tour-video__cue {
+		position: absolute;
+		left: 50%;
+		top: 80%;
+		translate: -50% -50%;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.8rem 1.25rem 0.8rem 1rem;
+		border-radius: 999px;
+		background: var(--sp-red);
+		color: var(--sp-on-red);
+		font: 700 var(--sp-text-base) var(--sp-font);
+		white-space: nowrap;
+	}
+
+	.tour-video__play:hover .tour-video__cue {
+		background: var(--sp-red-hover);
+	}
+</style>
+
+<script>
+	// Delegated on document, so a ClientRouter navigation needs no re-init and
+	// can never bind twice: a module script runs once per visit.
+	document.addEventListener('click', (e) => {
+		const wrap = (e.target as Element | null)?.closest?.('.tour-video__play')?.closest('[data-tour-video]');
+		const video = wrap?.querySelector('video');
+		if (!wrap || !video) return;
+		wrap.classList.add('is-started');
+		video.controls = true;
+		video.focus();
+		void video.play();
+	});
+
+	// `play` does not bubble, so listen on the way down.
+	document.addEventListener(
+		'play',
+		(e) => {
+			const playing = e.target as HTMLVideoElement;
+			if (!playing.closest?.('[data-tour-video]')) return;
+			document.querySelectorAll<HTMLVideoElement>('[data-tour-video] video').forEach((v) => {
+				if (v !== playing) v.pause();
+			});
+		},
+		true,
+	);
+</script>

@@ -25,6 +25,7 @@
  */
 
 import { buildPlayerCellHTML } from '../utils/player-cell-html';
+import { counterOfferQuery } from '../utils/trade-builder-link';
 import {
   renderWaiverPriorityRows,
   waiverPriorityFootnote,
@@ -138,12 +139,17 @@ function thmSummarizeAssets(assets: any[]): string {
   return names.join(', ');
 }
 
-/** Build Trade Builder URL from a pending trade's raw asset strings.
- *  Team A = user (offeredTo), Team B = counterparty (offeredBy).
- *  willGiveUp/willReceive are from the PROPOSER's perspective:
- *    willGiveUp = what proposer gives = what user receives (Team B players)
- *    willReceive = what proposer receives = what user gives (Team A players) */
+/** Build the Trade Builder URL that answers a RECEIVED offer.
+ *  Team A = user (offeredTo), Team B = counterparty (offeredBy). Both asset
+ *  strings are from the user's side: willGiveUp is what the user gives. */
 function thmBuildTradeBuilderUrl(trade: any): string {
+  // The page's own builder link, SSR'd per league and prefix-aware.
+  const base = (thmEl('thm-empty-cta') as HTMLAnchorElement).getAttribute('href') ?? '';
+  // Every league but TheLeague renders the shared builder, which has its own dialect.
+  if (document.documentElement.dataset.league !== 'theleague') {
+    return `${base}?${counterOfferQuery(trade)}`;
+  }
+
   const params = new URLSearchParams();
   params.set('a', trade.offeredTo);
   params.set('b', trade.offeredBy);
@@ -169,23 +175,16 @@ function thmBuildTradeBuilderUrl(trade: any): string {
       .join(',');
   }
 
-  // willReceive = what proposer gets = Team A (user) gives up
-  const teamAAssets = splitAssets(trade.willReceive);
+  const teamAAssets = splitAssets(trade.willGiveUp);
   if (teamAAssets.players.length) params.set('ap', teamAAssets.players.join(','));
   const teamAPicks = formatPicks(teamAAssets.picks);
   if (teamAPicks) params.set('ad', teamAPicks);
 
-  // willGiveUp = what proposer gives = Team B (counterparty) gives up
-  const teamBAssets = splitAssets(trade.willGiveUp);
+  const teamBAssets = splitAssets(trade.willReceive);
   if (teamBAssets.players.length) params.set('bp', teamBAssets.players.join(','));
   const teamBPicks = formatPicks(teamBAssets.picks);
   if (teamBPicks) params.set('bd', teamBPicks);
 
-  // Keep the deep link inside the current league — the layout stamps the active
-  // league on <html data-league> ('afl' | 'theleague'), which is domain-agnostic.
-  const base = document.documentElement.dataset.league === 'afl'
-    ? '/afl-fantasy/front-office/trade-builder'
-    : '/theleague/front-office/trade-builder';
   return `${base}?${params.toString()}`;
 }
 

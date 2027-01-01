@@ -16,7 +16,7 @@
  *   August: 25% off January–April, 10% off May–June, full price July–December.
  */
 import { LEAGUE_YEAR_OVERRIDES } from './theleague/league-year-config';
-import { LEAGUE_PACKAGE_PRICING, SEASONAL_THEME_INCLUDES, SEASONAL_THEME_PRICE } from './products';
+import { HOLIDAY_SKINS_INCLUDED, LEAGUE_PACKAGE_PRICING, SEASONAL_THEME_INCLUDES, SEASONAL_THEME_PRICE } from './products';
 
 /** League History, per league, per year. */
 export const HISTORY_PRICE_YEAR = 49;
@@ -75,6 +75,17 @@ export function bundleSaleEndLabel(): string {
  * the button opens the product's contact form instead.
  */
 export const HISTORY_AND_REPORTER_CHECKOUT_URL: string | null = null;
+
+/**
+ * Ask the History and the AI Beat Reporter for a custom-site league that steps
+ * down instead of renewing, per PLAYER POOL per year: the regular price of
+ * both products (Brandon, 2026-12-31). The two-for-one sale above doesn't
+ * apply, see BUNDLE_SALE_TERMS.
+ */
+export const STEP_DOWN_PRICE_YEAR = HISTORY_PRICE_YEAR + BEAT_REPORTER_PRICE_YEAR;
+
+/** Who the two-for-one is for, wherever the sale is offered (Brandon, 2026-12-31). */
+export const BUNDLE_SALE_TERMS = 'The sale is for leagues that have never had a custom site with us.';
 
 /** Installments cost this much more than paying the year up front. */
 export const INSTALLMENT_PREMIUM = 0.2;
@@ -152,7 +163,7 @@ export const CUSTOM_FROM_SETUP = CUSTOM_SITE_ROWS[0].setup as number;
 export const CUSTOM_FROM_RENEWAL = CUSTOM_SITE_ROWS[0].renewal as number;
 export const LOGO_DISCOUNT = LEAGUE_PACKAGE_PRICING.logoDiscount;
 
-export { SEASONAL_THEME_INCLUDES, SEASONAL_THEME_PRICE };
+export { HOLIDAY_SKINS_INCLUDED, SEASONAL_THEME_INCLUDES, SEASONAL_THEME_PRICE };
 
 export interface PlanFeature {
 	text: string;
@@ -201,7 +212,7 @@ export const PRICING_FAQS = [
 	},
 	{
 		q: 'What is a seasonal theme?',
-		a: `A temporary new look for your custom site, such as Halloween or Christmas Week, with every logo redrawn. Each theme is a one-time ${SEASONAL_THEME_PRICE}, including ${SEASONAL_THEME_INCLUDES}.`,
+		a: `A temporary new look for your custom site, such as Halloween or Christmas Week. ${HOLIDAY_SKINS_INCLUDED} A full theme with the logos redrawn is a one-time ${SEASONAL_THEME_PRICE}, including ${SEASONAL_THEME_INCLUDES}.`,
 	},
 	{
 		q: 'Does my league leave MyFantasyLeague?',

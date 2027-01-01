@@ -36,6 +36,17 @@ t.comments → comments
 t.by_commish → byCommish (=== '1')
 ```
 
+**Both sides are the VIEWER's.** An owner-view row carries `will_give_up` /
+`will_receive`, already from the signed-in owner's side whether they sent or
+received the offer. `/api/trades/pending` keeps it that way. Three readers once
+treated a received offer as the proposer's side, so a counter opened with the
+two teams' players swapped (fixed 2026-12-31, `tests/trade-fab.test.ts`).
+
+**FAB dollars** travel as `BB_<amount>` (`src/utils/trade-fab.ts`). Whether a
+league lets owners trade them is a commissioner setting MFL does not export, so
+the shared builder offers them in every budget league without a salary cap and
+shows MFL's refusal if it is off.
+
 ## Error Handling Pattern for Trade Cards
 
 Always use `try/catch/finally` (not just `try/finally`) when calling async action handlers in card-level components. The parent component (PendingTradesPanel) throws on failure to propagate errors — the card component must catch and display them locally. Without `catch`, errors are silently swallowed by `finally`.

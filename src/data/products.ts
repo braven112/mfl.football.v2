@@ -340,6 +340,8 @@ const CONTEST_PACKAGE: Product = {
 export const SEASONAL_THEME_PRICE = '$1,000';
 /** What that fee covers (Brandon, 2026-11-05). */
 export const SEASONAL_THEME_INCLUDES = 'up to 16 team logos plus 3 league or conference logos';
+/** What a custom site's renewal already covers. Logos are never part of it (Brandon, 2026-12-31). */
+export const HOLIDAY_SKINS_INCLUDED = 'Two holiday skins a year come with your renewal: new colors and decorations. Your logos stay as they are, or owners can make their own Halloween and Christmas versions in the logo tool.';
 
 export const LEAGUE_PACKAGE_PRICING = {
 	/** One-time setup by league size. */
@@ -468,7 +470,7 @@ const SEASONAL_THEMES: Product = {
 	buyer: 'A league with a custom site',
 	summary: [
 		`A seasonal theme changes your site’s look on its own for a set window, then changes back when the week is over. Each theme remakes ${SEASONAL_THEME_INCLUDES}.`,
-		'It is the one add-on to a custom site; everything else is included.',
+		HOLIDAY_SKINS_INCLUDED,
 	],
 	sections: [
 		{

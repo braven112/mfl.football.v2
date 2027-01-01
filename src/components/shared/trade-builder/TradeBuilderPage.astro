@@ -23,6 +23,9 @@ import { getLeagueYearForSlug, getTestDateFromSearchParams } from '../../../util
 import { feedForYear, rosterYears, type EagerFeedGlob } from '../../../utils/rosters/roster-page-feeds';
 import { rosterPools, type PoolConference, type PoolDivision } from '../../../utils/rosters/roster-pools';
 import { liveRostersFeed } from '../../../utils/rosters/live-rosters-feed';
+import { readLeaguePayload } from '../../../utils/claim-context';
+import { fabAmount, formatFabDollars, readTradeFab } from '../../../utils/trade-fab';
+import { readOfferCodes } from '../../../utils/trade-builder-link';
 
 /** One club, as the builder needs it. AFL teams and a package league's config teams both fit. */
 export interface TradeBuilderTeam {
@@ -123,9 +126,15 @@ const isLiveYear = selectedYear === getLeagueYearForSlug(PAGE_LEAGUE_SLUG, testD
 // is a once-a-day snapshot now (scripts/lib/held-sync-files.mjs), and a trade
 // built off it can offer a player his owner already dropped. Same gate as the
 // trade bait below — only an owner ever sees the marketplace.
+// FAB balances move with every claim, so they are only ever read live: no read, no FAB section.
+// Started before the rosters read so the two run together.
+const fabRead = isAflOwner && isLiveYear
+  ? readLeaguePayload(selectedYear, league.id, authUser!.id).then(readTradeFab)
+  : null;
 const rostersData = isAflOwner && isLiveYear
   ? await liveRostersFeed(committedRostersData, selectedYear, league.id)
   : committedRostersData;
+const fab = await fabRead;
 
 const liveTradeBait =
   isAflOwner && isLiveYear
@@ -285,6 +294,26 @@ function picksFor(franchiseId: string): DraftPickAsset[] {
 const fromPicks = fromFranchiseId ? picksFor(fromFranchiseId) : [];
 const toPicks = toFranchiseId ? picksFor(toFranchiseId) : [];
 
+const fabFor = (franchiseId: string | null): number | null =>
+  (franchiseId ? fab?.balances[franchiseId] : null) ?? null;
+const fromFab = fabFor(fromFranchiseId);
+const toFab = fabFor(toFranchiseId);
+
+// A counter opens with the offer already in the builder: ?to=…&give=…&get=…
+// (trade-builder-link.ts#counterOfferQuery). Only while `to` is still a legal
+// partner, or the other club's assets would land on whoever we fell back to.
+const canGive = (roster: PlayerLite[], picks: DraftPickAsset[], balance: number | null) => (code: string) => {
+  const dollars = fabAmount(code);
+  if (dollars !== null) return balance !== null && dollars <= balance;
+  return roster.some((p) => p.id === code) || picks.some((p) => p.token === code);
+};
+const query = Astro.url.searchParams;
+const offerIsForPartner = queryTo === toFranchiseId;
+const startGive = readOfferCodes(offerIsForPartner ? query.get('give') : null, canGive(fromRoster, fromPicks, fromFab));
+const startGet = readOfferCodes(offerIsForPartner ? query.get('get') : null, canGive(toRoster, toPicks, toFab));
+const isCounter = query.has('give') || query.has('get');
+const missingAssets = startGive.missing + startGet.missing;
+
 // Trade block marketplace — league-wide view of flagged players, grouped by
 // team. Same-conference teams are actionable (click to start a trade); the
 // other conference is shown but locked since cross-conference trades aren't
@@ -321,6 +350,9 @@ const pageConfig = {
   selectedYear,
   preSelectedPlayer,
   preSelectedTarget,
+  startGive: startGive.codes,
+  startGet: startGet.codes,
+  fab: fab && { increment: fab.increment, budget: fab.budget },
   isAflOwner,
   // The page's league — the post-submit redirect goes back to ITS rosters.
   leagueSlug: PAGE_LEAGUE_SLUG,
@@ -366,6 +398,15 @@ const pageConfig = {
           <p class="tb-header__sub">
             Same-{poolNoun} trades only ({poolLabel(fromConference)})
           </p>
+          {isCounter && (
+            <p class="tb-counter" role="status">
+              {!offerIsForPartner
+                ? "That offer isn't open to counter, so this is a new one."
+                : missingAssets > 0
+                  ? `Their offer is loaded, except ${missingAssets} item${missingAssets === 1 ? '' : 's'} no longer available to trade.`
+                  : 'Their offer is loaded below. Change what you want, then send your counter.'}
+            </p>
+          )}
         </header>
 
         <div class="tb-panels">
@@ -421,6 +462,21 @@ const pageConfig = {
                 </ul>
               </div>
             )}
+            {fromFab !== null && (
+              <div class="tb-section">
+                <h3 class="tb-section__title">Your FAB · {formatFabDollars(fromFab)} left</h3>
+                {fromFab > 0 && (
+                  <form class="tb-fab" data-side="from" data-balance={fromFab} novalidate>
+                    <span class="tb-fab__field">
+                      <span aria-hidden="true">$</span>
+                      <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="FAB dollars you give" />
+                    </span>
+                    <button type="submit" class="tb-btn tb-fab__add">Add</button>
+                    <p class="tb-fab__error" role="alert"></p>
+                  </form>
+                )}
+              </div>
+            )}
           </section>
 
           <!-- CENTER: Fairness -->
@@ -429,11 +485,11 @@ const pageConfig = {
               <h3 class="tb-center__title">Trade balance</h3>
               <div class="tb-balance" id="tb-balance">
                 <div class="tb-balance__row">
-                  <span class="tb-balance__label">Your offer ADP sum</span>
+                  <span class="tb-balance__label">Your offer</span>
                   <span class="tb-balance__value" id="tb-from-sum">0</span>
                 </div>
                 <div class="tb-balance__row">
-                  <span class="tb-balance__label">Their offer ADP sum</span>
+                  <span class="tb-balance__label">Their offer</span>
                   <span class="tb-balance__value" id="tb-to-sum">0</span>
                 </div>
                 <div class="tb-balance__bar">
@@ -517,6 +573,21 @@ const pageConfig = {
                     </li>
                   ))}
                 </ul>
+              </div>
+            )}
+            {toFab !== null && (
+              <div class="tb-section">
+                <h3 class="tb-section__title">Their FAB · {formatFabDollars(toFab)} left</h3>
+                {toFab > 0 && (
+                  <form class="tb-fab" data-side="to" data-balance={toFab} novalidate>
+                    <span class="tb-fab__field">
+                      <span aria-hidden="true">$</span>
+                      <input type="text" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="FAB dollars you want" />
+                    </span>
+                    <button type="submit" class="tb-btn tb-fab__add">Add</button>
+                    <p class="tb-fab__error" role="alert"></p>
+                  </form>
+                )}
               </div>
             )}
           </section>
@@ -623,6 +694,8 @@ const pageConfig = {
   <script id="tb-config" type="application/json" set:html={JSON.stringify(pageConfig).replace(/</g, '\\u003c')}></script>
 
   <script>
+    import { fabAmount, fabCode, fabProblem, fabValue, formatFabDollars } from '../../../utils/trade-fab';
+
     /**
      * CLIENTROUTER-SAFE INIT (frontend.md, "Interactive scripts must re-init on
      * astro:page-load"). Astro bundles this script, so it is evaluated ONCE per
@@ -654,7 +727,7 @@ const pageConfig = {
       if (!cfgEl) return;
 
       const config = JSON.parse(cfgEl.textContent || '{}');
-      const { fromFranchiseId, preSelectedPlayer, preSelectedTarget, isAflOwner, playerLookup, pickLookup, leagueSlug } = config;
+      const { fromFranchiseId, preSelectedPlayer, preSelectedTarget, isAflOwner, playerLookup, pickLookup, leagueSlug, startGive, startGet, fab } = config;
 
       const zoneFrom = document.getElementById('zone-from');
       const zoneTo = document.getElementById('zone-to');
@@ -667,7 +740,8 @@ const pageConfig = {
       const commentsEl = document.getElementById('tb-comments') as HTMLTextAreaElement | null;
       const toSelect = document.getElementById('tb-to-select') as HTMLSelectElement | null;
 
-      type Asset = { type: 'player' | 'pick'; id: string };
+      type AssetType = 'player' | 'pick' | 'fab';
+      type Asset = { type: AssetType; id: string };
       const offer: { from: Asset[]; to: Asset[] } = { from: [], to: [] };
 
       // ADP-to-points scale: low ADP = high value. Player worth = max(0, 200 - rank).
@@ -691,6 +765,7 @@ const pageConfig = {
       }
 
       function assetValue(a: Asset): number {
+        if (a.type === 'fab') return fabValue(fabAmount(a.id) ?? 0, fab?.budget ?? 0);
         return a.type === 'player' ? playerValue(a.id) : pickValue(a.id);
       }
 
@@ -699,6 +774,7 @@ const pageConfig = {
           const p = playerLookup[a.id];
           return p ? `${p.name} (${p.position}${p.adp != null ? ` · ADP ${p.adp.toFixed(0)}` : ''})` : a.id;
         }
+        if (a.type === 'fab') return `${formatFabDollars(fabAmount(a.id) ?? 0)} FAB`;
         return pickLookup[a.id]?.label ?? a.id;
       }
 
@@ -706,6 +782,14 @@ const pageConfig = {
       // players feed (not league members), but there's no reason to trust it.
       function escapeHtml(s: string): string {
         return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      /** A player wears the same cell his picker row does; a pick or FAB is its label. */
+      function assetCell(side: 'from' | 'to', a: Asset): string {
+        const cell = document.querySelector(
+          `.tb-picker__item[data-side="${side}"][data-asset-type="player"][data-asset-id="${CSS.escape(a.id)}"] .tb-picker__cell`
+        );
+        return a.type === 'player' && cell ? cell.innerHTML : escapeHtml(assetLabel(a));
       }
 
       function renderZone(side: 'from' | 'to') {
@@ -720,7 +804,7 @@ const pageConfig = {
           .map(
             (a) => `
               <li class="tb-asset" data-asset-type="${escapeHtml(a.type)}" data-asset-id="${escapeHtml(a.id)}" data-side="${side}">
-                <span class="tb-asset__label">${escapeHtml(assetLabel(a))}</span>
+                <span class="tb-asset__label">${assetCell(side, a)}</span>
                 <button type="button" class="tb-asset__remove" aria-label="Remove">×</button>
               </li>
             `
@@ -773,8 +857,10 @@ const pageConfig = {
         }
       }
 
-      function add(side: 'from' | 'to', type: 'player' | 'pick', id: string) {
+      function add(side: 'from' | 'to', type: AssetType, id: string) {
         if (offer[side].some((a) => a.id === id && a.type === type)) return;
+        // One FAB amount a side: a new one replaces the old.
+        if (type === 'fab') offer[side] = offer[side].filter((a) => a.type !== 'fab');
         offer[side].push({ type, id });
         renderZone(side);
         updateFairness();
@@ -785,7 +871,7 @@ const pageConfig = {
         row?.classList.add('is-selected');
       }
 
-      function remove(side: 'from' | 'to', type: 'player' | 'pick', id: string) {
+      function remove(side: 'from' | 'to', type: AssetType, id: string) {
         offer[side] = offer[side].filter((a) => !(a.id === id && a.type === type));
         renderZone(side);
         updateFairness();
@@ -811,6 +897,22 @@ const pageConfig = {
         });
       });
 
+      document.querySelectorAll<HTMLFormElement>('.tb-fab').forEach((form) => {
+        const side = form.dataset.side as 'from' | 'to';
+        const input = form.querySelector('input')!;
+        const error = form.querySelector('.tb-fab__error')!;
+        input.addEventListener('input', () => { error.textContent = ''; });
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const amount = Number(input.value.replace(/[$,\s]/g, ''));
+          const problem = fabProblem(amount, Number(form.dataset.balance), fab.increment);
+          error.textContent = problem ?? '';
+          if (problem) return;
+          add(side, 'fab', fabCode(amount, fab.increment));
+          input.value = '';
+        });
+      });
+
       // Wire zone removal. Held above and torn down at the top of init() —
       // `document` is the one node the swap does not replace.
       onRemoveClick = (e) => {
@@ -820,7 +922,7 @@ const pageConfig = {
         const asset = rm.closest<HTMLElement>('.tb-asset');
         if (!asset) return;
         const side = asset.dataset.side as 'from' | 'to';
-        const type = asset.dataset.assetType as 'player' | 'pick';
+        const type = asset.dataset.assetType as AssetType;
         const id = asset.dataset.assetId || '';
         remove(side, type, id);
       };
@@ -833,6 +935,8 @@ const pageConfig = {
         url.searchParams.set('to', toSelect.value);
         url.searchParams.delete('player');
         url.searchParams.delete('target');
+        url.searchParams.delete('give');
+        url.searchParams.delete('get');
         window.location.href = url.toString();
       });
 
@@ -845,6 +949,12 @@ const pageConfig = {
       if (preSelectedTarget) {
         add('to', 'player', preSelectedTarget);
       }
+
+      // Counter: the offer being answered (?give=…&get=…), already checked by the server.
+      const typeOf = (id: string): AssetType =>
+        fabAmount(id) !== null ? 'fab' : id in pickLookup ? 'pick' : 'player';
+      for (const id of startGive as string[]) add('from', typeOf(id), id);
+      for (const id of startGet as string[]) add('to', typeOf(id), id);
 
       // Submit handler
       submitBtn?.addEventListener('click', async () => {
@@ -1214,14 +1324,15 @@ const pageConfig = {
       gap: 0.375rem;
     }
 
-    .tb-empty {
+    /* Zone rows are written by the script below, so they carry no scope attribute. */
+    .tb-zone :global(.tb-empty) {
       color: var(--color-gray-400, #9ca3af);
       font-size: 0.8125rem;
       text-align: center;
       padding: 0.625rem;
     }
 
-    .tb-asset {
+    .tb-zone :global(.tb-asset) {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1232,13 +1343,13 @@ const pageConfig = {
       border-radius: 0.375rem;
     }
 
-    .tb-asset__label {
+    .tb-zone :global(.tb-asset__label) {
       font-size: 0.8125rem;
       font-weight: 600;
       color: var(--page-text, #0f172a);
     }
 
-    .tb-asset__remove {
+    .tb-zone :global(.tb-asset__remove) {
       width: 22px;
       height: 22px;
       border: 0;
@@ -1251,7 +1362,7 @@ const pageConfig = {
       cursor: pointer;
     }
 
-    .tb-asset__remove:hover {
+    .tb-zone :global(.tb-asset__remove:hover) {
       background: #fecaca;
     }
 
@@ -1304,6 +1415,73 @@ const pageConfig = {
 
     .tb-picker__cell {
       min-width: 0;
+    }
+
+    .tb-counter {
+      margin: 0.75rem 0 0;
+      padding: 0.625rem 0.875rem;
+      border-radius: 0.5rem;
+      background: var(--content-bg-muted, #f9fafb);
+      border: 1px solid var(--content-border, #e5e7eb);
+      color: var(--page-text, #0f172a);
+      font-size: var(--font-size-sm);
+      font-weight: 600;
+    }
+
+    .tb-fab {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.375rem 0.5rem;
+    }
+
+    .tb-fab__field {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      min-width: 0;
+      padding: 0 0.625rem;
+      border: 1px solid var(--content-border, #e5e7eb);
+      border-radius: 0.375rem;
+      background: var(--input-bg, #fff);
+      color: var(--input-text, #0f172a);
+      font-weight: 700;
+    }
+
+    .tb-fab__field:focus-within {
+      outline: 2px solid var(--league-accent, #c41e3a);
+      outline-offset: -1px;
+    }
+
+    .tb-fab__field input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.625rem 0;
+      border: 0;
+      outline: 0;
+      background: none;
+      color: inherit;
+      /* 16px: iOS zooms the page into anything smaller. */
+      font-size: var(--font-size-base);
+      font-weight: 700;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tb-fab__add {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .tb-fab__error {
+      grid-column: 1 / -1;
+      margin: 0;
+      color: #991b1b;
+      font-size: var(--font-size-xs);
+      font-weight: 600;
+    }
+
+    .tb-fab__error:empty {
+      display: none;
     }
 
     .tb-picker__adp {
@@ -1503,6 +1681,10 @@ const pageConfig = {
       background: rgba(220, 38, 38, 0.12);
       border-color: rgba(220, 38, 38, 0.35);
     }
+    :global(html.dark) .tb-fab__error {
+      color: #fca5a5;
+    }
+    :global(html.dark) .tb-fab__add,
     :global(html.dark) .tb-picker__add {
       background: rgba(16, 185, 129, 0.15);
       color: #6ee7b7;
@@ -1511,11 +1693,11 @@ const pageConfig = {
       background: rgba(16, 185, 129, 0.25);
     }
     :global(html.dark) .tb-picker__item.is-selected .tb-picker__add,
-    :global(html.dark) .tb-asset__remove {
+    :global(html.dark) .tb-zone :global(.tb-asset__remove) {
       background: rgba(220, 38, 38, 0.15);
       color: #fca5a5;
     }
-    :global(html.dark) .tb-asset__remove:hover {
+    :global(html.dark) .tb-zone :global(.tb-asset__remove:hover) {
       background: rgba(220, 38, 38, 0.25);
     }
     :global(html.dark) .tb-balance__bar {

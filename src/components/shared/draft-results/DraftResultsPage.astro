@@ -215,15 +215,15 @@ const archiveStart = league.playerArchiveStartYear ?? null;
           <tbody>
             {view.picks.map((p) => (
               <tr>
-                <td class="dr__num">{p.overall}</td>
+                <td class="dr__num dr__overall">{p.overall}</td>
                 <td class="dr__pick">{p.label}</td>
-                <td>
+                <td class="dr__team-cell">
                   <span class="dr__team">
                     <TeamLogo icon={p.teamIcon} name={p.teamName} size={24} />
                     <span class="dr__team-name">{p.teamName}</span>
                   </span>
                 </td>
-                <td>
+                <td class="dr__player-cell">
                   {p.playerName ? (
                     <PlayerCell
                       name={p.playerName}
@@ -244,7 +244,7 @@ const archiveStart = league.playerArchiveStartYear ?? null;
                     </span>
                   )}
                 </td>
-                <td class="dr__via">{p.tradedFrom ?? '—'}</td>
+                <td class:list={['dr__via', { 'dr__via--none': !p.tradedFrom }]}>{p.tradedFrom ?? '—'}</td>
               </tr>
             ))}
           </tbody>
@@ -434,6 +434,77 @@ const archiveStart = league.playerArchiveStartYear ?? null;
     }
     .dr__title {
       font-size: 1.35rem;
+    }
+
+    /* One card per pick instead of a sideways-scrolling table: the pick with
+       its team's logo below it on the left, the player on the right. */
+    .dr__table,
+    .dr__table tbody,
+    .dr__caption {
+      display: block;
+    }
+    .dr__table thead,
+    .dr__table .dr__overall {
+      display: none;
+    }
+    .dr__table tbody tr {
+      display: grid;
+      grid-template-columns: 2.75rem minmax(0, 1fr);
+      grid-template-areas:
+        'pick player'
+        'team player'
+        '. via';
+      align-items: center;
+      column-gap: 0.75rem;
+      row-gap: 0.25rem;
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--dres-border);
+    }
+    .dr__table tbody tr:last-child {
+      border-bottom: 0;
+    }
+    .dr__table tbody td {
+      padding: 0;
+      border: 0;
+    }
+    .dr__table .dr__via--none {
+      display: none;
+    }
+    .dr__pick {
+      grid-area: pick;
+    }
+    .dr__player-cell {
+      grid-area: player;
+      min-width: 0;
+    }
+    /* A long name wraps, it is never cut. */
+    .dr__player-cell :global(.player-cell__name) {
+      white-space: normal;
+      overflow: visible;
+    }
+    .dr__team-cell {
+      grid-area: team;
+      min-width: 0;
+    }
+    .dr__pick,
+    .dr__team {
+      justify-content: center;
+      text-align: center;
+    }
+    /* The logo stands for the team here; screen readers still get the name. */
+    .dr__team-name {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .dr__table td.dr__via {
+      grid-area: via;
+      color: var(--dres-ink-muted);
+    }
+    .dr__via::before {
+      content: 'Via ';
     }
   }
 </style>

@@ -667,10 +667,11 @@ export default function TradeBuilder({
       }
     };
 
-    // willGiveUp = what offeredBy gives, willReceive = what offeredTo gives
-    parseAndLoad(trade.willGiveUp, 'A');
-    parseAndLoad(trade.willReceive, 'B');
-  }, []);
+    // Both strings are from the viewer's side; side A is whoever sent the offer.
+    const sent = trade.offeredBy === authUser?.franchiseId;
+    parseAndLoad(sent ? trade.willGiveUp : trade.willReceive, 'A');
+    parseAndLoad(sent ? trade.willReceive : trade.willGiveUp, 'B');
+  }, [authUser?.franchiseId]);
 
   return (
     <div className="trade-builder">

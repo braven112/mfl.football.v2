@@ -54,8 +54,10 @@ html.dark .cpb--green-frame {
   min-height: var(--cpb-panel-min-h);
   overflow: hidden;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 2.1rem;
 }
 
 .cpb__panel[hidden] {
@@ -95,7 +97,7 @@ html.dark .cpb--green-frame {
   top: 0.625rem;
   left: 0.625rem;
   z-index: 3;
-  max-width: calc(100% - 5rem);
+  max-width: calc(100% - 1.25rem);
   color: #fff;
   font-size: 0.575rem;
   font-weight: 800;
@@ -117,19 +119,20 @@ html.dark .cpb--green-frame {
   letter-spacing: 0.1em;
 }
 
-/* Top-right status flag — the tag board's green "Tagged". */
+/* Status flag at the end of the name strip — the tag board's green "Tagged".
+   In the top corner it covered the franchise badge on a phone; it shares the
+   line under the name, so the name keeps the full width. */
 .cpb__flag {
   position: absolute;
-  top: 0.625rem;
-  right: 0.625rem;
-  z-index: 3;
+  right: 0.5rem;
+  bottom: 0.4rem;
   color: #052e16;
-  font-size: 0.55rem;
+  font-size: 0.5rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   background: #4ade80;
-  padding: 0.28rem 0.5rem;
+  padding: 0.15rem 0.35rem;
   border-radius: 4px;
 }
 
@@ -140,18 +143,22 @@ html.dark .cpb--green-frame {
   filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.5));
 }
 
+/* Its own strip under the photo, never laid over the player's face. */
 .cpb__player {
-  position: absolute;
+  position: relative;
   z-index: 2;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.45rem 0.625rem;
+  color: #fff;
+  background: rgba(6, 9, 13, 0.78);
+}
+
+.cpb__player-text {
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
-  padding: 0.45rem 0.625rem;
-  color: #fff;
-  background: linear-gradient(transparent, rgba(6, 9, 13, 0.85));
+  min-width: 0;
 }
 
 .cpb__player strong {
@@ -223,7 +230,7 @@ html.dark .cpb--green-frame {
   }
 
   .cpb__cutout {
-    width: 110px;
+    width: min(100%, 200px);
   }
 
   .cpb__band {

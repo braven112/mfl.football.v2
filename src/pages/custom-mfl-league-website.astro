@@ -11,4 +11,13 @@ import { findService } from '../data/mfl-services';
 export const prerender = false;
 ---
 
-<ServicePage service={findService('league-website')} />
+<ServicePage service={findService('league-website')}>
+	<section slot="sample" class="sp-band sp-band--cta" aria-labelledby="tour-h">
+		<div class="sp-band__copy">
+			<p class="sp-eyebrow">Video tour</p>
+			<h2 id="tour-h">See every page in action.</h2>
+			<p>A short overview, then one video for each page of a real league’s site.</p>
+		</div>
+		<a class="cta cta--primary" href="/what-you-get">Watch the tour</a>
+	</section>
+</ServicePage>

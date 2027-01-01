@@ -87,6 +87,7 @@ const chips = ASK_EXAMPLES.filter((q: string) => !/\bmy\b/i.test(q) && !sampled.
 
   .buckd__panel {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.875rem;
     padding: clamp(1rem, 3vw, 1.5rem);
     background: var(--sp-surface);

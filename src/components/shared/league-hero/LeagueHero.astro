@@ -40,6 +40,7 @@
  * stacking both leaves the cast player floating on a second team's gradient.
  */
 import TradeDeadlineHero from '../TradeDeadlineHero';
+import TradeDeadlineArt from '../TradeDeadlineArt.astro';
 import { getLeagueBySlug, ensureLeaguePrefix, type CanonicalLeagueSlug } from '../../../config/leagues';
 import AflPlayoffsHero from '../AflPlayoffsHero.astro';
 import AflChampionshipHero from '../AflChampionshipHero.astro';
@@ -170,7 +171,9 @@ if (state.kind === 'breaking-story' && breaking) await breaking.markSeen?.();
     deadlineLabel={state.deadlineLabel}
     referenceNowISO={state.referenceNowISO}
     tradeBuilderHref={TRADE_BUILDER}
-  />
+  >
+    <TradeDeadlineArt league={league} referenceDate={new Date(state.referenceNowISO ?? Date.now())} viewerFranchiseId={userFranchiseId} config={config} />
+  </TradeDeadlineHero>
 ) : state.kind === 'breaking-story' && breaking ? (
   <BreakingStoryHero
     league={league}

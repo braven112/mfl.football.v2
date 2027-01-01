@@ -50,9 +50,8 @@ interface Props {
 const { hideLeaguePrefix = false, config } = Astro.props;
 
 // Keep the "Trade Builder" links inside the current league.
-const isAFL = getLeagueContext(Astro.url).slug === 'afl-fantasy';
 const tradeBuilderHref = resolveLeaguePath(
-  isAFL ? '/afl-fantasy/front-office/trade-builder' : '/theleague/front-office/trade-builder',
+  `/${getLeagueContext(Astro.url).slug}/front-office/trade-builder`,
   hideLeaguePrefix
 );
 ---
@@ -232,7 +231,7 @@ const tradeBuilderHref = resolveLeaguePath(
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/>
           </svg>
-          View in Trade Builder
+          Counter in Trade Builder
         </a>
       </div>
     </div>
