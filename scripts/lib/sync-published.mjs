@@ -28,7 +28,11 @@ export function syncPublishedPatterns(leagues = leaguesFor('mfl-sync')) {
     'src/data/mfl-salary-averages-*.json',
     'src/data/*/mfl-player-salaries-*.json',
     'src/data/*/mfl-salary-averages-*.json',
-    'src/data/salary-history/**',
+    // The weekly summaries ONLY, never `salary-history/**`: each run also writes
+    // `raw-*` and `summary-<timestamp>` files there, which git ignores and no
+    // page reads. Published, they stay in the overlay forever, and every later
+    // run downloads all of them to hydrate (tests/sync-published-reads.test.ts).
+    'src/data/salary-history/*/*/summary-week-*.json',
     'src/data/mfl-season-state.json',
     // scripts/fetch-live-odds.mjs (the off-season snapshot).
     'src/data/nfl/live-odds.json',

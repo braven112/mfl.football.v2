@@ -140,6 +140,14 @@ capped.
   `[league-data: <overlay>]`, which `scripts/vercel-ignore-build.mjs`
   (`liveDataOnly`) skips. A run whose hydrate or publish failed is unmarked
   and holds nothing extra: it commits and builds exactly as before.
+  - **Never publish a file git ignores.** No checkout has it, so hydrate
+    downloads every copy any earlier run made, on every run. The pattern
+    `salary-history/**` carried the per-run `raw-*` / `summary-<timestamp>`
+    snapshots: 271 files a run on 2026-11-10 became 4,531 by 2026-12-31, about
+    13 GB a day of Blob transfer plus the same misses billed again as Fast
+    Origin Transfer, and up to eight minutes a run. Guard:
+    `tests/sync-published-reads.test.ts`. The run log's `hydrated N file(s)`
+    should stay in the tens.
   - **A derived file the sync recomputes must not carry a bare run clock**:
     every run would be a new data version. Write it with
     `writeJsonIfChanged(…, { ignoreKeys: ['generatedAt'] })`.

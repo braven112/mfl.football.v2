@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { execSync } from 'node:child_process';
+import { execSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { matchesGlob } from 'node:path';
 import { bundledDataReads, resolveDataSpecifier } from '../scripts/lib/bundled-data-reads.mjs';
-import { syncPublishedPatterns } from '../scripts/lib/sync-published.mjs';
+import { isSyncPublishedStoreFile, syncPublishedPatterns } from '../scripts/lib/sync-published.mjs';
 import { storeFiles } from '../scripts/lib/league-data-store.mjs';
 
 /**
@@ -59,6 +59,29 @@ describe('sync-published files are never bundled', () => {
     for (const dir of ['data/theleague', 'data/afl-fantasy', 'data/archies']) {
       expect(files.some((f) => f.startsWith(`${dir}/mfl-feeds/`)), dir).toBe(true);
     }
+  });
+
+  // A published file git ignores never lands in a checkout, so every sync run
+  // downloads every copy any earlier run made. From Nov 2026 the per-run salary
+  // snapshots did this: 271 files a run became 4,500 by New Year, and most of
+  // the site's data transfer bill.
+  it('publishes the weekly salary summaries but not the per-run snapshots git ignores', () => {
+    const dir = 'src/data/salary-history/theleague/2026';
+    expect(isSyncPublishedStoreFile(`${dir}/summary-week-14.json`)).toBe(true);
+    expect(isSyncPublishedStoreFile(`${dir}/summary-week-off-3.json`)).toBe(true);
+    for (const f of ['raw-2026-12-31T23-03-00-000Z.json', 'summary-2026-12-31T23-03-00-000Z.json', 'raw-week-14.json']) {
+      expect(isSyncPublishedStoreFile(`${dir}/${f}`), f).toBe(false);
+    }
+  });
+
+  it('no published file on disk is one git ignores', () => {
+    const files = syncFiles();
+    const tracked = new Set(execSync('git ls-files data src/data', { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n'));
+    const untracked = files.filter((f) => !tracked.has(f));
+    const ignored = untracked.length
+      ? spawnSync('git', ['check-ignore', '--stdin'], { input: untracked.join('\n'), encoding: 'utf8' }).stdout.trim()
+      : '';
+    expect(ignored).toBe('');
   });
 
   it('no source file compiles a sync-written file into the function', () => {
