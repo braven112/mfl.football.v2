@@ -181,9 +181,11 @@
 }
 
 /* "Show more" / "Show less" under a body the clamp cut. A text button in the
-   link color, so it reads in every theme without a new token. */
+   link color, so it reads in every theme without a new token. It takes its own
+   row: inline, it ran straight into the post's link ("Show more Read more"). */
 .sfc-post__more {
-  display: inline-block;
+  display: block;
+  width: fit-content;
   margin-top: 0.125rem;
   padding: 0.25rem 0;
   border: 0;
@@ -210,7 +212,8 @@
 }
 
 .sfc-post__link {
-  display: inline-block;
+  display: block;
+  width: fit-content;
   margin-top: 0.25rem;
   font-size: var(--font-size-xs);
   font-weight: 500;
@@ -231,7 +234,7 @@
 /* Directed CTA — see schefter-feed.css for rationale. */
 .sfc-post__link--directed {
   font-weight: 600;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 0.25rem;
 }
