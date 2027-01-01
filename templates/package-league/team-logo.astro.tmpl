@@ -41,8 +41,9 @@ const [drive, regular] = await Promise.all([
   team={team}
   look={drive?.look ?? DEFAULT_LOOK}
   holiday={holiday}
-  submission={drive?.submissions[team.franchiseId]}
-  regular={regular?.submissions[team.franchiseId]}
+  everyTeam={teams}
+  submissions={drive?.submissions}
+  regulars={regular?.submissions}
   teams={admin ? [...teams].sort((a, b) => a.name.localeCompare(b.name)) : undefined}
   storeDown={!drive}
 />

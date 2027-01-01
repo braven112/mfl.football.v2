@@ -42,31 +42,44 @@ interface Props {
   look: LogoLook;
   /** Set when the page is making that holiday's logo. */
   holiday?: LogoHoliday;
-  submission?: LogoSubmission;
-  /** On a holiday's page, the team's regular logo submission. */
-  regular?: LogoSubmission;
+  /** Every team in the league, and each one's submission. */
+  everyTeam: LogoTeam[];
+  submissions?: Record<string, LogoSubmission>;
+  /** On a holiday's page, the regular logo submissions. */
+  regulars?: Record<string, LogoSubmission>;
   /** For the commissioner or a site admin, who may make any team's: every team, for the picker. */
   teams?: LogoTeam[];
   /** The store could not be read, so a sent logo may be missing from this page. */
   storeDown?: boolean;
 }
 
-const { leagueSlug, team, look, holiday, submission, regular, teams, storeDown = false } = Astro.props;
+const { leagueSlug, team, look, holiday, everyTeam, submissions = {}, regulars = {}, teams, storeDown = false } = Astro.props;
 const league = getLeagueBySlug(leagueSlug)!;
 const r = (path: string) => resolveLeaguePath(`/${league.slug}${path}`, Astro.locals.hideLeaguePrefix ?? false);
+const submission = submissions[team.franchiseId] as LogoSubmission | undefined;
 const status = logoStatus(submission, publishedIcon(team, holiday));
-/** A confirmed logo the site isn't showing yet. */
-const waiting = (sub: LogoSubmission | undefined, published: unknown) =>
-  ['review', 'approved', 'publishing'].includes(logoStatus(sub, published)) ? sub : undefined;
-const confirmed = waiting(submission, publishedIcon(team, holiday));
-const newRegular = holiday && waiting(regular, team.icon);
+/** A team's confirmed logos the site isn't showing yet. */
+const waitingFor = (t: LogoTeam) => {
+  // Another owner's logo is the commissioner's to see until it is approved.
+  const counts = ['approved', 'publishing', ...(teams || t.franchiseId === team.franchiseId ? ['review'] : [])];
+  const waiting = (sub: LogoSubmission | undefined, published: unknown) =>
+    counts.includes(logoStatus(sub, published)) ? sub : undefined;
+  const confirmed = waiting(submissions[t.franchiseId], publishedIcon(t, holiday));
+  const newRegular = holiday && waiting(regulars[t.franchiseId], t.icon);
+  /** The newest one, which the examples show. */
+  return { confirmed, newRegular, ahead: confirmed ?? (holiday && publishedIcon(t, holiday) ? undefined : newRegular) };
+};
+const { confirmed, newRegular, ahead } = waitingFor(team);
 const regularIcon = newRegular?.icon ?? team.icon;
 /** What the site shows for this team now: its holiday logo if it has one, else the regular one. */
 const ownHoliday = holiday && (publishedIcon(team, holiday) as string | undefined);
-/** What the examples show: the newest logo this team confirmed, live yet or not. */
-const ahead = confirmed ?? (ownHoliday ? undefined : newRegular);
 const nowIcon = ahead?.icon ?? (ownHoliday || team.icon);
 const nowDark = (ahead ? ahead.iconDark : ownHoliday ? (team[holiday.fields.iconDark] as string | undefined) : team.iconDark) || nowIcon;
+/** The rest of the league's, so the real pages below show every new logo together. */
+const others = everyTeam.flatMap((t) => {
+  const next = t.franchiseId !== team.franchiseId && waitingFor(t).ahead;
+  return next ? [{ was: [t.icon, t.iconDark], light: next.icon, dark: next.iconDark ?? next.icon }] : [];
+});
 const showing = confirmed
   ? "This is the logo you confirmed. It isn't live on the site yet."
   : holiday && !ownHoliday
@@ -118,6 +131,7 @@ const place = ordinal(3);
     data-icon-dark={team.iconDark ?? ''}
     data-ahead={ahead && nowIcon}
     data-ahead-dark={ahead && nowDark}
+    data-others={JSON.stringify(others)}
   >
     <header class="logo-page__head">
       <h1>Make your {holiday ? `${holiday.name} logo` : 'team logo'}</h1>
