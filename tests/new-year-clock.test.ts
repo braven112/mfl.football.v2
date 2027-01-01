@@ -78,6 +78,7 @@ describe('files that address MFL never take the year from the calendar', () => {
     'scripts/apply-pending-contracts.mjs',
     'scripts/lib/mfl-api.mjs',
     'scripts/mint-mfl-session.mjs',
+    'scripts/check-owner-cookie-replay.mjs',
     'scripts/schefter-scan.mjs',
   ])('%s', (file) => {
     const code = readFileSync(file, 'utf8').replace(/^\s*(\/\/|\*).*$/gm, '');

@@ -15,6 +15,7 @@
  * (exit 0) when MFL_USER_ID is absent so forks/PRs without secrets stay green.
  */
 
+import { getCurrentYears } from './lib/league-years.mjs';
 import { mflFetch, extractMyLeagues } from './lib/mfl-api.mjs';
 
 // MFL_STORED_USER_ID, not MFL_USER_ID. This canary exists to prove the STORED
@@ -30,7 +31,7 @@ if (!cookie) {
   process.exit(0);
 }
 
-const year = new Date().getFullYear();
+const { currentLeagueYear: year } = getCurrentYears();
 const url = `https://api.myfantasyleague.com/${year}/export?TYPE=myleagues&JSON=1`;
 
 try {
