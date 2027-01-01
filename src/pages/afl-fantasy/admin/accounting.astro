@@ -24,9 +24,9 @@ if (!user) return Astro.redirect(loginUrlForRequest(Astro, getLeagueBySlug('afl-
 // A league without the accounting feature has no such page at all, so this
 // is a 'does not exist' answer, not a 'not for you' one.
 if (!league || !league.features.accounting) return Astro.redirect('/afl-fantasy');
-if (!isCommissionerOrAdmin(user) || !isAuthorizedForLeague(user, league.id)) {
-  return Astro.rewrite(forbiddenPathFor(league, isCommissionerOrAdmin(user) ? 'league' : 'commissioner'));
-}
+// Signed in to another league: this league's sign-in, then back here.
+if (!isAuthorizedForLeague(user, league.id)) return Astro.redirect(loginUrlForRequest(Astro, league));
+if (!isCommissionerOrAdmin(user)) return Astro.rewrite(forbiddenPathFor(league));
 ---
 
 <LeagueBooksPage league={league} />
