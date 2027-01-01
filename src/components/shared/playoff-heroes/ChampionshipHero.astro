@@ -56,7 +56,7 @@ if (a && b) {
         <div class="pch__id">
           {a.seed != null && <span class="pch__seedchip">{a.seed} Seed</span>}
           <strong class="pch__team"><span class="pch__team-full">{a.medium}</span><span class="pch__team-short">{a.short}</span></strong>
-          {a.player && <span class="pch__pl">{a.player.name} · {a.player.position} · {a.player.nflTeam}</span>}
+          {a.player && <span class="pch__pl">{a.player.name}<span class="pch__pl-where"> · {a.player.position} · {a.player.nflTeam}</span></span>}
         </div>
       </div>
 
@@ -84,7 +84,7 @@ if (a && b) {
         <div class="pch__id pch__id--r">
           {b.seed != null && <span class="pch__seedchip">{b.seed} Seed</span>}
           <strong class="pch__team"><span class="pch__team-full">{b.medium}</span><span class="pch__team-short">{b.short}</span></strong>
-          {b.player && <span class="pch__pl">{b.player.name} · {b.player.position} · {b.player.nflTeam}</span>}
+          {b.player && <span class="pch__pl">{b.player.name}<span class="pch__pl-where"> · {b.player.position} · {b.player.nflTeam}</span></span>}
         </div>
       </div>
     </div>
