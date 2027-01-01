@@ -6,10 +6,10 @@
  * creates the new league, every read, write and sign-in for that year is a 404,
  * so the league year stays on the last open one.
  *
- * src/data/mfl-open-years.json is written only by scripts/check-mfl-open-years.mjs
+ * src/config/mfl-open-years.json is written only by scripts/check-mfl-open-years.mjs
  * (Roster Sync). Committing it is what switches the site.
  */
-import openYears from '../data/mfl-open-years.json' with { type: 'json' };
+import openYears from './mfl-open-years.json' with { type: 'json' };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 

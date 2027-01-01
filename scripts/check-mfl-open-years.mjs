@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Record when MFL opens a league's new season (src/data/mfl-open-years.json).
+ * Record when MFL opens a league's new season (src/config/mfl-open-years.json).
  *
  * Runs in every Roster Sync and asks MFL only about a league whose rollover
  * date has passed while its new season is not recorded yet, so it is silent
@@ -16,11 +16,16 @@ import { fileURLToPath } from 'node:url';
 import { ALL_LEAGUES } from '../src/config/leagues-data.mjs';
 import { writeJsonIfChanged } from './lib/canonical-json.mjs';
 
-const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/data/mfl-open-years.json');
+const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src/config/mfl-open-years.json');
 
 /**
  * Leagues whose current season is not recorded as open: past their rollover
  * date, or newly added to the registry and not recorded at all.
+ *
+ * @template {{ slug: string, leagueYearRollover?: { month: number, day: number } }} L
+ * @param {L[]} leagues
+ * @param {Record<string, number>} openYears
+ * @returns {{ league: L, year: number }[]}
  */
 export function leaguesToAsk(leagues, openYears, now = new Date()) {
   const pt = new Date(now.toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }));

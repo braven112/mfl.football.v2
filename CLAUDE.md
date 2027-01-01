@@ -188,7 +188,7 @@ date-dependent features with `?testDate=YYYY-MM-DD`, not the system clock.
   `/players` pages reading the same feed had it right. Guard:
   `tests/waiver-window-callers.test.ts`.
 - **The rollover date is the EARLIEST switch; MFL decides the real one.** The
-  league year stays on the old season until `src/data/mfl-open-years.json` says
+  league year stays on the old season until `src/config/mfl-open-years.json` says
   MFL opened the new league (Roster Sync writes it, the commit is the switch),
   and contract changes pause in between. Take the year from the league-year
   helpers, never a hand-written Feb 14 check. Guard: `tests/mfl-open-years.test.ts`.

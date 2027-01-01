@@ -27,7 +27,7 @@ import type { APIContext } from 'astro';
 import { getAuthUser, isCommissionerOrAdmin, isAuthorizedForLeague, type AuthUser } from './auth';
 import { getMFLCookiesFromRequest } from './session';
 import { getLeagueBySlug, type LeagueDefinition } from '../config/leagues';
-import { getCurrentLeagueYear, getLeagueYearForLeague, getCurrentSeasonYear } from './league-year';
+import { getLeagueYearForLeague, getCurrentSeasonYear } from './league-year';
 import { json } from './api-response';
 
 export interface AccountingContext {

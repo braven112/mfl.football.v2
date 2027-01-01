@@ -327,7 +327,7 @@ jobs:
       - name: Commit and push updates
         uses: ./.github/actions/commit-push
         with:
-          add-paths: 'data/ src/data/'
+          add-paths: 'data/ src/data/ src/config/mfl-open-years.json'
           # The marker tells scripts/vercel-ignore-build.mjs this data is
           # already live through the pointer, so the commit needs no build.
           commit-message: "chore: sync rosters and playoff data${{ steps.publish.outputs.overlay && format(' [league-data: {0}]', steps.publish.outputs.overlay) || '' }}"

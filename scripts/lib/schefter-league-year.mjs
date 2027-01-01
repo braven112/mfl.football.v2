@@ -11,10 +11,10 @@ import { holdForMfl } from '../../src/config/mfl-open-years.mjs';
  *
  * Lifted from scripts/schefter-lineup-check.mjs so the trade-bait lane can
  * share it. Do NOT re-derive base-year math here — that's the double-advance
- * bug class CLAUDE.md documents. The other transaction-scanner lanes still
- * carry an inline Feb-1 calendar heuristic; migrating them is a follow-up.
+ * bug class CLAUDE.md documents.
+ * Every scanner lane reads this clock.
  *
- * @param {{ leagueYearRollover?: { month: number, day: number } }} league
+ * @param {{ slug?: string, registrySlug?: string, leagueYearRollover?: { month: number, day: number } }} league
  *   Registry entry or Schefter league object (buildSchefterLeague copies the
  *   rollover through). Month is 1-indexed. Defaults to TheLeague's Feb 14.
  * @param {Date} [now]

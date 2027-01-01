@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  * for every read, write and sign-in, so the league year must wait for it.
  */
 const openYears = vi.hoisted(() => ({}) as Record<string, number>);
-vi.mock('../src/data/mfl-open-years.json', () => ({ default: openYears }));
+vi.mock('../src/config/mfl-open-years.json', () => ({ default: openYears }));
 
 import { getCurrentLeagueYear, getCurrentSeasonYear, getLeagueYearForSlug } from '../src/utils/league-year';
 import { isWaitingForNewSeason } from '../src/utils/franchise-tag-window.mjs';
@@ -22,7 +22,9 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   for (const l of ALL_LEAGUES) openYears[l.slug] = 2026;
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('TheLeague after its Feb 14 rollover', () => {
   it('stays on last season until MFL opens the new one, site and scripts alike', () => {
@@ -97,13 +99,13 @@ describe('the Roster Sync check', () => {
 });
 
 it('TheLeague and the AFL are recorded, and the file names only real leagues', () => {
-  const file = JSON.parse(readFileSync('src/data/mfl-open-years.json', 'utf8'));
+  const file = JSON.parse(readFileSync('src/config/mfl-open-years.json', 'utf8'));
   expect(Object.keys(file)).toEqual(expect.arrayContaining(['theleague', 'afl-fantasy']));
   expect(ALL_LEAGUES.map((l) => l.slug)).toEqual(expect.arrayContaining(Object.keys(file)));
 });
 
 it('the commit that records a new season builds the site, since the file is bundled', () => {
-  expect(isSyncPublishedStoreFile('src/data/mfl-open-years.json')).toBe(false);
+  expect(isSyncPublishedStoreFile('src/config/mfl-open-years.json')).toBe(false);
 });
 
 it('the Schefter scanners never switch on Feb 1, before any league has rolled over', () => {
