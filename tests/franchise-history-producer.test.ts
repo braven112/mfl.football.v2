@@ -21,6 +21,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { isSeasonComplete } from '../scripts/lib/theleague-season-complete.mjs';
+import { newestOpenSeason } from '../scripts/lib/league-years.mjs';
 import { EMIT_MILESTONE_POSTS_FLAG } from '../scripts/lib/franchise-milestone-posts.mjs';
 
 const SNAPSHOT = 'data/theleague/derived/franchise-history.json';
@@ -95,7 +96,7 @@ describe('milestone write policy, observed on the real producer', () => {
 
 describe('the producer writes the season-complete gate it is judged by', () => {
   it('every year summary carries the isSeasonComplete verdict as a boolean', () => {
-    const producedIn = new Date(plain.output.generatedAt).getFullYear();
+    const producedIn = newestOpenSeason(new Date(plain.output.generatedAt));
     const wrong = plain.output.yearSummaries
       .filter(
         (y) =>

@@ -23,6 +23,7 @@ import {
   buildHeadToHeadFromRaw,
 } from '../src/utils/afl-draft-utils';
 import { isSeasonComplete } from '../scripts/lib/afl-season-complete.mjs';
+import { newestOpenSeason } from '../scripts/lib/league-years.mjs';
 import awardsHistory from '../data/afl-fantasy/awards-history.json';
 import aflConfig from '../data/afl-fantasy/afl.config.json';
 import yearHostMap from '../data/afl-fantasy/year-host-map.json';
@@ -87,7 +88,7 @@ interface YearFeeds {
 function loadYears(): YearFeeds[] {
   const hostYears = (yearHostMap as { years: Record<string, { leagueId: string }> }).years;
   const out: YearFeeds[] = [];
-  for (let year = 2004; year <= new Date().getFullYear(); year++) {
+  for (let year = 2004; year <= newestOpenSeason(); year++) {
     const dir = path.join(FEEDS_DIR, String(year));
     const leaguePath = path.join(dir, 'league.json');
     const standingsPath = path.join(dir, 'standings.json');
@@ -156,7 +157,7 @@ describe('division titles come from MFL official feed order', () => {
       // in week 16 but the AFL Championship not until week 17, so for one
       // week each December the current year has an awards entry carrying
       // conference titles and — correctly — no division titles yet.
-      if (!isSeasonComplete(year, awards, new Date().getFullYear())) continue;
+      if (!isSeasonComplete(year, awards, newestOpenSeason())) continue;
       for (const [slug, rows] of byDivision) {
         const winner = rows[0];
         const award = awards[slug];
@@ -267,7 +268,7 @@ describe('constitution cross-check — the rulebook chain agrees with MFL', () =
       // those would grade a half-played table, where rivals who haven't met
       // yet fall back to a neutral .500 head-to-head and can legitimately
       // disagree with MFL's order.
-      if (!isSeasonComplete(year, SEASONS.get(year), new Date().getFullYear())) continue;
+      if (!isSeasonComplete(year, SEASONS.get(year), newestOpenSeason())) continue;
       for (const [slug, rows] of byDivision) {
         if (!(divisionPct(rows[0]) > 0 || Number(rows[0].pf) > 0)) continue;
         if (ALLOWLIST.has(`${year} ${slug}`)) continue;

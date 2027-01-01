@@ -1,3 +1,5 @@
+import { newestOpenSeason } from './league-years.mjs';
+
 /**
  * "Is this AFL season finished?" — extracted so it can be unit-tested.
  *
@@ -13,9 +15,9 @@
  * A mid-season standings table is a perfectly valid ORDER; it just isn't a
  * FINAL one. Two signals say a season is done, either sufficient:
  *
- *   1. The season is in a past calendar year. The AFL plays Sep-Dec, so any
- *      year before the current one is over, full stop. This covers every
- *      historical season.
+ *   1. The season is older than the newest one that can still be open
+ *      (`newestOpenSeason`, never the calendar year: the title week crosses
+ *      New Year). This covers every historical season.
  *   2. The year's playoff brackets resolved a champion. Bracket results only
  *      exist once the postseason is played, so the newest season's titles land
  *      in December instead of waiting for January. Brackets are only
@@ -32,11 +34,11 @@
  * @param {number} year Season being computed.
  * @param {Record<string, {franchiseId?: string|null}>|null|undefined} bracketAwards
  *   Bracket-derived awards for that year, as built by `bracketWinners()`.
- * @param {number} currentYear Calendar year to compare against (injectable so
+ * @param {number} currentYear Newest season still open (`newestOpenSeason`) (injectable so
  *   the tests don't depend on the wall clock).
  * @returns {boolean} true when division titles may be credited.
  */
-export function isSeasonComplete(year, bracketAwards, currentYear = new Date().getFullYear()) {
+export function isSeasonComplete(year, bracketAwards, currentYear = newestOpenSeason()) {
   if (Number(year) < Number(currentYear)) return true;
   return Boolean(bracketAwards?.['afl-championship']?.franchiseId);
 }

@@ -82,3 +82,13 @@ export const getCurrentYears = (now = new Date(), env = process.env) => {
 
   return { currentLeagueYear, currentSeasonYear };
 };
+
+/**
+ * The newest season that can still be unfinished: every earlier one is over.
+ *
+ * Not the calendar year. The title week is played across New Year's Day, so on
+ * Jan 1 2027 a calendar comparison called 2026 finished with no champion and
+ * would have credited its division titles from a live standings table. The
+ * league year turns in mid-February, after every game is played.
+ */
+export const newestOpenSeason = (now = new Date()) => getCurrentYears(now, {}).currentLeagueYear;

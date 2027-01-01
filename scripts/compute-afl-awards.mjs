@@ -55,6 +55,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fetchExport as sharedFetchExport, mflHostPrefix } from './lib/mfl-api.mjs';
 import { isSeasonComplete } from './lib/afl-season-complete.mjs';
+import { newestOpenSeason } from './lib/league-years.mjs';
 import { getLeagueBySlug } from '../src/config/leagues-data.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -93,9 +94,9 @@ const SINGLE_YEAR = yearArgIdx >= 0 ? parseInt(args[yearArgIdx + 1], 10) : null;
 // 2003 exists in MFL but recorded no division play (all divw/divl = 0, pf = 0),
 // so nothing is derivable there — start the divisional backfill at 2004.
 const FIRST_YEAR = 2004;
-// Iterate through the current calendar year; per-award guards skip seasons
+// Iterate through the season being played; per-award guards skip seasons
 // whose brackets/standings aren't final yet (points all 0, no determinate winner).
-const LAST_YEAR = new Date().getFullYear();
+const LAST_YEAR = newestOpenSeason();
 
 // Franchise slots that changed HANDS (not just renamed). Awards a slot won
 // before `since` belong to the prior owner, who is no longer in the league, so
