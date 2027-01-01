@@ -16,6 +16,8 @@
  * any of them do, it just gives them one implementation to share.
  */
 
+import { getCurrentYears } from './league-years.mjs';
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
@@ -84,7 +86,8 @@ export async function mflFetch({ url, method = 'GET', cookies, body, timeoutMs =
  * MFL_IS_COMMISH cookies.
  */
 export async function loginToMFL(username, password) {
-  const year = new Date().getFullYear();
+  // League year: MFL has no login page for a year whose leagues don't exist yet.
+  const { currentLeagueYear: year } = getCurrentYears();
   const loginUrl = `https://api.myfantasyleague.com/${year}/login`;
   const params = new URLSearchParams({ USERNAME: username, PASSWORD: password, XML: '1' });
 

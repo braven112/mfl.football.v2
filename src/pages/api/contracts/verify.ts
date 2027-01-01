@@ -10,6 +10,7 @@ import type { APIRoute } from 'astro';
 import { getAuthUser, isCommissionerOrAdminForLeague } from '../../../utils/auth';
 import { buildMflExportUrl } from '../../../utils/mfl-url';
 import { mflFetch } from '../../../utils/mfl-fetch';
+import { getLeagueYearForMflId } from '../../../utils/league-year';
 import { JSON_HEADERS } from '../../../utils/api-response';
 import { DEFAULT_LEAGUE_ID } from '../../../config/leagues';
 
@@ -52,7 +53,7 @@ export const GET: APIRoute = async ({ request }) => {
       );
     }
 
-    const year = new Date().getFullYear();
+    const year = getLeagueYearForMflId(MFL_LEAGUE_ID);
     const url = buildMflExportUrl({ type: 'salaries', leagueId: MFL_LEAGUE_ID, year, host: MFL_HOST });
 
     // mflFetch, not bare fetch — undici drops Cookie on the api→www49 302 and

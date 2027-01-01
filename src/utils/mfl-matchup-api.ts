@@ -7,6 +7,7 @@ import type { FantasyPlayer, StartingLineup, PlayerStatus, FantasyTeam } from '.
 import { mflFetch, describeMflFailure } from './mfl-fetch';
 import { asArray } from './mfl-normalize';
 import { LEAGUES, DEFAULT_LEAGUE_SLUG } from '../config/leagues';
+import { getLeagueYearForMflId } from './league-year';
 
 /**
  * MFL API configuration
@@ -845,7 +846,7 @@ export class MFLMatchupApiClient {
 export function createMFLApiClient(config: Partial<MFLApiConfig> = {}): MFLMatchupApiClient {
   const defaultConfig: MFLApiConfig = {
     leagueId: config.leagueId || process.env.MFL_LEAGUE_ID || LEAGUES[DEFAULT_LEAGUE_SLUG].id,
-    year: config.year || new Date().getFullYear().toString(),
+    year: config.year || String(getLeagueYearForMflId(config.leagueId || process.env.MFL_LEAGUE_ID || LEAGUES[DEFAULT_LEAGUE_SLUG].id)),
     host: config.host || process.env.MFL_HOST || 'https://api.myfantasyleague.com',
     mflUserId: config.mflUserId || process.env.MFL_USER_ID,
     mflApiKey: config.mflApiKey || process.env.MFL_APIKEY,

@@ -1457,7 +1457,12 @@
       "name": "year-rollover",
       "paths": [
         "src/utils/league-year*",
-        "src/utils/pecking-order-season-window.mjs"
+        "src/utils/pecking-order-season-window.mjs",
+        "src/utils/current-week.ts",
+        "src/utils/mfl-login.ts",
+        "src/utils/mfl-contract-writer.ts",
+        "scripts/lib/mfl-api.mjs",
+        "scripts/apply-pending-contracts.mjs"
       ],
       "note": "Two independent clocks (Feb 14 → getCurrentLeagueYear, Labor Day → getCurrentSeasonYear); the base year is ALWAYS calendarYear - 1. See CLAUDE.md \"Year rollover — two independent clocks\".",
       "tests": [
@@ -1465,7 +1470,8 @@
         "tests/afl-league-year.test.ts",
         "tests/league-year-node-safe.test.ts",
         "tests/league-year-for-slug.test.ts",
-        "tests/waiver-window-callers.test.ts"
+        "tests/waiver-window-callers.test.ts",
+        "tests/new-year-clock.test.ts"
       ]
     },
     {

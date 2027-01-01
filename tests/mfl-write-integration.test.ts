@@ -21,6 +21,7 @@
  */
 
 import { writeContractToMFL } from '../src/utils/mfl-contract-writer.js';
+import { getCurrentLeagueYear } from '../src/utils/league-year';
 
 const MFL_READ_HOST = process.env.MFL_HOST || 'https://api.myfantasyleague.com';
 const MFL_USER_ID = process.env.MFL_USER_ID;
@@ -119,7 +120,7 @@ async function fetchMFL(url: string): Promise<unknown> {
 }
 
 async function readPlayerSalary(playerId: string): Promise<MFLPlayerSalary | null> {
-  const year = new Date().getFullYear();
+  const year = getCurrentLeagueYear();
   const url = `${MFL_READ_HOST}/${year}/export?TYPE=salaries&L=${LEAGUE_ID}&JSON=1`;
   const data = (await fetchMFL(url)) as MFLSalaryResponse;
   const players = data.salaries?.leagueUnit?.player;
@@ -173,7 +174,7 @@ async function runTests(): Promise<boolean> {
 
   // Find a player to test with — read the first player from the salary export
   console.log(`${c.dim}Reading salary data from league ${LEAGUE_ID}...${c.reset}`);
-  const year = new Date().getFullYear();
+  const year = getCurrentLeagueYear();
   const salaryUrl = `${MFL_READ_HOST}/${year}/export?TYPE=salaries&L=${LEAGUE_ID}&JSON=1`;
 
   let salaryData: MFLSalaryResponse;
