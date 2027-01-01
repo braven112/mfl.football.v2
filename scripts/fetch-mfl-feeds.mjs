@@ -37,6 +37,7 @@ import { fetchWithRetry } from './lib/fetch-retry.mjs';
 import { mflFetch } from './lib/mfl-api.mjs';
 import { getNonEmpty } from './lib/env.mjs';
 import { getLeagueById, DEFAULT_LEAGUE_SLUG } from '../src/config/leagues-data.mjs';
+import { holdForMfl } from '../src/config/mfl-open-years.mjs';
 import { BRACKET_INDEX_PATH, isRealBracketFeed, recordBracketLeague } from '../src/utils/playoff-bracket-index.mjs';
 import { writeJsonIfChanged, jsonEquivalent } from './lib/canonical-json.mjs';
 import { stripScheduleSpreads } from './lib/mfl-schedule-feed.mjs';
@@ -107,9 +108,10 @@ const getYearsToFetch = () => {
   let currentLeagueYear = baseYear;
   let currentSeasonYear = baseYear;
 
-  // After Feb 14th @ 8:45 PT, league year advances (rosters move to new MFL league)
+  // After Feb 14th @ 8:45 PT, league year advances once MFL has opened the new league
   if (now >= febCutoff) {
-    currentLeagueYear = baseYear + 1;
+    // A forward env pin is a manual override, so it is not held.
+    currentLeagueYear = baseYear > autoBaseYear ? baseYear + 1 : holdForMfl(getLeagueById(leagueId)?.slug, baseYear + 1, now);
   }
 
   // After Labor Day, season year advances (standings/playoffs show new season)
@@ -122,7 +124,14 @@ const getYearsToFetch = () => {
     ? [currentLeagueYear]
     : [currentLeagueYear, currentSeasonYear];
 
+  // The year MFL is running this league in right now, whatever year an env var
+  // asks this run to fetch. NOT the calendar year: see isHistoricalDataCached.
+  const liveLeagueYear = now >= febCutoff
+    ? holdForMfl(getLeagueById(leagueId)?.slug, autoBaseYear + 1, now)
+    : autoBaseYear;
+
   return {
+    liveLeagueYear,
     currentLeagueYear,
     currentSeasonYear,
     yearsToFetch: [...new Set(yearsToFetch)], // Remove duplicates
@@ -205,11 +214,12 @@ const isFreshToday = () => {
 };
 
 const isHistoricalDataCached = () => {
-  // Check if this is a historical year (older than current year)
-  const currentYear = new Date().getFullYear();
+  // Historical means older than the league MFL is running now. Asked of the
+  // calendar, every sync from New Year's Day to the league rollover skipped the
+  // season still being played (2027-01-01; tests/new-year-clock.test.ts).
   const fetchYear = parseInt(year, 10);
 
-  if (fetchYear >= currentYear) {
+  if (fetchYear >= yearConfig.liveLeagueYear) {
     return false; // Current or future year - always fetch
   }
 

@@ -53,9 +53,7 @@ export const POST: APIRoute = async ({ request }) => {
   // The caller's own MFL session, the session's league, that league's year
   const leagueId = user.leagueId || DEFAULT_LEAGUE_ID;
   const league = getLeagueById(leagueId);
-  const year = league?.leagueYearRollover
-    ? getRolloverLeagueYear(league.leagueYearRollover)
-    : getCurrentLeagueYear();
+  const year = league ? getLeagueYearForLeague(league) : getCurrentLeagueYear();
   const client = createMFLApiClient({ leagueId, year: String(year), mflUserId: user.id });
 
   // Make authenticated write to MFL

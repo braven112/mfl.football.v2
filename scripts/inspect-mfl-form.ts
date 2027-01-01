@@ -27,7 +27,7 @@
 
 import { mflFetch } from '../src/utils/mfl-fetch';
 import { getLeagueBySlug } from '../src/config/leagues-data.mjs';
-import { getRolloverLeagueYear } from '../src/utils/league-year';
+import { getLeagueYearForLeague } from '../src/utils/league-year';
 
 const argv = process.argv.slice(2);
 const value = (f: string) => {
@@ -43,7 +43,7 @@ const value = (f: string) => {
 function urlFromRegistry(slug: string, page: string, year?: string): string {
   const league = getLeagueBySlug(slug);
   if (!league) throw new Error(`Unknown league slug "${slug}"`);
-  const resolved = year ?? String(getRolloverLeagueYear(league.leagueYearRollover ?? { month: 2, day: 14 }));
+  const resolved = year ?? String(getLeagueYearForLeague(league));
   if (!/^[A-Z0-9_]+$/.test(page)) throw new Error(`Suspicious page code "${page}"`);
   return `https://${league.mflHost}/${resolved}/csetup?L=${league.id}&C=${page}`;
 }

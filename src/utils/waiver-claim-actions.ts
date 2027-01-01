@@ -16,7 +16,7 @@
  */
 
 import { recordInsightAction, type InsightActor } from './site-insights';
-import { getCurrentLeagueYear, getRolloverLeagueYear } from './league-year';
+import { getLeagueYearForLeague } from './league-year';
 import { mflFetch, describeMflFailure } from './mfl-fetch';
 import { createMFLApiClient } from './mfl-matchup-api';
 import {
@@ -99,9 +99,7 @@ export function siteOwnerContext(
 
   // Leagues roll to the new MFL year on different clocks: TheLeague flips
   // Feb 14, AFL flips June 1 (registry leagueYearRollover).
-  const year = league.leagueYearRollover
-    ? getRolloverLeagueYear(league.leagueYearRollover)
-    : getCurrentLeagueYear();
+  const year = getLeagueYearForLeague(league);
   // Never a literal: a hardcoded host sends one league's owners to the other's
   // site (tests/league-literal-guard.test.ts).
   const host = league.mflHost || getLeagueBySlug(DEFAULT_LEAGUE_SLUG)!.mflHost;

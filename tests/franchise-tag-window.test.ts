@@ -49,7 +49,7 @@ describe('the Feb 15 write', () => {
   it('is what the contracts job checks before it writes a tag', () => {
     const script = readFileSync(join(__dirname, '..', 'scripts', 'apply-pending-contracts.mjs'), 'utf8');
     expect(script).toContain("from '../src/utils/franchise-tag-window.mjs'");
-    expect(script).toMatch(/d\.type !== 'franchise-tag' \|\| isFranchiseTagWritable\(d\.submittedAt, now\)/);
+    expect(script).toMatch(/d\.type !== 'franchise-tag' \|\| \(!waitingForMfl && isFranchiseTagWritable\(d\.submittedAt, now\)\)/);
   });
 });
 

@@ -1460,6 +1460,11 @@
       "name": "year-rollover",
       "paths": [
         "src/utils/league-year*",
+        "src/config/mfl-open-years.mjs",
+        "src/config/mfl-open-years.json",
+        "scripts/check-mfl-open-years.mjs",
+        "scripts/lib/league-years.mjs",
+        "scripts/lib/schefter-league-year.mjs",
         "src/utils/pecking-order-season-window.mjs",
         "src/utils/current-week.ts",
         "src/utils/mfl-login.ts",
@@ -1474,7 +1479,8 @@
         "tests/league-year-node-safe.test.ts",
         "tests/league-year-for-slug.test.ts",
         "tests/waiver-window-callers.test.ts",
-        "tests/new-year-clock.test.ts"
+        "tests/new-year-clock.test.ts",
+        "tests/mfl-open-years.test.ts"
       ]
     },
     {

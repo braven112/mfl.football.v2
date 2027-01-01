@@ -79,6 +79,10 @@ jobs:
           KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
         run: node ./scripts/league-data-pointer.mjs hydrate
 
+      # First, so the run that finds a new season open also fetches its feeds.
+      - name: Check whether MFL has opened a new season
+        run: node ./scripts/check-mfl-open-years.mjs
+
       # Single job, sequential loop over leagues rather than a
       # strategy.matrix: a matrix would spin up a separate job (and separate
       # checkout/install) per league, and this workflow ends with ONE shared
@@ -323,7 +327,7 @@ jobs:
       - name: Commit and push updates
         uses: ./.github/actions/commit-push
         with:
-          add-paths: 'data/ src/data/'
+          add-paths: 'data/ src/data/ src/config/mfl-open-years.json'
           # The marker tells scripts/vercel-ignore-build.mjs this data is
           # already live through the pointer, so the commit needs no build.
           commit-message: "chore: sync rosters and playoff data${{ steps.publish.outputs.overlay && format(' [league-data: {0}]', steps.publish.outputs.overlay) || '' }}"

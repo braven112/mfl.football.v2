@@ -4,10 +4,10 @@ export const prerender = false;
 import TheLeagueLayout from '../../layouts/TheLeagueLayout.astro';
 import RulesPage from '../../components/shared/RulesPage.astro';
 import { LEAGUES } from '../../config/leagues-data.mjs';
-import { getRolloverLeagueYear } from '../../utils/league-year';
+import { getLeagueYearForLeague } from '../../utils/league-year';
 
 const league = LEAGUES['afl-fantasy'];
-const mfl = `https://${league.mflHost}/${getRolloverLeagueYear(league.leagueYearRollover)}`;
+const mfl = `https://${league.mflHost}/${getLeagueYearForLeague(league)}`;
 ---
 
 <TheLeagueLayout title="AFL Constitution & Rules">

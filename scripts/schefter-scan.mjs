@@ -864,9 +864,8 @@ async function scanLeague(league) {
   const watermark = feed.lastProcessedMflTimestamp || '0';
   console.log(`  Watermark: ${watermark}`);
 
-  // Determine current year from feed or system
   const now = new Date();
-  const year = now.getMonth() >= 1 ? now.getFullYear() : now.getFullYear() - 1;
+  const year = leagueYearFor(league, now);
 
   const [transactions, salaryAdjustments, players, teams, injuries] = await Promise.all([
     fetchTransactions(league.leagueId, year),
@@ -2862,7 +2861,7 @@ const NOISE_PATTERNS = [
 async function loadRosteredPlayerNames(league) {
   try {
     const now = new Date();
-    const year = now.getMonth() >= 1 ? now.getFullYear() : now.getFullYear() - 1;
+    const year = leagueYearFor(league, now);
     const players = await loadPlayers(league.playersPath(year));
 
     const rostersPath = league.slug === 'afl'

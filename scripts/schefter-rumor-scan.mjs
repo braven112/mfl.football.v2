@@ -3057,19 +3057,14 @@ async function scanTradeOffers({ redis, dryRun }) {
 
   const now = new Date();
   const nowMs = now.getTime();
-  const year = now.getMonth() >= 1 ? now.getFullYear() : now.getFullYear() - 1;
+  // The registry-aware clock: an unopened MFL year has no rosters file, and the
+  // ownership check below would silently trust the row's own sides.
+  const year = leagueYearFor(SCHEFTER_LEAGUE, now);
 
   const teams = await loadTeamsWithDivisions();
   const players = await loadPlayers(year);
   const adpRankByPlayerId = await loadAdpDynastyRanks(year);
-  // NOT `year`. The heuristic above advances on Feb 1 while TheLeague's MFL
-  // rollover is Feb 14 PT, so for those 13 days it names a league year MFL has
-  // not created — the rosters file is absent, the map comes back empty, and the
-  // ownership check silently degrades to trusting the row's own sides, which is
-  // the exact failure this whole branch exists to stop. `leagueYearFor` is the
-  // registry-aware clock and already carries each league's own rollover.
-  const rosterYear = leagueYearFor(SCHEFTER_LEAGUE, now);
-  const rosterOwnerByPlayerId = await loadRosterOwners(rosterYear);
+  const rosterOwnerByPlayerId = await loadRosterOwners(year);
   log(`  [offer-scan] Roster ownership loaded for ${rosterOwnerByPlayerId.size} player(s)`);
 
   // Step 0: fold each franchise's saved trade-builder drafts into the
@@ -5599,13 +5594,7 @@ function getSeasonYearForTipster(now = new Date()) {
   // READS them) always agree — a hardcoded fork here would split the season
   // leaderboard the moment the registry date changed. Comparison is done on
   // Pacific-Time date parts, matching src/utils/league-year.ts semantics.
-  const rollover = getLeagueBySlug(LEAGUE_SLUG)?.leagueYearRollover ?? { month: 2, day: 14 };
-  const pt = new Date(now.toLocaleString('en-US', { timeZone: 'America/Los_Angeles' }));
-  const year = pt.getFullYear();
-  const flipped =
-    pt.getMonth() + 1 > rollover.month ||
-    (pt.getMonth() + 1 === rollover.month && pt.getDate() >= rollover.day);
-  return flipped ? year : year - 1;
+  return leagueYearFor(getLeagueBySlug(LEAGUE_SLUG), now);
 }
 
 // Only run main() when invoked directly (node scripts/schefter-rumor-scan.mjs).

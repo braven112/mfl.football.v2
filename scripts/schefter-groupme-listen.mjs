@@ -20,6 +20,7 @@
  */
 
 import { schefterKey } from './lib/schefter-keys.mjs';
+import { getCurrentYears } from './lib/league-years.mjs';
 
 const GROUPME_API_BASE = 'https://api.groupme.com/v3';
 
@@ -389,13 +390,10 @@ export function normalizeAuthorKey(name) {
 }
 
 /**
- * Compute the league year for style-book counters. Mirrors the rumor-scan's
- * getSeasonYearForTipster — advances on Feb 14 @ 8:45 PT (= Feb 15 04:45 UTC).
+ * The league year for style-book counters, the same one the API reads them by.
  */
 function getStyleBookSeasonYear(now = new Date()) {
-  const calendarYear = now.getUTCFullYear();
-  const febCutoff = Date.UTC(calendarYear, 1, 15, 4, 45, 0, 0);
-  return now.getTime() >= febCutoff ? calendarYear : calendarYear - 1;
+  return getCurrentYears(now).currentLeagueYear;
 }
 
 /**

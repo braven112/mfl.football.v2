@@ -30,7 +30,7 @@
  * module exists to avoid.
  */
 
-import { getCurrentLeagueYear, getRolloverLeagueYear } from './league-year';
+import { getLeagueYearForLeague } from './league-year';
 import { readLiveWaiverEvents } from './live-waiver-calendar';
 import { createMFLApiClient, type RosterEntry } from './mfl-matchup-api';
 import { mflFetch } from './mfl-fetch';
@@ -50,9 +50,7 @@ export { claimVerb } from './claim-context-shape';
 
 /** The league year claims would land in — the same clock the write endpoint uses. */
 export function claimLeagueYear(league: LeagueDefinition): number {
-  return league.leagueYearRollover
-    ? getRolloverLeagueYear(league.leagueYearRollover)
-    : getCurrentLeagueYear();
+  return getLeagueYearForLeague(league);
 }
 
 /**
