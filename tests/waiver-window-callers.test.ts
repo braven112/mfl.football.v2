@@ -91,14 +91,14 @@ describe('the caller scan finds what it claims to', () => {
 /**
  * The year clocks that are correct for an MFL feed directory. `getAflLeagueYear`
  * is the AFL's (June 1); `getCurrentLeagueYear` / `getLeagueYearForSlug` /
- * `getRolloverLeagueYear` are the general ones. `claimLeagueYear` is the
+ * `getLeagueYearForLeague` are the general ones. `claimLeagueYear` is the
  * free-agent pages' own already-correct derivation.
  */
 const LEAGUE_YEAR_FNS = [
   'getAflLeagueYear',
   'getCurrentLeagueYear',
   'getLeagueYearForSlug',
-  'getRolloverLeagueYear',
+  'getLeagueYearForLeague',
   'claimLeagueYear',
 ];
 

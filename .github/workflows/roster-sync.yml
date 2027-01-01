@@ -79,6 +79,10 @@ jobs:
           KV_REST_API_TOKEN: ${{ secrets.KV_REST_API_TOKEN }}
         run: node ./scripts/league-data-pointer.mjs hydrate
 
+      # First, so the run that finds a new season open also fetches its feeds.
+      - name: Check whether MFL has opened a new season
+        run: node ./scripts/check-mfl-open-years.mjs
+
       # Single job, sequential loop over leagues rather than a
       # strategy.matrix: a matrix would spin up a separate job (and separate
       # checkout/install) per league, and this workflow ends with ONE shared

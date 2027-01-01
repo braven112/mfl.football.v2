@@ -14,6 +14,9 @@
  * calculation backwards (see tests/league-year-rollover.test.ts).
  */
 
+import { DEFAULT_LEAGUE_SLUG } from '../../src/config/leagues-data.mjs';
+import { holdForMfl } from '../../src/config/mfl-open-years.mjs';
+
 const getNonEmpty = (value) => {
   if (typeof value !== 'string') return null;
   const trimmed = value.trim();
@@ -66,9 +69,10 @@ export const getCurrentYears = (now = new Date(), env = process.env) => {
   let currentLeagueYear = baseYear;
   let currentSeasonYear = baseYear;
 
-  // After Feb 14th @ 8:45 PT, league year advances (rosters move to new MFL league)
+  // After Feb 14th @ 8:45 PT, league year advances once MFL has opened the new league
   if (now >= febCutoff) {
-    currentLeagueYear = baseYear + 1;
+    // A forward env pin is a manual override, so it is not held.
+    currentLeagueYear = baseYear > autoBaseYear ? baseYear + 1 : holdForMfl(DEFAULT_LEAGUE_SLUG, baseYear + 1, now);
   }
 
   // After Labor Day, season year advances (standings/playoffs show new season)

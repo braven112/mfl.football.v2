@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { getNonEmpty } from './lib/env.mjs';
 import { getLeagueById, DEFAULT_LEAGUE_SLUG } from '../src/config/leagues-data.mjs';
+import { holdForMfl } from '../src/config/mfl-open-years.mjs';
 
 // Base (pivot) year is ALWAYS the previous calendar year — the Feb 14 cutoff
 // below advances it. A base that advanced at Labor Day would be +1'd twice
@@ -40,7 +41,7 @@ const febCutoff = new Date(Date.UTC(now.getFullYear(), 1, 15, 4, 45, 0, 0));
 // A manual MFL_YEAR is the target year itself — never run it through the
 // cutoff math (the old code +1'd the override past Feb 14).
 const baseYear = calculateBaseYear(now);
-const year = manualYear || String(now >= febCutoff ? baseYear + 1 : baseYear);
+const year = manualYear || String(now >= febCutoff ? holdForMfl(getLeagueById(leagueId)?.slug, baseYear + 1, now) : baseYear);
 
 const outDir = path.join('data', leagueName, 'mfl-feeds', year);
 fs.mkdirSync(outDir, { recursive: true });

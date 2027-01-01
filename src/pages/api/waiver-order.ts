@@ -26,7 +26,7 @@
 import type { APIRoute } from 'astro';
 import { getAuthUser } from '../../utils/auth';
 import { getLeagueById } from '../../config/leagues';
-import { getCurrentLeagueYear, getRolloverLeagueYear } from '../../utils/league-year';
+import { getLeagueYearForLeague } from '../../utils/league-year';
 import { buildMflExportUrl } from '../../utils/mfl-url';
 import { fetchWithTimeout } from '../../utils/fetch-with-timeout';
 import { JSON_HEADERS_NO_STORE as JSON_HEADERS } from '../../utils/api-response';
@@ -137,9 +137,7 @@ export const GET: APIRoute = async ({ request }) => {
   const league = user.leagueId ? getLeagueById(user.leagueId) : null;
   if (!league) return fail('Unrecognized league on session. Please sign in again.', 400);
 
-  const year = league.leagueYearRollover
-    ? getRolloverLeagueYear(league.leagueYearRollover)
-    : getCurrentLeagueYear();
+  const year = getLeagueYearForLeague(league);
 
   // NOT EVERY LEAGUE HAS ONE. TheLeague is BBID_FCFS — blind bidding, ties
   // broken first come first served — so its `waiverSortOrder` is a default

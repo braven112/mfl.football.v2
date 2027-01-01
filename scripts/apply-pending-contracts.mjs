@@ -36,7 +36,7 @@ import { getRedisConfig, redisCommand } from './lib/redis.mjs';
 import { mflFetch, loginToMFL } from './lib/mfl-api.mjs';
 import { getCurrentYears } from './lib/league-years.mjs';
 import { DEFAULT_LEAGUE_ID, defaultMflWriteHost } from '../src/config/leagues-data.mjs';
-import { isFranchiseTagWritable } from '../src/utils/franchise-tag-window.mjs';
+import { isFranchiseTagWritable, isWaitingForNewSeason } from '../src/utils/franchise-tag-window.mjs';
 
 const REDIS_KEY = 'contract-declarations';
 // Commissioner writes fail on the api subdomain — see defaultMflWriteHost.
@@ -120,12 +120,14 @@ async function main() {
   // league year, as the Constitution's 1-year contract (Brandon, 2026-11-15).
   // Until then it waits here untouched.
   const now = new Date();
+  const waitingForMfl = isWaitingForNewSeason(getCurrentYears(now).currentLeagueYear, now);
   const pending = all.filter(
-    (d) => d.status === 'pending' && (d.type !== 'franchise-tag' || isFranchiseTagWritable(d.submittedAt, now)),
+    (d) => d.status === 'pending' &&
+      (d.type !== 'franchise-tag' || (!waitingForMfl && isFranchiseTagWritable(d.submittedAt, now))),
   );
   const heldTags = all.filter((d) => d.status === 'pending' && d.type === 'franchise-tag').length
     - pending.filter((d) => d.type === 'franchise-tag').length;
-  if (heldTags > 0) console.log(`[apply-contracts] Holding ${heldTags} franchise tag(s) until Feb 15.`);
+  if (heldTags > 0) console.log(`[apply-contracts] Holding ${heldTags} franchise tag(s) until Feb 15, or until MFL opens the new season.`);
 
   if (pending.length === 0) {
     console.log('[apply-contracts] No pending declarations. Nothing to do.');

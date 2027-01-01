@@ -27,7 +27,7 @@ import type { APIContext } from 'astro';
 import { getAuthUser, isCommissionerOrAdmin, isAuthorizedForLeague, type AuthUser } from './auth';
 import { getMFLCookiesFromRequest } from './session';
 import { getLeagueBySlug, type LeagueDefinition } from '../config/leagues';
-import { getCurrentLeagueYear, getRolloverLeagueYear, getCurrentSeasonYear } from './league-year';
+import { getCurrentLeagueYear, getLeagueYearForLeague, getCurrentSeasonYear } from './league-year';
 import { json } from './api-response';
 
 export interface AccountingContext {
@@ -50,9 +50,7 @@ const parseYear = (raw: string | null, fallback: number): number => {
 
 /** The MFL league year for this league, honouring its own rollover date. */
 export function leagueYearFor(league: LeagueDefinition): number {
-  return league.leagueYearRollover
-    ? getRolloverLeagueYear(league.leagueYearRollover)
-    : getCurrentLeagueYear();
+  return getLeagueYearForLeague(league);
 }
 
 /**

@@ -13,6 +13,7 @@ import { getDeclarationById, updateDeclaration } from '../../../utils/contract-s
 import { writeContractToMFL, CONTRACT_LEAGUE_ID } from '../../../utils/mfl-contract-writer';
 import { invalidateRosterCache } from '../../../utils/mfl-roster-cache';
 import { getCurrentLeagueYear } from '../../../utils/league-year';
+import { isWaitingForNewSeason, NEW_SEASON_PAUSE_MESSAGE } from '../../../utils/franchise-tag-window.mjs';
 import { JSON_HEADERS } from '../../../utils/api-response';
 import { DEFAULT_LEAGUE_ID } from '../../../config/leagues';
 
@@ -37,6 +38,10 @@ export const POST: APIRoute = async ({ request }) => {
         JSON.stringify({ error: 'Commissioner access required' }),
         { status: 403, headers: JSON_HEADERS },
       );
+    }
+
+    if (isWaitingForNewSeason(getCurrentLeagueYear())) {
+      return new Response(JSON.stringify({ error: NEW_SEASON_PAUSE_MESSAGE }), { status: 503, headers: JSON_HEADERS });
     }
 
     const body: ApproveRequestBody = await request.json();

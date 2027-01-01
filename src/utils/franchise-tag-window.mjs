@@ -57,3 +57,17 @@ export function isFranchiseTagWritable(submittedAt, now = new Date()) {
   if (queued > writes) writes = franchiseTagWriteDate(queued.getUTCFullYear() + 1);
   return now >= writes;
 }
+
+/**
+ * True between the Feb 14 rollover and the moment MFL opens the new season.
+ * `leagueYear` is the HELD league year (src/config/mfl-open-years.mjs), so it
+ * still names last season in that gap. No contract change may be taken then:
+ * it would be written into the season that just ended.
+ */
+export function isWaitingForNewSeason(leagueYear, now = new Date()) {
+  const year = now.getUTCFullYear();
+  return now >= franchiseTagCloses(year) && leagueYear < year;
+}
+
+export const NEW_SEASON_PAUSE_MESSAGE =
+  'MFL has not opened the new season yet, so contract changes are paused. Please try again once it does.';

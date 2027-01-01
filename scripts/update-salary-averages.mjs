@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import os from 'node:os';
 import { getNonEmpty } from './lib/env.mjs';
 import { ALL_LEAGUES, getLeagueById, LEAGUES, DEFAULT_LEAGUE_SLUG, DEFAULT_LEAGUE_ID } from '../src/config/leagues-data.mjs';
+import { holdForMfl } from '../src/config/mfl-open-years.mjs';
 import { writeJsonIfChanged } from './lib/canonical-json.mjs';
 import { buildPlayerPoints } from './lib/player-season-points.mjs';
 
@@ -24,7 +25,7 @@ const calculateCurrentLeagueYear = (date = new Date()) => {
   const baseYear = calendarYear - 1;
   // Feb 14th @ 8:45 PM PST = Feb 15 04:45 UTC
   const febCutoff = new Date(Date.UTC(calendarYear, 1, 15, 4, 45, 0, 0));
-  return date >= febCutoff ? baseYear + 1 : baseYear;
+  return date >= febCutoff ? holdForMfl(DEFAULT_LEAGUE_SLUG, baseYear + 1, date) : baseYear;
 };
 
 const season =

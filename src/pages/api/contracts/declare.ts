@@ -25,6 +25,7 @@ import { getCurrentLeagueYear } from '../../../utils/league-year';
 import { fileVeteranExtension } from '../../../utils/veteran-extension-filing';
 import { loadLateSeasonDrops } from '../../../utils/late-season-drop-server';
 import { LATE_SEASON_DROP_MESSAGE } from '../../../utils/late-season-drop.mjs';
+import { isWaitingForNewSeason, NEW_SEASON_PAUSE_MESSAGE } from '../../../utils/franchise-tag-window.mjs';
 import { checkFranchiseTagOnServer, FRANCHISE_TAG_CONTRACT_INFO } from '../../../utils/franchise-tag-server';
 
 interface DeclareRequestBody {
@@ -95,7 +96,11 @@ export const POST: APIRoute = async ({ request }) => {
     // 2-minute Redis cache); when that is unavailable the check is skipped
     // rather than blocking every declaration, and the commissioner's review
     // still stands behind it.
-    const rosters = await getCachedRosters(String(getCurrentLeagueYear()), CONTRACT_LEAGUE_ID);
+    const leagueYear = getCurrentLeagueYear();
+    if (isWaitingForNewSeason(leagueYear)) {
+      return new Response(JSON.stringify({ error: NEW_SEASON_PAUSE_MESSAGE }), { status: 503, headers: JSON_HEADERS });
+    }
+    const rosters = await getCachedRosters(String(leagueYear), CONTRACT_LEAGUE_ID);
     const onRoster = rosters?.[String(playerId)];
     if (onRoster && onRoster.franchiseId !== franchiseId) {
       return new Response(
@@ -110,7 +115,7 @@ export const POST: APIRoute = async ({ request }) => {
     const isCancel = type !== 'franchise-tag' && requestedYears === currentYears;
     const isOneYearSigning = type === 'new-acquisition' && requestedYears === 1;
     if (!isCancel && !isOneYearSigning) {
-      const lateDrops = await loadLateSeasonDrops(CONTRACT_LEAGUE_ID, getCurrentLeagueYear());
+      const lateDrops = await loadLateSeasonDrops(CONTRACT_LEAGUE_ID, leagueYear);
       if (lateDrops.ids.has(String(playerId))) {
         return new Response(JSON.stringify({ error: LATE_SEASON_DROP_MESSAGE }), { status: 400, headers: JSON_HEADERS });
       }

@@ -10,6 +10,7 @@
  * - Season results use currentSeasonYear (previous season)
  */
 
+import { holdForMfl } from '../config/mfl-open-years.mjs';
 import { getLeagueBySlug, getLeagueById, DEFAULT_LEAGUE_SLUG } from '../config/leagues';
 
 export interface LeagueYearConfig {
@@ -131,6 +132,11 @@ function readEnvPin(key: 'PUBLIC_BASE_YEAR' | 'PUBLIC_MFL_YEAR'): string | undef
 }
 
 export function getLeagueYear(referenceDate?: Date): LeagueYearConfig {
+  return leagueYearConfig(DEFAULT_LEAGUE_SLUG, referenceDate);
+}
+
+/** The Feb 14 clock for one league, held until MFL has opened ITS new season. */
+function leagueYearConfig(slug: string, referenceDate?: Date): LeagueYearConfig {
   // Priority: explicit param > URL testDate param > current date
   const date = referenceDate || getTestDateFromUrl() || new Date();
 
@@ -160,8 +166,10 @@ export function getLeagueYear(referenceDate?: Date): LeagueYearConfig {
   let currentSeasonYear = baseYear;
 
   // After Feb 14th @ 8:45 PT, league year advances (rosters move to new MFL league)
+  // once MFL has opened it (src/config/mfl-open-years.mjs)
   if (date >= febCutoff) {
-    currentLeagueYear = baseYear + 1;
+    // A forward env pin is a manual override, so it is not held.
+    currentLeagueYear = baseYear > autoBaseYear ? baseYear + 1 : holdForMfl(slug, baseYear + 1, date);
   }
 
   // After Labor Day, season year advances (standings/playoffs show new season)
@@ -246,32 +254,31 @@ export function getLaborDayForYear(year: number): Date {
  * the new AFL season isn't created on MFL until late spring. The rollover date
  * lives in the league registry (leagues-data.mjs → afl-fantasy.leagueYearRollover).
  *
- * Hard flip: on/after June 1 (PT) this returns the new calendar year regardless
- * of whether the new MFL league exists yet, so the new league must be created on
- * MFL by June 1. Honors the `?testDate=YYYY-MM-DD` URL override like the other
+ * On/after June 1 (PT) this returns the new calendar year once MFL has opened
+ * the new league, and the old one until then. Honors the `?testDate=YYYY-MM-DD` URL override like the other
  * year helpers.
  *
  * @param referenceDate - Optional date for testing
  * @returns AFL league year (e.g. 2025 until June 1 2026, then 2026)
  */
 export function getAflLeagueYear(referenceDate?: Date): number {
-  const rollover = getLeagueBySlug('afl-fantasy')?.leagueYearRollover ?? { month: 6, day: 1 };
-  return getRolloverLeagueYear(rollover, referenceDate);
+  return getLeagueYearForSlug('afl-fantasy', referenceDate);
 }
 
 /**
- * Generic form of {@link getAflLeagueYear}: compute the league year for any
- * registry-declared rollover date, so callers holding a LeagueDefinition can
- * use `league.leagueYearRollover` directly instead of assuming which league
- * it belongs to.
+ * The league year for a caller already holding a LeagueDefinition: its own
+ * rollover date, or TheLeague's Feb 14 without one, held until MFL has opened
+ * the new season for that league.
  *
- * @param rollover - 1-indexed month/day the league flips to the new MFL year
  * @param referenceDate - Optional date for testing
  */
-export function getRolloverLeagueYear(
-  rollover: { month: number; day: number },
+export function getLeagueYearForLeague(
+  league: { slug: string; leagueYearRollover?: { month: number; day: number } },
   referenceDate?: Date
 ): number {
+  const rollover = league.leagueYearRollover;
+  if (!rollover) return leagueYearConfig(league.slug, referenceDate).currentLeagueYear;
+
   const date = referenceDate || getTestDateFromUrl() || new Date();
   const calendarYear = date.getFullYear();
 
@@ -279,7 +286,7 @@ export function getRolloverLeagueYear(
   // (UTC-7) — true for any spring/summer date like AFL's June 1.
   const cutoff = new Date(Date.UTC(calendarYear, rollover.month - 1, rollover.day, 7, 0, 0, 0));
 
-  return date >= cutoff ? calendarYear : calendarYear - 1;
+  return date >= cutoff ? holdForMfl(league.slug, calendarYear, date) : calendarYear - 1;
 }
 
 /**
@@ -314,10 +321,7 @@ export function getLeagueYearForMflId(leagueId: string, referenceDate?: Date): n
  * @param referenceDate - Optional date for testing
  */
 export function getLeagueYearForSlug(slug: string, referenceDate?: Date): number {
-  const league = getLeagueBySlug(slug);
-  return league?.leagueYearRollover
-    ? getRolloverLeagueYear(league.leagueYearRollover, referenceDate)
-    : getCurrentLeagueYear(referenceDate);
+  return getLeagueYearForLeague(getLeagueBySlug(slug) ?? { slug: DEFAULT_LEAGUE_SLUG }, referenceDate);
 }
 
 /**

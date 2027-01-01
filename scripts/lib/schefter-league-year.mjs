@@ -1,3 +1,5 @@
+import { holdForMfl } from '../../src/config/mfl-open-years.mjs';
+
 /**
  * Per-league MFL league year for the Schefter scanners.
  *
@@ -25,5 +27,6 @@ export function leagueYearFor(league, now = new Date()) {
   const flipped =
     pt.getMonth() + 1 > rollover.month ||
     (pt.getMonth() + 1 === rollover.month && pt.getDate() >= rollover.day);
-  return flipped ? year : year - 1;
+  // `registrySlug`: a Schefter league's own `slug` is its nav slug.
+  return flipped ? holdForMfl(league?.registrySlug ?? league?.slug, year, now) : year - 1;
 }

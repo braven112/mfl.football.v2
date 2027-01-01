@@ -76,6 +76,7 @@ import { getRedisConfig } from './lib/redis.mjs';
 import { createUpstashClient } from './lib/redis-client.mjs';
 import { sendPushFanout, broadcast } from './lib/push-fanout.mjs';
 import { getLeagueBySlug, leagueOrigin } from '../src/config/leagues-data.mjs';
+import { getCurrentYears } from './lib/league-years.mjs';
 import { getPtHour, secondsUntilPtMidnight } from './lib/pt-date.mjs';
 import { sharedDivision, vetSpeculationCopy } from './lib/speculation-copy.mjs';
 import { HAIKU_MODEL, HAIKU_THINKING, responseText } from '../src/utils/claude-models.mjs';
@@ -228,9 +229,7 @@ async function loadTeams() {
 function detectCurrentSeason(now = new Date()) {
   // Mirrors scripts/fetch-trade-bait.mjs season-detection logic so we read
   // the same year's feeds.
-  const calendarYear = now.getFullYear();
-  const febCutoff = new Date(Date.UTC(calendarYear, 1, 15, 4, 45, 0, 0));
-  return now >= febCutoff ? calendarYear : calendarYear - 1;
+  return getCurrentYears(now).currentLeagueYear;
 }
 
 async function loadEnrichedSalaries(year) {

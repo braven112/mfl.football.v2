@@ -13,7 +13,7 @@
 
 import type { APIRoute } from 'astro';
 import { getAuthUser } from '../../utils/auth';
-import { getCurrentLeagueYear, getRolloverLeagueYear } from '../../utils/league-year';
+import { getCurrentLeagueYear, getLeagueYearForLeague } from '../../utils/league-year';
 import { createMFLApiClient } from '../../utils/mfl-matchup-api';
 import { bustRosterCaches } from '../../utils/mfl-roster-cache';
 import { JSON_HEADERS_NO_STORE as JSON_HEADERS } from '../../utils/api-response';
@@ -59,9 +59,7 @@ export const POST: APIRoute = async ({ request }) => {
     // Leagues roll to the new MFL year on different clocks (TheLeague Feb 14,
     // AFL June 1) — same rule cut-player.ts follows.
     const league = getLeagueById(leagueId);
-    const year = league?.leagueYearRollover
-      ? getRolloverLeagueYear(league.leagueYearRollover)
-      : getCurrentLeagueYear();
+    const year = league ? getLeagueYearForLeague(league) : getCurrentLeagueYear();
 
     const mflClient = createMFLApiClient({
       leagueId,
