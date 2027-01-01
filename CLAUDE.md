@@ -187,6 +187,9 @@ date-dependent features with `?testDate=YYYY-MM-DD`, not the system clock.
   would have fallen through to "no day named" for half the offseason, while the
   `/players` pages reading the same feed had it right. Guard:
   `tests/waiver-window-callers.test.ts`.
+- **Never address MFL with `new Date().getFullYear()`.** From Jan 1 to the
+  league rollover MFL has no league, export or login page for that year, and
+  Week 17 is still being played. Guard: `tests/new-year-clock.test.ts`.
 - **"The feeds have a completed week" is NOT an offseason guard.** Because
   `getCurrentSeasonYear()` / `currentSeasonYear()` roll at Labor Day, Feb →
   Labor Day resolves to LAST season, whose feeds are complete by definition,

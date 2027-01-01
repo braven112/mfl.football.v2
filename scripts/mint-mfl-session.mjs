@@ -60,6 +60,7 @@
 
 import { appendFileSync } from 'node:fs';
 import { defaultMflWriteHost } from '../src/config/leagues-data.mjs';
+import { getCurrentYears } from './lib/league-years.mjs';
 
 const PER_HOP_TIMEOUT_MS = 8000;
 const MAX_HOPS = 4;
@@ -205,9 +206,9 @@ async function main() {
   } else if (!leagueId) {
     console.log('::warning::[mint-mfl-session] MFL_LEAGUE_ID not set — a commissioner session is league-scoped; using the stored cookie as-is.');
   } else {
-    // Calendar year on purpose: it mirrors tests/mfl-write-integration.test.ts
-    // and the contract writer, which address the test league by getFullYear().
-    const year = new Date().getFullYear();
+    // League year, as the contract writer and tests/mfl-write-integration.test.ts
+    // use: MFL has no league for the new calendar year until the rollover.
+    const { currentLeagueYear: year } = getCurrentYears();
     const host = defaultMflWriteHost();
     try {
       login = await loginToLeague({ username, password, leagueId, year, host });

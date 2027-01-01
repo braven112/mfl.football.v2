@@ -11,7 +11,7 @@
 
 import { mflFetch } from './mfl-fetch';
 import { getLeagueById } from '../config/leagues';
-import { getCurrentLeagueYear } from './league-year';
+import { getCurrentLeagueYear, getLeagueYearForMflId } from './league-year';
 
 /**
  * The whole league-scoped-login attempt, not per request. Every
@@ -78,7 +78,7 @@ function parseMFLLoginXML(xml: string): { cookie?: string; error?: string } {
  * @param password - MFL password
  * @param leagueId - League ID to match against (e.g. "13522")
  * @param year - Override the season year used when calling MFL. Defaults to
- *   the current calendar year. AFL passes the last completed season here
+ *   the league's own MFL year. AFL passes the last completed season here
  *   because the 2026 AFL league hasn't been created on MFL yet, so calling
  *   `2026/myleagues` returns nothing for league 19621.
  */
@@ -226,7 +226,9 @@ export async function authenticateWithMFL(
   // The single-league id. A list has none until myleagues says which one.
   const leagueId = candidates ? undefined : (leagueIdOrIds as string | undefined);
   try {
-    const seasonYear = year ?? new Date().getFullYear();
+    // The MFL LEAGUE year, never the calendar's: MFL has no login page for the
+    // new year until the leagues roll, so January sign-ins would all 404.
+    const seasonYear = year ?? (leagueId ? getLeagueYearForMflId(leagueId) : getCurrentLeagueYear());
 
     // ── Step 1: Login to get MFL_USER_ID cookie ─────────────────────
     // Try POST first (MFL-recommended), fall back to GET if POST returns
@@ -557,7 +559,7 @@ export async function validateMFLSession(
   leagueId: string
 ): Promise<boolean> {
   try {
-    const year = new Date().getFullYear();
+    const year = getLeagueYearForMflId(leagueId);
     const testUrl = `https://www${Number(leagueId) % 50}.myfantasyleague.com/${year}/export`;
 
     const response = await fetch(testUrl, {

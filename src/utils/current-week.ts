@@ -14,7 +14,8 @@
  * not hold start dates for and which run on a strict weekly cadence anyway.
  */
 
-import { nflWeekFor } from './nfl-week-starts.mjs';
+import { getCurrentSeasonYear } from './league-year';
+import { nflWeekFor, REGULAR_SEASON_WEEKS } from './nfl-week-starts.mjs';
 
 /**
  * Calculate the NFL week number for a given date.
@@ -64,14 +65,12 @@ export function isInSeason(): boolean {
  */
 export function getCurrentWeekForYear(leagueYear: number): number {
   const now = new Date();
-  const currentYear = now.getFullYear();
 
-  // If requesting a historical year, return the last week of that season
-  if (leagueYear < currentYear) {
-    return 18; // Last regular season week (or 22 if you want playoffs)
-  }
+  // A season is over when the SEASON year has passed it, never when the
+  // calendar has: weeks 17 and 18 are played in January, and a calendar check
+  // opened Set Lineup on Week 18 from midnight on New Year's Day, mid title week.
+  if (leagueYear < getCurrentSeasonYear(now)) return REGULAR_SEASON_WEEKS;
 
-  // If requesting current or future year, calculate normally
-  const week = getCurrentNFLWeek(now, leagueYear);
-  return week ?? 1;
+  // The NFL postseason (19-22) is past every league's last week.
+  return Math.min(getCurrentNFLWeek(now, leagueYear) ?? 1, REGULAR_SEASON_WEEKS);
 }

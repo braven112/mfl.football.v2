@@ -12,6 +12,7 @@ import { join, basename } from 'node:path';
 import { mflFetch, describeMflFailure } from './mfl-fetch';
 import { LEAGUES, DEFAULT_LEAGUE_SLUG, defaultMflWriteHost } from '../config/leagues';
 import { buildMflExportUrl } from './mfl-url';
+import { getLeagueYearForMflId } from './league-year';
 
 // Reads use api.myfantasyleague.com; commissioner writes fail on the api
 // subdomain — see defaultMflWriteHost.
@@ -66,8 +67,9 @@ interface MFLSalaryExport {
   };
 }
 
+/** The league's MFL year. The calendar year has no MFL league until the February rollover. */
 function getYear(): string {
-  return new Date().getFullYear().toString();
+  return String(getLeagueYearForMflId(MFL_LEAGUE_ID));
 }
 
 function ensureBackupDir(): void {

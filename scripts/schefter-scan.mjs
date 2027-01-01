@@ -88,6 +88,7 @@ import {
 import { createUpstashClient } from './lib/redis-client.mjs';
 import { getNonEmpty } from './lib/env.mjs';
 import { leagueYearFor } from './lib/schefter-league-year.mjs';
+import { getCurrentYears } from './lib/league-years.mjs';
 import { isApprovalQueueRow, isLockoutImpersonationError } from './lib/pending-trade-rows.mjs';
 import { postToGroupMe as sharedPostToGroupMe } from './lib/groupme.mjs';
 import { postToGroupMeCapped } from './lib/groupme-capped.mjs';
@@ -3122,7 +3123,7 @@ async function fetchEspnInjuries() {
 
 /** Load all rostered player IDs for a league to determine fantasy relevance */
 async function loadRosteredPlayerIds(league) {
-  const year = new Date().getFullYear();
+  const year = leagueYearFor(league);
   const rostersPath = league.slug === 'afl'
     ? path.join(projectRoot, 'data', 'afl-fantasy', 'mfl-feeds', String(year), 'rosters.json')
     : path.join(projectRoot, 'data', 'theleague', 'mfl-feeds', String(year), 'rosters.json');
@@ -3146,7 +3147,7 @@ async function loadRosteredPlayerIds(league) {
 
 /** The league's MFL players keyed by ESPN id — the ONLY join Doc makes (never a name). */
 async function loadPlayersByEspnId(league) {
-  const year = new Date().getFullYear();
+  const year = leagueYearFor(league);
   try {
     return mflPlayersByEspnId(JSON.parse(await fs.readFile(league.playersPath(year), 'utf8')));
   } catch {
@@ -3319,7 +3320,7 @@ const ODDS_TEMPLATES = [
  * week-resolver walks the real week starts (see src/utils/nfl-week-starts.mjs).
  */
 function getCurrentNFLWeekForOdds() {
-  const seasonYear = new Date().getFullYear();
+  const { currentSeasonYear: seasonYear } = getCurrentYears();
   // 0 = offseason. Reads nflWeekFor directly rather than week-resolver's
   // wrapper, which caps at the regular season — Vegas Vic prices the NFL
   // playoff weeks too, as it always has.
