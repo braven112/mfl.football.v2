@@ -1,7 +1,8 @@
 /**
  * /api/books?league=<slug>: the league's own books (src/utils/books/).
  *
- * GET  the commissioner's view, or the caller's own with &view=mine.
+ * GET  the commissioner's view, the caller's own with &view=mine, or with
+ *      &view=mfl-start what starting from MFL's books would add.
  * POST one action. `claim` and `cancel-claim` act on the caller's own team;
  *      every other action needs the league's commissioner.
  *
@@ -14,7 +15,7 @@ import { json, JSON_HEADERS_NO_STORE } from '../../utils/api-response';
 import { franchiseIdForLeague, getAuthUser } from '../../utils/auth';
 import { canAdministerLeague } from '../../utils/league-admin';
 import { checkRateLimit } from '../../utils/rate-limit';
-import { BooksActionError, commissionerView, ownerView, runCommissionerAction, runOwnerAction } from '../../utils/books/service';
+import { BooksActionError, commissionerView, mflStart, ownerView, runCommissionerAction, runOwnerAction } from '../../utils/books/service';
 import { BooksBusyError, BooksUnavailableError } from '../../utils/books/store';
 
 export const prerender = false;
@@ -42,6 +43,10 @@ const handle: APIRoute = async ({ request, url }) => {
       return reply({ view: await ownerView(league, franchiseId) });
     }
     if (!canAdministerLeague(user, league)) return reply({ error: 'Only the commissioner can open these books.' }, 403);
+    if (!posting && url.searchParams.get('view') === 'mfl-start') {
+      const { entries, ...start } = await mflStart(league, user.name);
+      return reply({ start: { ...start, adds: entries.length } });
+    }
     if (input?.action === 'remind') {
       const limit = await checkRateLimit('books-remind', league.slug, 2, 3600);
       if (!limit.allowed) return reply({ error: 'You just sent reminders. Give people an hour.' }, 429);

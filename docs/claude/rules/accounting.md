@@ -42,6 +42,11 @@ syncs the two yet.
   confirms it.
 - **Nothing is deleted.** Undo voids an entry and the entry keeps its log.
 - **One ledger runs across seasons**, so there is no yearly carry-over.
+- **Starting from MFL's books** (`src/utils/books/mfl-start.ts`): last season's
+  closing balance, this season's dues, then MFL's entries since. Anything left
+  after dues carries over. Ids come from MFL's record ids, so a second run adds
+  only what is new; a payment typed into both years counts once; weekly high
+  scores are skipped where the site adds its own.
 - **A prize that is sent is outside the dues balance**, and so is its payout.
   Otherwise the champion would look paid up without paying.
 - **Winnings wait for final results**: a weekly prize until two days after its

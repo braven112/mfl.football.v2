@@ -18,6 +18,8 @@ import {
   prizesToSend, reconcilePrizes, teamBooks,
   type BooksEntry, type BooksSettings, type PayMethod, type PayOption, type PlanLine, type PrizeToSend, type Settle, type TeamBooks,
 } from './ledger';
+import { planMflStart, startedFrom, type MflStart } from './mfl-start';
+import { fetchAccountingLedger } from '../mfl-accounting';
 import { readEntries, readSettings, updateEntries, writeSettings } from './store';
 
 export interface BooksTeam {
@@ -288,6 +290,38 @@ export async function runOwnerAction(league: LeagueDefinition, franchiseId: stri
   );
 }
 
+/**
+ * The books as MFL has them: last season's closing balances, this season's
+ * dues, and what MFL recorded since. Reads two years of MFL and writes nothing.
+ */
+export async function mflStart(league: LeagueDefinition, by: string, held?: BooksEntry[]): Promise<MflStart> {
+  const settings = await requireSettings(league.slug);
+  const entries = held ?? (await readEntries(league.slug));
+  // Once started, always from the same year: a later one would count the
+  // season in between twice, here and in MFL's closing balance.
+  const before = startedFrom(entries) ?? getCurrentSeasonYear() - 1;
+  const season = before + 1;
+  const [last, current] = await Promise.all(
+    [before, season].map((year) => fetchAccountingLedger({ leagueId: league.id, year, mflUserCookie: '' })),
+  );
+  if (!last.ok || !current.ok) {
+    console.error('[books] MFL books could not be read:', last.ok ? '' : last.error, current.ok ? '' : current.error);
+    return refuse("MFL's books couldn't be read. Try again in a minute.");
+  }
+  if (!last.ledger.records.length && !current.ledger.records.length) return refuse(`MFL has no ${before} or ${season} entries for this league.`);
+  return planMflStart({
+    held: entries,
+    teams: booksTeams(league.slug).map((t) => t.id),
+    before: last.ledger.records,
+    during: current.ledger.records,
+    season,
+    duesCents: settings.duesCents,
+    siteAddsWeekly: season >= settings.prizesFrom && Boolean(league.payouts?.prizes.some((p) => p.source.kind === 'weekly-high')),
+    by,
+    now: new Date().toISOString(),
+  });
+}
+
 /** Each returns what to tell the commissioner, or nothing. */
 export async function runCommissionerAction(league: LeagueDefinition, by: string, input: any): Promise<string | void> {
   const { slug } = league;
@@ -323,6 +357,17 @@ export async function runCommissionerAction(league: LeagueDefinition, by: string
         return writes;
       });
       return charged ? `Charged ${charged} ${charged === 1 ? 'team' : 'teams'} ${money(settings.duesCents)}.` : 'Every team is already charged.';
+    }
+    case 'start-from-mfl': {
+      const plan = await mflStart(league, by);
+      let added = 0;
+      await updateEntries(slug, (entries) => {
+        const held = new Set(entries.map((e) => e.id));
+        const writes = plan.entries.filter((e) => !held.has(e.id));
+        added = writes.length;
+        return writes;
+      });
+      return added ? `Brought in ${added} ${added === 1 ? 'entry' : 'entries'} from MFL.` : 'Nothing new on MFL.';
     }
     case 'undo-dues': {
       const season = duesSeason(await requireSettings(slug));

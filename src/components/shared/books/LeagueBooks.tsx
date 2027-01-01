@@ -3,9 +3,10 @@ import { useState, type FormEvent } from 'react';
 import { METHOD_LABELS, money, PAY_METHODS } from '../../../utils/books/ledger';
 import type { CommissionerView } from '../../../utils/books/service';
 import { formValues, useBooks } from './api';
+import MflStartCard from './MflStartCard';
 import { EntryLine, longDate, Note, TeamLine } from './parts';
 
-type Api = ReturnType<typeof useBooks<CommissionerView>>;
+export type Api = ReturnType<typeof useBooks<CommissionerView>>;
 const TABS = ['Dues', 'Winnings', 'Activity', 'Setup'] as const;
 type Tab = (typeof TABS)[number];
 
@@ -29,10 +30,10 @@ export default function LeagueBooks({ leagueSlug, initial }: { leagueSlug: strin
       {!api.data.winningsCurrent && (
         <p className="books-note books-note--error">The latest results couldn't be read, so winnings may be behind.</p>
       )}
-      {tab === 'Dues' && <Dues api={api} />}
+      {tab === 'Dues' && <Dues api={api} leagueSlug={leagueSlug} />}
       {tab === 'Winnings' && <Winnings api={api} />}
       {tab === 'Activity' && <Activity api={api} />}
-      {tab === 'Setup' && <Setup api={api} onSaved={() => setTab('Dues')} />}
+      {tab === 'Setup' && <Setup api={api} leagueSlug={leagueSlug} onSaved={() => setTab('Dues')} />}
     </div>
   );
 }
@@ -40,7 +41,7 @@ export default function LeagueBooks({ leagueSlug, initial }: { leagueSlug: strin
 const FILTERS = ['All', 'Not paid', 'Paid'] as const;
 const ORDER = { confirm: 0, owes: 1, 'not-charged': 2, paid: 3 };
 
-function Dues({ api }: { api: Api }) {
+function Dues({ api, leagueSlug }: { api: Api; leagueSlug: string }) {
   const { teams, books, settings, season } = api.data;
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
   const team = (id: string) => teams.find((t) => t.id === id);
@@ -48,7 +49,7 @@ function Dues({ api }: { api: Api }) {
   const waiting = books.filter((b) => b.pending);
   const owing = count('owes');
   const owed = books.reduce((sum, b) => sum + Math.max(0, -b.balance), 0);
-  const uncharged = count('not-charged');
+  const uncharged = books.filter((b) => !b.charged).length;
   const rows = [...books]
     .sort((a, b) => ORDER[a.status] - ORDER[b.status])
     .filter((b) => filter === 'All' || (filter === 'Paid') === (b.status === 'paid'));
@@ -75,6 +76,8 @@ function Dues({ api }: { api: Api }) {
           </button>
         )}
       </section>
+
+      {!api.data.entries.some((e) => e.kind === 'dues') && <MflStartCard api={api} leagueSlug={leagueSlug} />}
 
       {waiting.length > 0 && (
         <section className="ui-card books-card">
@@ -119,7 +122,7 @@ function Dues({ api }: { api: Api }) {
             sub={
               b.status === 'confirm' ? 'Says they paid'
               : b.status === 'not-charged' ? `${season} dues not charged yet`
-              : b.status === 'owes' ? 'Dues not paid'
+              : b.status === 'owes' ? (b.charged ? 'Dues not paid' : 'Owes from before')
               : b.lastPayment ? `${money(b.lastPayment.cents)}, ${METHOD_LABELS[b.lastPayment.method ?? 'other']}`
               : 'Nothing owed'
             }
@@ -285,9 +288,9 @@ function Activity({ api }: { api: Api }) {
 
 const dollars = (cents: number) => (cents ? String(cents / 100) : '');
 
-function Setup({ api, onSaved }: { api: Api; onSaved: () => void }) {
+function Setup({ api, leagueSlug, onSaved }: { api: Api; leagueSlug: string; onSaved: () => void }) {
   const { form: saved, settings, prizeTable, season, books } = api.data;
-  const charged = books.length - books.filter((b) => b.status === 'not-charged').length;
+  const charged = books.filter((b) => b.charged).length;
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const { dues, dueDate, reminders, weeklySettle, paypalFee, ...payTo } = formValues(event.currentTarget);
@@ -345,6 +348,7 @@ function Setup({ api, onSaved }: { api: Api; onSaved: () => void }) {
       )}
 
       <button type="submit" className="cta cta--primary" disabled={!!api.busy}>{api.busy === 'save' ? 'Saving…' : 'Save setup'}</button>
+      {settings && <MflStartCard api={api} leagueSlug={leagueSlug} onDone={onSaved} />}
       {settings && charged > 0 && (
         <div className="books-stack">
           <p className="books-muted">Charged the wrong amount? Undo the {season} dues, save the right amount, then charge again. Payments stay.</p>

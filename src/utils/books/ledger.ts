@@ -100,6 +100,8 @@ export interface TeamBooks {
   franchiseId: string;
   balance: number;
   status: TeamStatus;
+  /** This season's dues are on the books, or were waived for this team. */
+  charged: boolean;
   pending: BooksEntry | null;
   /** This season's confirmed payment, newest first. */
   lastPayment: BooksEntry | null;
@@ -113,9 +115,9 @@ export function teamBooks(entries: BooksEntry[], franchiseId: string, season: nu
   const pending = mine.find((e) => e.kind === 'payment' && e.status === 'pending') ?? null;
   const lastPayment =
     mine.filter((e) => e.kind === 'payment' && e.status === 'posted' && e.season === season).sort(newestFirst)[0] ?? null;
-  const charged = mine.some((e) => e.kind === 'dues' && e.season === season);
+  const charged = mine.some((e) => e.kind === 'dues' && e.season === season && e.voidReason !== 'batch');
   const status: TeamStatus = pending ? 'confirm' : balance < 0 ? 'owes' : charged || lastPayment ? 'paid' : 'not-charged';
-  return { franchiseId, balance, status, pending, lastPayment };
+  return { franchiseId, balance, status, charged, pending, lastPayment };
 }
 
 export const payoutIdFor = (prizeId: string) => `payout:${prizeId}`;

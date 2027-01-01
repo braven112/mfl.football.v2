@@ -44,6 +44,7 @@ vi.mock('../src/utils/push-sender', () => ({
 vi.mock('../src/utils/accounting-season-loader', () => ({ fetchPayoutSeasonData: async () => season.data }));
 vi.mock('../src/utils/auth', async (actual) => ({ ...(await actual<object>()), getAuthUser: () => session.user }));
 
+import { planMflStart, startedFrom } from '../src/utils/books/mfl-start';
 import { getLeagueBySlug } from '../src/config/leagues';
 import { commissionerView, decidedPrizes, ownerView, runCommissionerAction, runOwnerAction, syncWinnings } from '../src/utils/books/service';
 import { GET, POST } from '../src/pages/api/books';
@@ -161,6 +162,38 @@ describe('winnings follow the results', () => {
     expect(keys('2026-09-18T00:00:00Z')).toEqual(['2026 Weekly High Score - Week 1']);
     expect(keys('2027-01-04T00:00:00Z')).not.toContain('2026 League Champion');
     expect(keys('2027-01-09T00:00:00Z')).toContain('2026 League Champion');
+  });
+});
+
+describe('starting from the MFL books', () => {
+  // The AFL's own 2025 and 2026 books, trimmed to the shapes that matter.
+  const record = (franchiseId: string, amount: number, description: string, id: string) => ({ franchiseId, amount, description, id, timestamp: 1_783_047_000 });
+  const plan = (held: BooksEntry[] = []) =>
+    planMflStart({
+      held, teams: ['0001', '0003', '0007', '0015', '0024'], season: 2026, duesCents: 10000, siteAddsWeekly: true, by: 'Commish', now: '2027-01-01T18:00:00.000Z',
+      before: [
+        record('0001', 150, 'Division', '1'), record('0007', 250, 'Champion', '2'), record('0007', 31.03, 'carry over from 2024', '3'),
+        record('0015', 825, 'Champion', '4'), record('0015', -80, 'Tip', '5'), record('0015', -50, 'Transfer', '6'), record('0015', -595, 'winnings sent via paypal', '7'),
+        record('0024', 100, 'zelle June 25 2026', '8'),
+      ],
+      during: [
+        record('0007', 100, 'Venmo 7/15/2026', '9'), record('0024', 100, 'zelle June 25 2026', '10'),
+        record('0003', 3, 'Credit for week 1 high score of 144.81', '11'),
+      ],
+    });
+
+  it('carries over what is left after dues, and counts a payment in both years once', () => {
+    const { rows, twice } = plan();
+    expect(Object.fromEntries(rows.map((r) => [r.franchiseId, r.balance]))).toEqual({ '0001': 5000, '0003': -10000, '0007': 28103, '0015': 0, '0024': 0 });
+    expect(twice.map((t) => t.franchiseId)).toEqual(['0024']);
+  });
+
+  it('writes entries that add up to the same balances, and nothing on a second run', () => {
+    const { rows, entries } = plan();
+    for (const row of rows) expect(balanceCents(entries, row.franchiseId)).toBe(row.balance);
+    expect(entries.find((e) => e.id === 'mfl:2026:9')).toMatchObject({ kind: 'payment', method: 'venmo' });
+    expect(plan(entries).entries).toEqual([]);
+    expect(startedFrom(entries)).toBe(2025);
   });
 });
 
