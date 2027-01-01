@@ -466,9 +466,9 @@ export const LEAGUES = {
      * League-year rollover (month is 1-indexed). AFL flips to the new MFL
      * league year on June 1 — NOT TheLeague's Feb 14 date — because the new
      * AFL season isn't created on MFL until late spring. Consumed by
-     * getAflLeagueYear() in src/utils/league-year.ts. Hard flip: on/after this
-     * date AFL points at the new year regardless of whether the MFL league
-     * exists yet, so the new league must be created on MFL by June 1.
+     * getAflLeagueYear() in src/utils/league-year.ts. This is the earliest
+     * switch: the year is held until MFL has opened the new league
+     * (mfl-open-years.mjs).
      */
     leagueYearRollover: { month: 6, day: 1 },
     /**

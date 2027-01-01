@@ -124,7 +124,14 @@ const getYearsToFetch = () => {
     ? [currentLeagueYear]
     : [currentLeagueYear, currentSeasonYear];
 
+  // The year MFL is running this league in right now, whatever year an env var
+  // asks this run to fetch. NOT the calendar year: see isHistoricalDataCached.
+  const liveLeagueYear = now >= febCutoff
+    ? holdForMfl(getLeagueById(leagueId)?.slug, autoBaseYear + 1, now)
+    : autoBaseYear;
+
   return {
+    liveLeagueYear,
     currentLeagueYear,
     currentSeasonYear,
     yearsToFetch: [...new Set(yearsToFetch)], // Remove duplicates
@@ -207,11 +214,12 @@ const isFreshToday = () => {
 };
 
 const isHistoricalDataCached = () => {
-  // Check if this is a historical year (older than current year)
-  const currentYear = new Date().getFullYear();
+  // Historical means older than the league MFL is running now. Asked of the
+  // calendar, every sync from New Year's Day to the league rollover skipped the
+  // season still being played (2027-01-01; tests/new-year-clock.test.ts).
   const fetchYear = parseInt(year, 10);
 
-  if (fetchYear >= currentYear) {
+  if (fetchYear >= yearConfig.liveLeagueYear) {
     return false; // Current or future year - always fetch
   }
 

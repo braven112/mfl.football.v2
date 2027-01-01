@@ -80,6 +80,7 @@ describe('files that address MFL never take the year from the calendar', () => {
     'scripts/mint-mfl-session.mjs',
     'scripts/check-owner-cookie-replay.mjs',
     'scripts/schefter-scan.mjs',
+    'scripts/fetch-mfl-feeds.mjs',
   ])('%s', (file) => {
     const code = readFileSync(file, 'utf8').replace(/^\s*(\/\/|\*).*$/gm, '');
     expect(code).not.toMatch(/=\s*[^;\n]*new Date\(\)\.getFullYear\(\)/);

@@ -119,6 +119,8 @@ async function main() {
   // A franchise tag is queued Feb 1-14 and written on Feb 15, into the new
   // league year, as the Constitution's 1-year contract (Brandon, 2026-11-15).
   // Until then it waits here untouched.
+  // Other contracts queued before the rollover are stated in the old season's
+  // terms, so they still go to that league; MFL's renewal copies them forward.
   const now = new Date();
   const waitingForMfl = isWaitingForNewSeason(getCurrentYears(now).currentLeagueYear, now);
   const pending = all.filter(

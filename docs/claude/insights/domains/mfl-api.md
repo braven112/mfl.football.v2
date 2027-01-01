@@ -831,7 +831,7 @@ proven on one league proves nothing about the other.**
 **Pattern:**
 - AFL roster-management pages/endpoints (lineup, keepers, calendar, login) must use **`getAflLeagueYear()`** (src/utils/league-year.ts), never `getCurrentLeagueYear()`.
 - The rollover date is a per-league constant in the registry: `leagues-data.mjs → afl-fantasy.leagueYearRollover = { month: 6, day: 1 }`. Don't hardcode the date elsewhere.
-- It's a **hard flip**: on/after June 1 (PT) it returns the new year regardless of whether the MFL league exists yet. The new AFL league MUST be created on MFL by June 1.
+- The date is only the **earliest** switch (every league, since Jan 2027): the year is held at the old one until Roster Sync has seen MFL open the new league (`src/config/mfl-open-years.mjs`).
 - **Season** year (standings/playoffs/draft order) is still `getCurrentSeasonYear()` (Labor Day) for *both* leagues — AFL plays the NFL season, so season results roll over the same. Only the *league* year differs.
 
 **Decision rule:** "Does this AFL page manage the roster (lineup/keepers/contracts/calendar/login)?" → `getAflLeagueYear()`. "Does it show game results (standings/playoffs)?" → `getCurrentSeasonYear()`.
