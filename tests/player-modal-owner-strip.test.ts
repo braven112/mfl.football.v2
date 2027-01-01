@@ -93,17 +93,9 @@ describe('PlayerDetailsModal → owner strip', () => {
     // The plate existed only to make the band's DARK artwork legible on the
     // white card. The strip now renders the LIGHT src instead, so a plate
     // would be a black box behind artwork drawn for the card it sits on.
-    //
-    // EVERY block, not the first: a plate re-added in a media query, an
-    // `is:global` override or a duplicate selector is the same bug, and a
-    // non-global `.match()` would never see it. And every plate-shaped
-    // property, not just `background` — a solid `border` or `box-shadow` on a
-    // 26px crest draws the same box.
-    const rules = modal.match(/\.pdm-owner__crest[^{]*\{[^}]*\}/g) ?? [];
-    expect(rules.length, '.pdm-owner__crest rule').toBeGreaterThan(0);
-    for (const rule of rules) {
-      expect(rule, rule).not.toMatch(/background|border(?!-)|box-shadow/);
-    }
+    // The logo is the shared TeamLogo, so its wrapper must carry no look at all.
+    expect(modal).toMatch(/<span id="pdm-owner-crest" style="display: contents;">\s*\{preview\?\.ownerName && <TeamLogo /);
+    expect(modal).not.toMatch(/#pdm-owner-crest\s*[{,]|pdm-owner__crest/);
   });
 
   it('takes the LIGHT crest, so the theme rules can resolve it', () => {

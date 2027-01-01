@@ -219,9 +219,7 @@ export const THEME_TOKEN_GROUPS = [
       '--league-mini-hero-surface',
       '--league-phase-regular-season',
       '--league-selected-fill',
-      '--league-stat-fill',
       '--on-league-phase-regular-season',
-      '--on-league-stat-fill',
     ],
   },
   {

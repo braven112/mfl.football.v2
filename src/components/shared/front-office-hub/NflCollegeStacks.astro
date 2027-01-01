@@ -27,9 +27,12 @@ import type { AnalyticsPlayer, RosterGroup } from '../../../utils/roster-analyti
 interface Props {
   playersByNflTeam: RosterGroup<AnalyticsPlayer>[];
   playersByCollege: RosterGroup<AnalyticsPlayer>[];
+  /** Whose roster it is, so the player sheet can name the team. */
+  franchiseId?: string;
+  open?: boolean;
 }
 
-const { playersByNflTeam, playersByCollege } = Astro.props;
+const { playersByNflTeam, playersByCollege, franchiseId, open = true } = Astro.props;
 
 const buildPlayerModalData = (p: AnalyticsPlayer) => ({
   id: p.id,
@@ -46,6 +49,8 @@ const buildPlayerModalData = (p: AnalyticsPlayer) => ({
   draftRound: p.draftRound,
   draftPick: p.draftPick,
   draftTeam: p.draftTeam,
+  birthdate: p.birthdate ? Number(p.birthdate) : null,
+  franchiseId,
 });
 
 const collegeLogosNormalized: Record<string, { logo?: string; logoDark?: string }> = Object.fromEntries(
@@ -58,7 +63,7 @@ const getCollegeAssets = (collegeName?: string | null) => {
 ---
 
 {(playersByNflTeam.length > 0 || playersByCollege.length > 0) && (
-  <details class="fo-stacks" open>
+  <details class="fo-stacks" open={open}>
     <summary>NFL and College Stacks</summary>
 
     {playersByNflTeam.length > 0 && (

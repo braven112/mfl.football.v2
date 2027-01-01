@@ -39,6 +39,16 @@ describe('related pages', () => {
     expect(relatedPagesFor('/live-scoring', 'afl-fantasy', true)!.pages[0].href).toBe('/sunday-ticket');
   });
 
+  it('swaps Roster and Roster Analytics, so each view links the other', () => {
+    for (const slug of ['theleague', 'afl-fantasy', 'archies']) {
+      const paths = (view: string | null) => relatedPagesFor('/rosters', slug, false, view)!.pages.map((p) => p.path);
+      expect(paths(null)).toContain('/rosters?view=analytics');
+      expect(paths(null)).not.toContain('/rosters');
+      expect(paths('analytics')).toContain('/rosters');
+      expect(paths('analytics')).not.toContain('/rosters?view=analytics');
+    }
+  });
+
   it('leads Free Agents with Transactions in every league that has it', () => {
     for (const slug of ['theleague', 'afl-fantasy', 'archies']) {
       expect(relatedPagesFor('/players', slug, false)!.pages[0].path).toBe('/transactions');

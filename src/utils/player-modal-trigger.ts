@@ -254,6 +254,9 @@ export interface PlayerModalTriggerOptions {
   enrich?: (data: PlayerModalData, context: { row: HTMLTableRowElement | null }) => PlayerModalData;
 }
 
+/** Clicks a listener has already answered: a card wired inside a wired page opens one sheet, not two. */
+const answered = new WeakSet<Event>();
+
 /**
  * Attach a delegated click listener that opens PlayerDetailsModal
  * when a `[data-player-modal]` element is clicked.
@@ -269,7 +272,7 @@ export function initPlayerModalTrigger(
   // Space on the name opens its sheet. Only when the name itself has focus —
   // a nested badge button keeps its own keys.
   container.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.defaultPrevented || (e.key !== 'Enter' && e.key !== ' ')) return;
     const target = e.target as HTMLElement | null;
     if (!target?.matches?.('[data-player-modal]')) return;
     e.preventDefault();
@@ -277,6 +280,7 @@ export function initPlayerModalTrigger(
   });
 
   container.addEventListener('click', (e) => {
+    if (answered.has(e)) return;
     const clicked = e.target as HTMLElement;
     let modalTrigger = clicked.closest<HTMLElement>('[data-player-modal]');
     if (!modalTrigger && options.rowTapMedia && window.matchMedia(options.rowTapMedia).matches) {
@@ -299,6 +303,7 @@ export function initPlayerModalTrigger(
 
     const raw = modalTrigger.getAttribute('data-player-modal');
     if (!raw) return;
+    answered.add(e);
 
     try {
       const playerData: PlayerModalData = JSON.parse(raw);
