@@ -39,6 +39,7 @@ import {
 import { buildAflFrontOfficeData, type AflFrontOfficeData } from './front-office-keeper-data';
 import { buildVeteranExtensionBoard, type VeteranExtensionBoard } from './veteran-extension-board';
 import { getTeamVeteranExtension } from './contract-storage';
+import { loadLateSeasonDrops } from './late-season-drop-server';
 import { loadBestFinishes } from './position-finishes';
 
 /**
@@ -49,6 +50,7 @@ import { loadBestFinishes } from './position-finishes';
 async function loadVeteranExtensionBoard(
   planner: FrontOfficePlannerData,
   franchiseId: string,
+  lateDropIds: ReadonlySet<string>,
 ): Promise<VeteranExtensionBoard> {
   const [declaration, bestFinishes] = await Promise.all([
     getTeamVeteranExtension(franchiseId, planner.leagueYear).catch(() => undefined),
@@ -56,7 +58,7 @@ async function loadVeteranExtensionBoard(
   ]);
   return buildVeteranExtensionBoard({
     bestFinishes,
-    players: planner.cutCandidates,
+    players: planner.cutCandidates.filter((player) => !lateDropIds.has(String(player.id))),
     leagueYear: planner.leagueYear,
     salaryAverages: planner.nestedSalaryAverages,
     declaration,
@@ -117,6 +119,8 @@ export interface FrontOfficePanelData {
    * either for someone else's team is offering a button the server refuses.
    */
   canAct: boolean;
+  /** Players the rules bar from a franchise tag (late-season-drop.mjs). */
+  untaggableIds: string[];
   /**
    * The viewer's own veteran extension card (TheLeague): every player they
    * may extend, priced, and where their one slot stands this league year.
@@ -152,6 +156,7 @@ export async function buildFrontOfficePanelData(args: {
 
   if (leagueHasFeature(leagueSlug, 'contracts')) {
     const planner = await buildFrontOfficePlannerData(selectedTeamId);
+    const lateDropIds = (await loadLateSeasonDrops(league.id, planner.leagueYear)).ids;
     const byTeam: Record<string, FrontOfficeTeamView> = {};
     for (const team of planner.teamsList) {
       const m = planner.teamMetrics[team.id];
@@ -177,7 +182,8 @@ export async function buildFrontOfficePanelData(args: {
       playersByCollege: selected?.playersByCollege ?? [],
       contracts: planner,
       canAct: isOwnTeam,
-      veteranExtensions: isOwnTeam ? await loadVeteranExtensionBoard(planner, selectedTeamId) : null,
+      untaggableIds: [...lateDropIds],
+      veteranExtensions: isOwnTeam ? await loadVeteranExtensionBoard(planner, selectedTeamId, lateDropIds) : null,
       keepers: null,
     };
   }
@@ -206,6 +212,7 @@ export async function buildFrontOfficePanelData(args: {
     contracts: null,
     // The AFL has no contracts or cap; its write surface is the keeper board.
     canAct: false,
+    untaggableIds: [],
     veteranExtensions: null,
     keepers: isOwnTeam ? afl.keepers : null,
   };

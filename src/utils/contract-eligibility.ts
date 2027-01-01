@@ -2,6 +2,7 @@ import { veteranExtensionEligibility, priceVeteranExtension } from './veteran-ex
 import { getAugustCutdownDate } from './august-cutdown-date.mjs';
 import { getContractWindow } from './contract-validation';
 import { isFranchiseTagOpen } from './franchise-tag-window.mjs';
+import { lateSeasonDropIds } from './late-season-drop.mjs';
 import { calculateFranchiseTag, calculateVeteranExtension } from './salary-calculations';
 import type {
   EligibilityResult,
@@ -300,6 +301,7 @@ export function getPlayerEligibility(
   currentYear: number,
   now: Date = new Date(),
   salaryAverages?: SalaryAverages,
+  lateDropIds: ReadonlySet<string> = new Set(),
 ): EligibilityResult {
   const contractInfo = rosterPlayer.contractInfo || '';
   const base: EligibilityResult = {
@@ -312,6 +314,10 @@ export function getPlayerEligibility(
     contractInfo,
     isRookieContract: isRookieContractStatus(contractInfo),
   };
+  // https://www.theleague.us/rules#in-season-free-agent-blind-bidding-process
+  // MFL already carries the default one-year deal, so nothing is left to declare.
+  if (lateDropIds.has(playerId)) return base;
+
   const contract: PlayerContract = {
     base,
     position: (playerInfo?.position ?? '').toUpperCase(),
@@ -343,9 +349,11 @@ export function getTeamEligibility(
   salaryAverages?: SalaryAverages,
 ): TeamEligibilityResult {
   const transactions = parseTransactions(rawTransactions);
+  const lateDropIds = lateSeasonDropIds(rawTransactions, currentYear);
   const players = rosterPlayers.map((player) =>
     getPlayerEligibility(
       player.id, franchiseId, player, transactions, playersMap.get(player.id), currentYear, now, salaryAverages,
+      lateDropIds,
     ),
   );
   const eligible = players.filter((player) => player.eligible);

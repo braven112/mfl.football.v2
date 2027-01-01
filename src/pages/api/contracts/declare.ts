@@ -23,6 +23,8 @@ import { JSON_HEADERS } from '../../../utils/api-response';
 import { getCachedRosters } from '../../../utils/mfl-roster-cache';
 import { getCurrentLeagueYear } from '../../../utils/league-year';
 import { fileVeteranExtension } from '../../../utils/veteran-extension-filing';
+import { loadLateSeasonDrops } from '../../../utils/late-season-drop-server';
+import { LATE_SEASON_DROP_MESSAGE } from '../../../utils/late-season-drop.mjs';
 import { checkFranchiseTagOnServer, FRANCHISE_TAG_CONTRACT_INFO } from '../../../utils/franchise-tag-server';
 
 interface DeclareRequestBody {
@@ -100,6 +102,24 @@ export const POST: APIRoute = async ({ request }) => {
         JSON.stringify({ error: 'That player is not on your roster' }),
         { status: 403, headers: JSON_HEADERS },
       );
+    }
+
+    // https://www.theleague.us/rules#in-season-free-agent-blind-bidding-process
+    // Checked here because the apply job writes a declaration to MFL with no
+    // review. Equal years is the cancel below, except on a tag, which is 1 -> 1.
+    const isCancel = type !== 'franchise-tag' && requestedYears === currentYears;
+    const isOneYearSigning = type === 'new-acquisition' && requestedYears === 1;
+    if (!isCancel && !isOneYearSigning) {
+      const lateDrops = await loadLateSeasonDrops(CONTRACT_LEAGUE_ID, getCurrentLeagueYear());
+      if (lateDrops.ids.has(String(playerId))) {
+        return new Response(JSON.stringify({ error: LATE_SEASON_DROP_MESSAGE }), { status: 400, headers: JSON_HEADERS });
+      }
+      if (!lateDrops.complete) {
+        return new Response(
+          JSON.stringify({ error: 'Could not read recent drops from MFL. Try again in a minute.' }),
+          { status: 503, headers: JSON_HEADERS },
+        );
+      }
     }
 
     // 3. Franchise tags are QUEUED, Feb 1 to Feb 14 at 8:45pm PT only

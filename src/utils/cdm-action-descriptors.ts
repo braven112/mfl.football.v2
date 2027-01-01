@@ -68,6 +68,8 @@ export interface CdmActionEligibility {
   displayTag?: string | null;
   declareType?: string | null;
   declareYearOptions?: number[] | null;
+  /** Dropped after Week 14: no tag or extension (late-season-drop.mjs). */
+  lateSeasonDrop?: boolean | null;
 }
 
 /** The auto-cut facts for one player, computed only when the option can show. */
@@ -126,7 +128,7 @@ export function getCdmActionDescriptors(
   }
 
   // Tag-like actions (1 year remaining) — Franchise Tag, non-TO players only
-  if (contractYears === 1 && !isTO) {
+  if (contractYears === 1 && !isTO && !elig.lateSeasonDrop) {
     out.push({ id: 'franchise', label: 'Franchise Tag', desc: '1 year at higher of 120% or position average', icon: 'icon-franchise-tag' });
   }
   // Team Option — TO players only (option window is years 1–3 of contract)
@@ -134,11 +136,11 @@ export function getCdmActionDescriptors(
     out.push({ id: 'team-option', label: 'Team Option', desc: '5th-year option at top 10 position average', icon: 'icon-franchise-tag' });
   }
   // Veteran Extension — standard contracts only (2+ years remaining)
-  if (contractYears >= 2 && !isRC && !isTO) {
+  if (contractYears >= 2 && !isRC && !isTO && !elig.lateSeasonDrop) {
     out.push({ id: 'extension', label: 'Veteran Extension', desc: 'Extend contract 1–2 years', icon: 'icon-coin' });
   }
   // Rookie Extension — RC or TO contracts only (+2 years, fixed)
-  if (contractYears >= 2 && (isRC || isTO)) {
+  if (contractYears >= 2 && (isRC || isTO) && !elig.lateSeasonDrop) {
     out.push({ id: 'rookie-extension', label: 'Rookie Extension', desc: 'Extend rookie contract 2 years', icon: 'icon-coin-r' });
   }
 

@@ -172,6 +172,8 @@
       "paths": [
         "src/utils/contract-eligibility.ts",
         "src/utils/contract-validation.ts",
+        "src/utils/late-season-drop.mjs",
+        "src/utils/late-season-drop-server.ts",
         "src/utils/august-cutdown-date.mjs",
         "src/utils/august-cut-selection.ts",
         "src/utils/mfl-transactions-cache.ts",
@@ -188,6 +190,7 @@
       "tests": [
         "tests/contract-eligibility.test.ts",
         "tests/roster-move-parse.test.ts",
+        "tests/late-season-drop.test.ts",
         "tests/mfl-transactions-cache.test.ts",
         "tests/contract-validation.test.ts",
         "tests/contract-declaration-api.test.ts",

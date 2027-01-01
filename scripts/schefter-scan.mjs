@@ -100,6 +100,7 @@ import { sendPushFanout, broadcast } from './lib/push-fanout.mjs';
 import { scanRogerReplies } from './roger-groupme-reply.mjs';
 import { parsePickToken, formatPickLabel } from '../src/utils/mfl-pick-tokens.mjs';
 import { nflWeekFor } from '../src/utils/nfl-week-starts.mjs';
+import { lateSeasonDropIds } from '../src/utils/late-season-drop.mjs';
 import {
   gameStatesByTeam,
   hasKickedOff,
@@ -1834,10 +1835,11 @@ async function scanContractMoves(league) {
     return 0;
   }
 
-  const [players, teams, rostersFeed] = await Promise.all([
+  const [players, teams, rostersFeed, transactionsFeed] = await Promise.all([
     loadPlayers(league.playersPath(year)),
     loadTeamsWithShortNames(league.configPath),
     readJsonOrNull(league.feedFilePath(year, 'rosters.json')),
+    readJsonOrNull(league.feedFilePath(year, 'transactions.json')),
   ]);
   const teamName = (fid) => pickTeamDisplayName(teams.get(String(fid)));
 
@@ -1847,7 +1849,8 @@ async function scanContractMoves(league) {
   const item = nextTagPost({ state, now });
   let tagPost = null;
   if (item) {
-    const candidates = tagCandidates(rostersFeed, players);
+    const lateDropIds = lateSeasonDropIds([transactionsFeed?.transactions?.transaction ?? []].flat(), year);
+    const candidates = tagCandidates(rostersFeed, players, lateDropIds);
     if (item.kind === 'watch') {
       tagPost = buildWatchPost({ shortlist: watchList(candidates), teamName, now, year: tagWindowGate(now).year, leagueSlug: league.slug });
     } else {
