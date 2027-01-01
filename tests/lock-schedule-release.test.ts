@@ -42,7 +42,7 @@ const FEED = path.join(ROOT, 'data', LEAGUE, 'mfl-feeds', String(YEAR), 'schedul
 /** Run the locker. Never without --dry-run: these tests must not write a reveal. */
 function lock(...args: string[]): { out: string; status: number } {
   try {
-    const out = execFileSync('node', [SCRIPT, `--league=${LEAGUE}`, '--dry-run', ...args], {
+    const out = execFileSync('node', [SCRIPT, `--league=${LEAGUE}`, `--year=${YEAR}`, '--dry-run', ...args], {
       cwd: ROOT,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
