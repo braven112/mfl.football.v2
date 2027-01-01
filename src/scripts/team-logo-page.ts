@@ -197,6 +197,7 @@ export function initTeamLogoPage() {
     root!.querySelectorAll<HTMLElement>('[data-logo-shape]').forEach((b) =>
       b.setAttribute('aria-pressed', String(b.dataset.logoShape === shape)));
     logo = null;
+    sendBtn.hidden = false;
     sendBtn.disabled = true;
     $('[data-logo-result]').hidden = true;
     say(progress, 'Checking your logo…');
@@ -263,6 +264,8 @@ export function initTeamLogoPage() {
       });
       const out = await res.json().catch(() => ({}));
       if (res.ok && out.ok) {
+        // Done, so no grayed-out button: it comes back with the next upload.
+        sendBtn.hidden = true;
         say(sent, out.status === 'approved' ? 'Saved and approved. Publish it from Team Branding.' : 'Logo confirmed. Your commissioner takes a look before it goes live.', 'ok');
         return;
       }
