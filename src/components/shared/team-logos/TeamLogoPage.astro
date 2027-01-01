@@ -43,20 +43,35 @@ interface Props {
   /** Set when the page is making that holiday's logo. */
   holiday?: LogoHoliday;
   submission?: LogoSubmission;
+  /** On a holiday's page, the team's regular logo submission. */
+  regular?: LogoSubmission;
   /** For the commissioner or a site admin, who may make any team's: every team, for the picker. */
   teams?: LogoTeam[];
   /** The store could not be read, so a sent logo may be missing from this page. */
   storeDown?: boolean;
 }
 
-const { leagueSlug, team, look, holiday, submission, teams, storeDown = false } = Astro.props;
+const { leagueSlug, team, look, holiday, submission, regular, teams, storeDown = false } = Astro.props;
 const league = getLeagueBySlug(leagueSlug)!;
 const r = (path: string) => resolveLeaguePath(`/${league.slug}${path}`, Astro.locals.hideLeaguePrefix ?? false);
 const status = logoStatus(submission, publishedIcon(team, holiday));
+/** A confirmed logo the site isn't showing yet. */
+const waiting = (sub: LogoSubmission | undefined, published: unknown) =>
+  ['review', 'approved', 'publishing'].includes(logoStatus(sub, published)) ? sub : undefined;
+const confirmed = waiting(submission, publishedIcon(team, holiday));
+const newRegular = holiday && waiting(regular, team.icon);
+const regularIcon = newRegular?.icon ?? team.icon;
 /** What the site shows for this team now: its holiday logo if it has one, else the regular one. */
 const ownHoliday = holiday && (publishedIcon(team, holiday) as string | undefined);
-const nowIcon = ownHoliday || team.icon;
-const nowDark = (ownHoliday ? (team[holiday.fields.iconDark] as string | undefined) : team.iconDark) || nowIcon;
+/** What the examples show: the newest logo this team confirmed, live yet or not. */
+const ahead = confirmed ?? (ownHoliday ? undefined : newRegular);
+const nowIcon = ahead?.icon ?? (ownHoliday || team.icon);
+const nowDark = (ahead ? ahead.iconDark : ownHoliday ? (team[holiday.fields.iconDark] as string | undefined) : team.iconDark) || nowIcon;
+const showing = confirmed
+  ? "This is the logo you confirmed. It isn't live on the site yet."
+  : holiday && !ownHoliday
+    ? `This is your regular logo. It stays up for ${holiday.name} until you confirm one.`
+    : 'This is your logo today.';
 const styleName = LOGO_STYLES.find((s) => s.id === look.style)?.label;
 
 const STATUS_TEXT = {
@@ -101,6 +116,8 @@ const place = ordinal(3);
     data-dark-only={holiday?.darkOnly ? '' : undefined}
     data-icon={team.icon ?? ''}
     data-icon-dark={team.iconDark ?? ''}
+    data-ahead={ahead && nowIcon}
+    data-ahead-dark={ahead && nowDark}
   >
     <header class="logo-page__head">
       <h1>Make your {holiday ? `${holiday.name} logo` : 'team logo'}</h1>
@@ -144,9 +161,9 @@ const place = ordinal(3);
           </p>
         </div>
       )}
-      {holiday && team.icon && (
+      {holiday && regularIcon && (
         <p class="logo-page__hint">
-          Attach your regular logo when you paste the prompt, so the two match. <a class="cta-link" href={team.icon} target="_blank" rel="noopener">Open your logo to save it</a>
+          Attach your regular logo when you paste the prompt, so the two match. <a class="cta-link" href={regularIcon} target="_blank" rel="noopener">Open your logo to save it</a>
         </p>
       )}
       <TeamLogoBuilder teams={[{ name: team.name, league: league.name }]} look={holidayLook(look, holiday)} />
@@ -181,7 +198,7 @@ const place = ordinal(3);
 
     <section class="ui-card logo-page__step">
       <h2><span aria-hidden="true">3</span> See it on the site</h2>
-      <p class="logo-page__hint" data-logo-showing>{holiday && nowIcon === team.icon ? `This is your regular logo. It stays up for ${holiday.name} until you confirm one.` : 'This is your logo today.'} Upload a new one to see the difference.</p>
+      <p class="logo-page__hint" data-logo-showing>{showing} Upload a new one to see the difference.</p>
       <div class="logo-page__grounds">
         {grounds.map((g) => (
           <figure class="logo-page__ground" data-ground-pane={g.id} style={`--pane: ${g.color}`}>

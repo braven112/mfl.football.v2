@@ -38,7 +38,9 @@ export function initTeamLogoPage() {
   const sent = $('[data-logo-sent]');
   const frame = $<HTMLIFrameElement>('[data-logo-frame]');
   let logo: PreparedLogo | null = null;
-  let art: { light: string; dark: string } | null = null;
+  // A confirmed logo that isn't live yet shows until a newer one is picked.
+  const { ahead, aheadDark } = root.dataset;
+  let art: { light: string; dark: string } | null = ahead ? { light: ahead, dark: aheadDark || ahead } : null;
   let mode: 'light' | 'dark' = root.dataset.darkOnly !== undefined || document.documentElement.classList.contains('dark') ? 'dark' : 'light';
   let turn = 0;
 
@@ -266,6 +268,7 @@ export function initTeamLogoPage() {
       if (res.ok && out.ok) {
         // Done, so no grayed-out button: it comes back with the next upload.
         sendBtn.hidden = true;
+        $('[data-logo-showing]').textContent = "This is the logo you confirmed. It isn't live on the site yet.";
         say(sent, out.status === 'approved' ? 'Saved and approved. Publish it from Team Branding.' : 'Logo confirmed. Your commissioner takes a look before it goes live.', 'ok');
         return;
       }
