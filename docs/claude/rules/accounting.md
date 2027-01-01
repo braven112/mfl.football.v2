@@ -20,6 +20,40 @@ season payout run.
 | Prize tables | `payouts` in `src/config/leagues-data.mjs` |
 | Tests | `tests/mfl-accounting.test.ts`, `tests/accounting-csv.test.ts`, `tests/accounting-payouts.test.ts`, `tests/accounting-migration.test.ts`, `tests/accounting-access.test.ts` |
 
+## League books: our own ledger
+
+Since January 2027 `/<league>/admin/accounting` opens the league's own books,
+and owners have `/<league>/my-balance`. The console that edits MFL's ledger is
+at `?view=mfl`, and every section after this one is about that ledger. Nothing
+syncs the two yet.
+
+| | |
+|---|---|
+| Balances, pay links, prize corrections (pure) | `src/utils/books/ledger.ts` |
+| Actions, views, notifications | `src/utils/books/service.ts` |
+| Redis | `src/utils/books/store.ts` |
+| API | `src/pages/api/books.ts` |
+| Daily job | `src/pages/api/cron/dues-reminders.ts` |
+| Screens | `src/components/shared/books/` |
+| Test | `tests/league-books.test.ts` |
+
+- **The site never holds or moves money** (the owner's decision). Pay buttons
+  open the commissioner's own app, and a payment counts once the commissioner
+  confirms it.
+- **Nothing is deleted.** Undo voids an entry and the entry keeps its log.
+- **One ledger runs across seasons**, so there is no yearly carry-over.
+- **A prize that is sent is outside the dues balance**, and so is its payout.
+  Otherwise the champion would look paid up without paying.
+- **Winnings wait for final results**: a weekly prize until two days after its
+  week ends, the rest until the last bracket week is over. The feeds name a
+  leader while games are still being played.
+- **Corrections move a prize only if it was not sent**, a prize the
+  commissioner undid stays undone, and missing results never remove one.
+- **A read that fails throws.** An empty ledger says every team is square.
+- **Previews keep separate books** (`preview:` keys), because they share
+  production's database.
+- **The team comes from the session**, never from the request body.
+
 ## The sign convention: positive CREDITS the franchise
 
 MFL's export and import docs agree, and the direction is the opposite of

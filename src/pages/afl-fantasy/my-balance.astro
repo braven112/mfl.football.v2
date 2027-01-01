@@ -1,0 +1,20 @@
+---
+/**
+ * My Balance, /afl-fantasy/my-balance. Thin wrapper: the gate lives here because
+ * `Astro.redirect()` only redirects from a page.
+ */
+import MyBalancePage from '../../components/shared/books/MyBalancePage.astro';
+import { franchiseIdForLeague, getAuthUser } from '../../utils/auth';
+import { forbiddenPathFor, loginUrlForRequest } from '../../utils/login-redirect';
+import { getLeagueBySlug } from '../../config/leagues';
+
+export const prerender = false;
+
+const league = getLeagueBySlug('afl-fantasy')!;
+const user = getAuthUser(Astro.request);
+if (!user) return Astro.redirect(loginUrlForRequest(Astro, league));
+const franchiseId = franchiseIdForLeague(user, league.id);
+if (!franchiseId) return Astro.rewrite(forbiddenPathFor(league, 'league'));
+---
+
+<MyBalancePage league={league} user={user} franchiseId={franchiseId} />

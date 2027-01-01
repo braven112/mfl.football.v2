@@ -91,6 +91,8 @@ const IN_PROCESS_CRONS = [
   // Re-sends lineups MFL could not take (src/utils/lineup-retry-queue.ts,
   // the owner's 2026-12-22 choice): a lineup that lands late is no lineup.
   'src/pages/api/cron/lineup-retry.ts',
+  // Once a day: winnings into the league books, and dues reminders.
+  'src/pages/api/cron/dues-reminders.ts',
 ];
 
 /**

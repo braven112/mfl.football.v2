@@ -1,0 +1,312 @@
+/**
+ * League books: the pure half. Balances, statuses, pay links and the prize
+ * reconciliation, with no storage, clock or network.
+ *
+ * Rules and reasoning: docs/claude/rules/accounting.md § "League books".
+ */
+
+export type EntryKind = 'dues' | 'charge' | 'credit' | 'prize' | 'payment' | 'payout';
+export type EntryStatus = 'posted' | 'pending' | 'void';
+export type PayMethod = 'venmo' | 'paypal' | 'cashapp' | 'zelle' | 'other';
+/** What happens to a prize: sent to the winner, or taken off what they owe. */
+export type Settle = 'send' | 'credit';
+
+export interface BooksEntry {
+  id: string;
+  season: number;
+  franchiseId: string;
+  kind: EntryKind;
+  /** Cents. Positive is in the team's favor, like MFL's own ledger. */
+  cents: number;
+  label: string;
+  status: EntryStatus;
+  at: string;
+  by: string;
+  method?: PayMethod;
+  /** What the owner was asked to send, when it differs (the PayPal fee). */
+  sentCents?: number;
+  settle?: Settle;
+  /** A payout names the prize it settles. */
+  refId?: string;
+  voidReason?: 'undo' | 'batch' | 'results' | 'rejected';
+  log: Array<{ at: string; by: string; action: string }>;
+}
+
+export interface PayTo {
+  venmo?: string;
+  paypal?: string;
+  cashapp?: string;
+  zelle?: string;
+}
+
+export interface BooksSettings {
+  duesCents: number;
+  /** YYYY-MM-DD. Its year is the season the dues pay for. */
+  dueDate: string;
+  reminders: boolean;
+  payTo: PayTo;
+  /** Added per full $25 when an owner pays with PayPal. */
+  paypalFeeCents: number;
+  weeklySettle: Settle;
+  /** First season whose winnings the site adds. */
+  prizesFrom: number;
+}
+
+export const METHOD_LABELS: Record<PayMethod, string> = {
+  venmo: 'Venmo',
+  paypal: 'PayPal',
+  cashapp: 'Cash App',
+  zelle: 'Zelle',
+  other: 'Cash or other',
+};
+export const PAY_METHODS = Object.keys(METHOD_LABELS) as PayMethod[];
+
+export const duesSeason = (settings: Pick<BooksSettings, 'dueDate'>): number => Number(settings.dueDate.slice(0, 4));
+
+/** "$50" or "$1.50"; the sign is the caller's to word. */
+export function money(cents: number): string {
+  const abs = Math.abs(cents);
+  return `$${(abs / 100).toLocaleString('en-US', {
+    minimumFractionDigits: abs % 100 ? 2 : 0,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+/** Dollars typed by a person, in cents; null when it is not a usable amount. */
+export function parseDollars(raw: unknown, max = 100_000): number | null {
+  const text = String(raw ?? '').replace(/[$,\s]/g, '');
+  if (!/^\d+(\.\d{1,2})?$/.test(text)) return null;
+  const cents = Math.round(Number(text) * 100);
+  return cents <= max * 100 ? cents : null;
+}
+
+/** A prize that is sent, and its payout, settle each other outside the dues balance. */
+function countsTowardBalance(entry: BooksEntry): boolean {
+  if (entry.status !== 'posted') return false;
+  if (entry.kind === 'prize' && entry.settle === 'send') return false;
+  return !(entry.kind === 'payout' && entry.refId);
+}
+
+export function balanceCents(entries: BooksEntry[], franchiseId: string): number {
+  return entries.reduce(
+    (sum, e) => (e.franchiseId === franchiseId && countsTowardBalance(e) ? sum + e.cents : sum),
+    0,
+  );
+}
+
+export type TeamStatus = 'confirm' | 'owes' | 'paid' | 'not-charged';
+
+export interface TeamBooks {
+  franchiseId: string;
+  balance: number;
+  status: TeamStatus;
+  pending: BooksEntry | null;
+  /** This season's confirmed payment, newest first. */
+  lastPayment: BooksEntry | null;
+}
+
+const newestFirst = (a: BooksEntry, b: BooksEntry) => b.at.localeCompare(a.at);
+
+export function teamBooks(entries: BooksEntry[], franchiseId: string, season: number): TeamBooks {
+  const mine = entries.filter((e) => e.franchiseId === franchiseId);
+  const balance = balanceCents(mine, franchiseId);
+  const pending = mine.find((e) => e.kind === 'payment' && e.status === 'pending') ?? null;
+  const lastPayment =
+    mine.filter((e) => e.kind === 'payment' && e.status === 'posted' && e.season === season).sort(newestFirst)[0] ?? null;
+  const charged = mine.some((e) => e.kind === 'dues' && e.season === season);
+  const status: TeamStatus = pending ? 'confirm' : balance < 0 ? 'owes' : charged || lastPayment ? 'paid' : 'not-charged';
+  return { franchiseId, balance, status, pending, lastPayment };
+}
+
+export const payoutIdFor = (prizeId: string) => `payout:${prizeId}`;
+
+export interface PrizeToSend {
+  prize: BooksEntry;
+  sent: boolean;
+}
+
+export function prizesToSend(entries: BooksEntry[], season: number): PrizeToSend[] {
+  const sent = new Set(entries.filter((e) => e.kind === 'payout' && e.status === 'posted').map((e) => e.refId));
+  return entries
+    .filter((e) => e.kind === 'prize' && e.settle === 'send' && e.status === 'posted' && e.season === season)
+    .sort((a, b) => b.cents - a.cents || a.label.localeCompare(b.label))
+    .map((prize) => ({ prize, sent: sent.has(prize.id) }));
+}
+
+// ── Paying ────────────────────────────────────────────────────────────────
+
+const HANDLE: Record<'venmo' | 'paypal' | 'cashapp', RegExp> = {
+  venmo: /^[A-Za-z0-9_-]{2,40}$/,
+  paypal: /^[A-Za-z0-9]{1,20}$/,
+  cashapp: /^[A-Za-z][A-Za-z0-9]{0,19}$/,
+};
+
+/** A handle as typed ("@me", "$me", a profile link) → the bare handle, or null. */
+export function cleanHandle(app: keyof typeof HANDLE, raw: unknown): string | null {
+  const text = String(raw ?? '')
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/^(www\.|account\.)?(venmo\.com\/(u\/)?|paypal\.me\/|paypal\.com\/paypalme\/|cash\.app\/)/i, '')
+    .replace(/[/?#].*$/, '')
+    .replace(/^[@$]/, '');
+  return HANDLE[app].test(text) ? text : null;
+}
+
+export interface PayOption {
+  method: PayMethod;
+  /** What to send, the PayPal fee included. */
+  cents: number;
+  /** Opens the app; absent where there is no link (Zelle). */
+  href?: string;
+  /** Where to send it, as the owner sees it. */
+  to: string;
+}
+
+export const paypalFee = (owed: number, feeCents: number) => Math.floor(owed / 2500) * feeCents;
+
+export function payOptions(settings: BooksSettings, owed: number, note: string): PayOption[] {
+  if (owed <= 0) return [];
+  const { venmo, paypal, cashapp, zelle } = settings.payTo;
+  const dollars = (cents: number) => (cents / 100).toFixed(2);
+  const options: PayOption[] = [];
+  if (venmo) {
+    const query = new URLSearchParams({ txn: 'pay', amount: dollars(owed), note }).toString().replace(/\+/g, '%20');
+    options.push({ method: 'venmo', cents: owed, to: `@${venmo}`, href: `https://venmo.com/${venmo}?${query}` });
+  }
+  if (paypal) {
+    const cents = owed + paypalFee(owed, settings.paypalFeeCents);
+    options.push({ method: 'paypal', cents, to: `paypal.me/${paypal}`, href: `https://paypal.me/${paypal}/${dollars(cents)}USD` });
+  }
+  if (cashapp) {
+    options.push({ method: 'cashapp', cents: owed, to: `$${cashapp}`, href: `https://cash.app/$${cashapp}/${dollars(owed)}` });
+  }
+  if (zelle) options.push({ method: 'zelle', cents: owed, to: zelle });
+  return options;
+}
+
+// ── Setup ─────────────────────────────────────────────────────────────────
+
+/** This year's due date until it is half a year gone, then next year's. */
+export function defaultDueDate(monthDay: string, now: Date): string {
+  const year = now.getUTCFullYear();
+  const due = Date.parse(`${year}-${monthDay}T00:00:00Z`);
+  return `${now.getTime() - due > 180 * 86_400_000 ? year + 1 : year}-${monthDay}`;
+}
+
+const isIsoDate = (text: string) =>
+  /^20\d\d-\d\d-\d\d$/.test(text) && new Date(`${text}T00:00:00Z`).toISOString().startsWith(text);
+
+/** The setup form, checked. `error` is written for the commissioner. */
+export function parseSettings(input: any, prizesFrom: number): { settings: BooksSettings } | { error: string } {
+  const duesCents = parseDollars(input?.dues);
+  if (!duesCents) return { error: 'Enter the dues per team, like 50.' };
+  const dueDate = String(input?.dueDate ?? '');
+  let validDate = false;
+  try {
+    validDate = isIsoDate(dueDate);
+  } catch {
+    /* an impossible date */
+  }
+  if (!validDate) return { error: 'Pick the date dues are due.' };
+
+  const payTo: PayTo = {};
+  for (const app of ['venmo', 'paypal', 'cashapp'] as const) {
+    const raw = String(input?.payTo?.[app] ?? '').trim();
+    if (!raw) continue;
+    const handle = cleanHandle(app, raw);
+    if (!handle) return { error: `That ${METHOD_LABELS[app]} name doesn't look right. Use just the username.` };
+    payTo[app] = handle;
+  }
+  const zelle = String(input?.payTo?.zelle ?? '').trim().slice(0, 80);
+  if (zelle) payTo.zelle = zelle;
+
+  const fee = String(input?.paypalFee ?? '').trim();
+  const paypalFeeCents = fee ? parseDollars(fee, 25) : 0;
+  if (paypalFeeCents === null) return { error: 'Enter the PayPal fee in dollars, or leave it empty.' };
+
+  return {
+    settings: {
+      duesCents,
+      dueDate,
+      reminders: input?.reminders === true,
+      payTo,
+      paypalFeeCents,
+      weeklySettle: input?.weeklySettle === 'send' ? 'send' : 'credit',
+      prizesFrom,
+    },
+  };
+}
+
+// ── Reminders ─────────────────────────────────────────────────────────────
+
+/** Days before the due date, then weekly for four weeks after it. */
+const REMIND_ON = new Set([14, 7, 1, 0, -7, -14, -21, -28]);
+
+export function reminderDue(settings: BooksSettings, today: string): boolean {
+  const days = Math.round((Date.parse(settings.dueDate) - Date.parse(today)) / 86_400_000);
+  return settings.reminders && REMIND_ON.has(days);
+}
+
+// ── Winnings ──────────────────────────────────────────────────────────────
+
+/** One line of the payout planner (accounting-payouts.mjs). */
+export interface PlanLine {
+  key: string;
+  franchiseId: string;
+  amount: number;
+  description: string;
+}
+
+const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const prizeIdFor = (line: Pick<PlanLine, 'description' | 'franchiseId'>) =>
+  `prize:${slug(line.description)}:${line.franchiseId}`;
+
+/**
+ * What the books need so a season's winnings match its results.
+ *
+ * Returns only the entries to write. A prize the commissioner undid stays
+ * undone, and a prize already sent is never changed. `complete` says the plan
+ * covers every prize, which is the only time a prize missing from it is proof
+ * that nobody holds it; until then only a rival holder of the same prize is.
+ */
+export function reconcilePrizes(options: {
+  entries: BooksEntry[];
+  lines: PlanLine[];
+  season: number;
+  settleFor: (key: string) => Settle;
+  complete: boolean;
+  now: string;
+}): BooksEntry[] {
+  const { entries, lines, season, settleFor, complete, now } = options;
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  const sent = new Set(entries.filter((e) => e.kind === 'payout' && e.status === 'posted').map((e) => e.refId));
+  const planned = new Set(lines.map(prizeIdFor));
+  const decided = new Set(lines.map((l) => l.description));
+  const by = 'League rules';
+  const writes: BooksEntry[] = [];
+
+  for (const line of lines) {
+    const id = prizeIdFor(line);
+    const cents = Math.round(line.amount * 100);
+    const held = byId.get(id);
+    if (!held) {
+      writes.push({
+        id, season, franchiseId: line.franchiseId, kind: 'prize', cents, label: line.description,
+        status: 'posted', at: now, by, settle: settleFor(line.key), log: [{ at: now, by, action: 'Added' }],
+      });
+    } else if (held.status === 'void' && held.voidReason === 'results') {
+      const { voidReason: _dropped, ...rest } = held;
+      writes.push({ ...rest, cents, status: 'posted', log: [...held.log, { at: now, by, action: 'Results corrected' }] });
+    } else if (held.status === 'posted' && held.cents !== cents && !sent.has(id)) {
+      writes.push({ ...held, cents, log: [...held.log, { at: now, by, action: `Corrected from ${money(held.cents)}` }] });
+    }
+  }
+
+  for (const entry of entries) {
+    if (entry.kind !== 'prize' || entry.season !== season || entry.status !== 'posted') continue;
+    if (planned.has(entry.id) || sent.has(entry.id)) continue;
+    if (!complete && !decided.has(entry.label)) continue;
+    writes.push({ ...entry, status: 'void', voidReason: 'results', log: [...entry.log, { at: now, by, action: 'Results corrected' }] });
+  }
+  return writes;
+}

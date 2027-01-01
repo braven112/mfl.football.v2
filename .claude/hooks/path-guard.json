@@ -16,6 +16,9 @@
       "rules": "docs/claude/rules/accounting.md",
       "paths": [
         "src/utils/accounting*",
+        "src/utils/books/**",
+        "src/components/shared/books/**",
+        "src/pages/api/books.ts",
         "src/utils/prize-split.mjs",
         "src/utils/mfl-accounting*",
         "scripts/accounting-*",
@@ -23,6 +26,7 @@
       ],
       "tests": [
         "tests/accounting-access.test.ts",
+        "tests/league-books.test.ts",
         "tests/accounting-payouts.test.ts",
         "tests/accounting-migration.test.ts",
         "tests/mfl-accounting.test.ts"
