@@ -49,6 +49,7 @@ import {
   EMIT_MILESTONE_POSTS_FLAG,
 } from './lib/franchise-milestone-posts.mjs';
 import { isSeasonComplete } from './lib/theleague-season-complete.mjs';
+import { newestOpenSeason } from './lib/league-years.mjs';
 import { aliasDivisionName, isUsableDivisionName } from '../src/utils/division-aliases.mjs';
 import {
   bracketKindFromName,
@@ -179,10 +180,8 @@ const RECONSTRUCTED_BRACKETS_PATH = TARGET.reconstructedBracketsPath
 
 const INDIVIDUAL_AWARD_MIN_SALARY = 1_500_000;
 
-// Calendar year the season-complete gate compares against. Deliberately the
-// wall-clock year, NOT getCurrentLeagueYear() — this asks "has this season
-// finished in real time", which is independent of both rollover clocks.
-const CURRENT_YEAR = new Date().getFullYear();
+// Year the season-complete gate compares against.
+const CURRENT_YEAR = newestOpenSeason();
 
 const readJson = (p) => {
   try {

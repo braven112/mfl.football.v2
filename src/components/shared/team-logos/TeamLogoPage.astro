@@ -42,30 +42,58 @@ interface Props {
   look: LogoLook;
   /** Set when the page is making that holiday's logo. */
   holiday?: LogoHoliday;
-  submission?: LogoSubmission;
+  /** Every team in the league, and each one's submission. */
+  everyTeam: LogoTeam[];
+  submissions?: Record<string, LogoSubmission>;
+  /** On a holiday's page, the regular logo submissions. */
+  regulars?: Record<string, LogoSubmission>;
   /** For the commissioner or a site admin, who may make any team's: every team, for the picker. */
   teams?: LogoTeam[];
   /** The store could not be read, so a sent logo may be missing from this page. */
   storeDown?: boolean;
 }
 
-const { leagueSlug, team, look, holiday, submission, teams, storeDown = false } = Astro.props;
+const { leagueSlug, team, look, holiday, everyTeam, submissions = {}, regulars = {}, teams, storeDown = false } = Astro.props;
 const league = getLeagueBySlug(leagueSlug)!;
 const r = (path: string) => resolveLeaguePath(`/${league.slug}${path}`, Astro.locals.hideLeaguePrefix ?? false);
+const submission = submissions[team.franchiseId] as LogoSubmission | undefined;
 const status = logoStatus(submission, publishedIcon(team, holiday));
+/** A team's confirmed logos the site isn't showing yet. */
+const waitingFor = (t: LogoTeam) => {
+  // Another owner's logo is the commissioner's to see until it is approved.
+  const counts = ['approved', 'publishing', ...(teams || t.franchiseId === team.franchiseId ? ['review'] : [])];
+  const waiting = (sub: LogoSubmission | undefined, published: unknown) =>
+    counts.includes(logoStatus(sub, published)) ? sub : undefined;
+  const confirmed = waiting(submissions[t.franchiseId], publishedIcon(t, holiday));
+  const newRegular = holiday && waiting(regulars[t.franchiseId], t.icon);
+  /** The newest one, which the examples show. */
+  return { confirmed, newRegular, ahead: confirmed ?? (holiday && publishedIcon(t, holiday) ? undefined : newRegular) };
+};
+const { confirmed, newRegular, ahead } = waitingFor(team);
+const regularIcon = newRegular?.icon ?? team.icon;
 /** What the site shows for this team now: its holiday logo if it has one, else the regular one. */
 const ownHoliday = holiday && (publishedIcon(team, holiday) as string | undefined);
-const nowIcon = ownHoliday || team.icon;
-const nowDark = (ownHoliday ? (team[holiday.fields.iconDark] as string | undefined) : team.iconDark) || nowIcon;
+const nowIcon = ahead?.icon ?? (ownHoliday || team.icon);
+const nowDark = (ahead ? ahead.iconDark : ownHoliday ? (team[holiday.fields.iconDark] as string | undefined) : team.iconDark) || nowIcon;
+/** The rest of the league's, so the real pages below show every new logo together. */
+const others = everyTeam.flatMap((t) => {
+  const next = t.franchiseId !== team.franchiseId && waitingFor(t).ahead;
+  return next ? [{ was: [t.icon, t.iconDark], light: next.icon, dark: next.iconDark ?? next.icon }] : [];
+});
+const showing = confirmed
+  ? "This is the logo you confirmed. It isn't live on the site yet."
+  : holiday && !ownHoliday
+    ? `This is your regular logo. It stays up for ${holiday.name} until you confirm one.`
+    : 'This is your logo today.';
 const styleName = LOGO_STYLES.find((s) => s.id === look.style)?.label;
 
 const STATUS_TEXT = {
-  review: 'Sent. The commissioner is looking at it. You can still send a better one.',
-  returned: 'The commissioner sent this one back. Make a new version and send it again.',
+  review: 'Confirmed. The commissioner is looking at it. You can still swap in a better one.',
+  returned: 'The commissioner sent this one back. Make a new version and confirm it again.',
   approved: 'Approved. It goes live with the next batch.',
   publishing: 'Approved and going live now. It takes a few minutes.',
   live: 'This logo is live on the site.',
-  changed: 'The site shows a newer logo for your team. You can still send another one.',
+  changed: 'The site shows a newer logo for your team. You can still confirm another one.',
 } as const;
 
 const SHAPES = [
@@ -101,13 +129,16 @@ const place = ordinal(3);
     data-dark-only={holiday?.darkOnly ? '' : undefined}
     data-icon={team.icon ?? ''}
     data-icon-dark={team.iconDark ?? ''}
+    data-ahead={ahead && nowIcon}
+    data-ahead-dark={ahead && nowDark}
+    data-others={JSON.stringify(others)}
   >
     <header class="logo-page__head">
       <h1>Make your {holiday ? `${holiday.name} logo` : 'team logo'}</h1>
       <HolidayPills league={league} current={holiday} />
       <p>
         {holiday && <strong>It shows {holidayDates(holiday)}, then your regular logo comes back. </strong>}
-        Copy a prompt into your own AI tool, go back and forth until you love it, then upload it here. We check it, fix what we can, and show it on the site before you send it.
+        Copy a prompt into your own AI tool, go back and forth until you love it, then upload it here. We check it, fix what we can, and show it on the site before you confirm it.
         {!holiday && look.due && <strong> Due {dueLabel(look.due)}.</strong>}
       </p>
       {teams && (
@@ -120,7 +151,7 @@ const place = ordinal(3);
       )}
     </header>
 
-    {storeDown && <p class="logo-page__notice" role="alert">We can't reach saved logos right now, so sending may not work. Try again in a few minutes.</p>}
+    {storeDown && <p class="logo-page__notice" role="alert">We can't reach saved logos right now, so saving may not work. Try again in a few minutes.</p>}
 
     {submission && status !== 'missing' && (
       <section class="ui-card logo-page__status" data-status={status} aria-label="Your logo so far">
@@ -144,9 +175,9 @@ const place = ordinal(3);
           </p>
         </div>
       )}
-      {holiday && team.icon && (
+      {holiday && regularIcon && (
         <p class="logo-page__hint">
-          Attach your regular logo when you paste the prompt, so the two match. <a class="cta-link" href={team.icon} target="_blank" rel="noopener">Open your logo to save it</a>
+          Attach your regular logo when you paste the prompt, so the two match. <a class="cta-link" href={regularIcon} target="_blank" rel="noopener">Open your logo to save it</a>
         </p>
       )}
       <TeamLogoBuilder teams={[{ name: team.name, league: league.name }]} look={holidayLook(look, holiday)} />
@@ -181,7 +212,7 @@ const place = ordinal(3);
 
     <section class="ui-card logo-page__step">
       <h2><span aria-hidden="true">3</span> See it on the site</h2>
-      <p class="logo-page__hint" data-logo-showing>{holiday && nowIcon === team.icon ? `This is your regular logo. It stays up for ${holiday.name} until you send one.` : 'This is your logo today.'} Upload a new one to see the difference.</p>
+      <p class="logo-page__hint" data-logo-showing>{showing} Upload a new one to see the difference.</p>
       <div class="logo-page__grounds">
         {grounds.map((g) => (
           <figure class="logo-page__ground" data-ground-pane={g.id} style={`--pane: ${g.color}`}>
@@ -221,12 +252,12 @@ const place = ordinal(3);
     </section>
 
     <section class="ui-card logo-page__step">
-      <h2><span aria-hidden="true">4</span> Send it in</h2>
+      <h2><span aria-hidden="true">4</span> Confirm your logo</h2>
       <p class="logo-page__hint">
-        {teams ? 'You run this league, so your logo is approved as soon as you send it.' : 'Your commissioner takes a look, then it goes live across the site.'}
+        {teams ? 'You run this league, so your logo is approved as soon as you confirm it.' : 'Once you confirm it, your commissioner takes a look, then it goes live across the site.'}
         {holiday && ` It won't show until ${holiday.name}.`}
       </p>
-      <button type="button" class="cta cta--primary" data-logo-send disabled>Send my logo</button>
+      <button type="button" class="cta cta--primary" data-logo-send disabled>Confirm logo</button>
       <p class="logo-page__progress" role="status" aria-live="polite" data-logo-sent>Upload a logo that passes every check first.</p>
     </section>
   </div>
@@ -337,6 +368,7 @@ const place = ordinal(3);
   .logo-page__row { display: flex; align-items: center; gap: 0.6rem; font-size: var(--font-size-sm); min-width: 0; }
   .logo-page__row b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .logo-page__sizes { display: flex; align-items: center; gap: 0.6rem; }
+  .logo-page__step .cta[hidden] { display: none; }
   .logo-page__phone { width: min(100%, 390px); height: 620px; margin: 0.75rem auto; overflow: hidden; border: 6px solid var(--content-border); border-radius: 28px; background: var(--content-bg-muted); }
   .logo-page__phone iframe { display: block; width: 100%; height: 100%; border: 0; }
 </style>

@@ -106,7 +106,7 @@ export interface LogoSubmission {
 export type LogoStatus = 'missing' | 'review' | 'returned' | 'approved' | 'publishing' | 'live' | 'changed';
 
 export const STATUS_LABELS: Record<LogoStatus, string> = {
-  missing: 'Not sent yet',
+  missing: 'No logo yet',
   review: 'To review',
   returned: 'Sent back',
   approved: 'Approved',
@@ -186,7 +186,7 @@ export function inviteText(leagueName: string, look: LogoLook, url: string, holi
   if (holiday) {
     return `Time to make your ${leagueName} ${holiday.name} logo. It shows ${holidayDates(holiday)}, then your regular logo comes back. Copy the prompt into ChatGPT or Gemini with your current logo, then upload what you like: ${url}`;
   }
-  return `Time to make your ${leagueName} team logo${by}. Pick a mascot, copy the prompt into ChatGPT or Gemini, then upload what you like. It checks your logo and shows it on our site before you send it: ${url}`;
+  return `Time to make your ${leagueName} team logo${by}. Pick a mascot, copy the prompt into ChatGPT or Gemini, then upload what you like. It checks your logo and shows it on our site before you confirm it: ${url}`;
 }
 
 export function reminderText(missing: readonly string[], look: LogoLook, url: string, holiday?: LogoHoliday): string {

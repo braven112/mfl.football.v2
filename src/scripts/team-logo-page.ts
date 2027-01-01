@@ -13,16 +13,17 @@ const toBase64 = (blob: Blob) =>
     reader.readAsDataURL(blob);
   });
 
-const samePath = (a: string, b: string) => {
-  if (!a || !b) return false;
+/** One key per picture: our own assets are the same file on any of our hosts. */
+const pictureKey = (src: string) => {
   try {
-    const x = new URL(a, location.href);
-    const y = new URL(b, location.href);
-    return x.pathname === y.pathname && (x.host === y.host || x.pathname.startsWith('/assets/'));
+    const { host, pathname } = new URL(src, location.href);
+    return pathname.startsWith('/assets/') ? pathname : host + pathname;
   } catch {
-    return false;
+    return '';
   }
 };
+
+interface Art { light: string; dark: string }
 
 export function initTeamLogoPage() {
   const root = document.querySelector<HTMLElement>('[data-logo-page]');
@@ -38,7 +39,15 @@ export function initTeamLogoPage() {
   const sent = $('[data-logo-sent]');
   const frame = $<HTMLIFrameElement>('[data-logo-frame]');
   let logo: PreparedLogo | null = null;
-  let art: { light: string; dark: string } | null = null;
+  // A confirmed logo that isn't live yet shows until a newer one is picked.
+  const { ahead, aheadDark } = root.dataset;
+  const own = new Set([liveIcon, liveDark].filter(Boolean).map(pictureKey));
+  /** Other teams' confirmed logos, by the picture each one replaces. */
+  const others = new Map<string, Art>();
+  for (const { was, ...next } of JSON.parse(root.dataset.others || '[]') as (Art & { was: (string | null)[] })[]) {
+    for (const src of was) if (src) others.set(pictureKey(src), next);
+  }
+  let art: Art | null = ahead ? { light: ahead, dark: aheadDark || ahead } : null;
   let mode: 'light' | 'dark' = root.dataset.darkOnly !== undefined || document.documentElement.classList.contains('dark') ? 'dark' : 'light';
   let turn = 0;
 
@@ -53,7 +62,7 @@ export function initTeamLogoPage() {
     location.assign(url);
   });
 
-  /* ── The real pages, with this team's icon swapped ── */
+  /* ── The real pages, with every confirmed logo swapped in ── */
   function dressFrame() {
     const doc = frame.contentDocument;
     if (!doc?.body || !frame.getAttribute('src')) return;
@@ -61,13 +70,14 @@ export function initTeamLogoPage() {
     // Dressed for the holiday this logo is for, or for none, whatever is open today.
     if (holiday) doc.documentElement.dataset.season = holiday;
     else delete doc.documentElement.dataset.season;
-    const shown = art?.[mode];
     let first = null as HTMLImageElement | null;
     doc.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
       const src = img.dataset.logoWas ?? img.getAttribute('src') ?? '';
-      if (!samePath(src, liveIcon) && !samePath(src, liveDark)) return;
+      const key = pictureKey(src);
+      const mine = own.has(key);
+      const shown = (mine ? art : others.get(key))?.[mode];
       // The biggest one in the page itself; the header's and the closed menu's don't count.
-      if (img.offsetParent && img.closest('main') && img.offsetWidth > (first?.offsetWidth ?? 0)) first = img;
+      if (mine && img.offsetParent && img.closest('main') && img.offsetWidth > (first?.offsetWidth ?? 0)) first = img;
       if (!shown || img.src === shown) return;
       img.dataset.logoWas = src;
       img.removeAttribute('srcset');
@@ -182,7 +192,7 @@ export function initTeamLogoPage() {
       img.src = src;
       el.replaceWith(img);
     });
-    $('[data-logo-showing]').textContent = 'This is your new logo. Only you can see it until you send it.';
+    $('[data-logo-showing]').textContent = 'This is your new logo. Only you can see it until you confirm it.';
     dressFrame();
   }
 
@@ -197,6 +207,7 @@ export function initTeamLogoPage() {
     root!.querySelectorAll<HTMLElement>('[data-logo-shape]').forEach((b) =>
       b.setAttribute('aria-pressed', String(b.dataset.logoShape === shape)));
     logo = null;
+    sendBtn.hidden = false;
     sendBtn.disabled = true;
     $('[data-logo-result]').hidden = true;
     say(progress, 'Checking your logo…');
@@ -248,7 +259,7 @@ export function initTeamLogoPage() {
   sendBtn.addEventListener('click', async () => {
     if (!logo) return;
     sendBtn.disabled = true;
-    say(sent, 'Sending…');
+    say(sent, 'Saving…');
     try {
       const [icon, master, iconDark] = await Promise.all([
         toBase64(logo.icon),
@@ -263,7 +274,10 @@ export function initTeamLogoPage() {
       });
       const out = await res.json().catch(() => ({}));
       if (res.ok && out.ok) {
-        say(sent, out.status === 'approved' ? 'Saved and approved. Publish it from Team Branding.' : 'Sent. Your commissioner will take a look.', 'ok');
+        // Done, so no grayed-out button: it comes back with the next upload.
+        sendBtn.hidden = true;
+        $('[data-logo-showing]').textContent = "This is the logo you confirmed. It isn't live on the site yet.";
+        say(sent, out.status === 'approved' ? 'Saved and approved. Publish it from Team Branding.' : 'Logo confirmed. Your commissioner takes a look before it goes live.', 'ok');
         return;
       }
       say(sent, out.error ?? 'Your logo didn’t go through. Try again.', 'bad');

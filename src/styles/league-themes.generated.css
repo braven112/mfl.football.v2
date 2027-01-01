@@ -980,9 +980,9 @@ html[data-league="sandbox"] {
   --on-color-primary: var(--league-palette-on-ink);
   --shadow-btn-hover: 0 10px 30px color-mix(in srgb, var(--league-palette-accent) 35%, transparent);
   --shadow-focus-ring: 0 0 0 3px color-mix(in srgb, var(--league-palette-accent) 45%, transparent);
-  --cta-fill: var(--btn-primary-bg);
-  --cta-fill-hover: var(--btn-primary-bg-hover);
-  --on-cta-fill: var(--btn-primary-text);
+  --cta-fill: var(--league-palette-button); /* A deeper gray than the silver, so the button takes WHITE text (Brandon, Jan 2027) at 4.7:1. --btn-primary-* keeps black on silver: shared pages put --btn-primary-text on --league-accent. */
+  --cta-fill-hover: var(--league-palette-button-hover);
+  --on-cta-fill: var(--league-palette-on-ink);
   --btn-secondary-bg: var(--league-palette-ink);
   --btn-secondary-bg-hover: var(--league-palette-ink-raised);
   --btn-secondary-text: var(--color-white);
@@ -1042,6 +1042,8 @@ html[data-league="sandbox"] {
   --league-phase-regular-season: var(--league-palette-ink);
   --league-palette-accent: #d4d4d4; /* Shield silver. Too light to be text on white, so in light it is a FILL with --league-palette-on-accent (black) on top, a rule, or text on the black chrome. On dark it deepens to #a3a3a3: readable text on the #292929 card, and a fill under white that the draft timer can deepen further. */
   --league-palette-accent-soft: #e7e7e7;
+  --league-palette-button: #737373;
+  --league-palette-button-hover: #5f5f5f;
   --league-palette-ink: #000000;
   --league-palette-ink-raised: #292929;
   --league-palette-on-accent: #000000;
@@ -1101,9 +1103,9 @@ html.dark[data-league="sandbox"] {
   --on-color-primary: var(--league-palette-on-accent);
   --shadow-btn-hover: 0 10px 30px color-mix(in srgb, var(--league-palette-accent) 30%, transparent);
   --shadow-focus-ring: 0 0 0 3px color-mix(in srgb, var(--league-palette-accent) 40%, transparent);
-  --cta-fill: var(--btn-primary-bg);
-  --cta-fill-hover: var(--btn-primary-bg-hover);
-  --on-cta-fill: var(--btn-primary-text);
+  --cta-fill: var(--league-palette-button);
+  --cta-fill-hover: var(--league-palette-button-hover);
+  --on-cta-fill: var(--league-palette-on-ink);
   --btn-secondary-bg: var(--league-palette-accent-soft);
   --btn-secondary-bg-hover: var(--league-palette-accent);
   --btn-secondary-text: var(--league-palette-on-accent);
@@ -1169,6 +1171,8 @@ html.dark[data-league="sandbox"] {
   --on-league-phase-regular-season: var(--league-palette-on-accent);
   --league-palette-accent: #a3a3a3;
   --league-palette-accent-soft: #d4d4d4;
+  --league-palette-button: #737373;
+  --league-palette-button-hover: #5f5f5f;
   --league-palette-ink: #000000;
   --league-palette-ink-raised: #292929;
   --league-palette-line: #4a4a4a;

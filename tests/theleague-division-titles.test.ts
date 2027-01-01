@@ -28,6 +28,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { getLeagueBySlug } from '../src/config/leagues-data.mjs';
 import { isSeasonComplete } from '../scripts/lib/theleague-season-complete.mjs';
+import { newestOpenSeason } from '../scripts/lib/league-years.mjs';
 import {
   getEntryBracketIds,
   getEntryBracketParticipants,
@@ -76,7 +77,7 @@ type DivisionSeason = {
 const CHAMPION_BY_YEAR = new Map<number, unknown>(
   ((franchiseHistory as any).yearSummaries ?? []).map((y: any) => [y.year, y])
 );
-const CURRENT_YEAR = new Date().getFullYear();
+const CURRENT_YEAR = newestOpenSeason();
 
 function loadDivisionSeasons(): DivisionSeason[] {
   const out: DivisionSeason[] = [];

@@ -233,6 +233,8 @@ export const THEME_TOKEN_GROUPS = [
       '--bb-green',
       '--league-palette-accent',
       '--league-palette-accent-soft',
+      '--league-palette-button',
+      '--league-palette-button-hover',
       '--league-palette-ink',
       '--league-palette-ink-raised',
       '--league-palette-line',

@@ -64,7 +64,7 @@ export const POST: APIRoute = async ({ request, url }) => {
   const fail = (status: number, error: string, extra = {}) => json({ ok: false, error, ...extra }, status, JSON_HEADERS_NO_STORE);
 
   const user = getAuthUser(request);
-  if (!user) return fail(401, 'Sign in to send your logo.');
+  if (!user) return fail(401, 'Sign in to confirm your logo.');
   const league = getLeagueBySlug(url.searchParams.get('league') ?? '');
   if (!league?.features.brandingEditor) return fail(403, 'Team logos are not turned on for this league.');
   const admin = canAdministerLeague(user, league);
@@ -76,7 +76,7 @@ export const POST: APIRoute = async ({ request, url }) => {
   if (wanted && !holiday) return fail(400, 'Your league doesn’t have a skin for that holiday.');
 
   const text = await request.text();
-  if (text.length > MAX_BODY) return fail(413, 'That logo is too big to send. Try a simpler version.');
+  if (text.length > MAX_BODY) return fail(413, 'That logo is too big to save. Try a simpler version.');
   let body: { franchiseId?: unknown; icon?: unknown; iconDark?: unknown; master?: unknown };
   try {
     body = JSON.parse(text);
@@ -87,7 +87,7 @@ export const POST: APIRoute = async ({ request, url }) => {
   if (!getLeagueTeamConfigs(league.slug).some((t: { franchiseId?: string }) => t.franchiseId === franchiseId)) {
     return fail(400, 'Unknown team.');
   }
-  if (!admin && franchiseId !== own) return fail(403, 'You can only send a logo for your own team.');
+  if (!admin && franchiseId !== own) return fail(403, 'You can only confirm a logo for your own team.');
   if (!process.env.BLOB_READ_WRITE_TOKEN) return fail(503, 'Logos can’t be saved right now. Try again later.');
   if (!admin && !(await checkRateLimit('team-logo', `${league.slug}:${franchiseId}`, PER_HOUR, 3600)).allowed) {
     return fail(429, 'That’s a lot of logos for one hour. Try again a little later.');

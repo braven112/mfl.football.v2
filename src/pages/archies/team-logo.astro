@@ -30,7 +30,10 @@ const team = teams.find((t) => t.franchiseId === wanted) ?? (admin ? teams[0] : 
 if (!team) return Astro.rewrite(forbiddenPathFor(LEAGUE, 'league'));
 
 const holiday = findHoliday(LEAGUE, Astro.url.searchParams.get('holiday'));
-const drive = await readLogoDrive(LEAGUE.slug, holiday?.id).catch(() => null);
+const [drive, regular] = await Promise.all([
+  readLogoDrive(LEAGUE.slug, holiday?.id).catch(() => null),
+  holiday && readLogoDrive(LEAGUE.slug).catch(() => null),
+]);
 ---
 
 <TeamLogoPage
@@ -38,7 +41,9 @@ const drive = await readLogoDrive(LEAGUE.slug, holiday?.id).catch(() => null);
   team={team}
   look={drive?.look ?? DEFAULT_LOOK}
   holiday={holiday}
-  submission={drive?.submissions[team.franchiseId]}
+  everyTeam={teams}
+  submissions={drive?.submissions}
+  regulars={regular?.submissions}
   teams={admin ? [...teams].sort((a, b) => a.name.localeCompare(b.name)) : undefined}
   storeDown={!drive}
 />

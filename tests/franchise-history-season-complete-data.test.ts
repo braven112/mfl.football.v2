@@ -19,6 +19,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { isSeasonComplete } from '../scripts/lib/theleague-season-complete.mjs';
+import { newestOpenSeason } from '../scripts/lib/league-years.mjs';
 
 type YearSummary = { year: number; champion: string | null; seasonComplete?: unknown };
 type Award = { year?: number };
@@ -34,9 +35,9 @@ const snapshot = JSON.parse(
 
 const generatedAt = Date.parse(snapshot.generatedAt);
 
-// The producer compares against the calendar year it RAN in, so the snapshot's
+// The producer compares against the season open when it RAN, so the snapshot's
 // own stamp is the clock — never the machine running this test.
-const producedIn = new Date(generatedAt).getFullYear();
+const producedIn = newestOpenSeason(new Date(generatedAt));
 
 describe('the committed snapshot has a readable generatedAt', () => {
   it('parses', () => {

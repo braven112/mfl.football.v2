@@ -1,3 +1,5 @@
+import { newestOpenSeason } from './league-years.mjs';
+
 /**
  * "Is this TheLeague season finished?" — extracted so it can be unit-tested.
  *
@@ -22,9 +24,9 @@
  * A mid-season standings table is a perfectly valid ORDER; it just isn't a
  * FINAL one. Two signals say a season is done, either sufficient:
  *
- *   1. The season is in a past calendar year. TheLeague plays Sep-Dec, so any
- *      year before the current one is over, full stop. This covers every
- *      historical season.
+ *   1. The season is older than the newest one that can still be open
+ *      (`newestOpenSeason`, never the calendar year: the title week crosses
+ *      New Year). This covers every historical season.
  *   2. The year's playoff results resolved a champion. That only happens once
  *      the postseason is played, so the newest season's titles land in December
  *      instead of waiting for January.
@@ -41,11 +43,11 @@
  *   Resolved championship result for that year, as built in computeYear() —
  *   which returns all five fields, not `champion` alone. Only `champion` is
  *   read here; the rest are listed so callers passing a real result type-check.
- * @param {number} currentYear Calendar year to compare against (injectable so
+ * @param {number} currentYear Newest season still open (`newestOpenSeason`) (injectable so
  *   the tests don't depend on the wall clock).
  * @returns {boolean} true when division titles may be credited.
  */
-export function isSeasonComplete(year, champResult, currentYear = new Date().getFullYear()) {
+export function isSeasonComplete(year, champResult, currentYear = newestOpenSeason()) {
   if (Number(year) < Number(currentYear)) return true;
   return Boolean(champResult?.champion);
 }

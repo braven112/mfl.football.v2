@@ -3,6 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getCurrentWeekForYear } from '../src/utils/current-week';
 import { authenticateWithMFL } from '../src/utils/mfl-login';
 import { loginToMFL } from '../scripts/lib/mfl-api.mjs';
+import { newestOpenSeason } from '../scripts/lib/league-years.mjs';
+import { isSeasonComplete as theLeagueComplete } from '../scripts/lib/theleague-season-complete.mjs';
+import { isSeasonComplete as aflComplete } from '../scripts/lib/afl-season-complete.mjs';
 
 /**
  * The fantasy title week is played across New Year's Day, and MFL has no
@@ -38,6 +41,22 @@ describe('the lineup week across New Year', () => {
     expect(getCurrentWeekForYear(2025)).toBe(18);
     expect(getCurrentWeekForYear(2027)).toBe(1);
   });
+});
+
+describe('a season is not over because the calendar turned', () => {
+  it('with no champion, 2026 stays open through the title week', () => {
+    at('2027-01-01T00:01:00-08:00');
+    expect(newestOpenSeason()).toBe(2026);
+    expect(theLeagueComplete(2026, {})).toBe(false);
+    expect(aflComplete(2026, {})).toBe(false);
+    expect(theLeagueComplete(2026, { champion: '0001' })).toBe(true);
+    expect(theLeagueComplete(2025, {})).toBe(true);
+  });
+
+  it.each(['scripts/compute-franchise-history.mjs', 'scripts/compute-afl-awards.mjs'])(
+    '%s takes its year from newestOpenSeason',
+    (file) => expect(readFileSync(file, 'utf8')).not.toMatch(/new Date\(\)\.getFullYear\(\)/),
+  );
 });
 
 describe('MFL sign-in on New Year’s Day', () => {
