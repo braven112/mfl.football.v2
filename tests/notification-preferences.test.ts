@@ -211,8 +211,10 @@ describe('admin-only ops categories', () => {
     // turned auto-sub on, so its default is not one more unasked-for alert.
     // 10 since Buck's chat answers (2026-12-12): Brandon asked to approve every
     // draft himself during the tuning trial, so the push is the request.
+    // 11 since dues reminders (2027-01-01): they only reach a team that owes
+    // its league money, and a reminder nobody turned on reminds nobody.
     const on = visibleCategoriesForLeague(FEATURES, ADMIN).filter((c) => c.defaultOn);
-    expect(on.length).toBeLessThanOrEqual(10);
+    expect(on.length).toBeLessThanOrEqual(11);
   });
 
   it('offers them in both leagues — admin-ness is about the person, not the league', () => {

@@ -84,6 +84,7 @@ const officialClock = leagueClock(leagueDef.slug);
 const showPreferencesRow = leagueFeatures.viewerPreferences;
 const showNotificationsRow = leagueFeatures.pushNotifications;
 const preferencesUrl = resolveLeaguePath(`${leagueBase}/preferences`, hideLeaguePrefix);
+const balanceUrl = resolveLeaguePath(`${leagueBase}/my-balance`, hideLeaguePrefix);
 const notificationsUrl = resolveLeaguePath(`${leagueBase}/notifications`, hideLeaguePrefix);
 
 /**
@@ -319,6 +320,21 @@ const spotlightAccountMenu = showAccountMenu && isSpotlightActive(SPOTLIGHT_ID, 
               {clockValue}
               {hintPreferences && <span class="visually-hidden"> — you have not set your clock yet</span>}
             </span>
+          </span>
+          <svg class="nav-footer__account-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18l6-6-6-6" />
+          </svg>
+        </a>
+      )}
+
+      {leagueFeatures.accounting && (
+        <a class="nav-footer__account-row" href={balanceUrl}>
+          <svg class="nav-footer__account-icon" aria-hidden="true">
+            <use href={`${spriteUrl}#icon-banknote`}></use>
+          </svg>
+          <span class="nav-footer__account-label">
+            My balance
+            <span class="nav-footer__account-value">Dues, payments and winnings</span>
           </span>
           <svg class="nav-footer__account-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M9 18l6-6-6-6" />

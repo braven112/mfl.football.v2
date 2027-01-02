@@ -1,0 +1,46 @@
+---
+/** My Balance: the signed-in owner's own side of the league books. The gate is the route's. */
+import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
+import ErrorState from '../states/ErrorState.astro';
+import TeamLogo from '../TeamLogo.astro';
+import MyBalance from './MyBalance';
+import { ownerView } from '../../../utils/books/service';
+import { canAdministerLeague } from '../../../utils/league-admin';
+import { resolveLeaguePath } from '../../../utils/nav-utils';
+import type { AuthUser } from '../../../utils/auth';
+import type { LeagueDefinition } from '../../../config/leagues';
+import '../../../styles/books.css';
+
+interface Props {
+  league: LeagueDefinition;
+  user: AuthUser;
+  franchiseId: string;
+}
+const { league, user, franchiseId } = Astro.props;
+const view = await ownerView(league, franchiseId).catch((error) => {
+  console.error('[books] my balance failed to load:', error);
+  return null;
+});
+const startTab = Astro.url.searchParams.get('tab') === 'league' ? 'league' : 'mine';
+const booksPath = resolveLeaguePath(`/${league.slug}/admin/accounting`, Astro.locals.hideLeaguePrefix ?? false);
+---
+
+<TheLeagueLayout title={`My Balance | ${league.name}`}>
+  <div class="books-page">
+    <header class="books-page__head">
+      {view && <TeamLogo icon={view.team.icon} name={view.team.name} size={56} />}
+      <div>
+        <h1>My balance</h1>
+        {view && <p class="books-muted">{view.team.name}</p>}
+      </div>
+    </header>
+    {view ? (
+      <MyBalance client:load leagueSlug={league.slug} initial={view} startTab={startTab} />
+    ) : (
+      <ErrorState title="Your balance couldn't be opened" body="Try again in a minute." />
+    )}
+    {canAdministerLeague(user, league) && (
+      <p class="books-page__foot"><a class="cta-link" href={booksPath}>Open the league books</a></p>
+    )}
+  </div>
+</TheLeagueLayout>

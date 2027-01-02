@@ -11,7 +11,7 @@
  */
 import type { LeagueDefinition } from '../config/leagues';
 import { escapeHtml } from './escape-html.mjs';
-import { leagueYearFor } from './accounting-request';
+import { getLeagueYearForLeague } from './league-year';
 import { describeMflFailure, mflFetch } from './mfl-fetch';
 import { readMflImportResult } from './mfl-import-result';
 import { asArray } from './mfl-normalize';
@@ -42,7 +42,7 @@ const hostOf = (league: LeagueDefinition) => `https://${league.mflHost.replace(/
 
 /** The league's teams as MFL has them now, or null when MFL couldn't be read. */
 export async function readMflTeams(league: LeagueDefinition, cookies: MflCookies): Promise<MflTeams | null> {
-  const url = buildMflExportUrl({ type: 'league', leagueId: league.id, year: leagueYearFor(league), host: hostOf(league) });
+  const url = buildMflExportUrl({ type: 'league', leagueId: league.id, year: getLeagueYearForLeague(league), host: hostOf(league) });
   const res = await mflFetch({ url, method: 'GET', ...cookies }).catch(() => null);
   const body = res?.ok ? await res.json().catch(() => null) : null;
   const teams = asArray<Record<string, string>>(body?.league?.franchises?.franchise);
@@ -61,7 +61,7 @@ export interface PicturesResult {
 
 async function writeOnce(league: LeagueDefinition, rows: PicturesByTeam, cookies: MflCookies): Promise<string | null> {
   // OVERLAY=1 is not optional: without it MFL erases every field this doesn't send, names included.
-  const url = `${hostOf(league)}/${leagueYearFor(league)}/import?TYPE=franchises&L=${encodeURIComponent(league.id)}&OVERLAY=1`;
+  const url = `${hostOf(league)}/${getLeagueYearForLeague(league)}/import?TYPE=franchises&L=${encodeURIComponent(league.id)}&OVERLAY=1`;
   try {
     const res = await mflFetch({
       url, method: 'POST', ...cookies, timeoutMs: 20_000,

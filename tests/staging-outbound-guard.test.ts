@@ -213,8 +213,7 @@ describe('staging outbound-write guard', () => {
     // MFL's mutating endpoints by their full query signature. Matching the
     // ENDPOINT rather than the host is what makes the host check unnecessary:
     // `import?TYPE=`, `add_drop?` and `csetup?` are MFL's own URL shapes and
-    // appear nowhere else, whereas a bare `/import` also matches this repo's
-    // own /api/accounting/import route.
+    // appear nowhere else.
     const MUTATING = /\/(import\?TYPE=|add_drop\?|csetup\?|live_draft\?|chat_save\?)/;
     const offenders: string[] = [];
 
@@ -390,36 +389,6 @@ describe('a blocked MFL write says so', () => {
     const network = describeMflFailure(new Error('fetch failed'));
     expect(network.blocked).toBe(false);
     expect(network.message).toBe('Could not reach MFL: fetch failed');
-  });
-
-  it('a bulk ledger write refuses every row once, not row by row', async () => {
-    // The refusal belongs to the DEPLOYMENT, so row 2 cannot fare better than
-    // row 1. The loop used to attempt all of them and report each as its own
-    // row-level MFL failure, which reads like a partially-applied batch — the
-    // one thing an accounting write must never be ambiguous about.
-    const previous = process.env.VERCEL_ENV;
-    process.env.VERCEL_ENV = 'preview';
-    try {
-      const { writeAccountingRecords } = await import('../src/utils/mfl-accounting');
-      const { MFL_WRITE_BLOCKED_MESSAGE } = await import('../src/utils/mfl-fetch');
-      const rows = [
-        { franchiseId: '0001', amount: 10, description: 'one' },
-        { franchiseId: '0002', amount: 20, description: 'two' },
-        { franchiseId: '0003', amount: 30, description: 'three' },
-      ];
-      const results = await writeAccountingRecords(rows, {
-        league: { id: '13522', slug: 'theleague', mflHost: 'www49.myfantasyleague.com' } as never,
-        year: 2026,
-        mflUserCookie: 'unused — the guard throws before the network',
-      } as never);
-
-      expect(results).toHaveLength(rows.length);
-      expect(results.every((r) => r.ok === false && r.blocked === true)).toBe(true);
-      expect(results.every((r) => r.error === MFL_WRITE_BLOCKED_MESSAGE)).toBe(true);
-    } finally {
-      if (previous === undefined) delete process.env.VERCEL_ENV;
-      else process.env.VERCEL_ENV = previous;
-    }
   });
 
   it('every MFL write routes its catch through describeMflFailure', () => {

@@ -14,7 +14,6 @@
     "src/components/shared/lineup/AutoSubPanel.astro": "Renders an empty shell; its rows come from the owner's saved backups (/api/auto-sub) and the Set Lineup page's live payload (window.__LINEUP_DATA__), so a static story snapshots a card with no rows. Covered by the Set Lineup page."
   },
   "backlog": [
-    "src/components/shared/AccountingConsole.astro",
     "src/components/shared/AflChampionshipHero.astro",
     "src/components/shared/AflPlayoffsHero.astro",
     "src/components/shared/ChartCard.astro",

@@ -60,12 +60,6 @@ const EXEMPT = new Map([
   // the flag from a write that currently works. Unproven is not the same as
   // safe, so it keeps the cookie-first ordering until its own probe run.
   ['scripts/export-best-ball-draft.mjs', 'writes TYPE=draftResults, which no probe has measured; needs its own proof before the rule applies'],
-  // The file the rule CAME from, and already correct. It reads the stored
-  // cookie into a mutable `userCookie` BEFORE logging in and overwrites it on
-  // success — so the ordering lives in the overwrite, not in a branch, and the
-  // index heuristic below reads the early assignment as an inversion. Widening
-  // the patterns to accept it would blind the scan to the real thing.
-  ['scripts/accounting-carry-over.ts', 'reads the stored cookie into a variable then overwrites it from the login; ordering is in the overwrite, which a line scan cannot see'],
   // A manual spike, not a scheduled job: its primary path is an OWNER cookie
   // replayed from Redis, which is a different mechanism from this rule.
   ['scripts/spike-owner-add-drop.mjs', 'manual spike; replays an owner cookie from Redis rather than resolving service credentials'],

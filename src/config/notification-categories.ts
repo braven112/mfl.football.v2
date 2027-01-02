@@ -201,6 +201,16 @@ export const NOTIFICATION_CATEGORIES: NotificationCategory[] = [
     live: true,
   },
   {
+    id: 'league-dues',
+    group: 'your-team',
+    label: 'Dues and payments',
+    description: 'Dues coming due, and when a payment is marked as sent or confirmed.',
+    cadence: 'A few times a year',
+    defaultOn: true,
+    requiresFeature: 'accounting',
+    live: true,
+  },
+  {
     id: 'player-news',
     group: 'your-team',
     label: 'News on your players',

@@ -90,3 +90,14 @@ describe('each league has one rulebook', () => {
     expect(rulebookVersion(rogerText.replace('$45 million', '$46 million'))).not.toBe(rulebookVersion(rogerText));
   });
 });
+
+describe('the dues date the site uses is the one in the constitution', () => {
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  it.each([
+    ['theleague', /purchase your team[^|]*\| \*\*(\w+ \d+)/],
+    ['afl-fantasy', /League dues deadline \| \*\*(\w+ \d+)/],
+  ] as const)('%s', (slug, row) => {
+    const [month, day] = LEAGUES[slug].dues!.due.split('-').map(Number);
+    expect(readRulebook(slug).constitution.match(row)?.[1]).toBe(`${MONTHS[month - 1]} ${day}`);
+  });
+});

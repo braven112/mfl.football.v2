@@ -1,0 +1,37 @@
+---
+/**
+ * The commissioner's accounting page: the league's own books. The gate is the
+ * route's.
+ */
+import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
+import ErrorState from '../states/ErrorState.astro';
+import LeagueBooks from './LeagueBooks';
+import { commissionerBooks } from '../../../utils/books/inbox';
+import type { LeagueDefinition } from '../../../config/leagues';
+import '../../../styles/books.css';
+
+interface Props {
+  league: LeagueDefinition;
+}
+const { league } = Astro.props;
+const view = await commissionerBooks(league).catch((error) => {
+  console.error('[books] league books failed to load:', error);
+  return null;
+});
+---
+
+<TheLeagueLayout title="Accounting — Admin">
+  <div class="books-page">
+    <header class="books-page__head">
+      <div>
+        <h1>League books</h1>
+        <p class="books-muted">{league.name}</p>
+      </div>
+    </header>
+    {view ? (
+      <LeagueBooks client:load leagueSlug={league.slug} initial={view} />
+    ) : (
+      <ErrorState title="The books couldn't be opened" body="Nothing was lost. Try again in a minute." />
+    )}
+  </div>
+</TheLeagueLayout>

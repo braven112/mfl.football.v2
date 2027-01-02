@@ -16,15 +16,17 @@
       "rules": "docs/claude/rules/accounting.md",
       "paths": [
         "src/utils/accounting*",
+        "src/utils/books/**",
+        "src/components/shared/books/**",
+        "src/pages/api/books*.ts",
         "src/utils/prize-split.mjs",
-        "src/utils/mfl-accounting*",
-        "scripts/accounting-*",
-        "src/pages/api/accounting/**"
+        "src/utils/mfl-accounting*"
       ],
       "tests": [
-        "tests/accounting-access.test.ts",
+        "tests/accounting-prize-tables.test.ts",
+        "tests/league-books.test.ts",
+        "tests/books-receipts.test.ts",
         "tests/accounting-payouts.test.ts",
-        "tests/accounting-migration.test.ts",
         "tests/mfl-accounting.test.ts"
       ]
     },
@@ -1069,7 +1071,6 @@
         "src/utils/waiver-claim-actions.ts",
         "src/utils/cut-player-action.ts",
         "src/pages/api/trades/*.ts",
-        "src/pages/api/accounting/*.ts",
         "src/pages/api/contracts/*.ts"
       ],
       "tests": [

@@ -3,7 +3,7 @@
  *
  * Vite exposes `.env` only on `import.meta.env`, which DOES NOT EXIST under
  * node — and `import.meta.env.X` there throws a TypeError rather than yielding
- * undefined. `scripts/accounting-carry-over.ts` was the first node script to
+ * undefined. The league accounting carry-over (since removed) was the first node script to
  * import this module and it crashed on exactly that: TheLeague resolved its
  * league year through `getCurrentLeagueYear()` and threw, while the AFL took
  * the rollover path and did not, so the job half-worked and exited 1.
@@ -33,7 +33,7 @@ describe('league-year is node-safe', () => {
     expect(
       unguarded,
       'Read env pins through readEnvPin() — a bare import.meta.env.X throws under node, '
-        + 'which is what broke scripts/accounting-carry-over.ts.'
+        + 'which is what broke the first node script to import it.'
     ).toEqual([]);
   });
 

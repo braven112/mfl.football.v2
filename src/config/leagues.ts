@@ -364,6 +364,11 @@ export interface LeagueDefinition {
    */
   payouts?: LeaguePayouts;
   /**
+   * The constitution's dues, which fill in the accounting setup form the first
+   * time. What the commissioner saves there is what owners are charged.
+   */
+  dues?: { /** Dollars. */ amount: number; /** MM-DD. */ due: string; /** MM-DD the next season's dues open, when that is before the league year turns. */ opens?: string; /** Dollars per full $25. */ paypalFee: number };
+  /**
    * Pecking Order options for a big league. `topN`: write up only the top N
    * teams (the rest are ranked and shown in their division lists). Absent →
    * every team gets a blurb, as TheLeague and the AFL always have.

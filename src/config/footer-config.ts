@@ -139,6 +139,7 @@ const THELEAGUE_COLUMNS: ColumnMap = {
     'franchise-tags',
     'trade-builder',
     'front-office',
+    'my-balance',
     'notifications',
   ],
   'This Week': [
@@ -202,6 +203,7 @@ const AFL_COLUMNS: ColumnMap = {
     // the directory title carries an "(AFL)" suffix that disambiguates it from
     // TheLeague's entry in site search and is noise inside the AFL's own footer.
     { id: 'afl-front-office', label: 'Front Office' },
+    { id: 'afl-my-balance', label: 'My Balance' },
     { id: 'afl-notifications', label: 'Notifications' },
   ],
   'This Week': [
