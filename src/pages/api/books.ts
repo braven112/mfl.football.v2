@@ -3,8 +3,7 @@
  *
  * GET  the commissioner's view, the caller's own with &view=mine, or with
  *      &view=mfl-start what starting from MFL's books would add.
- * POST one action. `claim` and `cancel-claim` act on the caller's own team;
- *      every other action needs the league's commissioner.
+ * POST one action. The OWNER_ACTIONS act on the caller's own team; every other action needs the league's commissioner.
  *
  * The team always comes from the session, and `league` is a check against it:
  * both leagues have a franchise 0001.
@@ -15,14 +14,15 @@ import { json, JSON_HEADERS_NO_STORE } from '../../utils/api-response';
 import { franchiseIdForLeague, getAuthUser } from '../../utils/auth';
 import { canAdministerLeague } from '../../utils/league-admin';
 import { checkRateLimit } from '../../utils/rate-limit';
-import { BooksActionError, commissionerView, mflStart, ownerView, runCommissionerAction, runOwnerAction } from '../../utils/books/service';
+import { commissionerBooks, runReceiptAction } from '../../utils/books/inbox';
+import { BooksActionError, mflStart, ownerView, runCommissionerAction, runOwnerAction } from '../../utils/books/service';
 import { BooksBusyError, BooksUnavailableError } from '../../utils/books/store';
 
 export const prerender = false;
 
 const reply = (body: unknown, status = 200) => json(body, status, JSON_HEADERS_NO_STORE);
 
-const OWNER_ACTIONS = ['claim', 'cancel-claim'];
+const OWNER_ACTIONS = ['claim', 'cancel-claim', 'prize-received', 'prize-missing'];
 
 const handle: APIRoute = async ({ request, url }) => {
   const user = getAuthUser(request);
@@ -51,8 +51,13 @@ const handle: APIRoute = async ({ request, url }) => {
       const limit = await checkRateLimit('books-remind', league.slug, 2, 3600);
       if (!limit.allowed) return reply({ error: 'You just sent reminders. Give people an hour.' }, 429);
     }
-    const message = posting ? await runCommissionerAction(league, user.name, input) : undefined;
-    return reply({ message, view: await commissionerView(league) });
+    if (input?.action === 'read-screenshot') {
+      const limit = await checkRateLimit('books-screenshot', league.slug, 30, 3600);
+      if (!limit.allowed) return reply({ error: 'That is a lot of screenshots. Try again in an hour.' }, 429);
+    }
+    if (!posting) return reply({ view: await commissionerBooks(league) });
+    const done = (await runReceiptAction(league, user.name, input, url.origin)) ?? { message: await runCommissionerAction(league, user.name, input) };
+    return reply({ ...done, view: await commissionerBooks(league) });
   } catch (error) {
     if (error instanceof BooksActionError) return reply({ error: error.message }, 409);
     if (error instanceof BooksBusyError || error instanceof BooksUnavailableError) return reply({ error: error.message }, 503);

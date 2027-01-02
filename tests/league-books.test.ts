@@ -31,6 +31,8 @@ vi.mock('../src/utils/redis-client', () => ({
       if (redis.values.get(k) === token) redis.values.delete(k);
       return 1;
     },
+    mget: async (...keys: string[]) => keys.map((k) => redis.values.get(k) ?? null),
+    del: async (k: string) => redis.values.delete(k),
     incr: async () => 1,
     expire: async () => 1,
   }),
@@ -47,6 +49,8 @@ vi.mock('../src/utils/auth', async (actual) => ({ ...(await actual<object>()), g
 import { planMflStart, startedFrom } from '../src/utils/books/mfl-start';
 import { getLeagueBySlug } from '../src/config/leagues';
 import { booksClock, commissionerView, decidedPrizes, ownerView, runCommissionerAction, runOwnerAction, syncWinnings } from '../src/utils/books/service';
+import { commissionerBooks, runReceiptAction } from '../src/utils/books/inbox';
+import { POST as MAIL } from '../src/pages/api/books-inbox';
 import { GET, POST } from '../src/pages/api/books';
 
 const league = getLeagueBySlug('theleague')!;
@@ -359,8 +363,101 @@ describe('a season of dues', () => {
     await act({ action: 'mark-sent', id: prize.id, cents: prize.cents - 4700 });
     expect((await team('0006')).balance).toBe(5000);
     await expect(act({ action: 'undo-entry', id: prize.id })).rejects.toThrow(/marked sent/);
+
+    const answer = (franchiseId: string, action: 'prize-received' | 'prize-missing') => runOwnerAction(league, franchiseId, 'Owner', { action, id: prize.id });
+    const state = async () => (await ownerView(league, '0006')).prizes[0];
+    expect(pushes.at(-1)).toMatchObject({ franchiseId: '0006', title: 'Your prize was sent' });
+    await expect(answer('0007', 'prize-received')).rejects.toThrow(/not marked sent/);
+    await answer('0006', 'prize-missing');
+    expect(pushes.at(-1)!.title).toMatch(/missing a prize/);
+    expect((await state()).missingAt).toBeTruthy();
+    await answer('0006', 'prize-received');
+    expect(await state()).toMatchObject({ sent: true, receivedAt: expect.any(String), missingAt: undefined });
+    await act({ action: 'undo-entry', id: `payout:${prize.id}` });
+    await act({ action: 'mark-sent', id: prize.id, cents: prize.cents - 4700 });
+    expect((await state()).receivedAt).toBeUndefined();
+
     await act({ action: 'undo-entry', id: `payout:${prize.id}` });
     await act({ action: 'undo-entry', id: prize.id });
+  });
+});
+
+describe('open books', () => {
+  it('shows every team and dollar, and never how or with what note a payment came', async () => {
+    await act({ action: 'save-settings', settings: SETUP });
+    await act({ action: 'charge-dues', season: 2027 });
+    await act({ action: 'add-lines', season: 2027, lines: 'Cowboy Up, Venmo, 50, from my private account' });
+    const open = async () => (await ownerView(league, '0005')).open!.seasons[0];
+    const books = await open();
+    expect(books).toMatchObject({ season: 2027, duesCents: 80000, poolCents: 71200, paidCents: 5000, owedCents: 75000 });
+    expect(books.teams).toHaveLength(16);
+    expect(books.entries).toEqual([expect.objectContaining({ franchiseId: '0014', label: 'Payment', cents: 5000 })]);
+    expect(JSON.stringify(books)).not.toMatch(/private|venmo/);
+    await act({ action: 'save-settings', settings: { ...SETUP, openBooks: 'totals' } });
+    expect(await open()).toMatchObject({ owedCents: 75000, teams: [], entries: [] });
+  });
+});
+
+describe('payments that match themselves', () => {
+  const receive = (key: string, messages: object[], slug = 'theleague') => {
+    const url = new URL(`https://www.theleague.us/api/books-inbox?league=${slug}`);
+    return MAIL({ url, request: new Request(url, { method: 'POST', body: JSON.stringify({ key, messages }) }) } as any) as Promise<Response>;
+  };
+  const venmo = (id: string, amount = '50.00') => ({
+    id, from: 'Venmo <venmo@venmo.com>', subject: `Pat Example paid you $${amount}`, snippet: '', at: '2027-01-15T17:00:00Z', auth: 'mx.google.com; dkim=pass header.i=@venmo.com',
+  });
+  const tap = (input: object, target = league) => runReceiptAction(target, 'Commish', input, 'https://www.theleague.us');
+  const connect = async (target = league) => (await tap({ action: 'connect-gmail' }, target))!.script!.code.match(/KEY = "(\w+)"/)![1];
+  const waiting = async (target = league) => (await commissionerBooks(target)).matching.rows.map((r) => r.receipt.id);
+
+  beforeEach(async () => {
+    await act({ action: 'save-settings', settings: SETUP });
+    await act({ action: 'charge-dues', season: 2027 });
+  });
+
+  it('asks the first time, then adds the next one alone, once', async () => {
+    const key = await connect();
+    expect((await receive('wrong'.repeat(10), [venmo('a')])).status).toBe(401);
+    expect(await (await receive(key, [venmo('a')])).json()).toEqual({ ok: true, fresh: 1, booked: 0 });
+    expect(await waiting()).toEqual(['mail:a']);
+    await tap({ action: 'match-receipt', id: 'mail:a', franchiseId: '0004' });
+    await expect(tap({ action: 'match-receipt', id: 'mail:a', franchiseId: '0005' })).rejects.toThrow(/already in the books/);
+    expect([(await team('0004')).status, await waiting()]).toEqual(['paid', []]);
+
+    await act({ action: 'add-entry', kind: 'charge', franchiseId: '0004', amount: '20', label: 'Fee' });
+    for (const _ of [1, 2]) await receive(key, [venmo('a'), venmo('b', '20.00')]);
+    expect((await team('0004')).balance).toBe(0);
+    await connect();
+    expect((await receive(key, [])).status).toBe(401);
+  });
+
+  it('puts a payment back on the list when it is undone, and keeps the undone entry', async () => {
+    await receive(await connect(), [venmo('a')]);
+    await tap({ action: 'match-receipt', id: 'mail:a', franchiseId: '0004' });
+    await act({ action: 'undo-entry', id: 'receipt:mail:a#1' });
+    expect(await waiting()).toEqual(['mail:a']);
+    await tap({ action: 'match-receipt', id: 'mail:a', franchiseId: '0005' });
+    expect([(await team('0004')).status, (await team('0005')).status]).toEqual(['owes', 'paid']);
+    await expect(act({ action: 'restore-entry', id: 'receipt:mail:a#1' })).rejects.toThrow(/another entry/);
+  });
+
+  it('links a payment that was typed in already, instead of adding it twice', async () => {
+    await act({ action: 'record-payment', franchiseId: '0004', amount: '50', method: 'venmo' });
+    const typed = (await commissionerView(league)).entries.find((e) => e.kind === 'payment')!;
+    await receive(await connect(), [venmo('a')]);
+    await tap({ action: 'match-receipt', id: 'mail:a', franchiseId: '0004', entryId: typed.id });
+    expect([(await team('0004')).balance, await waiting()]).toEqual([0, []]);
+  });
+
+  it('counts a payment in one league only, when one commissioner runs two', async () => {
+    const afl = getLeagueBySlug('afl-fantasy')!;
+    await runCommissionerAction(afl, 'Commish', { action: 'save-settings', settings: { ...SETUP, due: '06-01' } });
+    await receive(await connect(), [venmo('a')]);
+    await receive(await connect(afl), [venmo('a')], 'afl-fantasy');
+    expect(await waiting(afl)).toEqual(['mail:a']);
+    await tap({ action: 'match-receipt', id: 'mail:a', franchiseId: '0004' });
+    expect(await waiting(afl)).toEqual([]);
+    await expect(tap({ action: 'match-receipt', id: 'mail:a', franchiseId: '0001' }, afl)).rejects.toThrow(/other league/);
   });
 });
 

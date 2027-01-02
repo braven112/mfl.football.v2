@@ -78,7 +78,8 @@
 
 .books-confirm { border-top: 1px solid var(--content-border); padding-bottom: var(--spacing-md); }
 .books-confirm .books-row { border-top: 0; }
-.books-confirm .books-actions { padding: 0 var(--spacing-md); }
+.books-confirm .books-actions,
+.books-match { padding: 0 var(--spacing-md); }
 .books-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-sm); }
 .books-ask { padding-top: var(--spacing-md); border-top: 1px solid var(--content-border); }
 
@@ -118,3 +119,13 @@
 .books-note[hidden] { display: none; }
 .books-note--error { background: var(--badge-error-bg); color: var(--badge-error-text); }
 .books-wait { background: var(--badge-warning-bg); color: var(--badge-warning-text); }
+
+.books-match { display: flex; flex-direction: column; gap: var(--spacing-sm); margin-bottom: var(--spacing-sm); }
+.books-confirm:has(> .books-row:only-child) { padding-bottom: 0; }
+.books-aside { border-top: 1px solid var(--content-border); }
+.books-aside summary { min-height: var(--touch-target-min); align-content: center; cursor: pointer; font-weight: var(--font-weight-semibold); }
+.books-aside .books-row { padding-inline: 0; }
+.books-steps { display: flex; flex-direction: column; gap: var(--spacing-md); margin: 0; padding-left: 1.25rem; }
+.books-steps .books-small { display: flex; margin-top: var(--spacing-xs); }
+.books-steps .books-copy { width: 100%; margin-top: var(--spacing-xs); font-size: var(--font-size-base); }
+.books-note ul { margin: var(--spacing-xs) 0 0; padding-left: 1.25rem; }

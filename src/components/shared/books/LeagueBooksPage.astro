@@ -6,7 +6,7 @@
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
 import ErrorState from '../states/ErrorState.astro';
 import LeagueBooks from './LeagueBooks';
-import { commissionerView } from '../../../utils/books/service';
+import { commissionerBooks } from '../../../utils/books/inbox';
 import type { LeagueDefinition } from '../../../config/leagues';
 import '../../../styles/books.css';
 
@@ -14,7 +14,7 @@ interface Props {
   league: LeagueDefinition;
 }
 const { league } = Astro.props;
-const view = await commissionerView(league).catch((error) => {
+const view = await commissionerBooks(league).catch((error) => {
   console.error('[books] league books failed to load:', error);
   return null;
 });

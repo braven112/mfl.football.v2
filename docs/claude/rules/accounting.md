@@ -19,8 +19,10 @@ is `/<league>/admin/accounting`; owners have `/<league>/my-balance`.
 | Redis | `src/utils/books/store.ts` |
 | API | `src/pages/api/books.ts` |
 | Daily job | `src/pages/api/cron/dues-reminders.ts` |
+| Receipts: reading and matching (pure) | `src/utils/books/receipts.ts` |
+| Receipts in and out of the books | `src/utils/books/inbox.ts`, `src/pages/api/books-inbox.ts` |
 | Screens | `src/components/shared/books/` |
-| Test | `tests/league-books.test.ts` |
+| Tests | `tests/league-books.test.ts`, `tests/books-receipts.test.ts` |
 
 - **The site never holds or moves money** (the owner's decision). Pay buttons
   open the commissioner's own app, and a payment counts once the commissioner
@@ -63,6 +65,37 @@ is `/<league>/admin/accounting`; owners have `/<league>/my-balance`.
 - **Previews keep separate books** (`preview:` keys), because they share
   production's database.
 - **The team comes from the session**, never from the request body.
+- **Every owner sees the open books** (`openSeason`, a tab on My Balance; Setup
+  can show totals only). A payment is who and how much: its note, app and payer
+  name stay with the commissioner. Labels on charges and credits are shown.
+- **A winner says a sent prize arrived.** That is stored on the payout, and
+  undoing and resending it asks again.
+
+## Matching payments
+
+A receipt is one payment seen in an email or a screenshot. It is kept apart
+from the books until it becomes an entry (`receiptId`).
+
+- **No mailbox access on our side** (the owner's decision: no forwarding, no
+  email service). The commissioner runs a read-only script in their own Google
+  account (`gmail-script.ts`). It sends the sender, subject, preview line and
+  Gmail's signature check, and the server does all the reading, so a changed
+  format is fixed here without anyone pasting again. Its key opens only
+  `books-inbox`, and only its hash is stored.
+- **An email counts only if Gmail verified its signature** and the domain is the
+  app's own. Zelle comes from the bank, and any bank domain can sign an email,
+  so a Zelle payer is trusted only from the domain it was matched from before.
+- **Only three things are added without a tap**: a payer matched before, paying
+  exactly what the team owes; the same, covering the PayPal fee; or a receipt
+  that proves the team's own "I paid". Owner names only suggest. Screenshots
+  always wait.
+- **One payment counts once**: by receipt id, across an email and a screenshot
+  of it (`isMatched`), against a payment already typed in (`sameAs`), and across
+  two leagues with one commissioner (`claimReceipt`).
+- **An email it can't read is shown in Setup**, never dropped quietly. The
+  Venmo, PayPal and Cash App wording has not been checked against real emails;
+  the Zelle wording has.
+- **Screenshots are read and thrown away.**
 
 ## Reading MFL's ledger, once
 

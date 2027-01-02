@@ -7,15 +7,22 @@ export function formValues(form: HTMLFormElement): Record<string, string> {
   return values;
 }
 
+export interface Reply<V> {
+  view: V;
+  message?: string;
+  /** Only from connecting Gmail. */
+  script?: { code: string; manifest: string };
+}
+
 /** One call to /api/books at a time, and what came back. */
 export function useBooks<V>(leagueSlug: string, initial: V, view?: 'mine') {
   const [data, setData] = useState(initial);
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<{ text: string; error: boolean } | null>(null);
 
-  /** `busyKey` names the button that was pressed. Resolves true when it worked. */
-  const run = async (busyKey: string, body: object): Promise<boolean> => {
-    if (busy) return false;
+  /** `busyKey` names the button that was pressed. Resolves to the reply when it worked. */
+  const run = async (busyKey: string, body: object): Promise<Reply<V> | null> => {
+    if (busy) return null;
     setBusy(busyKey);
     setNote(null);
     try {
@@ -28,11 +35,11 @@ export function useBooks<V>(leagueSlug: string, initial: V, view?: 'mine') {
       if (!response.ok || !result?.view) throw new Error(result?.error ?? 'That did not go through. Try again.');
       setData(result.view);
       if (result.message) setNote({ text: result.message, error: false });
-      return true;
+      return result;
     } catch (error) {
       const offline = error instanceof TypeError;
       setNote({ text: offline ? 'No connection. Check it and try again.' : (error as Error).message, error: true });
-      return false;
+      return null;
     } finally {
       setBusy(null);
     }

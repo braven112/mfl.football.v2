@@ -1,5 +1,6 @@
-import { payOptions, prizesToSend, teamBooks, type BooksEntry, type BooksSettings } from '../../src/utils/books/ledger';
-import type { BooksTeam, CommissionerView, OwnerView } from '../../src/utils/books/service';
+import { openSeason, payOptions, prizesToSend, teamBooks, type BooksEntry, type BooksSettings } from '../../src/utils/books/ledger';
+import type { CommissionerBooks } from '../../src/utils/books/inbox';
+import type { BooksTeam, OwnerView } from '../../src/utils/books/service';
 
 /** A 2027 season partway through collecting $50 dues. */
 const teams: BooksTeam[] = [
@@ -17,6 +18,7 @@ const settings: BooksSettings = {
   paypalFeeCents: 100,
   weeklySettle: 'credit',
   keepDues: true,
+  openBooks: 'names',
   prizesFrom: 2026,
 };
 
@@ -42,7 +44,7 @@ const entries: BooksEntry[] = [
   entry('0003', 'payment', 5000, 'Dues payment', { method: 'paypal', sentCents: 5200 }),
 ];
 
-export const commissioner: CommissionerView = {
+export const commissioner: CommissionerBooks = {
   teams,
   settings,
   form: settings,
@@ -54,9 +56,17 @@ export const commissioner: CommissionerView = {
   winnings: { season: 2026, prizes: prizesToSend(entries, 2026), weekly: { count: 1, cents: 300 }, waiting: false },
   prizeTable: [{ label: 'League Champion', cents: 20000 }, { label: 'Weekly high score', cents: 300 }],
   winningsCurrent: true,
+  matching: {
+    rows: [
+      { receipt: { id: 'mail:1', source: 'email', method: 'venmo', payer: 'Pat Example', cents: 5000, at: '2027-01-14T18:00:00.000Z', domain: 'venmo.com' }, franchiseId: '0004' },
+    ],
+    aside: [],
+    gmail: { connectedAt: '2027-01-10T18:00:00.000Z', lastSeen: '2027-01-15T18:00:00.000Z', unread: [] },
+    live: true,
+  },
 };
 
-export const commissionerBeforeSetup: CommissionerView = { ...commissioner, settings: null, entries: [] };
+export const commissionerBeforeSetup: CommissionerBooks = { ...commissioner, settings: null, entries: [] };
 
 export const owner = (franchiseId: string): OwnerView => {
   const mine = entries.filter((e) => e.franchiseId === franchiseId);
@@ -69,5 +79,9 @@ export const owner = (franchiseId: string): OwnerView => {
     entries: mine.filter((e) => e.status === 'posted'),
     prizes: prizesToSend(mine, 2026),
     pay: payOptions(settings, -books.balance, '2027 dues'),
+    open: {
+      teams,
+      seasons: [openSeason(entries, 2027, { teams: teams.map((t) => t.id), poolCents: 15000, current: true, names: true })],
+    },
   };
 };

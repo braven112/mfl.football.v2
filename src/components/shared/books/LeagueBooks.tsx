@@ -1,17 +1,19 @@
 /** The commissioner's books: dues, winnings, every entry, and setup. */
 import { useState, type FormEvent } from 'react';
 import { METHOD_LABELS, money, parseLines, PAY_METHODS, teamBooks } from '../../../utils/books/ledger';
-import type { CommissionerView } from '../../../utils/books/service';
+import type { CommissionerBooks } from '../../../utils/books/inbox';
 import { formValues, useBooks } from './api';
+import GmailCard from './GmailCard';
+import MatchPayments from './MatchPayments';
 import MflStartCard from './MflStartCard';
 import StartBooks from './StartBooks';
 import { EntryLine, longDate, Note, PastedLines, TeamLine } from './parts';
 
-export type Api = ReturnType<typeof useBooks<CommissionerView>>;
+export type Api = ReturnType<typeof useBooks<CommissionerBooks>>;
 const TABS = ['Dues', 'Winnings', 'Activity', 'Setup'] as const;
 type Tab = (typeof TABS)[number];
 
-export default function LeagueBooks({ leagueSlug, initial }: { leagueSlug: string; initial: CommissionerView }) {
+export default function LeagueBooks({ leagueSlug, initial }: { leagueSlug: string; initial: CommissionerBooks }) {
   const api = useBooks(leagueSlug, initial);
   const { settings } = api.data;
   const [tab, setTab] = useState<Tab>(settings ? 'Dues' : 'Setup');
@@ -119,6 +121,8 @@ function Dues({ api, leagueSlug, season, onSeason }: { api: Api; leagueSlug: str
           ))}
         </section>
       )}
+
+      {season === api.data.season && <MatchPayments api={api} />}
 
       <section className="ui-card books-card">
         <div className="books-pad">
@@ -264,9 +268,11 @@ function Winnings({ api }: { api: Api }) {
       {winnings.prizes.length > 0 && (
         <section className="ui-card books-card">
           <h2 className="books-pad">Prizes to send</h2>
-          {winnings.prizes.map(({ prize, sendCents, sent }) => (
-            <TeamLine key={prize.id} team={teams.find((t) => t.id === prize.franchiseId)} sub={`${prize.label.replace(/^\d{4} /, '')}, ${money(prize.cents)}${prize.keptCents ? `. ${money(prize.keptCents)} kept for dues` : ''}`}>
-              {sent ? (
+          {winnings.prizes.map(({ prize, sendCents, sent, receivedAt, missingAt }) => (
+            <TeamLine key={prize.id} team={teams.find((t) => t.id === prize.franchiseId)} sub={`${prize.label.replace(/^\d{4} /, '')}, ${money(prize.cents)}${prize.keptCents ? `. ${money(prize.keptCents)} kept for dues` : ''}${receivedAt ? '. They got it' : missingAt ? ". They say it hasn't arrived" : ''}`}>
+              {receivedAt ? (
+                <span className="ui-badge ui-badge--success books-badge">Received</span>
+              ) : sent ? (
                 <button type="button" className="cta cta--ghost books-small" disabled={!!api.busy} onClick={() => api.run(prize.id, { action: 'undo-entry', id: `payout:${prize.id}` })}>
                   Undo sent
                 </button>
@@ -291,7 +297,7 @@ function Winnings({ api }: { api: Api }) {
           <strong className="books-row__amount">{money(winnings.weekly.cents)}</strong>
         </section>
       )}
-      <p className="books-muted">You send the money in your own app. Mark sent only updates the books, and you can undo it.</p>
+      <p className="books-muted">You send the money in your own app. Mark sent updates the books and tells the winner, who taps when it arrives. You can undo it until then.</p>
     </>
   );
 }
@@ -339,8 +345,8 @@ function Setup({ api, leagueSlug, onSaved }: { api: Api; leagueSlug: string; onS
   const charged = entries.some((e) => e.kind === 'dues' && e.season === season && e.status === 'posted');
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const { dues, month, day, reminders, weeklySettle, keepDues, paypalFee, ...payTo } = formValues(event.currentTarget);
-    const body = { action: 'save-settings', settings: { dues, due: `${month}-${String(day).padStart(2, '0')}`, reminders: reminders === 'on', weeklySettle, keepDues: keepDues !== 'no', paypalFee, payTo } };
+    const { dues, month, day, reminders, openBooks, weeklySettle, keepDues, paypalFee, ...payTo } = formValues(event.currentTarget);
+    const body = { action: 'save-settings', settings: { dues, due: `${month}-${String(day).padStart(2, '0')}`, reminders: reminders === 'on', openBooks, weeklySettle, keepDues: keepDues !== 'no', paypalFee, payTo } };
     if ((await api.run('save', body)) && !settings) onSaved();
   };
   return (
@@ -376,6 +382,20 @@ function Setup({ api, leagueSlug, onSaved }: { api: Api; leagueSlug: string; onS
         </div>
       </section>
 
+      <section className="ui-card books-card books-pad">
+        <h2>Open books</h2>
+        <p className="books-muted">Every owner can see where the league's money goes. Payment notes and apps are never shown.</p>
+        <div className="books-form">
+          <label>
+            Owners see
+            <select name="openBooks" defaultValue={saved.openBooks}>
+              <option value="names">Each team, and who has paid</option>
+              <option value="totals">Totals and prizes only</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
       {prizeTable.length > 0 && (
         <section className="ui-card books-card">
           <div className="books-pad">
@@ -408,6 +428,7 @@ function Setup({ api, leagueSlug, onSaved }: { api: Api; leagueSlug: string; onS
       )}
 
       <button type="submit" className="cta cta--primary" disabled={!!api.busy}>{api.busy === 'save' ? 'Saving…' : 'Save setup'}</button>
+      {settings && <GmailCard api={api} />}
       {settings && <MflStartCard api={api} leagueSlug={leagueSlug} onDone={onSaved} />}
       {settings && charged && (
         <div className="books-stack">

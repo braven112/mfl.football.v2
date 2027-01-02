@@ -11,11 +11,12 @@
 import { getRedis, type RedisClient } from '../redis-client';
 import { isProductionDeploy } from '../deploy-environment';
 import type { BooksEntry, BooksSettings } from './ledger';
+import type { KnownPayer, Receipt } from './receipts';
 
 export class BooksUnavailableError extends Error {}
 export class BooksBusyError extends Error {}
 
-const key = (slug: string, part: 'entries' | 'settings' | 'lock' | `reminded:${string}`) =>
+const key = (slug: string, part: 'entries' | 'settings' | 'lock' | 'receipts' | 'payers' | 'inbox' | `reminded:${string}`) =>
   `${isProductionDeploy() ? '' : 'preview:'}books:${slug}:${part}`;
 
 async function storage(): Promise<RedisClient> {
@@ -34,9 +35,9 @@ export async function readEntries(slug: string): Promise<BooksEntry[]> {
 export async function readSettings(slug: string): Promise<BooksSettings | null> {
   const raw = await (await storage()).get<unknown>(key(slug, 'settings'));
   if (!raw) return null;
-  // Setups saved before the due date repeated every year held a whole date, and no keepDues.
+  // Setups saved before the due date repeated every year held a whole date, and no keepDues or openBooks.
   const { dueDate, ...saved } = decode<BooksSettings & { dueDate?: string }>(raw);
-  return { ...saved, keepDues: saved.keepDues ?? true, due: saved.due ?? dueDate!.slice(5) };
+  return { ...saved, keepDues: saved.keepDues ?? true, openBooks: saved.openBooks ?? 'names', due: saved.due ?? dueDate!.slice(5) };
 }
 
 export async function writeSettings(slug: string, settings: BooksSettings): Promise<void> {
@@ -80,4 +81,63 @@ export async function updateEntries(
 export async function claimReminderDay(slug: string, day: string): Promise<boolean> {
   const claimed = await (await storage()).set(key(slug, `reminded:${day}`), 1, { nx: true, ex: 40 * 86_400 });
   return Boolean(claimed);
+}
+
+// ── Receipts ──────────────────────────────────────────────────────────────
+
+export interface Inbox {
+  /** SHA-256 of the key in the commissioner's script; the key itself is never kept. */
+  keyHash: string;
+  connectedAt: string;
+  lastSeen?: string;
+  /** Payment emails in words the reader doesn't know, by message id. */
+  unread?: Record<string, string>;
+}
+
+export async function readReceipts(slug: string): Promise<{ receipts: Receipt[]; payers: Record<string, KnownPayer>; inbox: Inbox | null }> {
+  const redis = await storage();
+  const [receipts, payers, inbox] = await Promise.all([
+    redis.hgetall<unknown>(key(slug, 'receipts')), redis.hgetall<unknown>(key(slug, 'payers')), redis.get<unknown>(key(slug, 'inbox')),
+  ]);
+  return {
+    receipts: Object.values(receipts ?? {}).map((raw) => decode<Receipt>(raw)),
+    payers: Object.fromEntries(Object.entries(payers ?? {}).map(([name, raw]) => [name, decode<KnownPayer>(raw)])),
+    inbox: inbox ? decode<Inbox>(inbox) : null,
+  };
+}
+
+export async function writeReceipts(slug: string, receipts: Receipt[]): Promise<void> {
+  if (receipts.length) await (await storage()).hset(key(slug, 'receipts'), Object.fromEntries(receipts.map((r) => [r.id, JSON.stringify(r)])));
+}
+
+export async function rememberPayers(slug: string, payers: Record<string, KnownPayer>): Promise<void> {
+  if (Object.keys(payers).length) await (await storage()).hset(key(slug, 'payers'), Object.fromEntries(Object.entries(payers).map(([name, p]) => [name, JSON.stringify(p)])));
+}
+
+export async function writeInbox(slug: string, inbox: Inbox | null): Promise<void> {
+  const redis = await storage();
+  await (inbox ? redis.set(key(slug, 'inbox'), JSON.stringify(inbox)) : redis.del(key(slug, 'inbox')));
+}
+
+/**
+ * One payment counts in one league. A commissioner of two reads the same
+ * inbox for both, so the first league to book a receipt owns it.
+ */
+const claimKey = (receiptId: string) => `${isProductionDeploy() ? '' : 'preview:'}books:claimed:${receiptId}`;
+
+export async function claimReceipt(slug: string, receiptId: string): Promise<boolean> {
+  const redis = await storage();
+  return Boolean(await redis.set(claimKey(receiptId), slug, { nx: true })) || (await redis.get<string>(claimKey(receiptId))) === slug;
+}
+
+export async function releaseReceipt(slug: string, receiptId: string): Promise<void> {
+  const redis = await storage();
+  if ((await redis.get<string>(claimKey(receiptId))) === slug) await redis.del(claimKey(receiptId));
+}
+
+/** The receipts among these that another league already booked. */
+export async function claimedElsewhere(slug: string, receiptIds: string[]): Promise<Set<string>> {
+  if (!receiptIds.length) return new Set();
+  const owners = await (await storage()).mget<string>(...receiptIds.map(claimKey));
+  return new Set(receiptIds.filter((_, i) => owners[i] && owners[i] !== slug));
 }

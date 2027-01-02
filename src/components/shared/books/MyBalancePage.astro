@@ -21,6 +21,7 @@ const view = await ownerView(league, franchiseId).catch((error) => {
   console.error('[books] my balance failed to load:', error);
   return null;
 });
+const startTab = Astro.url.searchParams.get('tab') === 'league' ? 'league' : 'mine';
 const booksPath = resolveLeaguePath(`/${league.slug}/admin/accounting`, Astro.locals.hideLeaguePrefix ?? false);
 ---
 
@@ -34,7 +35,7 @@ const booksPath = resolveLeaguePath(`/${league.slug}/admin/accounting`, Astro.lo
       </div>
     </header>
     {view ? (
-      <MyBalance client:load leagueSlug={league.slug} initial={view} />
+      <MyBalance client:load leagueSlug={league.slug} initial={view} startTab={startTab} />
     ) : (
       <ErrorState title="Your balance couldn't be opened" body="Try again in a minute." />
     )}

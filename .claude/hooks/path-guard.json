@@ -18,13 +18,14 @@
         "src/utils/accounting*",
         "src/utils/books/**",
         "src/components/shared/books/**",
-        "src/pages/api/books.ts",
+        "src/pages/api/books*.ts",
         "src/utils/prize-split.mjs",
         "src/utils/mfl-accounting*"
       ],
       "tests": [
         "tests/accounting-prize-tables.test.ts",
         "tests/league-books.test.ts",
+        "tests/books-receipts.test.ts",
         "tests/accounting-payouts.test.ts",
         "tests/mfl-accounting.test.ts"
       ]

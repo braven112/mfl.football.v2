@@ -30,6 +30,11 @@ export interface BooksEntry {
   keptCents?: number;
   /** A payout names the prize it settles. */
   refId?: string;
+  /** On a payout: when the winner said it arrived, or that it hadn't. */
+  receivedAt?: string;
+  missingAt?: string;
+  /** The email or screenshot row (receipts.ts) that proves this payment. */
+  receiptId?: string;
   voidReason?: 'undo' | 'batch' | 'results' | 'rejected';
   log: Array<{ at: string; by: string; action: string }>;
 }
@@ -52,6 +57,8 @@ export interface BooksSettings {
   weeklySettle: Settle;
   /** Keep what a winner owes, and next season's dues, out of a prize that is sent. */
   keepDues: boolean;
+  /** What every owner sees on the open books: each team by name, or the totals alone. */
+  openBooks: 'names' | 'totals';
   /** First season whose winnings the site adds. */
   prizesFrom: number;
 }
@@ -169,14 +176,68 @@ export interface PrizeToSend {
   /** What goes to the winner, after anything kept for dues. */
   sendCents: number;
   sent: boolean;
+  receivedAt?: string;
+  missingAt?: string;
 }
 
 export function prizesToSend(entries: BooksEntry[], season: number): PrizeToSend[] {
-  const sent = new Set(entries.filter((e) => e.kind === 'payout' && e.status === 'posted').map((e) => e.refId));
+  const payouts = new Map(entries.filter((e) => e.kind === 'payout' && e.status === 'posted').map((e) => [e.refId, e]));
   return entries
     .filter((e) => e.kind === 'prize' && e.settle === 'send' && e.status === 'posted' && e.season === season)
     .sort((a, b) => b.cents - a.cents || a.label.localeCompare(b.label))
-    .map((prize) => ({ prize, sendCents: prize.cents - (prize.keptCents ?? 0), sent: sent.has(prize.id) }));
+    .map((prize) => ({ prize, sendCents: prize.cents - (prize.keptCents ?? 0), sent: payouts.has(prize.id), receivedAt: payouts.get(prize.id)?.receivedAt, missingAt: payouts.get(prize.id)?.missingAt }));
+}
+
+// ── Open books ────────────────────────────────────────────────────────────
+
+export interface OpenSeason {
+  season: number;
+  /** Dues charged, and the prize pool the league's rules set. */
+  duesCents: number;
+  poolCents: number;
+  /** Dues and payments in, and what is still owed today. */
+  paidCents: number;
+  owedCents: number;
+  prizes: Array<{ franchiseId: string; label: string; cents: number; keptCents: number; sendCents: number; state: 'kept' | 'waiting' | 'sent' | 'received' }>;
+  weekly: { count: number; cents: number };
+  /** Empty when the league shows totals only. */
+  teams: Array<{ franchiseId: string; status: TeamStatus; balance: number }>;
+  entries: Array<{ franchiseId: string; label: string; cents: number; at: string }>;
+}
+
+const PUBLIC_KINDS = new Set<EntryKind>(['payment', 'charge', 'credit']);
+
+/**
+ * One season as every owner may see it. A payment shows who and how much, and
+ * never the note or app it came with. That rules out its id, which can hold both.
+ */
+export function openSeason(
+  counted: BooksEntry[],
+  season: number,
+  options: { teams: string[]; poolCents: number; current: boolean; names: boolean },
+): OpenSeason {
+  const posted = counted.filter((e) => e.status === 'posted');
+  const during = posted.filter((e) => e.season === season);
+  const upTo = options.current ? counted : counted.filter((e) => e.season <= season);
+  const teams = options.teams.map((id) => teamBooks(upTo, id, season));
+  const sum = (entries: BooksEntry[]) => entries.reduce((total, e) => total + e.cents, 0);
+  const weekly = during.filter((e) => e.kind === 'prize' && e.settle === 'credit');
+  return {
+    season,
+    duesCents: -sum(during.filter((e) => e.kind === 'dues')),
+    poolCents: options.poolCents,
+    paidCents: sum(during.filter((e) => e.kind === 'payment')),
+    owedCents: teams.reduce((total, t) => total + Math.max(0, -t.balance), 0),
+    prizes: prizesToSend(posted, season).map(({ prize, sendCents, sent, receivedAt }) => ({
+      franchiseId: prize.franchiseId, label: prize.label.replace(/^\d{4} /, ''), cents: prize.cents, keptCents: prize.keptCents ?? 0, sendCents,
+      state: receivedAt ? 'received' : sent ? 'sent' : sendCents ? 'waiting' : 'kept',
+    })),
+    weekly: { count: weekly.length, cents: sum(weekly) },
+    teams: options.names ? teams.map(({ franchiseId, status, balance }) => ({ franchiseId, status, balance })) : [],
+    entries: options.names
+      ? during.filter((e) => PUBLIC_KINDS.has(e.kind)).sort(newestFirst).map(({ franchiseId, kind, label, cents, at }) => ({ franchiseId, label: kind === 'payment' ? 'Payment' : label, cents, at }))
+      : [],
+  };
 }
 
 // ── Paying ────────────────────────────────────────────────────────────────
@@ -319,6 +380,7 @@ export function parseSettings(input: any, prizesFrom: number): { settings: Books
       paypalFeeCents,
       weeklySettle: input?.weeklySettle === 'send' ? 'send' : 'credit',
       keepDues: input?.keepDues !== false,
+      openBooks: input?.openBooks === 'totals' ? 'totals' : 'names',
       prizesFrom,
     },
   };

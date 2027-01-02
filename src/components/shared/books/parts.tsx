@@ -33,7 +33,7 @@ export function TeamLine({ team, sub, children }: { team?: BooksTeam; sub: React
   );
 }
 
-export function EntryLine({ entry, title, children }: { entry: BooksEntry; title?: string; children?: ReactNode }) {
+export function EntryLine({ entry, title, children }: { entry: Pick<BooksEntry, 'label' | 'at' | 'cents' | 'status' | 'voidReason'>; title?: string; children?: ReactNode }) {
   const undone = entry.status === 'void';
   return (
     <div className={`books-row${undone ? ' books-row--undone' : ''}`}>

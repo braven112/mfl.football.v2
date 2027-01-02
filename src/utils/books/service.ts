@@ -14,13 +14,13 @@ import { nflWeekFor } from '../nfl-week-starts.mjs';
 import { sendPushToFranchise } from '../push-sender';
 import { leaguePushBadge, leaguePushIcon } from '../push-notify-trade';
 import {
-  booksSeasons, METHOD_LABELS, money, parseDollars, parseLines, parseSettings, PAY_METHODS, payOptions, payoutIdFor, withKeptDues, withoutEarlyDues,
+  booksSeasons, METHOD_LABELS, openSeason, money, parseDollars, parseLines, parseSettings, PAY_METHODS, payOptions, payoutIdFor, withKeptDues, withoutEarlyDues,
   prizesToSend, reconcilePrizes, teamBooks,
-  type BooksEntry, type BooksSettings, type PayMethod, type PayOption, type PlanLine, type PrizeToSend, type Settle, type TeamBooks, type TypedLine,
+  type BooksEntry, type BooksSettings, type OpenSeason, type PayMethod, type PayOption, type PlanLine, type PrizeToSend, type Settle, type TeamBooks, type TypedLine,
 } from './ledger';
 import { planMflStart, startedFrom, type MflStart } from './mfl-start';
 import { fetchAccountingLedger } from '../mfl-accounting';
-import { readEntries, readSettings, updateEntries, writeSettings } from './store';
+import { claimReceipt, readEntries, readSettings, releaseReceipt, updateEntries, writeSettings } from './store';
 
 export interface BooksTeam {
   id: string;
@@ -140,6 +140,7 @@ function startingSettings(league: LeagueDefinition, now: Date): BooksSettings {
     paypalFeeCents: (league.dues?.paypalFee ?? 0) * 100,
     weeklySettle: 'credit',
     keepDues: true,
+    openBooks: 'names',
     prizesFrom: getCurrentSeasonYear(now),
   };
 }
@@ -163,7 +164,7 @@ export function booksClock(league: LeagueDefinition, now = new Date()) {
 }
 
 /** The entries as they count today: nothing charged early, and prizes net of dues. */
-const counted = (held: BooksEntry[], settings: BooksSettings, latest: number) => withKeptDues(withoutEarlyDues(held, latest), settings);
+export const counted = (held: BooksEntry[], settings: BooksSettings, latest: number) => withKeptDues(withoutEarlyDues(held, latest), settings);
 
 export async function commissionerView(league: LeagueDefinition, now = new Date()): Promise<CommissionerView> {
   const settings = await readSettings(league.slug);
@@ -209,13 +210,30 @@ export interface OwnerView {
   entries: BooksEntry[];
   prizes: PrizeToSend[];
   pay: PayOption[];
+  /** The whole league's books, newest season first; null until they are set up. */
+  open: { teams: BooksTeam[]; seasons: OpenSeason[] } | null;
+}
+
+function openBooks(league: LeagueDefinition, settings: BooksSettings, entries: BooksEntry[], clock: ReturnType<typeof booksClock>): OwnerView['open'] {
+  const { seasons, season: current } = booksSeasons(entries, clock.latest, clock.leagueYear);
+  const teams = booksTeams(league.slug);
+  // A season nobody was charged for has nothing to open.
+  const charged = seasons.filter((year) => entries.some((e) => e.kind === 'dues' && e.status === 'posted' && e.season === year));
+  return {
+    teams,
+    seasons: charged.reverse().map((year) =>
+      openSeason(entries, year, {
+        teams: teams.map((t) => t.id), poolCents: (league.payouts?.prizePool ?? 0) * 100, current: year === current, names: settings.openBooks === 'names',
+      })),
+  };
 }
 
 export async function ownerView(league: LeagueDefinition, franchiseId: string): Promise<OwnerView> {
   const settings = await readSettings(league.slug);
   const { entries } = await entriesWithWinnings(league, settings);
   const clock = booksClock(league);
-  const all = counted(entries, settings ?? startingSettings(league, new Date()), clock.latest).filter((e) => e.franchiseId === franchiseId);
+  const everyone = counted(entries, settings ?? startingSettings(league, new Date()), clock.latest);
+  const all = everyone.filter((e) => e.franchiseId === franchiseId);
   const { season } = booksSeasons(entries, clock.latest, clock.leagueYear);
   const books = teamBooks(all, franchiseId, season);
   const team = booksTeams(league.slug).find((t) => t.id === franchiseId) ?? { id: franchiseId, name: 'Your team', icon: '' };
@@ -228,12 +246,13 @@ export async function ownerView(league: LeagueDefinition, franchiseId: string): 
     entries: all.filter((e) => e.status === 'posted').sort((a, b) => b.at.localeCompare(a.at)),
     prizes: sentPrizes,
     pay: settings ? payOptions(settings, -books.balance, `${team.name} ${season}`) : [],
+    open: settings ? openBooks(league, settings, everyone, clock) : null,
   };
 }
 
 // ── Notifications ─────────────────────────────────────────────────────────
 
-function notify(league: LeagueDefinition, franchiseId: string, title: string, body: string, url: string) {
+export function notify(league: LeagueDefinition, franchiseId: string, title: string, body: string, url: string) {
   return sendPushToFranchise(
     league.id,
     franchiseId,
@@ -267,16 +286,16 @@ export async function remindTeams(league: LeagueDefinition, settings: BooksSetti
 
 /** A refusal the person can act on; the message is shown as written. */
 export class BooksActionError extends Error {}
-const refuse = (message: string): never => {
+export const refuse = (message: string): never => {
   throw new BooksActionError(message);
 };
 
-const logged = (entry: BooksEntry, by: string, action: string, change: Partial<BooksEntry>): BooksEntry => {
+export const logged = (entry: BooksEntry, by: string, action: string, change: Partial<BooksEntry>): BooksEntry => {
   const at = new Date().toISOString();
   return { ...entry, ...change, log: [...entry.log, { at, by, action }] };
 };
 
-const newEntry = (by: string, action: string, entry: Omit<BooksEntry, 'at' | 'by' | 'log'>): BooksEntry => {
+export const newEntry = (by: string, action: string, entry: Omit<BooksEntry, 'at' | 'by' | 'log'>): BooksEntry => {
   const at = new Date().toISOString();
   return { ...entry, at, by, log: [{ at, by, action }] };
 };
@@ -287,16 +306,39 @@ const need = (entries: BooksEntry[], id: unknown): BooksEntry =>
 const parseMethod = (raw: unknown): PayMethod =>
   PAY_METHODS.find((method) => method === raw) ?? refuse('Pick how it was paid.');
 
-const requireSettings = async (slug: string): Promise<BooksSettings> =>
+export const requireSettings = async (slug: string): Promise<BooksSettings> =>
   (await readSettings(slug)) ?? refuse('Save the setup first.');
 
 export interface OwnerActionInput {
-  action: 'claim' | 'cancel-claim';
+  action: 'claim' | 'cancel-claim' | 'prize-received' | 'prize-missing';
   method?: unknown;
+  /** The prize, for the two prize answers. */
+  id?: unknown;
+}
+
+const notifyCommissioners = (league: LeagueDefinition, title: string, body: string) =>
+  Promise.all(league.adminFranchiseIds.map((id) => notify(league, id, title, body, '/admin/accounting')));
+
+/** The winner says whether a prize marked sent has arrived. */
+async function answerPrize(league: LeagueDefinition, franchiseId: string, by: string, input: OwnerActionInput) {
+  const arrived = input.action === 'prize-received';
+  let told: BooksEntry | undefined;
+  await updateEntries(league.slug, (entries) => {
+    const payout = entries.find((e) => e.id === payoutIdFor(String(input.id)) && e.franchiseId === franchiseId && e.status === 'posted');
+    if (!payout) return refuse('That prize is not marked sent. Refresh the page.');
+    if (payout.receivedAt || (!arrived && payout.missingAt)) return [];
+    const now = new Date().toISOString();
+    told = logged(payout, by, arrived ? 'Received' : "Says it hasn't arrived", arrived ? { receivedAt: now, missingAt: undefined } : { missingAt: now });
+    return [told];
+  });
+  if (!told || arrived) return;
+  const name = booksTeams(league.slug).find((t) => t.id === franchiseId)?.name ?? 'A team';
+  await notifyCommissioners(league, `${name} is missing a prize`, `${money(told.cents)} for ${told.label.replace(/ sent$/, '')} hasn't arrived. Check that it went through.`);
 }
 
 export async function runOwnerAction(league: LeagueDefinition, franchiseId: string, by: string, input: OwnerActionInput) {
   const settings = await requireSettings(league.slug);
+  if (input.action === 'prize-received' || input.action === 'prize-missing') return answerPrize(league, franchiseId, by, input);
   if (input.action === 'cancel-claim') {
     await updateEntries(league.slug, (entries) =>
       entries
@@ -324,11 +366,7 @@ export async function runOwnerAction(league: LeagueDefinition, franchiseId: stri
     ];
   });
   const name = booksTeams(league.slug).find((t) => t.id === franchiseId)?.name ?? 'A team';
-  await Promise.all(
-    league.adminFranchiseIds.map((id) =>
-      notify(league, id, `${name} paid`, `${money(owed)} by ${METHOD_LABELS[method]}. Check it arrived, then confirm.`, '/admin/accounting'),
-    ),
-  );
+  await notifyCommissioners(league, `${name} paid`, `${money(owed)} by ${METHOD_LABELS[method]}. Check it arrived, then confirm.`);
 }
 
 /**
@@ -513,25 +551,35 @@ export async function runCommissionerAction(league: LeagueDefinition, by: string
       const skipped = lines.length - added;
       return `Added ${added}.${skipped ? ` ${skipped} ${skipped === 1 ? 'was' : 'were'} added before.` : ''}`;
     }
-    case 'undo-entry':
+    case 'undo-entry': {
+      let receiptId: string | undefined;
       await updateEntries(slug, (entries) => {
         const entry = need(entries, input.id);
         if (entry.status !== 'posted') return refuse('That entry was already undone.');
         if (entry.kind === 'prize' && entries.some((e) => e.refId === entry.id && e.status === 'posted')) {
           return refuse('This prize is marked sent. Undo that first.');
         }
+        receiptId = entry.receiptId;
         return [logged(entry, by, 'Undone', { status: 'void', voidReason: 'undo' })];
       });
+      // The receipt goes back on the list to match, here and in the commissioner's other league.
+      if (receiptId) await releaseReceipt(slug, receiptId);
       return;
+    }
     case 'restore-entry':
-      await updateEntries(slug, (entries) => {
+      await updateEntries(slug, async (entries) => {
         const entry = need(entries, input.id);
         if (entry.status !== 'void') return refuse('That entry is already in the books.');
+        if (entry.receiptId) {
+          if (entries.some((e) => e.receiptId === entry.receiptId && e.status === 'posted')) return refuse('That payment is already in the books under another entry.');
+          if (!(await claimReceipt(slug, entry.receiptId))) return refuse('That payment was added in your other league. Undo it there first.');
+        }
         return [logged(entry, by, 'Put back', { status: 'posted', voidReason: undefined })];
       });
       return;
     case 'mark-sent': {
       const settings = await requireSettings(slug);
+      let sent: BooksEntry | undefined;
       await updateEntries(slug, (raw) => {
         const entries = counted(raw, settings, booksClock(league).latest);
         const prize = need(entries, input.id);
@@ -541,14 +589,15 @@ export async function runCommissionerAction(league: LeagueDefinition, by: string
         if (held?.status === 'posted') return [];
         // The amount on the button is what was sent; the books may have moved since.
         if (input.cents !== -cents || !cents) return refuse('The amount to send changed. Refresh the page and check it.');
-        if (held) return [logged(held, by, 'Marked sent', { cents, status: 'posted', voidReason: undefined })];
-        return [
-          newEntry(by, 'Marked sent', {
-            id: payoutIdFor(prize.id), season: prize.season, franchiseId: prize.franchiseId, kind: 'payout',
-            cents, label: `${prize.label} sent`, status: 'posted', refId: prize.id,
-          }),
-        ];
+        sent = held
+          ? logged(held, by, 'Marked sent', { cents, status: 'posted', voidReason: undefined, receivedAt: undefined, missingAt: undefined })
+          : newEntry(by, 'Marked sent', {
+              id: payoutIdFor(prize.id), season: prize.season, franchiseId: prize.franchiseId, kind: 'payout',
+              cents, label: `${prize.label} sent`, status: 'posted', refId: prize.id,
+            });
+        return [sent];
       });
+      if (sent) await notify(league, sent.franchiseId, 'Your prize was sent', `${money(sent.cents)} for ${sent.label.replace(/ sent$/, '')}. Tap when it arrives.`, '/my-balance');
       return;
     }
     case 'remind': {
