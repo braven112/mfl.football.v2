@@ -16,7 +16,7 @@ import { leaguePushBadge, leaguePushIcon } from '../push-notify-trade';
 import {
   booksSeasons, METHOD_LABELS, money, parseDollars, parseLines, parseSettings, PAY_METHODS, payOptions, payoutIdFor, withKeptDues, withoutEarlyDues,
   prizesToSend, reconcilePrizes, teamBooks,
-  type BooksEntry, type BooksSettings, type PayMethod, type PayOption, type PlanLine, type PrizeToSend, type Settle, type TeamBooks,
+  type BooksEntry, type BooksSettings, type PayMethod, type PayOption, type PlanLine, type PrizeToSend, type Settle, type TeamBooks, type TypedLine,
 } from './ledger';
 import { planMflStart, startedFrom, type MflStart } from './mfl-start';
 import { fetchAccountingLedger } from '../mfl-accounting';
@@ -376,6 +376,31 @@ export async function runCommissionerAction(league: LeagueDefinition, by: string
     return seasons.find((year) => year === input.season) ?? refuse('That season is not in these books.');
   };
 
+  const readLines = (raw: unknown): TypedLine[] => {
+    const lines = parseLines(raw, booksTeams(slug));
+    const wrong = lines.find((line) => line.error);
+    return wrong ? refuse(`${wrong.error}: "${wrong.text}"`) : lines;
+  };
+  /** The id is the line itself, so pasting the same list twice adds it once. */
+  const lineEntries = (entries: BooksEntry[], lines: TypedLine[], season: number): BooksEntry[] => {
+    const held = new Set(entries.map((e) => e.id));
+    const times = new Map<string, number>();
+    return lines.flatMap(({ franchiseId, kind, method, cents, label }) => {
+      if (kind === 'payment' && teamBooks(entries, franchiseId!, season).pending) {
+        return refuse(`${booksTeams(slug).find((t) => t.id === franchiseId)?.name} already said it paid. Confirm that payment first.`);
+      }
+      const key = `typed:${season}:${franchiseId}:${kind}:${method ?? ''}:${cents}:${label!.toLowerCase()}`;
+      const nth = (times.get(key) ?? 0) + 1;
+      times.set(key, nth);
+      const id = `${key}:${nth}`;
+      if (held.has(id)) return [];
+      return [newEntry(by, 'Added', {
+        id, season, franchiseId: franchiseId!, kind: kind!, cents: kind === 'charge' ? -cents! : cents!,
+        label: label!, status: 'posted', ...(method ? { method } : {}),
+      })];
+    });
+  };
+
   switch (input?.action) {
     case 'save-settings': {
       const saved = await readSettings(slug);
@@ -407,15 +432,18 @@ export async function runCommissionerAction(league: LeagueDefinition, by: string
       return charged ? `Charged ${charged} ${charged === 1 ? 'team' : 'teams'} ${money(settings.duesCents)}.` : 'Every team is already charged.';
     }
     case 'start-from-mfl': {
+      const lines = readLines(input.lines);
       const plan = await mflStart(league, by);
       let added = 0;
       await updateEntries(slug, (entries) => {
         const held = new Set(entries.map((e) => e.id));
-        const writes = plan.entries.filter((e) => !held.has(e.id));
+        const fresh = plan.entries.filter((e) => !held.has(e.id));
+        const writes = [...fresh, ...lineEntries([...entries, ...fresh], lines, plan.season)];
         added = writes.length;
         return writes;
       });
-      return added ? `Brought in ${added} ${added === 1 ? 'entry' : 'entries'} from MFL.` : 'Nothing new on MFL.';
+      if (!added) return 'Nothing new to add.';
+      return `Your ${plan.season} books are ready. ${added} ${added === 1 ? 'entry was' : 'entries were'} added.`;
     }
     case 'undo-dues': {
       await requireSettings(slug);
@@ -474,31 +502,11 @@ export async function runCommissionerAction(league: LeagueDefinition, by: string
     }
     case 'add-lines': {
       await requireSettings(slug);
-      const teams = booksTeams(slug);
-      const lines = parseLines(input.lines, teams);
+      const lines = readLines(input.lines);
       if (!lines.length) return refuse('Add at least one line.');
-      const wrong = lines.find((line) => line.error);
-      if (wrong) return refuse(`${wrong.error}: "${wrong.text}"`);
       let added = 0;
       await updateEntries(slug, (entries) => {
-        const season = seasonFor(entries);
-        const held = new Set(entries.map((e) => e.id));
-        const times = new Map<string, number>();
-        const writes = lines.flatMap(({ franchiseId, kind, method, cents, label }) => {
-          if (kind === 'payment' && teamBooks(entries, franchiseId!, season).pending) {
-            return refuse(`${teams.find((t) => t.id === franchiseId)?.name} already said it paid. Confirm that payment first.`);
-          }
-          // The id is the line itself, so pasting the same list twice adds it once.
-          const key = `typed:${season}:${franchiseId}:${kind}:${method ?? ''}:${cents}:${label!.toLowerCase()}`;
-          const nth = (times.get(key) ?? 0) + 1;
-          times.set(key, nth);
-          const id = `${key}:${nth}`;
-          if (held.has(id)) return [];
-          return [newEntry(by, 'Added', {
-            id, season, franchiseId: franchiseId!, kind: kind!, cents: kind === 'charge' ? -cents! : cents!,
-            label: label!, status: 'posted', ...(method ? { method } : {}),
-          })];
-        });
+        const writes = lineEntries(entries, lines, seasonFor(entries));
         added = writes.length;
         return writes;
       });

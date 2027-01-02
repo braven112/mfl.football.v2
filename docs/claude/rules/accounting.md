@@ -40,6 +40,8 @@ is `/<league>/admin/accounting`; owners have `/<league>/my-balance`.
   twice adds it once, and one wrong line adds nothing.
 - **MFL credits a weekly high score for playoff weeks too.** The site pays the
   regular season only, as the rules do, so the two differ by those weeks.
+- **Books with no dues charged show no balances**, only the start screen
+  (`StartBooks.tsx`): a page of $0s reads as everyone being square.
 - **Starting from MFL's books** (`src/utils/books/mfl-start.ts`): last season's
   closing balance, this season's dues, then MFL's entries since. Anything left
   after dues carries over. Ids come from MFL's record ids, so a second run adds

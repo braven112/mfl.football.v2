@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { teamLogoHtml } from '../../../utils/team-logo-html';
 import type { BooksEntry } from '../../../utils/books/ledger';
-import { money } from '../../../utils/books/ledger';
+import { METHOD_LABELS, money, type TypedLine } from '../../../utils/books/ledger';
 import type { BooksTeam } from '../../../utils/books/service';
 
 export const longDate = (iso: string) =>
@@ -50,5 +50,18 @@ export function EntryLine({ entry, title, children }: { entry: BooksEntry; title
       <span className="books-row__amount">{signed(entry.cents)}</span>
       {children}
     </div>
+  );
+}
+
+/** What a pasted list will add, line by line, or what is wrong with it. */
+export function PastedLines({ lines, teams }: { lines: TypedLine[]; teams: BooksTeam[] }) {
+  return lines.map((line, index) =>
+    line.error ? (
+      <p key={index} className="books-note books-note--error">{line.error}: {line.text}</p>
+    ) : (
+      <TeamLine key={index} team={teams.find((t) => t.id === line.franchiseId)} sub={`${line.method ? METHOD_LABELS[line.method] : line.kind === 'charge' ? 'Charge' : 'Credit'}, ${line.label}`}>
+        <span className="books-row__amount">{signed(line.kind === 'charge' ? -line.cents! : line.cents!)}</span>
+      </TeamLine>
+    ),
   );
 }

@@ -7,11 +7,11 @@ import { signed, TeamLine } from './parts';
 
 type Start = Omit<MflStart, 'entries'> & { adds: number };
 
-export default function MflStartCard({ api, leagueSlug, onDone }: { api: Api; leagueSlug: string; onDone?: () => void }) {
+/** What MFL's books would add. Reading it changes nothing. */
+export function useMflStart(leagueSlug: string) {
   const [start, setStart] = useState<Start | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const team = (id: string) => api.data.teams.find((t) => t.id === id);
 
   const look = async () => {
     setLoading(true);
@@ -27,6 +27,12 @@ export default function MflStartCard({ api, leagueSlug, onDone }: { api: Api; le
       setLoading(false);
     }
   };
+  return { start, setStart, loading, error, look };
+}
+
+export default function MflStartCard({ api, leagueSlug, onDone }: { api: Api; leagueSlug: string; onDone?: () => void }) {
+  const { start, setStart, loading, error, look } = useMflStart(leagueSlug);
+  const team = (id: string) => api.data.teams.find((t) => t.id === id);
   const bringIn = async () => {
     if (await api.run('mfl', { action: 'start-from-mfl' })) {
       setStart(null);

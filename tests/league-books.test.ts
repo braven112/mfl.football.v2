@@ -266,6 +266,12 @@ describe('which season the books are on', () => {
 });
 
 describe('adding several at once', () => {
+  it('starts nothing when a pasted line is wrong', async () => {
+    await act({ action: 'save-settings', settings: SETUP });
+    await expect(act({ action: 'start-from-mfl', lines: 'Nobody, Venmo, 5' })).rejects.toThrow(/No team/);
+    expect((await commissionerView(league)).entries).toEqual([]);
+  });
+
   const teams = [{ id: '0001', name: 'The Show' }, { id: '0002', name: 'Suh girls, one cup' }, { id: '0003', name: 'The Showdown' }];
   it('matches the team even with a comma in its name, and says what is wrong', () => {
     const lines = parseLines("the showdown, PayPal, $100, Jul 4, late\n\nSuh girls one cup, Cash, 50\nThe Show, charge, 150, Winnings sent\nThe Show, Credit, 5\nThe Show, Venmo\nNobody, Venmo, 5\nThe Show, Check, 5", teams);

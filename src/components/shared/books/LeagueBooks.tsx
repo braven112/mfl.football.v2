@@ -4,7 +4,8 @@ import { METHOD_LABELS, money, parseLines, PAY_METHODS, teamBooks } from '../../
 import type { CommissionerView } from '../../../utils/books/service';
 import { formValues, useBooks } from './api';
 import MflStartCard from './MflStartCard';
-import { EntryLine, longDate, Note, signed, TeamLine } from './parts';
+import StartBooks from './StartBooks';
+import { EntryLine, longDate, Note, PastedLines, TeamLine } from './parts';
 
 export type Api = ReturnType<typeof useBooks<CommissionerView>>;
 const TABS = ['Dues', 'Winnings', 'Activity', 'Setup'] as const;
@@ -59,7 +60,13 @@ function Dues({ api, leagueSlug, season, onSeason }: { api: Api; leagueSlug: str
     .sort((a, b) => ORDER[a.status] - ORDER[b.status])
     .filter((b) => filter === 'All' || (filter === 'Paid') === (b.status === 'paid'));
 
+  const [fromZero, setFromZero] = useState(false);
+
   if (!settings) return null;
+  // Nothing charged yet means nothing is known, so no balance is shown as if it were.
+  if (!fromZero && !api.data.entries.some((e) => e.kind === 'dues')) {
+    return <StartBooks api={api} leagueSlug={leagueSlug} onSkip={() => setFromZero(true)} />;
+  }
   return (
     <>
       {seasons.length > 1 && (
@@ -88,8 +95,6 @@ function Dues({ api, leagueSlug, season, onSeason }: { api: Api; leagueSlug: str
           </button>
         )}
       </section>
-
-      {!api.data.entries.some((e) => e.kind === 'dues') && <MflStartCard api={api} leagueSlug={leagueSlug} />}
 
       {waiting.length > 0 && (
         <section className="ui-card books-card">
@@ -234,19 +239,7 @@ function AddSeveral({ api, season }: { api: Api; season: number }) {
         <textarea name="lines" rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder={`${teams[0]?.name ?? 'Team'}, Venmo, 50, Jul 4`} required />
       </label>
       <p className="books-muted">Use Venmo, PayPal, Cash App, Zelle or Cash. Write Charge or Credit instead for anything that isn't a payment.</p>
-      {lines.length > 0 && (
-        <div>
-          {lines.map((line, index) =>
-            line.error ? (
-              <p key={index} className="books-note books-note--error">{line.error}: {line.text}</p>
-            ) : (
-              <TeamLine key={index} team={teams.find((t) => t.id === line.franchiseId)} sub={`${line.method ? METHOD_LABELS[line.method] : line.kind === 'charge' ? 'Charge' : 'Credit'}, ${line.label}`}>
-                <span className="books-row__amount">{signed(line.kind === 'charge' ? -line.cents! : line.cents!)}</span>
-              </TeamLine>
-            ),
-          )}
-        </div>
-      )}
+      <PastedLines lines={lines} teams={teams} />
       <button type="submit" className="cta cta--primary" disabled={!!api.busy || !lines.length || wrong > 0}>
         {api.busy === 'add' ? 'Adding…' : wrong ? `Fix ${wrong} ${wrong === 1 ? 'line' : 'lines'}` : `Add ${lines.length || ''}`.trim()}
       </button>
