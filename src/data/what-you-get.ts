@@ -194,13 +194,13 @@ export const PAGE_TOURS: SitePageTour[] = [
 	{
 		id: 'league-history',
 		file: 'league-history',
-		seconds: 32,
+		seconds: 86,
 		eyebrow: 'League History',
-		title: 'Every season you have ever played.',
-		body: 'Every champion, dynasty and season, back to your first year. When the pages don’t have the answer, ask Buck Archives, your league’s historian.',
-		points: ['Read straight from your league, nothing to upload', 'Answers come with the numbers behind them', 'Each new season adds itself'],
+		title: 'Your league has a story. Your site remembers all of it.',
+		body: 'Every champion, record, rivalry, franchise and owner, back to your first season. When the pages don’t have the answer, ask Buck Archives, your league’s historian.',
+		points: ['Banners, dynasties and how every season ended', 'A page for every franchise, owner and rivalry', 'All-Time Teams, ranked across the league', 'Read straight from your league, nothing to upload'],
 		transcript:
-			'This is League History. Every champion your league has ever crowned hangs in the rafters, back to your first season on MyFantasyLeague. Below that, who built a dynasty, and how every season ended for every team. And when you want something the pages don’t show, just ask. Buck Archives, your league’s historian, reads every game on record, and answers with the numbers to back it up. You don’t upload a thing. We read it straight from your league, and each new season adds itself.',
+			'Your league has a story. Your site remembers all of it. Start in the rafters. Every champion gets a banner, back to your very first season. Below that, your dynasties, and how every season ended for every team. Open the Record Book. Highest score ever. Biggest blowout. The closest finish you ever had. You see who holds each record, and who held it before. Rivalries? Your site ranks the hottest ones in the league. Tap one, and there’s every game those two teams ever played, every trade between them, and who won when it counted. Every franchise gets its own page. Its banners. Its best and worst years. Its record against every other team. The badges it earned, the names and logos it wore, the trades it made, and the players it drafted. Then there’s the All-Time Team. The best player you ever had at every position. We rank every team in the league, so you finally know who built the best one. Owners get a page too. Even the ones who left. Their titles still count. And if it’s not on a page, just ask. Buck Archives, your league’s historian, checks every game on record, and answers with the numbers to back it up. You don’t upload a thing. We read it straight from your league, and every new season adds itself. So, what would your league look up first?',
 		path: '/history',
 		link: 'Walk through a league’s history',
 	},
