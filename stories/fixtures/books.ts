@@ -46,14 +46,14 @@ export const commissioner: CommissionerView = {
   settings,
   form: settings,
   season: 2027,
-  books: teams.map((team) => teamBooks(entries, team.id, 2027)),
+  seasons: [2026, 2027],
   entries,
   winnings: { season: 2026, prizes: prizesToSend(entries, 2026), weekly: { count: 1, cents: 300 }, waiting: false },
   prizeTable: [{ label: 'League Champion', cents: 20000 }, { label: 'Weekly high score', cents: 300 }],
   winningsCurrent: true,
 };
 
-export const commissionerBeforeSetup: CommissionerView = { ...commissioner, settings: null, entries: [], books: teams.map((team) => teamBooks([], team.id, 2027)) };
+export const commissionerBeforeSetup: CommissionerView = { ...commissioner, settings: null, entries: [] };
 
 export const owner = (franchiseId: string): OwnerView => {
   const mine = entries.filter((e) => e.franchiseId === franchiseId);

@@ -88,8 +88,8 @@
   gap: var(--spacing-md);
   align-items: end;
 }
-.books-form label { display: flex; flex-direction: column; gap: var(--spacing-xs); font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); }
-.books-form :is(input, select) {
+:is(.books-form, .books-form--list) label { display: flex; flex-direction: column; gap: var(--spacing-xs); font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); }
+:is(.books-form, .books-form--list) :is(input, select, textarea) {
   box-sizing: border-box;
   width: 100%;
   min-height: var(--touch-target-min);
@@ -102,6 +102,7 @@
   /* Under 16px, iOS zooms the page when a field is tapped. */
   font-size: var(--font-size-base);
 }
+.books-form--list textarea { padding-block: var(--spacing-sm); resize: vertical; }
 .books-check { display: flex; align-items: center; gap: var(--spacing-sm); min-height: var(--touch-target-min); font-weight: var(--font-weight-semibold); }
 .books-check input { flex: none; width: 1.25rem; height: 1.25rem; accent-color: var(--color-primary); }
 .books-check small { display: block; font-size: var(--font-size-sm); font-weight: var(--font-weight-normal); color: var(--content-text-muted); }

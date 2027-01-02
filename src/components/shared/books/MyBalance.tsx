@@ -21,7 +21,7 @@ export default function MyBalance({ leagueSlug, initial }: { leagueSlug: string;
         <p className="books-total">{money(books.balance)}</p>
         <p className="books-muted">
           {books.pending ? 'waiting to be confirmed'
-          : owes ? `you owe, due ${longDate(dueDate!)}`
+          : owes ? `you owe${dueDate ? `, due ${longDate(dueDate)}` : ''}`
           : books.balance > 0 ? 'credit, used on your next dues'
           : books.status === 'paid' ? "you're all paid up"
           : 'nothing owed right now'}

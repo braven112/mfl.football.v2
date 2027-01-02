@@ -5,7 +5,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  balanceCents, cleanHandle, defaultDueDate, parseDollars, parseSettings, payOptions, reconcilePrizes, reminderDue, teamBooks,
+  balanceCents, booksSeasons, cleanHandle, defaultDueDate, parseDollars, parseLines, parseSettings, payOptions, reconcilePrizes, reminderDue, teamBooks,
   type BooksEntry, type BooksSettings, type PlanLine,
 } from '../src/utils/books/ledger';
 
@@ -53,7 +53,7 @@ const league = getLeagueBySlug('theleague')!;
 const SETUP = { dues: '50', dueDate: '2027-02-01', reminders: true, payTo: { venmo: '@commish' }, paypalFee: '1', weeklySettle: 'credit' };
 const act = (input: object) => runCommissionerAction(league, 'Commish', input);
 const claim = (franchiseId: string) => runOwnerAction(league, franchiseId, 'Owner', { action: 'claim', method: 'venmo' });
-const team = async (id: string) => (await commissionerView(league)).books.find((b) => b.franchiseId === id)!;
+const team = async (id: string) => teamBooks((await commissionerView(league)).entries, id, 2027);
 
 beforeEach(async () => {
   redis.hashes.clear();
@@ -197,17 +197,59 @@ describe('starting from the MFL books', () => {
   });
 });
 
+describe('which season the books are on', () => {
+  const next = { dueDate: '2027-02-01' };
+  it('stays on the season being settled until the next one is charged', () => {
+    const dues = [entry({ season: 2026 })];
+    expect(booksSeasons(dues, next, 2026)).toEqual({ seasons: [2026, 2027], season: 2026 });
+    expect(booksSeasons([...dues, entry({ id: 'n', season: 2027 })], next, 2026).season).toBe(2027);
+    expect(booksSeasons([], next, 2026).season).toBe(2026);
+    expect(booksSeasons([], next, 2027)).toEqual({ seasons: [2027], season: 2027 });
+  });
+
+  it('files an entry under the season on screen, and refuses one the books do not have', async () => {
+    await act({ action: 'save-settings', settings: SETUP });
+    await act({ action: 'charge-dues', season: 2027 });
+    await expect(act({ action: 'record-payment', season: 2020, franchiseId: '0004', amount: '50', method: 'paypal' })).rejects.toThrow(/not in these books/);
+    await act({ action: 'record-payment', franchiseId: '0004', amount: '50', method: 'paypal' });
+    expect((await commissionerView(league)).entries.find((e) => e.kind === 'payment')!.season).toBe(2027);
+  });
+});
+
+describe('adding several at once', () => {
+  const teams = [{ id: '0001', name: 'The Show' }, { id: '0002', name: 'Suh girls, one cup' }, { id: '0003', name: 'The Showdown' }];
+  it('matches the team even with a comma in its name, and says what is wrong', () => {
+    const lines = parseLines("the showdown, PayPal, $100, Jul 4, late\n\nSuh girls one cup, Cash, 50\nThe Show, charge, 150, Winnings sent\nThe Show, Credit, 5\nThe Show, Venmo\nNobody, Venmo, 5\nThe Show, Check, 5", teams);
+    expect(lines.slice(0, 3)).toMatchObject([
+      { franchiseId: '0003', kind: 'payment', method: 'paypal', cents: 10000, label: 'Payment, Jul 4, late' },
+      { franchiseId: '0002', kind: 'payment', method: 'other', cents: 5000, label: 'Payment' },
+      { franchiseId: '0001', kind: 'charge', cents: 15000, label: 'Winnings sent' },
+    ]);
+    expect(lines.slice(3).every((line) => line.error)).toBe(true);
+  });
+
+  it('adds a list once, keeps two payments apart by their notes, and adds nothing when a line is wrong', async () => {
+    await act({ action: 'save-settings', settings: SETUP });
+    const list = 'Cowboy Up, Venmo, 50, Feb 1\nCowboy Up, Venmo, 50, Jul 10\nFire Ready Aim, Charge, 20, Fee';
+    await expect(act({ action: 'add-lines', season: 2027, lines: `${list}\nNobody, Venmo, 5` })).rejects.toThrow(/No team/);
+    expect((await team('0014')).balance).toBe(0);
+    expect(await act({ action: 'add-lines', season: 2027, lines: list })).toBe('Added 3.');
+    expect(await act({ action: 'add-lines', season: 2027, lines: list })).toBe('Added 0. 3 were added before.');
+    expect([(await team('0014')).balance, (await team('0007')).balance]).toEqual([10000, -2000]);
+  });
+});
+
 describe('a season of dues', () => {
   beforeEach(async () => { await act({ action: 'save-settings', settings: SETUP }); });
 
   it('charges each team once, and a waived team stays waived', async () => {
-    await act({ action: 'charge-dues' });
-    await act({ action: 'charge-dues' });
+    await act({ action: 'charge-dues', season: 2027 });
+    await act({ action: 'charge-dues', season: 2027 });
     expect((await team('0001')).balance).toBe(-5000);
     await act({ action: 'undo-entry', id: 'dues:2027:0002' });
     await act({ action: 'undo-dues' });
     await act({ action: 'save-settings', settings: { ...SETUP, dues: '60' } });
-    await act({ action: 'charge-dues' });
+    await act({ action: 'charge-dues', season: 2027 });
     expect((await team('0001')).balance).toBe(-6000);
     expect((await team('0002')).balance).toBe(0);
   });
@@ -219,7 +261,7 @@ describe('a season of dues', () => {
   });
 
   it('runs pay, confirm and undo, and tells each side', async () => {
-    await act({ action: 'charge-dues' });
+    await act({ action: 'charge-dues', season: 2027 });
     await claim('0003');
     await expect(claim('0003')).rejects.toThrow(/already said/);
     expect(pushes.map((p) => p.franchiseId)).toEqual(league.adminFranchiseIds);
@@ -235,13 +277,13 @@ describe('a season of dues', () => {
   });
 
   it('records one payment when an owner taps twice', async () => {
-    await act({ action: 'charge-dues' });
+    await act({ action: 'charge-dues', season: 2027 });
     const results = await Promise.allSettled([claim('0004'), claim('0004')]);
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
   });
 
   it('shows an owner only their own entries', async () => {
-    await act({ action: 'charge-dues' });
+    await act({ action: 'charge-dues', season: 2027 });
     const view = await ownerView(league, '0005');
     expect(new Set(view.entries.map((e) => e.franchiseId))).toEqual(new Set(['0005']));
     expect(view.pay[0].href).toContain('venmo.com/commish');
@@ -285,7 +327,7 @@ describe('who may open the books', () => {
   it("an owner's claim lands on the team in the session, whatever the body says", async () => {
     session.user = user({ role: 'commissioner' });
     await call('POST', 'league=theleague', { action: 'save-settings', settings: SETUP });
-    await call('POST', 'league=theleague', { action: 'charge-dues' });
+    await call('POST', 'league=theleague', { action: 'charge-dues', season: 2027 });
     session.user = user({});
     expect((await call('POST', 'league=theleague', { action: 'claim', method: 'venmo', franchiseId: '0001' })).status).toBe(200);
     expect((await team('0009')).status).toBe('confirm');

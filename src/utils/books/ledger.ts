@@ -63,6 +63,22 @@ export const PAY_METHODS = Object.keys(METHOD_LABELS) as PayMethod[];
 
 export const duesSeason = (settings: Pick<BooksSettings, 'dueDate'>): number => Number(settings.dueDate.slice(0, 4));
 
+/**
+ * The seasons the books can open on, and the one they open on: the latest whose
+ * dues are charged. The due date alone is not it, since each January that
+ * is already next season's while this one is still being settled.
+ */
+export function booksSeasons(
+  entries: BooksEntry[],
+  settings: Pick<BooksSettings, 'dueDate'>,
+  leagueYear: number,
+): { seasons: number[]; season: number } {
+  const next = duesSeason(settings);
+  const charged = entries.filter((e) => e.kind === 'dues' && e.status === 'posted').map((e) => e.season);
+  const season = charged.length ? Math.max(...charged) : Math.min(next, leagueYear);
+  return { seasons: [...new Set([...charged, season, next])].sort((a, b) => a - b), season };
+}
+
 /** "$50" or "$1.50"; the sign is the caller's to word. */
 export function money(cents: number): string {
   const abs = Math.abs(cents);
@@ -184,6 +200,53 @@ export function payOptions(settings: BooksSettings, owed: number, note: string):
   }
   if (zelle) options.push({ method: 'zelle', cents: owed, to: zelle });
   return options;
+}
+
+// ── Several at once ───────────────────────────────────────────────────────
+
+export interface TypedLine {
+  text: string;
+  franchiseId?: string;
+  kind?: 'payment' | 'charge' | 'credit';
+  method?: PayMethod;
+  cents?: number;
+  label?: string;
+  error?: string;
+}
+
+const METHOD_NAMES: Record<string, PayMethod> = { venmo: 'venmo', paypal: 'paypal', cashapp: 'cashapp', zelle: 'zelle', cash: 'other', other: 'other' };
+const bare = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+/** What follows the team's name on a line, or null when it starts with another name. */
+function afterName(line: string, name: string): string | null {
+  const wanted = bare(name);
+  if (!wanted) return null;
+  let seen = '';
+  for (let i = 0; i < line.length; i += 1) {
+    seen += bare(line[i]);
+    if (!wanted.startsWith(seen)) return null;
+    if (seen === wanted) return /^[^\p{L}\p{N},\t]*[,\t]/u.test(line.slice(i + 1)) ? line.slice(i + 1).replace(/^[^,\t]*[,\t]/, '') : null;
+  }
+  return null;
+}
+
+/** "Team, Venmo, $50, note" per line, with Charge or Credit in place of the app. A name may hold a comma. */
+export function parseLines(raw: unknown, teams: Array<{ id: string; name: string }>): TypedLine[] {
+  return String(raw ?? '').split('\n').map((line) => line.trim()).filter(Boolean).slice(0, 200).map((text): TypedLine => {
+    const team = teams.find((t) => afterName(text, t.name) !== null);
+    if (!team) return { text, error: 'No team by that name' };
+    const [how = '', amount = '', ...rest] = afterName(text, team.name)!.split(/[,\t]/).map((part) => part.trim());
+    const word = bare(how);
+    const method = METHOD_NAMES[word];
+    const kind = method ? 'payment' : word === 'charge' || word === 'credit' ? word : undefined;
+    const cents = parseDollars(amount);
+    const note = rest.join(', ').slice(0, 80);
+    const line = { text, franchiseId: team.id };
+    if (!kind) return { ...line, error: 'Say how it was paid, or Charge or Credit' };
+    if (!cents) return { ...line, error: 'The amount is missing' };
+    if (kind !== 'payment' && !note) return { ...line, error: 'Say what it is for' };
+    return { ...line, kind, method, cents, label: kind === 'payment' ? ['Payment', note].filter(Boolean).join(', ') : note };
+  });
 }
 
 // ── Setup ─────────────────────────────────────────────────────────────────

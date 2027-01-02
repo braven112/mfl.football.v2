@@ -1,10 +1,10 @@
 /** The commissioner's books: dues, winnings, every entry, and setup. */
 import { useState, type FormEvent } from 'react';
-import { METHOD_LABELS, money, PAY_METHODS } from '../../../utils/books/ledger';
+import { duesSeason, METHOD_LABELS, money, parseLines, PAY_METHODS, teamBooks } from '../../../utils/books/ledger';
 import type { CommissionerView } from '../../../utils/books/service';
 import { formValues, useBooks } from './api';
 import MflStartCard from './MflStartCard';
-import { EntryLine, longDate, Note, TeamLine } from './parts';
+import { EntryLine, longDate, Note, signed, TeamLine } from './parts';
 
 export type Api = ReturnType<typeof useBooks<CommissionerView>>;
 const TABS = ['Dues', 'Winnings', 'Activity', 'Setup'] as const;
@@ -14,6 +14,8 @@ export default function LeagueBooks({ leagueSlug, initial }: { leagueSlug: strin
   const api = useBooks(leagueSlug, initial);
   const { settings } = api.data;
   const [tab, setTab] = useState<Tab>(settings ? 'Dues' : 'Setup');
+  const [picked, setPicked] = useState<number | null>(null);
+  const season = picked ?? api.data.season;
 
   return (
     <div className="books">
@@ -30,7 +32,7 @@ export default function LeagueBooks({ leagueSlug, initial }: { leagueSlug: strin
       {!api.data.winningsCurrent && (
         <p className="books-note books-note--error">The latest results couldn't be read, so winnings may be behind.</p>
       )}
-      {tab === 'Dues' && <Dues api={api} leagueSlug={leagueSlug} />}
+      {tab === 'Dues' && <Dues api={api} leagueSlug={leagueSlug} season={season} onSeason={setPicked} />}
       {tab === 'Winnings' && <Winnings api={api} />}
       {tab === 'Activity' && <Activity api={api} />}
       {tab === 'Setup' && <Setup api={api} leagueSlug={leagueSlug} onSaved={() => setTab('Dues')} />}
@@ -41,8 +43,11 @@ export default function LeagueBooks({ leagueSlug, initial }: { leagueSlug: strin
 const FILTERS = ['All', 'Not paid', 'Paid'] as const;
 const ORDER = { confirm: 0, owes: 1, 'not-charged': 2, paid: 3 };
 
-function Dues({ api, leagueSlug }: { api: Api; leagueSlug: string }) {
-  const { teams, books, settings, season } = api.data;
+function Dues({ api, leagueSlug, season, onSeason }: { api: Api; leagueSlug: string; season: number; onSeason: (season: number) => void }) {
+  const { teams, settings, seasons } = api.data;
+  // One ledger runs across seasons, so a season's balance is everything up to it.
+  const upTo = api.data.entries.filter((e) => e.season <= season);
+  const books = teams.map((t) => teamBooks(upTo, t.id, season));
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
   const team = (id: string) => teams.find((t) => t.id === id);
   const count = (status: string) => books.filter((b) => b.status === status).length;
@@ -57,9 +62,16 @@ function Dues({ api, leagueSlug }: { api: Api; leagueSlug: string }) {
   if (!settings) return null;
   return (
     <>
+      {seasons.length > 1 && (
+        <div className="ui-pills" role="group" aria-label="Season">
+          {seasons.map((year) => (
+            <button key={year} type="button" className="ui-pill" aria-pressed={season === year} onClick={() => onSeason(year)}>{year}</button>
+          ))}
+        </div>
+      )}
       <section className="ui-card books-card books-pad">
         <p className="books-total">{money(owed)}</p>
-        <p className="books-muted">still owed, due {longDate(settings.dueDate)}</p>
+        <p className="books-muted">{uncharged === books.length ? `still owed, with ${season} dues not charged yet` : `still owed for ${season}${season === duesSeason(settings) ? `, due ${longDate(settings.dueDate)}` : ''}`}</p>
         <div className="books-meter" aria-hidden="true">
           {[...books].sort((a, b) => ORDER[b.status] - ORDER[a.status]).map((b) => (
             <span key={b.franchiseId} className={`books-meter__tick books-meter__tick--${b.status}`} />
@@ -71,8 +83,8 @@ function Dues({ api, leagueSlug }: { api: Api; leagueSlug: string }) {
           <span>{owing} not paid</span>
         </p>
         {uncharged > 0 && (
-          <button type="button" className="cta cta--primary" disabled={!!api.busy} onClick={() => api.run('charge', { action: 'charge-dues' })}>
-            {api.busy === 'charge' ? 'Charging…' : `Charge ${uncharged} ${uncharged === 1 ? 'team' : 'teams'} ${money(settings.duesCents)}`}
+          <button type="button" className="cta cta--primary" disabled={!!api.busy} onClick={() => api.run('charge', { action: 'charge-dues', season })}>
+            {api.busy === 'charge' ? 'Charging…' : `Charge ${uncharged} ${uncharged === 1 ? 'team' : 'teams'} ${money(settings.duesCents)} for ${season}`}
           </button>
         )}
       </section>
@@ -136,7 +148,7 @@ function Dues({ api, leagueSlug }: { api: Api; leagueSlug: string }) {
         ))}
       </section>
 
-      {owing > 0 && (
+      {owing > 0 && season === api.data.season && (
         <div className="books-stack">
           <button type="button" className="cta cta--primary" disabled={!!api.busy} onClick={() => api.run('remind', { action: 'remind' })}>
             {api.busy === 'remind' ? 'Sending…' : `Remind ${owing} ${owing === 1 ? 'team' : 'teams'}`}
@@ -146,35 +158,35 @@ function Dues({ api, leagueSlug }: { api: Api; leagueSlug: string }) {
           </p>
         </div>
       )}
-      <AddEntry api={api} />
+      <AddEntry api={api} season={season} />
     </>
   );
 }
 
-type EntryType = 'payment' | 'charge' | 'credit';
+type EntryType = 'payment' | 'charge' | 'credit' | 'several';
 
-function AddEntry({ api }: { api: Api }) {
+function AddEntry({ api, season }: { api: Api; season: number }) {
   const [type, setType] = useState<EntryType>('payment');
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const { franchiseId, amount, label, method } = formValues(form);
     const body = type === 'payment'
-      ? { action: 'record-payment', franchiseId, amount, method }
-      : { action: 'add-entry', kind: type, franchiseId, amount, label };
+      ? { action: 'record-payment', season, franchiseId, amount, method }
+      : { action: 'add-entry', season, kind: type, franchiseId, amount, label };
     if (await api.run('add', body)) form.reset();
   };
   return (
     <section className="ui-card books-card books-pad">
-      <h2>Add to the books</h2>
+      <h2>Add to the {season} books</h2>
       <div className="ui-pills" role="group" aria-label="What to add">
-        {([['payment', 'Payment'], ['charge', 'Charge'], ['credit', 'Credit']] as const).map(([value, text]) => (
+        {([['payment', 'Payment'], ['several', 'Several'], ['charge', 'Charge'], ['credit', 'Credit']] as const).map(([value, text]) => (
           <button key={value} type="button" className="ui-pill" aria-pressed={type === value} onClick={() => setType(value)}>
             {text}
           </button>
         ))}
       </div>
-      <form className="books-form" onSubmit={submit}>
+      {type === 'several' ? <AddSeveral api={api} season={season} /> : <form className="books-form" onSubmit={submit}>
         <label>
           Team
           <select name="franchiseId" required defaultValue="">
@@ -200,8 +212,45 @@ function AddEntry({ api }: { api: Api }) {
           </label>
         )}
         <button type="submit" className="cta cta--ghost" disabled={!!api.busy}>{api.busy === 'add' ? 'Adding…' : `Add ${type}`}</button>
-      </form>
+      </form>}
     </section>
+  );
+}
+
+/** Type or paste a list, and see each line matched to its team before it counts. */
+function AddSeveral({ api, season }: { api: Api; season: number }) {
+  const [text, setText] = useState('');
+  const { teams } = api.data;
+  const lines = parseLines(text, teams);
+  const wrong = lines.filter((line) => line.error).length;
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (await api.run('add', { action: 'add-lines', season, lines: text })) setText('');
+  };
+  return (
+    <form className="books-stack books-form--list" onSubmit={submit}>
+      <label>
+        One per line: team, how it was paid, amount, note
+        <textarea name="lines" rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder={`${teams[0]?.name ?? 'Team'}, Venmo, 50, Jul 4`} required />
+      </label>
+      <p className="books-muted">Use Venmo, PayPal, Cash App, Zelle or Cash. Write Charge or Credit instead for anything that isn't a payment.</p>
+      {lines.length > 0 && (
+        <div>
+          {lines.map((line, index) =>
+            line.error ? (
+              <p key={index} className="books-note books-note--error">{line.error}: {line.text}</p>
+            ) : (
+              <TeamLine key={index} team={teams.find((t) => t.id === line.franchiseId)} sub={`${line.method ? METHOD_LABELS[line.method] : line.kind === 'charge' ? 'Charge' : 'Credit'}, ${line.label}`}>
+                <span className="books-row__amount">{signed(line.kind === 'charge' ? -line.cents! : line.cents!)}</span>
+              </TeamLine>
+            ),
+          )}
+        </div>
+      )}
+      <button type="submit" className="cta cta--primary" disabled={!!api.busy || !lines.length || wrong > 0}>
+        {api.busy === 'add' ? 'Adding…' : wrong ? `Fix ${wrong} ${wrong === 1 ? 'line' : 'lines'}` : `Add ${lines.length || ''}`.trim()}
+      </button>
+    </form>
   );
 }
 
@@ -289,8 +338,8 @@ function Activity({ api }: { api: Api }) {
 const dollars = (cents: number) => (cents ? String(cents / 100) : '');
 
 function Setup({ api, leagueSlug, onSaved }: { api: Api; leagueSlug: string; onSaved: () => void }) {
-  const { form: saved, settings, prizeTable, season, books } = api.data;
-  const charged = books.filter((b) => b.charged).length;
+  const { form: saved, settings, prizeTable, season, entries } = api.data;
+  const charged = entries.some((e) => e.kind === 'dues' && e.season === season && e.status === 'posted');
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const { dues, dueDate, reminders, weeklySettle, paypalFee, ...payTo } = formValues(event.currentTarget);
@@ -349,10 +398,10 @@ function Setup({ api, leagueSlug, onSaved }: { api: Api; leagueSlug: string; onS
 
       <button type="submit" className="cta cta--primary" disabled={!!api.busy}>{api.busy === 'save' ? 'Saving…' : 'Save setup'}</button>
       {settings && <MflStartCard api={api} leagueSlug={leagueSlug} onDone={onSaved} />}
-      {settings && charged > 0 && (
+      {settings && charged && (
         <div className="books-stack">
           <p className="books-muted">Charged the wrong amount? Undo the {season} dues, save the right amount, then charge again. Payments stay.</p>
-          <button type="button" className="cta cta--ghost" disabled={!!api.busy} onClick={() => api.run('undo-dues', { action: 'undo-dues' })}>
+          <button type="button" className="cta cta--ghost" disabled={!!api.busy} onClick={() => api.run('undo-dues', { action: 'undo-dues', season })}>
             Undo the {season} dues charge
           </button>
         </div>

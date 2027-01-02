@@ -4,7 +4,7 @@
  * each action. The maths is ledger.ts; the storage is store.ts.
  */
 import type { LeagueDefinition } from '../../config/leagues';
-import { getCurrentSeasonYear } from '../league-year';
+import { getCurrentSeasonYear, getLeagueYearForLeague } from '../league-year';
 import { getLeagueTeams } from '../league-config';
 import { normalizeFranchiseId } from '../franchise-id.mjs';
 import { fetchPayoutSeasonData } from '../accounting-season-loader';
@@ -14,7 +14,7 @@ import { nflWeekFor } from '../nfl-week-starts.mjs';
 import { sendPushToFranchise } from '../push-sender';
 import { leaguePushBadge, leaguePushIcon } from '../push-notify-trade';
 import {
-  duesSeason, defaultDueDate, METHOD_LABELS, money, parseDollars, parseSettings, PAY_METHODS, payOptions, payoutIdFor,
+  booksSeasons, duesSeason, defaultDueDate, METHOD_LABELS, money, parseDollars, parseLines, parseSettings, PAY_METHODS, payOptions, payoutIdFor,
   prizesToSend, reconcilePrizes, teamBooks,
   type BooksEntry, type BooksSettings, type PayMethod, type PayOption, type PlanLine, type PrizeToSend, type Settle, type TeamBooks,
 } from './ledger';
@@ -118,8 +118,9 @@ export interface CommissionerView {
   settings: BooksSettings | null;
   /** What the setup form opens with: the saved settings, or the league's rules. */
   form: BooksSettings;
+  /** The season the page opens on, and the ones it can switch to. */
   season: number;
-  books: TeamBooks[];
+  seasons: number[];
   entries: BooksEntry[];
   winnings: { season: number; prizes: PrizeToSend[]; weekly: { count: number; cents: number }; waiting: boolean };
   prizeTable: Array<{ label: string; cents: number }>;
@@ -142,7 +143,7 @@ export async function commissionerView(league: LeagueDefinition, now = new Date(
   const settings = await readSettings(league.slug);
   const { entries, winningsCurrent } = await entriesWithWinnings(league, settings);
   const form = settings ?? startingSettings(league, now);
-  const season = duesSeason(form);
+  const { season, seasons } = booksSeasons(entries, form, getLeagueYearForLeague(league, now));
   const teams = booksTeams(league.slug);
   const won = getCurrentSeasonYear(now);
   const credited = entries.filter(
@@ -155,7 +156,7 @@ export async function commissionerView(league: LeagueDefinition, now = new Date(
     settings,
     form,
     season,
-    books: teams.map((team) => teamBooks(entries, team.id, season)),
+    seasons,
     entries: [...entries].sort((a, b) => b.at.localeCompare(a.at)),
     winnings: {
       season: won,
@@ -171,6 +172,7 @@ export async function commissionerView(league: LeagueDefinition, now = new Date(
 export interface OwnerView {
   team: BooksTeam;
   ready: boolean;
+  /** Null while the balance is from a season before the one that date is for. */
   dueDate: string | null;
   books: TeamBooks;
   entries: BooksEntry[];
@@ -180,15 +182,16 @@ export interface OwnerView {
 
 export async function ownerView(league: LeagueDefinition, franchiseId: string): Promise<OwnerView> {
   const settings = await readSettings(league.slug);
-  const all = (await entriesWithWinnings(league, settings)).entries.filter((e) => e.franchiseId === franchiseId);
-  const season = settings ? duesSeason(settings) : getCurrentSeasonYear();
+  const { entries } = await entriesWithWinnings(league, settings);
+  const all = entries.filter((e) => e.franchiseId === franchiseId);
+  const season = settings ? booksSeasons(entries, settings, getLeagueYearForLeague(league)).season : getCurrentSeasonYear();
   const books = teamBooks(all, franchiseId, season);
   const team = booksTeams(league.slug).find((t) => t.id === franchiseId) ?? { id: franchiseId, name: 'Your team', icon: '' };
   const sentPrizes = [...new Set(all.filter((e) => e.kind === 'prize').map((e) => e.season))].flatMap((year) => prizesToSend(all, year));
   return {
     team,
     ready: Boolean(settings),
-    dueDate: settings?.dueDate ?? null,
+    dueDate: settings && duesSeason(settings) === season ? settings.dueDate : null,
     books,
     entries: all.filter((e) => e.status === 'posted').sort((a, b) => b.at.localeCompare(a.at)),
     prizes: sentPrizes,
@@ -212,13 +215,14 @@ const longDate = (iso: string) =>
 
 /** Remind every team that owes and has not said it paid. */
 export async function remindTeams(league: LeagueDefinition, settings: BooksSettings, entries: BooksEntry[]) {
-  const season = duesSeason(settings);
+  const { season } = booksSeasons(entries, settings, getLeagueYearForLeague(league));
+  const due = season === duesSeason(settings) ? ` Dues are due ${longDate(settings.dueDate)}.` : '';
   const owing = booksTeams(league.slug)
     .map((team) => teamBooks(entries, team.id, season))
     .filter((team) => team.status === 'owes');
   const results = await Promise.all(
     owing.map((team) =>
-      notify(league, team.franchiseId, 'League dues', `You owe ${money(team.balance)}. Dues are due ${longDate(settings.dueDate)}.`, '/my-balance'),
+      notify(league, team.franchiseId, 'League dues', `You owe ${money(team.balance)}.${due}`, '/my-balance'),
     ),
   );
   return { owing: owing.length, reached: results.filter((r) => r.sent > 0).length };
@@ -267,9 +271,9 @@ export async function runOwnerAction(league: LeagueDefinition, franchiseId: stri
     return;
   }
   const method = parseMethod(input.method);
-  const season = duesSeason(settings);
   let owed = 0;
   await updateEntries(league.slug, (entries) => {
+    const { season } = booksSeasons(entries, settings, getLeagueYearForLeague(league));
     const books = teamBooks(entries, franchiseId, season);
     if (books.pending) return refuse('You already said you paid. It is waiting to be confirmed.');
     if (books.balance >= 0) return refuse("You don't owe anything.");
@@ -327,6 +331,12 @@ export async function runCommissionerAction(league: LeagueDefinition, by: string
   const { slug } = league;
   const team = () =>
     booksTeams(slug).find((t) => t.id === input.franchiseId) ?? refuse('Pick a team.');
+  /** The season on screen; the one the books open on when none is named. */
+  const seasonFor = (entries: BooksEntry[], settings: BooksSettings): number => {
+    const { season, seasons } = booksSeasons(entries, settings, getLeagueYearForLeague(league));
+    if (input.season === undefined) return season;
+    return seasons.find((year) => year === input.season) ?? refuse('That season is not in these books.');
+  };
 
   switch (input?.action) {
     case 'save-settings': {
@@ -338,9 +348,9 @@ export async function runCommissionerAction(league: LeagueDefinition, by: string
     }
     case 'charge-dues': {
       const settings = await requireSettings(slug);
-      const season = duesSeason(settings);
       let charged = 0;
       await updateEntries(slug, (entries) => {
+        const season = seasonFor(entries, settings);
         const byId = new Map(entries.map((e) => [e.id, e]));
         const writes = booksTeams(slug).flatMap(({ id: franchiseId }) => {
           const id = `dues:${season}:${franchiseId}`;
@@ -370,12 +380,14 @@ export async function runCommissionerAction(league: LeagueDefinition, by: string
       return added ? `Brought in ${added} ${added === 1 ? 'entry' : 'entries'} from MFL.` : 'Nothing new on MFL.';
     }
     case 'undo-dues': {
-      const season = duesSeason(await requireSettings(slug));
-      await updateEntries(slug, (entries) =>
-        entries
+      const settings = await requireSettings(slug);
+      let season = 0;
+      await updateEntries(slug, (entries) => {
+        season = seasonFor(entries, settings);
+        return entries
           .filter((e) => e.kind === 'dues' && e.season === season && e.status === 'posted')
-          .map((e) => logged(e, by, 'Charge undone', { status: 'void', voidReason: 'batch' })),
-      );
+          .map((e) => logged(e, by, 'Charge undone', { status: 'void', voidReason: 'batch' }));
+      });
       return `The ${season} dues charge was undone.`;
     }
     case 'confirm-payment': {
@@ -403,8 +415,9 @@ export async function runCommissionerAction(league: LeagueDefinition, by: string
       const franchiseId = team().id;
       const method = parseMethod(input.method);
       const cents = parseDollars(input.amount) || refuse('Enter the amount, like 50.');
-      const season = duesSeason(await requireSettings(slug));
+      const settings = await requireSettings(slug);
       await updateEntries(slug, (entries) => {
+        const season = seasonFor(entries, settings);
         if (teamBooks(entries, franchiseId, season).pending) return refuse('This team already said it paid. Confirm that payment instead.');
         return [newEntry(by, 'Recorded', { id: `payment:${crypto.randomUUID()}`, season, franchiseId, kind: 'payment', cents, label: 'Payment', status: 'posted', method })];
       });
@@ -415,11 +428,44 @@ export async function runCommissionerAction(league: LeagueDefinition, by: string
       const kind = input.kind === 'charge' || input.kind === 'credit' ? input.kind : refuse('Pick charge or credit.');
       const amount = parseDollars(input.amount) || refuse('Enter the amount, like 25.');
       const label = String(input.label ?? '').trim().slice(0, 80) || refuse('Say what it is for.');
-      const season = duesSeason(await requireSettings(slug));
-      await updateEntries(slug, () => [
-        newEntry(by, 'Added', { id: `${kind}:${crypto.randomUUID()}`, season, franchiseId, kind, cents: kind === 'charge' ? -amount : amount, label, status: 'posted' }),
+      const settings = await requireSettings(slug);
+      await updateEntries(slug, (entries) => [
+        newEntry(by, 'Added', { id: `${kind}:${crypto.randomUUID()}`, season: seasonFor(entries, settings), franchiseId, kind, cents: kind === 'charge' ? -amount : amount, label, status: 'posted' }),
       ]);
       return kind === 'charge' ? 'Charge added.' : 'Credit added.';
+    }
+    case 'add-lines': {
+      const settings = await requireSettings(slug);
+      const teams = booksTeams(slug);
+      const lines = parseLines(input.lines, teams);
+      if (!lines.length) return refuse('Add at least one line.');
+      const wrong = lines.find((line) => line.error);
+      if (wrong) return refuse(`${wrong.error}: "${wrong.text}"`);
+      let added = 0;
+      await updateEntries(slug, (entries) => {
+        const season = seasonFor(entries, settings);
+        const held = new Set(entries.map((e) => e.id));
+        const times = new Map<string, number>();
+        const writes = lines.flatMap(({ franchiseId, kind, method, cents, label }) => {
+          if (kind === 'payment' && teamBooks(entries, franchiseId!, season).pending) {
+            return refuse(`${teams.find((t) => t.id === franchiseId)?.name} already said it paid. Confirm that payment first.`);
+          }
+          // The id is the line itself, so pasting the same list twice adds it once.
+          const key = `typed:${season}:${franchiseId}:${kind}:${method ?? ''}:${cents}:${label!.toLowerCase()}`;
+          const nth = (times.get(key) ?? 0) + 1;
+          times.set(key, nth);
+          const id = `${key}:${nth}`;
+          if (held.has(id)) return [];
+          return [newEntry(by, 'Added', {
+            id, season, franchiseId: franchiseId!, kind: kind!, cents: kind === 'charge' ? -cents! : cents!,
+            label: label!, status: 'posted', ...(method ? { method } : {}),
+          })];
+        });
+        added = writes.length;
+        return writes;
+      });
+      const skipped = lines.length - added;
+      return `Added ${added}.${skipped ? ` ${skipped} ${skipped === 1 ? 'was' : 'were'} added before.` : ''}`;
     }
     case 'undo-entry':
       await updateEntries(slug, (entries) => {

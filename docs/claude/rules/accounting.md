@@ -42,6 +42,14 @@ syncs the two yet.
   confirms it.
 - **Nothing is deleted.** Undo voids an entry and the entry keeps its log.
 - **One ledger runs across seasons**, so there is no yearly carry-over.
+- **The books open on the latest season whose dues are charged**
+  (`booksSeasons`), never on the due date's year: each January that date is
+  already next season's while this one is still being settled. A season's view
+  is every entry up to it, and a new entry is filed under the season on screen.
+- **Several at once** (`parseLines`): the line is its own id, so pasting a list
+  twice adds it once, and one wrong line adds nothing.
+- **MFL credits a weekly high score for playoff weeks too.** The site pays the
+  regular season only, as the rules do, so the two differ by those weeks.
 - **Starting from MFL's books** (`src/utils/books/mfl-start.ts`): last season's
   closing balance, this season's dues, then MFL's entries since. Anything left
   after dues carries over. Ids come from MFL's record ids, so a second run adds
