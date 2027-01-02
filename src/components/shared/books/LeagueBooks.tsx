@@ -1,6 +1,6 @@
 /** The commissioner's books: dues, winnings, every entry, and setup. */
 import { useState, type FormEvent } from 'react';
-import { duesSeason, METHOD_LABELS, money, parseLines, PAY_METHODS, teamBooks } from '../../../utils/books/ledger';
+import { METHOD_LABELS, money, parseLines, PAY_METHODS, teamBooks } from '../../../utils/books/ledger';
 import type { CommissionerView } from '../../../utils/books/service';
 import { formValues, useBooks } from './api';
 import MflStartCard from './MflStartCard';
@@ -44,9 +44,9 @@ const FILTERS = ['All', 'Not paid', 'Paid'] as const;
 const ORDER = { confirm: 0, owes: 1, 'not-charged': 2, paid: 3 };
 
 function Dues({ api, leagueSlug, season, onSeason }: { api: Api; leagueSlug: string; season: number; onSeason: (season: number) => void }) {
-  const { teams, settings, seasons } = api.data;
+  const { teams, settings, seasons, dueDate } = api.data;
   // One ledger runs across seasons, so a season's balance is everything up to it.
-  const upTo = api.data.entries.filter((e) => e.season <= season);
+  const upTo = season === api.data.season ? api.data.entries : api.data.entries.filter((e) => e.season <= season);
   const books = teams.map((t) => teamBooks(upTo, t.id, season));
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
   const team = (id: string) => teams.find((t) => t.id === id);
@@ -71,7 +71,7 @@ function Dues({ api, leagueSlug, season, onSeason }: { api: Api; leagueSlug: str
       )}
       <section className="ui-card books-card books-pad">
         <p className="books-total">{money(owed)}</p>
-        <p className="books-muted">{uncharged === books.length ? `still owed, with ${season} dues not charged yet` : `still owed for ${season}${season === duesSeason(settings) ? `, due ${longDate(settings.dueDate)}` : ''}`}</p>
+        <p className="books-muted">{uncharged === books.length ? `still owed, with ${season} dues not charged yet` : `still owed for ${season}${dueDate && season === Math.max(...seasons) ? `, due ${longDate(dueDate)}` : ''}`}</p>
         <div className="books-meter" aria-hidden="true">
           {[...books].sort((a, b) => ORDER[b.status] - ORDER[a.status]).map((b) => (
             <span key={b.franchiseId} className={`books-meter__tick books-meter__tick--${b.status}`} />
@@ -256,29 +256,32 @@ function AddSeveral({ api, season }: { api: Api; season: number }) {
 
 function Winnings({ api }: { api: Api }) {
   const { winnings, teams } = api.data;
-  const left = winnings.prizes.filter((p) => !p.sent).reduce((sum, p) => sum + p.prize.cents, 0);
+  const left = winnings.prizes.filter((p) => !p.sent).reduce((sum, p) => sum + p.sendCents, 0);
+  const kept = winnings.prizes.reduce((sum, p) => sum + (p.prize.keptCents ?? 0), 0);
   const total = winnings.prizes.reduce((sum, p) => sum + p.prize.cents, 0);
   return (
     <>
       <section className="ui-card books-card books-pad">
         <p className="books-total">{money(left)}</p>
         <p className="books-muted">
-          {winnings.prizes.length ? `left to send, of ${money(total)} in ${winnings.season} prizes` : `${winnings.season} prizes show up here once the results are final`}
+          {winnings.prizes.length ? `left to send, of ${money(total)} in ${winnings.season} prizes${kept ? `. ${money(kept)} stays to cover dues` : ''}` : `${winnings.season} prizes show up here once the results are final`}
         </p>
         <p>The site works out who won from the league's rules and adds it for you.</p>
       </section>
       {winnings.prizes.length > 0 && (
         <section className="ui-card books-card">
           <h2 className="books-pad">Prizes to send</h2>
-          {winnings.prizes.map(({ prize, sent }) => (
-            <TeamLine key={prize.id} team={teams.find((t) => t.id === prize.franchiseId)} sub={`${prize.label.replace(/^\d{4} /, '')}, ${money(prize.cents)}`}>
+          {winnings.prizes.map(({ prize, sendCents, sent }) => (
+            <TeamLine key={prize.id} team={teams.find((t) => t.id === prize.franchiseId)} sub={`${prize.label.replace(/^\d{4} /, '')}, ${money(prize.cents)}${prize.keptCents ? `. ${money(prize.keptCents)} kept for dues` : ''}`}>
               {sent ? (
                 <button type="button" className="cta cta--ghost books-small" disabled={!!api.busy} onClick={() => api.run(prize.id, { action: 'undo-entry', id: `payout:${prize.id}` })}>
                   Undo sent
                 </button>
+              ) : sendCents === 0 ? (
+                <span className="ui-badge ui-badge--info books-badge">Nothing to send</span>
               ) : (
-                <button type="button" className="cta cta--primary books-small" disabled={!!api.busy} onClick={() => api.run(prize.id, { action: 'mark-sent', id: prize.id })}>
-                  Mark sent
+                <button type="button" className="cta cta--primary books-small" disabled={!!api.busy} onClick={() => api.run(prize.id, { action: 'mark-sent', id: prize.id, cents: sendCents })}>
+                  Mark {money(sendCents)} sent
                 </button>
               )}
             </TeamLine>
@@ -335,15 +338,16 @@ function Activity({ api }: { api: Api }) {
   );
 }
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const dollars = (cents: number) => (cents ? String(cents / 100) : '');
 
 function Setup({ api, leagueSlug, onSaved }: { api: Api; leagueSlug: string; onSaved: () => void }) {
-  const { form: saved, settings, prizeTable, season, entries } = api.data;
+  const { form: saved, settings, prizeTable, season, entries, nextOpens } = api.data;
   const charged = entries.some((e) => e.kind === 'dues' && e.season === season && e.status === 'posted');
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const { dues, dueDate, reminders, weeklySettle, paypalFee, ...payTo } = formValues(event.currentTarget);
-    const body = { action: 'save-settings', settings: { dues, dueDate, reminders: reminders === 'on', weeklySettle, paypalFee, payTo } };
+    const { dues, month, day, reminders, weeklySettle, keepDues, paypalFee, ...payTo } = formValues(event.currentTarget);
+    const body = { action: 'save-settings', settings: { dues, due: `${month}-${String(day).padStart(2, '0')}`, reminders: reminders === 'on', weeklySettle, keepDues: keepDues !== 'no', paypalFee, payTo } };
     if ((await api.run('save', body)) && !settings) onSaved();
   };
   return (
@@ -352,8 +356,15 @@ function Setup({ api, leagueSlug, onSaved }: { api: Api; leagueSlug: string; onS
         <h2>Dues</h2>
         <div className="books-form">
           <label>Per team<input name="dues" inputMode="decimal" defaultValue={dollars(saved.duesCents)} placeholder="$50" required /></label>
-          <label>Due date<input name="dueDate" type="date" defaultValue={saved.dueDate} required /></label>
+          <label>
+            Due every year in
+            <select name="month" defaultValue={saved.due.slice(0, 2)}>
+              {MONTHS.map((name, i) => <option key={name} value={String(i + 1).padStart(2, '0')}>{name}</option>)}
+            </select>
+          </label>
+          <label>On day<input name="day" type="number" inputMode="numeric" min={1} max={31} defaultValue={Number(saved.due.slice(3))} required /></label>
         </div>
+        <p className="books-muted">The next season shows up on its own on {longDate(nextOpens)}.</p>
         <label className="books-check">
           <input name="reminders" type="checkbox" defaultChecked={saved.reminders} />
           <span>Remind teams automatically<small>Two weeks, one week and one day before, on the day, then weekly once late</small></span>
@@ -383,6 +394,13 @@ function Setup({ api, leagueSlug, onSaved }: { api: Api; leagueSlug: string; onS
                 <select name="weeklySettle" defaultValue={saved.weeklySettle}>
                   <option value="credit">Take them off what the team owes</option>
                   <option value="send">I'll send the money</option>
+                </select>
+              </label>
+              <label>
+                Prizes you send
+                <select name="keepDues" defaultValue={saved.keepDues ? 'yes' : 'no'}>
+                  <option value="yes">Keep next year's dues, send the rest</option>
+                  <option value="no">Send it all</option>
                 </select>
               </label>
             </div>

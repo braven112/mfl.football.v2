@@ -27,10 +27,15 @@ is `/<league>/admin/accounting`; owners have `/<league>/my-balance`.
   confirms it.
 - **Nothing is deleted.** Undo voids an entry and the entry keeps its log.
 - **One ledger runs across seasons**, so there is no yearly carry-over.
-- **The books open on the latest season whose dues are charged**
-  (`booksSeasons`), never on the due date's year: each January that date is
-  already next season's while this one is still being settled. A season's view
-  is every entry up to it, and a new entry is filed under the season on screen.
+- **Seasons roll on their own** (`booksClock`, `booksSeasons`): a new season
+  shows up when the league year turns, or on the registry's `dues.opens` when
+  dues are collected before that (TheLeague, January 1). Until then nothing
+  names it: the AFL's 2027 stays out of its books before June 1, 2027. The
+  books move on to it when the league year turns or its dues are charged.
+- **The due date is a month and day, every year**, never earlier than the day
+  its season opens, and it is not shown once it has passed.
+  A season's view is every entry up to it, and a new entry is filed under the
+  season on screen.
 - **Several at once** (`parseLines`): the line is its own id, so pasting a list
   twice adds it once, and one wrong line adds nothing.
 - **MFL credits a weekly high score for playoff weeks too.** The site pays the
@@ -40,7 +45,12 @@ is `/<league>/admin/accounting`; owners have `/<league>/my-balance`.
   after dues carries over. Ids come from MFL's record ids, so a second run adds
   only what is new; a payment typed into both years counts once; weekly high
   scores are skipped where the site adds its own.
-- **A prize that is sent is outside the dues balance**, and so is its payout.
+- **Winners keep their dues** (`withKeptDues`, Setup can turn it off): what a
+  team owes, plus next season's dues when they are not charged yet, stays in
+  the books and the rest is sent. It is worked out on every read, so it moves
+  with the books until the prize is marked sent, and is never stored.
+- **A prize that is sent is outside the dues balance**, and so is its payout,
+  except the part kept for dues.
   Otherwise the champion would look paid up without paying.
 - **Winnings wait for final results**: a weekly prize until two days after its
   week ends, the rest until the last bracket week is over. The feeds name a

@@ -5,6 +5,12 @@ import type { OwnerView } from '../../../utils/books/service';
 import { useBooks } from './api';
 import { EntryLine, longDate, Note } from './parts';
 
+const prizeNote = (kept: number, send: number, sent: boolean) => {
+  if (!send) return 'Kept for your dues';
+  const rest = kept ? `, ${money(kept)} kept for your dues` : '';
+  return sent ? `${money(send)} sent to you${rest}` : `${money(send)} on its way from the commissioner${rest}`;
+};
+
 export default function MyBalance({ leagueSlug, initial }: { leagueSlug: string; initial: OwnerView }) {
   const api = useBooks(leagueSlug, initial, 'mine');
   const { books, dueDate, pay, entries, prizes } = api.data;
@@ -71,9 +77,9 @@ export default function MyBalance({ leagueSlug, initial }: { leagueSlug: string;
       {prizes.length > 0 && (
         <section className="ui-card books-card">
           <h2 className="books-pad">Your prizes</h2>
-          {prizes.map(({ prize, sent }) => (
+          {prizes.map(({ prize, sendCents, sent }) => (
             <div key={prize.id} className="books-row">
-              <div className="books-row__body"><strong>{prize.label}</strong><small>{sent ? 'Sent to you' : 'On its way from the commissioner'}</small></div>
+              <div className="books-row__body"><strong>{prize.label}</strong><small>{prizeNote(prize.keptCents ?? 0, sendCents, sent)}</small></div>
               <span className="books-row__amount">{money(prize.cents)}</span>
             </div>
           ))}
@@ -82,8 +88,8 @@ export default function MyBalance({ leagueSlug, initial }: { leagueSlug: string;
 
       <section className="ui-card books-card">
         <h2 className="books-pad">How we got here</h2>
-        {entries.filter((e) => !(e.kind === 'prize' && e.settle === 'send') && !e.refId).map((entry) => (
-          <EntryLine key={entry.id} entry={entry} />
+        {entries.filter((e) => !(e.kind === 'prize' && e.settle === 'send' && !e.keptCents) && !e.refId).map((entry) => (
+          <EntryLine key={entry.id} entry={entry.keptCents ? { ...entry, cents: entry.keptCents, label: `${entry.label}, kept for dues` } : entry} />
         ))}
         {entries.length === 0 && <p className="books-muted books-pad">{api.data.ready ? 'No charges or payments yet.' : "The commissioner hasn't set up dues yet."}</p>}
       </section>

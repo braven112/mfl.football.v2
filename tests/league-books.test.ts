@@ -3,9 +3,9 @@
  * balances, the money rules and who may open them. Storage is an in-memory
  * stand-in, so the real actions and the real lock run.
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  balanceCents, booksSeasons, cleanHandle, defaultDueDate, parseDollars, parseLines, parseSettings, payOptions, reconcilePrizes, reminderDue, teamBooks,
+  balanceCents, booksSeasons, cleanHandle, parseDollars, parseLines, parseSettings, payOptions, reconcilePrizes, reminderDue, teamBooks, withKeptDues, withoutEarlyDues,
   type BooksEntry, type BooksSettings, type PlanLine,
 } from '../src/utils/books/ledger';
 
@@ -46,20 +46,25 @@ vi.mock('../src/utils/auth', async (actual) => ({ ...(await actual<object>()), g
 
 import { planMflStart, startedFrom } from '../src/utils/books/mfl-start';
 import { getLeagueBySlug } from '../src/config/leagues';
-import { commissionerView, decidedPrizes, ownerView, runCommissionerAction, runOwnerAction, syncWinnings } from '../src/utils/books/service';
+import { booksClock, commissionerView, decidedPrizes, ownerView, runCommissionerAction, runOwnerAction, syncWinnings } from '../src/utils/books/service';
 import { GET, POST } from '../src/pages/api/books';
 
 const league = getLeagueBySlug('theleague')!;
-const SETUP = { dues: '50', dueDate: '2027-02-01', reminders: true, payTo: { venmo: '@commish' }, paypalFee: '1', weeklySettle: 'credit' };
+const SETUP = { dues: '50', due: '02-01', reminders: true, payTo: { venmo: '@commish' }, paypalFee: '1', weeklySettle: 'credit' };
 const act = (input: object) => runCommissionerAction(league, 'Commish', input);
 const claim = (franchiseId: string) => runOwnerAction(league, franchiseId, 'Owner', { action: 'claim', method: 'venmo' });
 const team = async (id: string) => teamBooks((await commissionerView(league)).entries, id, 2027);
 
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-15T18:00:00Z') });
   redis.hashes.clear();
   redis.values.clear();
   pushes.length = 0;
   season.data = {};
+});
+
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 const entry = (over: Partial<BooksEntry>): BooksEntry => ({
@@ -82,6 +87,32 @@ describe('balances', () => {
   });
 });
 
+describe('dues kept from a prize that is sent', () => {
+  const on = { keepDues: true, duesCents: 5000 };
+  const prize = (cents: number, over: Partial<BooksEntry> = {}) => entry({ id: `p${cents}`, season: 2026, kind: 'prize', cents, settle: 'send', ...over });
+  const kept = (entries: BooksEntry[], settings = on) => withKeptDues(entries, settings).filter((e) => e.kind === 'prize').map((e) => e.keptCents ?? 0);
+
+  it("keeps next season's dues, less any credit, plus anything still owed", () => {
+    expect(kept([prize(30000)])).toEqual([5000]);
+    expect(kept([prize(30000), entry({ id: 'c', kind: 'credit', cents: 900 })])).toEqual([4100]);
+    expect(kept([prize(30000), entry({ id: 'd', season: 2026 })])).toEqual([10000]);
+    expect(kept([prize(30000), entry({ id: 'c', kind: 'credit', cents: 9000 })])).toEqual([0]);
+    expect(kept([prize(30000)], { ...on, keepDues: false })).toEqual([0]);
+  });
+
+  it('is the same money once next season is charged, and leaves the team square', () => {
+    const charged = withKeptDues([prize(30000), entry({ id: 'n' })], on);
+    expect(charged[0].keptCents).toBe(5000);
+    expect(balanceCents(charged, '0001')).toBe(0);
+  });
+
+  it('takes it once across several prizes, and stops moving once one is sent', () => {
+    expect(kept([prize(3000), prize(4000)])).toEqual([1000, 4000]);
+    const sent = [prize(30000), entry({ id: 'o', season: 2026, kind: 'payout', cents: -25000, refId: 'p30000' }), entry({ id: 'c', kind: 'credit', cents: 9000 })];
+    expect(kept(sent)).toEqual([5000]);
+  });
+});
+
 describe('typed input', () => {
   it('takes dollars and refuses what is not an amount', () => {
     expect(['$50', '1,250.5', '0.10'].map((t) => parseDollars(t))).toEqual([5000, 125050, 10]);
@@ -95,16 +126,11 @@ describe('typed input', () => {
   });
 
   it('refuses an impossible due date', () => {
-    expect(parseSettings({ ...SETUP, dueDate: '2027-02-31' }, 2026)).toHaveProperty('error');
-    expect(parseSettings({ ...SETUP, dueDate: '2027-13-01' }, 2026)).toHaveProperty('error');
+    expect(parseSettings({ ...SETUP, due: '02-31' }, 2026)).toHaveProperty('error');
+    expect(parseSettings({ ...SETUP, due: '13-01' }, 2026)).toHaveProperty('error');
     expect(parseSettings(SETUP, 2026)).toHaveProperty('settings');
   });
 
-  it('opens setup on the due date that is coming, and stays on it after it passes', () => {
-    expect(defaultDueDate('02-01', new Date('2027-01-01'))).toBe('2027-02-01');
-    expect(defaultDueDate('02-01', new Date('2027-03-01'))).toBe('2027-02-01');
-    expect(defaultDueDate('02-01', new Date('2027-10-01'))).toBe('2028-02-01');
-  });
 });
 
 describe('paying', () => {
@@ -116,10 +142,10 @@ describe('paying', () => {
     expect(payOptions(settings, 0, '')).toEqual([]);
   });
   it('reminds on the set days and never when reminders are off', () => {
-    const on = { ...settings, dueDate: '2027-02-01', reminders: true };
-    expect(['2027-01-18', '2027-01-31', '2027-02-01', '2027-02-08'].every((d) => reminderDue(on, d))).toBe(true);
-    expect(['2027-01-01', '2027-02-02', '2027-04-01'].some((d) => reminderDue(on, d))).toBe(false);
-    expect(reminderDue({ ...on, reminders: false }, '2027-02-01')).toBe(false);
+    const on = { ...settings, reminders: true };
+    expect(['2027-01-18', '2027-01-31', '2027-02-01', '2027-02-08'].every((d) => reminderDue(on, '2027-02-01', d))).toBe(true);
+    expect(['2027-01-01', '2027-02-02', '2027-04-01'].some((d) => reminderDue(on, '2027-02-01', d))).toBe(false);
+    expect(reminderDue({ ...on, reminders: false }, '2027-02-01', '2027-02-01')).toBe(false);
   });
 });
 
@@ -198,13 +224,36 @@ describe('starting from the MFL books', () => {
 });
 
 describe('which season the books are on', () => {
-  const next = { dueDate: '2027-02-01' };
-  it('stays on the season being settled until the next one is charged', () => {
+  const afl = getLeagueBySlug('afl-fantasy')!;
+  const at = (day: string) => booksClock(afl, new Date(`${day}T20:00:00Z`));
+
+  it('opens on the league year, and sooner only when the next season is charged', () => {
     const dues = [entry({ season: 2026 })];
-    expect(booksSeasons(dues, next, 2026)).toEqual({ seasons: [2026, 2027], season: 2026 });
-    expect(booksSeasons([...dues, entry({ id: 'n', season: 2027 })], next, 2026).season).toBe(2027);
-    expect(booksSeasons([], next, 2026).season).toBe(2026);
-    expect(booksSeasons([], next, 2027)).toEqual({ seasons: [2027], season: 2027 });
+    expect(booksSeasons(dues, 2027, 2026)).toEqual({ seasons: [2026, 2027], season: 2026 });
+    expect(booksSeasons([...dues, entry({ id: 'n', season: 2027 })], 2027, 2026).season).toBe(2027);
+    expect(booksSeasons(dues, 2027, 2027)).toEqual({ seasons: [2026, 2027], season: 2027 });
+  });
+
+  it('keeps the AFL on its season until the next one starts, with no due date gone by', async () => {
+    const view = await commissionerView(afl);
+    expect(view).toMatchObject({ season: 2026, seasons: [2026], dueDate: null, nextOpens: '2027-06-01' });
+    expect(at('2027-05-31').latest).toBe(2026);
+  });
+
+  it('holds dues charged too early until their season starts', async () => {
+    const early = [entry({ season: 2026 }), entry({ id: 'n', season: 2027 })];
+    expect(balanceCents(withoutEarlyDues(early, 2026), '0001')).toBe(-5000);
+    expect(booksSeasons(early, 2026, 2026)).toEqual({ seasons: [2026], season: 2026 });
+    expect(balanceCents(withoutEarlyDues(early, 2027), '0001')).toBe(-10000);
+  });
+
+  it("opens TheLeague's next dues in January, and repeats the due date every year", () => {
+    const clock = (day: string) => booksClock(league, new Date(`${day}T20:00:00Z`));
+    expect(clock('2026-12-31').latest).toBe(2026);
+    const settings = { due: '02-01' } as BooksSettings;
+    expect(clock('2027-01-15').dueDate(settings)).toBe('2027-02-01');
+    expect(clock('2027-02-02').upcoming(settings)).toBeNull();
+    expect(at('2027-01-15').dueDate({ due: '04-01' } as BooksSettings)).toBe('2026-06-01');
   });
 
   it('files an entry under the season on screen, and refuses one the books do not have', async () => {
@@ -240,7 +289,8 @@ describe('adding several at once', () => {
 });
 
 describe('a season of dues', () => {
-  beforeEach(async () => { await act({ action: 'save-settings', settings: SETUP }); });
+  beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-01-15T18:00:00Z') }); await act({ action: 'save-settings', settings: SETUP }); });
 
   it('charges each team once, and a waived team stays waived', async () => {
     await act({ action: 'charge-dues', season: 2027 });
@@ -298,7 +348,10 @@ describe('a season of dues', () => {
     const entries = await syncWinnings(league, { ...settings, prizesFrom: 2026 }, new Date('2027-01-12T00:00:00Z'));
     expect(balanceCents(entries, '0006')).toBe(300);
     const prize = entries.find((e) => e.label === '2026 League Champion')!;
-    await act({ action: 'mark-sent', id: prize.id });
+    // Week 1's $3 is already toward the $50, so $47 more stays.
+    await expect(act({ action: 'mark-sent', id: prize.id, cents: prize.cents })).rejects.toThrow(/changed/);
+    await act({ action: 'mark-sent', id: prize.id, cents: prize.cents - 4700 });
+    expect((await team('0006')).balance).toBe(5000);
     await expect(act({ action: 'undo-entry', id: prize.id })).rejects.toThrow(/marked sent/);
     await act({ action: 'undo-entry', id: `payout:${prize.id}` });
     await act({ action: 'undo-entry', id: prize.id });

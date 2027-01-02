@@ -11,11 +11,12 @@ const teams: BooksTeam[] = [
 
 const settings: BooksSettings = {
   duesCents: 5000,
-  dueDate: '2027-02-01',
+  due: '02-01',
   reminders: true,
   payTo: { venmo: 'commish', paypal: 'commish', cashapp: 'commish' },
   paypalFeeCents: 100,
   weeklySettle: 'credit',
+  keepDues: true,
   prizesFrom: 2026,
 };
 
@@ -47,6 +48,8 @@ export const commissioner: CommissionerView = {
   form: settings,
   season: 2027,
   seasons: [2026, 2027],
+  dueDate: '2027-02-01',
+  nextOpens: '2028-01-01',
   entries,
   winnings: { season: 2026, prizes: prizesToSend(entries, 2026), weekly: { count: 1, cents: 300 }, waiting: false },
   prizeTable: [{ label: 'League Champion', cents: 20000 }, { label: 'Weekly high score', cents: 300 }],
@@ -61,7 +64,7 @@ export const owner = (franchiseId: string): OwnerView => {
   return {
     team: teams.find((team) => team.id === franchiseId)!,
     ready: true,
-    dueDate: settings.dueDate,
+    dueDate: '2027-02-01',
     books,
     entries: mine.filter((e) => e.status === 'posted'),
     prizes: prizesToSend(mine, 2026),

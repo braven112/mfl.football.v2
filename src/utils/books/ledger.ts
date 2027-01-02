@@ -26,6 +26,8 @@ export interface BooksEntry {
   /** What the owner was asked to send, when it differs (the PayPal fee). */
   sentCents?: number;
   settle?: Settle;
+  /** Of a prize that is sent, what stays to cover dues. Worked out by `withKeptDues`, never stored. */
+  keptCents?: number;
   /** A payout names the prize it settles. */
   refId?: string;
   voidReason?: 'undo' | 'batch' | 'results' | 'rejected';
@@ -41,13 +43,15 @@ export interface PayTo {
 
 export interface BooksSettings {
   duesCents: number;
-  /** YYYY-MM-DD. Its year is the season the dues pay for. */
-  dueDate: string;
+  /** MM-DD, the same day every season. */
+  due: string;
   reminders: boolean;
   payTo: PayTo;
   /** Added per full $25 when an owner pays with PayPal. */
   paypalFeeCents: number;
   weeklySettle: Settle;
+  /** Keep what a winner owes, and next season's dues, out of a prize that is sent. */
+  keepDues: boolean;
   /** First season whose winnings the site adds. */
   prizesFrom: number;
 }
@@ -61,23 +65,20 @@ export const METHOD_LABELS: Record<PayMethod, string> = {
 };
 export const PAY_METHODS = Object.keys(METHOD_LABELS) as PayMethod[];
 
-export const duesSeason = (settings: Pick<BooksSettings, 'dueDate'>): number => Number(settings.dueDate.slice(0, 4));
-
 /**
- * The seasons the books can open on, and the one they open on: the latest whose
- * dues are charged. The due date alone is not it, since each January that
- * is already next season's while this one is still being settled.
+ * The seasons the books can show, and the one they open on. `latest` is the
+ * newest season that has opened; they move on to it once the league's own year
+ * turns, or as soon as its dues are charged, whichever is first.
  */
-export function booksSeasons(
-  entries: BooksEntry[],
-  settings: Pick<BooksSettings, 'dueDate'>,
-  leagueYear: number,
-): { seasons: number[]; season: number } {
-  const next = duesSeason(settings);
-  const charged = entries.filter((e) => e.kind === 'dues' && e.status === 'posted').map((e) => e.season);
-  const season = charged.length ? Math.max(...charged) : Math.min(next, leagueYear);
-  return { seasons: [...new Set([...charged, season, next])].sort((a, b) => a - b), season };
+export function booksSeasons(entries: BooksEntry[], latest: number, leagueYear: number): { seasons: number[]; season: number } {
+  const charged = entries.filter((e) => e.kind === 'dues' && e.status === 'posted' && e.season <= latest).map((e) => e.season);
+  const season = Math.max(leagueYear, ...charged);
+  return { seasons: [...new Set([...charged, season, latest])].sort((a, b) => a - b), season };
 }
+
+/** Dues charged for a season that has not opened do not count until it does. */
+export const withoutEarlyDues = (entries: BooksEntry[], latest: number): BooksEntry[] =>
+  entries.filter((e) => e.kind !== 'dues' || e.season <= latest);
 
 /** "$50" or "$1.50"; the sign is the caller's to word. */
 export function money(cents: number): string {
@@ -96,18 +97,43 @@ export function parseDollars(raw: unknown, max = 100_000): number | null {
   return cents <= max * 100 ? cents : null;
 }
 
-/** A prize that is sent, and its payout, settle each other outside the dues balance. */
-function countsTowardBalance(entry: BooksEntry): boolean {
-  if (entry.status !== 'posted') return false;
-  if (entry.kind === 'prize' && entry.settle === 'send') return false;
-  return !(entry.kind === 'payout' && entry.refId);
+/**
+ * What an entry does to the dues balance. A prize that is sent, and its payout,
+ * settle each other outside it, except for the part kept for dues.
+ */
+function balanceEffect(entry: BooksEntry): number {
+  if (entry.status !== 'posted') return 0;
+  if (entry.kind === 'prize' && entry.settle === 'send') return entry.keptCents ?? 0;
+  return entry.kind === 'payout' && entry.refId ? 0 : entry.cents;
 }
 
 export function balanceCents(entries: BooksEntry[], franchiseId: string): number {
-  return entries.reduce(
-    (sum, e) => (e.franchiseId === franchiseId && countsTowardBalance(e) ? sum + e.cents : sum),
-    0,
-  );
+  return entries.reduce((sum, e) => (e.franchiseId === franchiseId ? sum + balanceEffect(e) : sum), 0);
+}
+
+/**
+ * Each sent prize with the part that stays: what the team owes, plus next
+ * season's dues when those are not charged yet. It follows the books until the
+ * prize is marked sent; from then on it is whatever was not sent.
+ */
+export function withKeptDues(entries: BooksEntry[], settings: Pick<BooksSettings, 'keepDues' | 'duesCents'>): BooksEntry[] {
+  const payouts = new Map(entries.filter((e) => e.kind === 'payout' && e.status === 'posted').map((e) => [e.refId, e]));
+  const kept = new Map<string, number>();
+  const prizes = entries.filter((e) => e.kind === 'prize' && e.settle === 'send' && e.status === 'posted');
+  for (const prize of prizes) {
+    const payout = payouts.get(prize.id);
+    if (payout) kept.set(prize.id, prize.cents + payout.cents);
+  }
+  const standing = () => entries.map((e) => (kept.has(e.id) ? { ...e, keptCents: kept.get(e.id) } : e));
+  if (!settings.keepDues) return standing();
+  const waiting = prizes.filter((e) => !kept.has(e.id)).sort((a, b) => a.season - b.season || b.cents - a.cents || a.id.localeCompare(b.id));
+  for (const prize of waiting) {
+    const { franchiseId } = prize;
+    const charged = teamBooks(entries, franchiseId, prize.season + 1).charged;
+    const short = (charged ? 0 : settings.duesCents) - balanceCents(standing(), franchiseId);
+    kept.set(prize.id, Math.min(prize.cents, Math.max(0, short)));
+  }
+  return standing();
 }
 
 export type TeamStatus = 'confirm' | 'owes' | 'paid' | 'not-charged';
@@ -140,6 +166,8 @@ export const payoutIdFor = (prizeId: string) => `payout:${prizeId}`;
 
 export interface PrizeToSend {
   prize: BooksEntry;
+  /** What goes to the winner, after anything kept for dues. */
+  sendCents: number;
   sent: boolean;
 }
 
@@ -148,7 +176,7 @@ export function prizesToSend(entries: BooksEntry[], season: number): PrizeToSend
   return entries
     .filter((e) => e.kind === 'prize' && e.settle === 'send' && e.status === 'posted' && e.season === season)
     .sort((a, b) => b.cents - a.cents || a.label.localeCompare(b.label))
-    .map((prize) => ({ prize, sent: sent.has(prize.id) }));
+    .map((prize) => ({ prize, sendCents: prize.cents - (prize.keptCents ?? 0), sent: sent.has(prize.id) }));
 }
 
 // ── Paying ────────────────────────────────────────────────────────────────
@@ -251,13 +279,6 @@ export function parseLines(raw: unknown, teams: Array<{ id: string; name: string
 
 // ── Setup ─────────────────────────────────────────────────────────────────
 
-/** This year's due date until it is half a year gone, then next year's. */
-export function defaultDueDate(monthDay: string, now: Date): string {
-  const year = now.getUTCFullYear();
-  const due = Date.parse(`${year}-${monthDay}T00:00:00Z`);
-  return `${now.getTime() - due > 180 * 86_400_000 ? year + 1 : year}-${monthDay}`;
-}
-
 const isIsoDate = (text: string) =>
   /^20\d\d-\d\d-\d\d$/.test(text) && new Date(`${text}T00:00:00Z`).toISOString().startsWith(text);
 
@@ -265,10 +286,10 @@ const isIsoDate = (text: string) =>
 export function parseSettings(input: any, prizesFrom: number): { settings: BooksSettings } | { error: string } {
   const duesCents = parseDollars(input?.dues);
   if (!duesCents) return { error: 'Enter the dues per team, like 50.' };
-  const dueDate = String(input?.dueDate ?? '');
+  const due = String(input?.due ?? '');
   let validDate = false;
   try {
-    validDate = isIsoDate(dueDate);
+    validDate = isIsoDate(`2027-${due}`);
   } catch {
     /* an impossible date */
   }
@@ -292,11 +313,12 @@ export function parseSettings(input: any, prizesFrom: number): { settings: Books
   return {
     settings: {
       duesCents,
-      dueDate,
+      due,
       reminders: input?.reminders === true,
       payTo,
       paypalFeeCents,
       weeklySettle: input?.weeklySettle === 'send' ? 'send' : 'credit',
+      keepDues: input?.keepDues !== false,
       prizesFrom,
     },
   };
@@ -307,8 +329,8 @@ export function parseSettings(input: any, prizesFrom: number): { settings: Books
 /** Days before the due date, then weekly for four weeks after it. */
 const REMIND_ON = new Set([14, 7, 1, 0, -7, -14, -21, -28]);
 
-export function reminderDue(settings: BooksSettings, today: string): boolean {
-  const days = Math.round((Date.parse(settings.dueDate) - Date.parse(today)) / 86_400_000);
+export function reminderDue(settings: BooksSettings, dueDate: string, today: string): boolean {
+  const days = Math.round((Date.parse(dueDate) - Date.parse(today)) / 86_400_000);
   return settings.reminders && REMIND_ON.has(days);
 }
 

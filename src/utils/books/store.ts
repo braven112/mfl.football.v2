@@ -33,7 +33,10 @@ export async function readEntries(slug: string): Promise<BooksEntry[]> {
 
 export async function readSettings(slug: string): Promise<BooksSettings | null> {
   const raw = await (await storage()).get<unknown>(key(slug, 'settings'));
-  return raw ? decode<BooksSettings>(raw) : null;
+  if (!raw) return null;
+  // Setups saved before the due date repeated every year held a whole date, and no keepDues.
+  const { dueDate, ...saved } = decode<BooksSettings & { dueDate?: string }>(raw);
+  return { ...saved, keepDues: saved.keepDues ?? true, due: saved.due ?? dueDate!.slice(5) };
 }
 
 export async function writeSettings(slug: string, settings: BooksSettings): Promise<void> {

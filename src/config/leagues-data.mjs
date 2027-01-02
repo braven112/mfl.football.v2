@@ -290,7 +290,7 @@ export const LEAGUES = {
       brandingEditor: false,
     },
     /** Constitution § Franchise fee: $50, $1 per $25 by PayPal, due Feb 1. */
-    dues: { amount: 50, due: '02-01', paypalFee: 1 },
+    dues: { amount: 50, due: '02-01', opens: '01-01', paypalFee: 1 },
     /**
      * Prize table for the commissioner's accounting page, straight from the
      * constitution's PAYOUTS section. Amounts are DOLLARS OWED TO the winner —

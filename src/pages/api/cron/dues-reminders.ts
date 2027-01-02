@@ -8,7 +8,7 @@ import type { APIRoute } from 'astro';
 import { ALL_LEAGUES } from '../../../config/leagues';
 import { json, JSON_HEADERS_NO_STORE } from '../../../utils/api-response';
 import { reminderDue } from '../../../utils/books/ledger';
-import { remindTeams, syncWinnings } from '../../../utils/books/service';
+import { booksClock, remindTeams, syncWinnings } from '../../../utils/books/service';
 import { claimReminderDay, readSettings } from '../../../utils/books/store';
 
 export const GET: APIRoute = async ({ request }) => {
@@ -22,9 +22,9 @@ export const GET: APIRoute = async ({ request }) => {
       const settings = await readSettings(league.slug);
       if (!settings) continue;
       const entries = await syncWinnings(league, settings);
-      const today = new Intl.DateTimeFormat('en-CA', { timeZone: league.officialClock.zone }).format(new Date());
+      const { today, dueDate } = booksClock(league);
       ran[league.slug] =
-        reminderDue(settings, today) && (await claimReminderDay(league.slug, today))
+        reminderDue(settings, dueDate(settings), today) && (await claimReminderDay(league.slug, today))
           ? await remindTeams(league, settings, entries)
           : 'no reminder today';
     } catch (error) {
