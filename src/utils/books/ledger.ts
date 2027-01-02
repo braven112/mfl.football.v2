@@ -116,7 +116,7 @@ export function teamBooks(entries: BooksEntry[], franchiseId: string, season: nu
   const lastPayment =
     mine.filter((e) => e.kind === 'payment' && e.status === 'posted' && e.season === season).sort(newestFirst)[0] ?? null;
   const charged = mine.some((e) => e.kind === 'dues' && e.season === season && e.voidReason !== 'batch');
-  const status: TeamStatus = pending ? 'confirm' : balance < 0 ? 'owes' : charged || lastPayment ? 'paid' : 'not-charged';
+  const status: TeamStatus = pending ? 'confirm' : balance < 0 ? 'owes' : charged ? 'paid' : 'not-charged';
   return { franchiseId, balance, status, charged, pending, lastPayment };
 }
 

@@ -212,6 +212,12 @@ describe('a season of dues', () => {
     expect((await team('0002')).balance).toBe(0);
   });
 
+  it('does not call a team paid for a season it was never charged', async () => {
+    await act({ action: 'add-entry', kind: 'charge', franchiseId: '0004', amount: '50', label: 'Old dues' });
+    await act({ action: 'record-payment', franchiseId: '0004', amount: '50', method: 'paypal' });
+    expect(await team('0004')).toMatchObject({ balance: 0, status: 'not-charged' });
+  });
+
   it('runs pay, confirm and undo, and tells each side', async () => {
     await act({ action: 'charge-dues' });
     await claim('0003');
