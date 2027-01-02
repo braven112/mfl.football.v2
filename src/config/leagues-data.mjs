@@ -570,8 +570,8 @@ export const LEAGUES = {
       /** Branding is hand-curated here; the editor stays off until chosen. */
       brandingEditor: false,
     },
-    /** Constitution § Franchise fee: $100, $1 per $25 by PayPal, due Apr 1. */
-    dues: { amount: 100, due: '04-01', paypalFee: 1 },
+    /** Constitution § Franchise fee: $100, $1 per $25 by PayPal, due June 1. */
+    dues: { amount: 100, due: '06-01', paypalFee: 1 },
     /**
      * AFL prize table (constitution PAYOUTS). The AFL pays for WINNING, and
      * almost every prize resolves off something the league already publishes.

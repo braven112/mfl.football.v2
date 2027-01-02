@@ -18,7 +18,7 @@
 | --- | --- |
 | Deadline for owners to notify the Commish of intent to return | **March 1** |
 | Open recruitment period for new owners | **March 1 – April 1** |
-| League dues deadline | **April 1** |
+| League dues deadline | **June 1** |
 | Keeper selection deadline (7 Keepers) | **July 15** |
 | Trade Deadline | **Wednesday between Week 10 and 11** |
 | Annual Draft | **Weekend before Labor Day weekend** — AL drafts Saturday, NL drafts Sunday |

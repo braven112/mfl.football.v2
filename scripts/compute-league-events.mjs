@@ -19,6 +19,7 @@ import {
   throwbackEventId,
   DEFAULT_THROWBACK_WEEKS,
 } from './lib/throwback-reminder.mjs';
+import { LEAGUES } from '../src/config/leagues-data.mjs';
 import { laborDay } from '../src/utils/labor-day.mjs';
 import { augustCutdownDay } from '../src/utils/august-cutdown-date.mjs';
 import { nflWeekEndIsoDate } from '../src/utils/nfl-week-starts.mjs';
@@ -202,8 +203,10 @@ async function loadAflThrowbackEvents() {
 // Sourced from docs/claude/afl-rules.md "Important Dates" + src/data/afl-fantasy/league-events.json.
 // Tier policy mirrors TheLeague: major = 14d/7d/2d/day-of touches, standard = 7d/day-of, minor = day-of only.
 
+const [aflDuesMonth, aflDuesDay] = LEAGUES['afl-fantasy'].dues.due.split('-').map(Number);
+
 const AFL_EVENTS = [
-  { id: 'afl-league-dues', name: 'AFL League Dues', startRule: { type: 'fixed', month: 4, day: 1 }, tier: 'major' },
+  { id: 'afl-league-dues', name: 'AFL League Dues', startRule: { type: 'fixed', month: aflDuesMonth, day: aflDuesDay }, tier: 'major' },
   { id: 'afl-keeper-deadline', name: 'AFL Keeper Deadline', startRule: { type: 'fixed', month: 7, day: 15 }, tier: 'major' },
   { id: 'afl-trade-deadline', name: 'AFL Trade Deadline', startRule: { type: 'computed', rule: 'afl-trade-deadline' }, tier: 'major', audience: 'league' },
   // The AFL drafts are NOT a fixed calendar date. Until Aug 2026 this list
