@@ -108,10 +108,9 @@ export interface MFLCommissionerSession {
  * login's MFL_USER_ID beside this one's MFL_IS_COMMISH pairs one session's
  * identity with another's privilege flag, and MFL refuses that as "not
  * authorized" — the same string an expired cookie produces. Worse than
- * failing: `accounting-request` would see a commish cookie, stop refusing up
- * front, and the commissioner would get fifteen per-write failures instead of
+ * failing: a commissioner write would see a commish cookie, go ahead, and
+ * the commissioner would get fifteen per-write failures instead of
  * one clear banner. So both cookies come from this response or neither does.
- * (`scripts/accounting-carry-over.ts` learned the same lesson separately.)
  *
  * ── WHY IT IS ON A LEASH ──────────────────────────────────────────────────
  * `!commishCookie` is the NORMAL state — every owner who is not a

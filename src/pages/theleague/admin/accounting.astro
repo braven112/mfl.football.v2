@@ -3,9 +3,8 @@
  * Accounting — /theleague/admin/accounting
  *
  * Thin wrapper: the league-scoped commissioner gate. The page is the shared
- * components/shared/books/LeagueBooksPage.astro, and /api/books and
- * /api/accounting/* repeat this gate, because a page gate protects the page,
- * not the endpoints behind it.
+ * components/shared/books/LeagueBooksPage.astro, and /api/books repeats this
+ * gate, because a page gate protects the page, not the endpoint behind it.
  *
  * The gate lives HERE rather than in the shared component because
  * `Astro.redirect()` returned from a component does not redirect; it stops

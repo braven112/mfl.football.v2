@@ -1,17 +1,12 @@
 ---
 /**
- * The commissioner's accounting page: the league's own books, or with
- * `?view=mfl` the older console that edits MFL's ledger directly. The gate is
- * the route's.
+ * The commissioner's accounting page: the league's own books. The gate is the
+ * route's.
  */
 import TheLeagueLayout from '../../../layouts/TheLeagueLayout.astro';
-import AccountingConsole from '../AccountingConsole.astro';
 import ErrorState from '../states/ErrorState.astro';
 import LeagueBooks from './LeagueBooks';
 import { commissionerView } from '../../../utils/books/service';
-import { leagueYearFor } from '../../../utils/accounting-request';
-import { fetchFranchises } from '../../../utils/accounting-season-loader';
-import { getCurrentSeasonYear } from '../../../utils/league-year';
 import type { LeagueDefinition } from '../../../config/leagues';
 import '../../../styles/books.css';
 
@@ -19,46 +14,24 @@ interface Props {
   league: LeagueDefinition;
 }
 const { league } = Astro.props;
-const showMfl = Astro.url.searchParams.get('view') === 'mfl';
-const year = leagueYearFor(league);
-const season = getCurrentSeasonYear();
-
-const view = showMfl
-  ? null
-  : await commissionerView(league).catch((error) => {
-      console.error('[books] league books failed to load:', error);
-      return null;
-    });
+const view = await commissionerView(league).catch((error) => {
+  console.error('[books] league books failed to load:', error);
+  return null;
+});
 ---
 
 <TheLeagueLayout title="Accounting — Admin">
-  {showMfl ? (
-    <div class="books-page books-page--mfl">
-      <a class="cta-link" href="?">Back to the league books</a>
-    </div>
-    <AccountingConsole
-      leagueSlug={league.slug}
-      leagueName={league.name}
-      franchises={await fetchFranchises(league, year)}
-      year={year}
-      season={season}
-      seasons={Array.from({ length: 6 }, (_, index) => season - index)}
-      hasPayouts={Boolean(league.payouts)}
-    />
-  ) : (
-    <div class="books-page">
-      <header class="books-page__head">
-        <div>
-          <h1>League books</h1>
-          <p class="books-muted">{league.name}</p>
-        </div>
-      </header>
-      {view ? (
-        <LeagueBooks client:load leagueSlug={league.slug} initial={view} />
-      ) : (
-        <ErrorState title="The books couldn't be opened" body="Nothing was lost. Try again in a minute." />
-      )}
-      <p class="books-page__foot"><a class="cta-link" href="?view=mfl">MFL's own ledger</a></p>
-    </div>
-  )}
+  <div class="books-page">
+    <header class="books-page__head">
+      <div>
+        <h1>League books</h1>
+        <p class="books-muted">{league.name}</p>
+      </div>
+    </header>
+    {view ? (
+      <LeagueBooks client:load leagueSlug={league.slug} initial={view} />
+    ) : (
+      <ErrorState title="The books couldn't be opened" body="Nothing was lost. Try again in a minute." />
+    )}
+  </div>
 </TheLeagueLayout>

@@ -112,8 +112,8 @@ function calculateBaseYear(date: Date): number {
  *
  * Vite exposes `.env` files ONLY on `import.meta.env`, which does not exist
  * under plain node — and `import.meta.env.X` there is a TypeError, not
- * undefined. That crashed `scripts/accounting-carry-over.ts`, the first node
- * script to import this module: TheLeague resolved its league year through
+ * undefined. That crashed the first node script to import this
+ * module: TheLeague resolved its league year through
  * here and threw, while the AFL took the rollover path and did not.
  *
  * `process.env` is the node half. In the app both are populated —

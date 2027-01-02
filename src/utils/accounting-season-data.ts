@@ -3,16 +3,12 @@
  *
  * The planner itself is pure and takes everything injected (see
  * accounting-payouts.mjs). This module is the one place that goes and gets it,
- * so the API route stays thin and a test can plan a season without touching
+ * so its callers stay thin and a test can plan a season without touching
  * the filesystem.
  *
- * File access is INJECTED (`read`), because this module has two kinds of
- * caller: the site (pages and API routes), which reads league data through the
- * loader in src/utils/league-data.ts — Blob in production — via
- * `accounting-season-loader.ts`, and node scripts run under tsx
- * (scripts/accounting-carry-over.ts), which read the committed files off disk
- * and cannot load the Vite-only loader. Each caller first fetches the paths the
- * `…Paths` helpers name, then hands in a sync reader over them.
+ * File access is INJECTED (`read`). The site reads league data through
+ * `accounting-season-loader.ts` (Blob in production); each caller first fetches
+ * `payoutSeasonPaths`, then hands in a sync reader over them.
  */
 
 import type { LeagueDefinition } from '../config/leagues';
@@ -65,14 +61,6 @@ export function payoutSeasonPaths(league: LeagueDefinition, year: number): strin
     tierConfigPath(league),
     awardsPath(league),
   ];
-}
-
-/** League years `loadFranchises` falls back through. */
-const franchiseYears = (year: number) => [year, year - 1, year - 2];
-
-/** Every path `loadFranchises(league, year, read)` reads. */
-export function franchisePaths(league: LeagueDefinition, year: number): string[] {
-  return franchiseYears(year).map((candidate) => feedPath(league, candidate, 'league'));
 }
 
 /**
@@ -164,33 +152,4 @@ export function loadPayoutSeasonData(
     weeklyScores: weekly?.weeks ?? [],
     tierTable: buildTierTable(read, league, year),
   };
-}
-
-/**
- * Franchise id -> name for the ledger UI, from MFL's own league feed.
- *
- * Falls back through earlier years because the CURRENT league year's feed may
- * not exist yet: MFL creates the new league on rollover day, and the accounting
- * page is most useful in exactly that window (settling last season while the
- * new league is still empty). A page that rendered "Franchise 0007" for every
- * row all offseason would be the alternative.
- */
-export function loadFranchises(
-  league: LeagueDefinition,
-  year: number,
-  read: SeasonDataReader
-): Array<{ id: string; name: string }> {
-  for (const candidate of franchiseYears(year)) {
-    const feed = readJson<any>(read, feedPath(league, candidate, 'league'));
-    const franchises = feed?.league?.franchises?.franchise;
-    if (!Array.isArray(franchises) || franchises.length === 0) continue;
-    return franchises
-      .map((franchise: any) => ({
-        id: String(franchise?.id ?? ''),
-        name: String(franchise?.name ?? '').trim() || `Franchise ${franchise?.id}`,
-      }))
-      .filter((franchise) => franchise.id)
-      .sort((a, b) => a.name.localeCompare(b.name));
-  }
-  return [];
 }
